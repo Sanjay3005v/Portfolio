@@ -25,6 +25,7 @@ import { project } from "../../../data/project"
 import { sideProjects } from "../../../data/sideProjects"
 import { experience, certifications, hackathons, education } from "../../../data/experience"
 import { GitHubIcon, LinkedInIcon } from "../../git/components/icons"
+import { ArchitectureDiagram } from "../../../components/ArchitectureDiagram"
 import { OS_APPS, type OsAppId } from "../data/apps"
 
 export function AboutApp() {
@@ -137,6 +138,8 @@ export function FlagshipApp() {
           </span>
         ))}
       </div>
+
+      <ArchitectureDiagram />
 
       <div className="space-y-2">
         {project.diffs.map((d, i) => {

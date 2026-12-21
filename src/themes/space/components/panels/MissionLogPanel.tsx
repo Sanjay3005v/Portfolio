@@ -2,6 +2,7 @@ import { useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { ChevronDown, ChevronRight, Rocket, Wrench } from "lucide-react"
 import { HudPanel, TelemetryLabel } from "../HudPanel"
+import { ArchitectureDiagram } from "../../../../components/ArchitectureDiagram"
 import { getNode } from "../../data/starChart"
 import { project } from "../../../../data/project"
 
@@ -52,6 +53,10 @@ export function MissionLogPanel({ onClose }: { onClose: () => void }) {
       </div>
 
       {/* Expandable Ship's Log Telemetry Entries */}
+      <div className="mt-5">
+        <ArchitectureDiagram />
+      </div>
+
       <div className="mt-6">
         <p className="font-mono text-xs font-semibold uppercase tracking-wider text-cyan">
           Ship's Log Telemetry Entries ({project.diffs.length})

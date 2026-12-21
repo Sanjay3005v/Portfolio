@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { ChevronDown, ChevronRight, Skull, Wrench } from "lucide-react"
 import { PixelPanel } from "../PixelPanel"
+import { ArchitectureDiagram } from "../../../../components/ArchitectureDiagram"
 import { getLevel } from "../../data/worldMap"
 import { project } from "../../../../data/project"
 
@@ -69,6 +70,10 @@ export function BossLevelPanel({ onClose }: { onClose: () => void }) {
       </div>
 
       {/* Boss Phases Checklist */}
+      <div className="mt-4">
+        <ArchitectureDiagram />
+      </div>
+
       <div className="mt-5 space-y-2">
         <p className="font-pixel text-[9px] text-pixel-gold">
           EXPAND PHASES TO DEAL DAMAGE ({defeated.size}/{total} CLEARED)
