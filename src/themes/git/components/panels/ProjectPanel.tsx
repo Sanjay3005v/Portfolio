@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Diff } from "lucide-react"
 import { Panel, Comment, TypedComment } from "../Panel"
+import { ArchitectureDiagram } from "../../../../components/ArchitectureDiagram"
 import { project } from "../../../../data/project"
 
 export function ProjectPanel() {
@@ -23,6 +24,10 @@ export function ProjectPanel() {
             {t}
           </span>
         ))}
+      </div>
+
+      <div className="mt-4">
+        <ArchitectureDiagram variant="git" />
       </div>
 
       <Comment>

@@ -71,7 +71,7 @@ export function BossLevelPanel({ onClose }: { onClose: () => void }) {
 
       {/* Boss Phases Checklist */}
       <div className="mt-4">
-        <ArchitectureDiagram />
+        <ArchitectureDiagram variant="arcade" />
       </div>
 
       <div className="mt-5 space-y-2">

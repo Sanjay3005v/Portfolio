@@ -390,7 +390,7 @@ export function App() {
                   <h2 className="mt-2 text-lg font-bold text-white">{project.name}</h2>
                   <p className="mt-2 text-xs leading-relaxed text-slate-300">{project.description}</p>
                 </div>
-                <ArchitectureDiagram />
+                <ArchitectureDiagram variant="neural" />
                 <div className="space-y-2">
                   {project.diffs.map((d) => (
                     <div key={d.label} className="rounded-xl border border-purple-500/20 bg-black/35 p-3">

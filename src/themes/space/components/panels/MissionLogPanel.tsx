@@ -54,7 +54,7 @@ export function MissionLogPanel({ onClose }: { onClose: () => void }) {
 
       {/* Expandable Ship's Log Telemetry Entries */}
       <div className="mt-5">
-        <ArchitectureDiagram />
+        <ArchitectureDiagram variant="space" />
       </div>
 
       <div className="mt-6">

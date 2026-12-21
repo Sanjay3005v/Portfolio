@@ -160,7 +160,7 @@ export function App() {
               </p>
               <p className="mt-2 text-xs leading-relaxed text-slate-200">{project.description}</p>
               <div className="mt-4">
-                <ArchitectureDiagram />
+                <ArchitectureDiagram variant="cyber" />
               </div>
             </motion.section>
 

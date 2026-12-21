@@ -139,7 +139,7 @@ export function FlagshipApp() {
         ))}
       </div>
 
-      <ArchitectureDiagram />
+      <ArchitectureDiagram variant="os" />
 
       <div className="space-y-2">
         {project.diffs.map((d, i) => {

@@ -258,7 +258,7 @@ export function App() {
               <div className="space-y-4">
                 <h3 className="text-lg font-bold text-slate-950">{project.name}</h3>
                 <p className="text-sm leading-relaxed text-slate-700">{project.description}</p>
-                <ArchitectureDiagram />
+                <ArchitectureDiagram variant="metro" />
                 <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
                   {project.diffs.map((d) => (
                     <div key={d.label} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
