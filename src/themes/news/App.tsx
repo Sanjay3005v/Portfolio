@@ -121,11 +121,20 @@ export function App() {
           </div>
         </header>
 
-        {/* Animated Realistic Newspaper Page-Turn Body */}
+        {/* Center-Folded Broadsheet Spread */}
         <div
           className="relative mt-6 overflow-hidden"
-          style={{ perspective: "2200px", transformStyle: "preserve-3d" }}
+          style={{ perspective: "2000px", transformStyle: "preserve-3d" }}
         >
+          {/* Vertical Center-Fold Newspaper Crease */}
+          <div
+            className="pointer-events-none absolute inset-y-0 left-1/2 z-20 hidden w-8 -translate-x-1/2 lg:block"
+            style={{
+              background:
+                "linear-gradient(to right, transparent 0%, rgba(28,25,23,0.08) 46%, rgba(28,25,23,0.22) 50%, rgba(28,25,23,0.08) 54%, transparent 100%)",
+            }}
+          />
+
           <AnimatePresence mode="wait" custom={direction}>
             <motion.div
               key={PAGES[pageIdx].id}
@@ -134,40 +143,32 @@ export function App() {
                 reduced
                   ? { opacity: 0 }
                   : {
-                      opacity: 0.25,
-                      rotateY: direction > 0 ? 82 : -82,
-                      scale: 0.97,
+                      opacity: 0.2,
+                      rotateY: direction > 0 ? -90 : 90,
+                      scaleX: 0.94,
                     }
               }
-              animate={{ opacity: 1, rotateY: 0, scale: 1 }}
+              animate={{ opacity: 1, rotateY: 0, scaleX: 1 }}
               exit={
                 reduced
                   ? { opacity: 0 }
                   : {
                       opacity: 0.15,
-                      rotateY: direction > 0 ? -88 : 88,
-                      scale: 0.96,
+                      rotateY: direction > 0 ? 90 : -90,
+                      scaleX: 0.94,
                     }
               }
-              transition={{ duration: 0.48, ease: [0.32, 0.72, 0, 1] }}
+              transition={{ duration: 0.52, ease: [0.32, 0.72, 0, 1] }}
               style={{
-                transformOrigin: direction > 0 ? "left center" : "right center",
+                transformOrigin: "center center",
                 backfaceVisibility: "hidden",
               }}
               className="relative bg-[#faf6ed]"
             >
-              {/* Newspaper spine crease shadow */}
-              <div
-                className="pointer-events-none absolute inset-y-0 left-0 z-10 w-6 opacity-35"
-                style={{
-                  background:
-                    "linear-gradient(to right, rgba(28,25,23,0.22), transparent)",
-                }}
-              />
               {/* PAGE 1: FRONT PAGE */}
               {pageIdx === 0 && (
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.65fr_1fr]">
-                  <article className="space-y-4 lg:border-r lg:border-[#1c1917]/30 lg:pr-6">
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+                  <article className="space-y-4 lg:pr-4">
                     <span className="inline-block bg-[#991b1b] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-white">
                       FRONT PAGE FEATURE · {project.tag}
                     </span>
@@ -213,7 +214,7 @@ export function App() {
                     </div>
                   </article>
 
-                  <aside className="space-y-4">
+                  <aside className="space-y-4 lg:pl-4">
                     <div className="border-2 border-[#1c1917] bg-white p-4">
                       <h3
                         className="border-b border-[#1c1917] pb-1.5 text-xl font-bold"
