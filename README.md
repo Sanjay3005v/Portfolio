@@ -1,32 +1,41 @@
-# React + TypeScript + Vite
+# Sanjay V — SanjayOS Desktop & Multi-Theme Upgrades (`sanjay-os` branch)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Adds the **SanjayOS** desktop environment (`src/themes/os/`) and upgrades across the Version Selector and existing themes.
 
-Currently, two official plugins are available:
+## SanjayOS Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Desktop Environment**: Top menu bar with live local clock, desktop app icons, and a bottom dock with active app indicators.
+- **Draggable Window Manager**: Open multiple apps side-by-side, drag by title bar, minimize, maximize, or close.
+- **Built-in Apps**:
+  - `About.md` — Bio, tagline, synopsis, highlights, and achievements.
+  - `Skills.sys` — Categorized tech stack.
+  - `PetInsure.app` — Flagship *Pet Insurance Quote Management System* with expandable modules.
+  - `Projects/` — 6 GitHub builds with code & live links.
+  - `Career.log` — Hexaware experience, education, trainings, and activities.
+  - `Awards.db` — Hackathon wins & certifications.
+  - `Activity Monitor` — Live GitHub & LeetCode stats embeds.
+  - `Contact.sh` — Copyable email/phone & profile links.
+  - `Terminal.zsh` — Interactive shell (`help`, `ls`, `open <app>`, `whoami`, `neofetch`, `clear`).
 
-## React Compiler
+## Included Theme Upgrades
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Version Selector**: 4-way reactive clashing background, **Surprise Me** randomizer, and **Quick Resume / PDF** modal.
+- **Git Commit Graph**: `git checkout space | arcade | os | selector` inside the terminal easter egg.
+- **Space Mission Control**: **Autopilot Tour** (`TOUR` / `AUTOPILOT ON`) in the top HUD bar.
+- **8-Bit Arcade**: `SFX ON/OFF` Web Audio chiptune tones (muted by default) + `A`/`D` keyboard stage navigation.
 
-## Expanding the Oxlint configuration
+## Run Locally
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Available Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start Vite dev server with HMR |
+| `npm run build` | Type-check (`tsc -b`) and build for production |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run Oxlint checks |
