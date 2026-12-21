@@ -235,28 +235,32 @@ const STYLES: Record<
   },
 }
 
-export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVariant }) {
-  const reduced = useReducedMotion()
-  const [activeId, setActiveId] = useState("services")
-  const [simulating, setSimulating] = useState(false)
-  const [expanded, setExpanded] = useState(false)
+type DiagramContentProps = {
+  variant: DiagramVariant
+  isModal: boolean
+  activeId: string
+  simulating: boolean
+  reduced: boolean | null
+  onSelectNode: (id: string) => void
+  onToggleSimulate: () => void
+  onToggleExpand: (open: boolean) => void
+}
 
+function DiagramContent({
+  variant,
+  isModal,
+  activeId,
+  simulating,
+  reduced,
+  onSelectNode,
+  onToggleSimulate,
+  onToggleExpand,
+}: DiagramContentProps) {
   const s = STYLES[variant]
   const active = ARCH_NODES.find((n) => n.id === activeId) ?? ARCH_NODES[0]
   const getNode = (id: string) => ARCH_NODES.find((n) => n.id === id) ?? ARCH_NODES[0]
 
-  useEffect(() => {
-    if (!simulating) return
-    const timer = setInterval(() => {
-      setActiveId((curr) => {
-        const idx = FLOW_ORDER.indexOf(curr)
-        return FLOW_ORDER[(idx + 1) % FLOW_ORDER.length]
-      })
-    }, 1150)
-    return () => clearInterval(timer)
-  }, [simulating])
-
-  const DiagramContent = ({ isModal }: { isModal: boolean }) => (
+  return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -269,7 +273,7 @@ export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVaria
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setSimulating((v) => !v)}
+            onClick={onToggleSimulate}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-[10px] font-semibold transition ${s.btn}`}
           >
             {simulating ? <Square size={11} /> : <Play size={11} />}
@@ -279,7 +283,7 @@ export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVaria
           {!isModal ? (
             <button
               type="button"
-              onClick={() => setExpanded(true)}
+              onClick={() => onToggleExpand(true)}
               title="Expand full diagram"
               className={`inline-flex items-center gap-1 px-2.5 py-1 font-mono text-[10px] font-semibold transition ${s.btn}`}
             >
@@ -289,7 +293,7 @@ export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVaria
           ) : (
             <button
               type="button"
-              onClick={() => setExpanded(false)}
+              onClick={() => onToggleExpand(false)}
               aria-label="Close expanded diagram"
               className={`inline-flex items-center gap-1 px-2.5 py-1 font-mono text-[10px] font-semibold transition ${s.btn}`}
             >
@@ -318,7 +322,6 @@ export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVaria
           </marker>
         </defs>
 
-        {/* Subgraph / Tier dashed containers */}
         <rect
           x="18"
           y="10"
@@ -351,7 +354,6 @@ export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVaria
           subgraph CORE DOMAIN, DATA &amp; QA
         </text>
 
-        {/* Mermaid Edges + Animated Data Packets */}
         {EDGES.map((edge, idx) => {
           const from = getNode(edge.from)
           const to = getNode(edge.to)
@@ -410,16 +412,12 @@ export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVaria
           )
         })}
 
-        {/* Mermaid Nodes */}
         {ARCH_NODES.map((node) => {
           const isActive = node.id === activeId
           return (
             <g
               key={node.id}
-              onClick={() => {
-                setSimulating(false)
-                setActiveId(node.id)
-              }}
+              onClick={() => onSelectNode(node.id)}
               className="cursor-pointer"
             >
               <rect
@@ -478,7 +476,6 @@ export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVaria
         })}
       </svg>
 
-      {/* Selected Node Details */}
       <div className={`mt-3 ${s.detailBox}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="font-mono text-xs font-bold" style={{ color: s.activeStroke }}>
@@ -492,11 +489,45 @@ export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVaria
       </div>
     </>
   )
+}
+
+export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVariant }) {
+  const reduced = useReducedMotion()
+  const [activeId, setActiveId] = useState("services")
+  const [simulating, setSimulating] = useState(false)
+  const [expanded, setExpanded] = useState(false)
+
+  const s = STYLES[variant]
+
+  useEffect(() => {
+    if (!simulating) return
+    const timer = setInterval(() => {
+      setActiveId((curr) => {
+        const idx = FLOW_ORDER.indexOf(curr)
+        return FLOW_ORDER[(idx + 1) % FLOW_ORDER.length]
+      })
+    }, 1150)
+    return () => clearInterval(timer)
+  }, [simulating])
+
+  function handleSelectNode(id: string) {
+    setSimulating(false)
+    setActiveId(id)
+  }
 
   return (
     <>
       <div className={s.box}>
-        <DiagramContent isModal={false} />
+        <DiagramContent
+          variant={variant}
+          isModal={false}
+          activeId={activeId}
+          simulating={simulating}
+          reduced={reduced}
+          onSelectNode={handleSelectNode}
+          onToggleSimulate={() => setSimulating((v) => !v)}
+          onToggleExpand={setExpanded}
+        />
       </div>
 
       <AnimatePresence>
@@ -515,7 +546,16 @@ export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVaria
               onClick={(e) => e.stopPropagation()}
               className={`max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-2xl border p-5 shadow-2xl sm:p-6 ${s.modalBg}`}
             >
-              <DiagramContent isModal={true} />
+              <DiagramContent
+                variant={variant}
+                isModal={true}
+                activeId={activeId}
+                simulating={simulating}
+                reduced={reduced}
+                onSelectNode={handleSelectNode}
+                onToggleSimulate={() => setSimulating((v) => !v)}
+                onToggleExpand={setExpanded}
+              />
             </motion.div>
           </motion.div>
         )}
