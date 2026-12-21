@@ -1,6 +1,6 @@
-# Sanjay V — Star-Chart Mission Control Portfolio
+# Sanjay V — 8-Bit Arcade World Map Portfolio
 
-Interactive space-exploration mission control portfolio built with React, TypeScript, Vite, Tailwind CSS, Framer Motion, and Lucide icons.
+Retro 8-bit arcade level-select portfolio built with React, TypeScript, Vite, Tailwind CSS, Framer Motion, and Lucide icons.
 
 ## Run Locally
 

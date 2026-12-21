@@ -1,118 +1,127 @@
 import { useState } from "react"
 import { AnimatePresence } from "framer-motion"
-import { Rocket, Telescope } from "lucide-react"
-import { StarfieldBackground } from "./components/StarfieldBackground"
-import { MissionBoot } from "./components/MissionBoot"
-import { StarChartMap } from "./components/StarChartMap"
-import { CommsLogTerminal } from "./components/CommsLogTerminal"
-import { WarpOverlay } from "./components/WarpOverlay"
+import { Gamepad2, Monitor } from "lucide-react"
+import { ArcadeBackground } from "./components/ArcadeBackground"
+import { CartridgeBoot } from "./components/CartridgeBoot"
+import { WorldMap } from "./components/WorldMap"
+import { SecretLevelOverlay } from "./components/SecretLevelOverlay"
 import { useKonami } from "./hooks/useKonami"
-import { STAR_NODES, getNode, type SectorId } from "./data/starChart"
-import { HomeBasePanel } from "./components/panels/HomeBasePanel"
-import { SkillsNebulaPanel } from "./components/panels/SkillsNebulaPanel"
-import { MissionLogPanel } from "./components/panels/MissionLogPanel"
-import { OutpostsPanel } from "./components/panels/OutpostsPanel"
-import { StationHexawarePanel } from "./components/panels/StationHexawarePanel"
-import { TrophyBeltPanel } from "./components/panels/TrophyBeltPanel"
-import { CommsArrayPanel } from "./components/panels/CommsArrayPanel"
-import { SignalBeaconPanel } from "./components/panels/SignalBeaconPanel"
+import { WORLD_LEVELS, getLevel, type LevelId } from "./data/worldMap"
+import { StartLevelPanel } from "./components/panels/StartLevelPanel"
+import { SkillTreeLevelPanel } from "./components/panels/SkillTreeLevelPanel"
+import { BossLevelPanel } from "./components/panels/BossLevelPanel"
+import { SideQuestsLevelPanel } from "./components/panels/SideQuestsLevelPanel"
+import { GuildHallLevelPanel } from "./components/panels/GuildHallLevelPanel"
+import { TrophyRoomLevelPanel } from "./components/panels/TrophyRoomLevelPanel"
+import { HighScoreLevelPanel } from "./components/panels/HighScoreLevelPanel"
+import { ContinueLevelPanel } from "./components/panels/ContinueLevelPanel"
 
-const PANELS: Record<SectorId, React.ComponentType<{ onClose: () => void }>> = {
-  home: HomeBasePanel,
-  skills: SkillsNebulaPanel,
-  mission: MissionLogPanel,
-  outposts: OutpostsPanel,
-  station: StationHexawarePanel,
-  trophies: TrophyBeltPanel,
-  comms: CommsArrayPanel,
-  beacon: SignalBeaconPanel,
+const LEVEL_PANELS: Record<LevelId, React.ComponentType<{ onClose: () => void }>> = {
+  start: StartLevelPanel,
+  skilltree: SkillTreeLevelPanel,
+  boss: BossLevelPanel,
+  quests: SideQuestsLevelPanel,
+  guild: GuildHallLevelPanel,
+  trophies: TrophyRoomLevelPanel,
+  highscore: HighScoreLevelPanel,
+  continue: ContinueLevelPanel,
 }
 
 export function App() {
   const [booted, setBooted] = useState(false)
-  const [activeId, setActiveId] = useState<SectorId>("home")
+  const [activeId, setActiveId] = useState<LevelId>("start")
+  const [visited, setVisited] = useState<Set<LevelId>>(() => new Set(["start"]))
   const [panelOpen, setPanelOpen] = useState(true)
-  const [manualWarp, setManualWarp] = useState(false)
-  const konamiWarp = useKonami()
+  const [crtEnabled, setCrtEnabled] = useState(true)
+  const secretUnlocked = useKonami()
 
-  const activeNode = getNode(activeId)
-  const ActivePanel = PANELS[activeId]
+  const activeLevel = getLevel(activeId)
+  const ActivePanel = LEVEL_PANELS[activeId]
 
-  function handleSelect(id: SectorId) {
+  function handleSelect(id: LevelId) {
     setActiveId(id)
+    setVisited((prev) => {
+      const next = new Set(prev)
+      next.add(id)
+      return next
+    })
     setPanelOpen(true)
   }
 
-  function triggerWarp() {
-    setManualWarp(true)
-    setTimeout(() => setManualWarp(false), 3000)
-  }
-
   return (
-    <div className="relative flex min-h-screen flex-col bg-space-void text-text">
-      <StarfieldBackground />
-      <WarpOverlay active={konamiWarp || manualWarp} />
+    <div className="relative flex min-h-screen flex-col bg-arcade-bg text-pixel-cream">
+      <ArcadeBackground crtEnabled={crtEnabled} />
+      <SecretLevelOverlay active={secretUnlocked} />
 
       <AnimatePresence>
-        {!booted && <MissionBoot onDone={() => setBooted(true)} />}
+        {!booted && <CartridgeBoot onDone={() => setBooted(true)} />}
       </AnimatePresence>
 
-      {/* Top Mission Control HUD Bar */}
-      <header className="relative z-20 border-b border-hud-border/80 bg-hud-panel/75 px-4 py-2.5 backdrop-blur-md">
+      {/* Top Arcade HUD Bar */}
+      <header className="relative z-20 border-b-4 border-arcade-border bg-arcade-panel/90 px-4 py-2.5">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan/40 bg-cyan/10 text-cyan">
-              <Telescope size={16} />
+            <div className="flex h-8 w-8 items-center justify-center border-2 border-pixel-gold bg-arcade-inset text-pixel-gold">
+              <Gamepad2 size={16} />
             </div>
             <div>
-              <p className="font-mono text-[10px] tracking-widest text-cyan">
-                USS SANJAY-V // NAV-CONSOLE
+              <p className="font-pixel text-[9px] text-pixel-gold">
+                SANJAY-V // SCORE {String(visited.size * 1250).padStart(6, "0")}
               </p>
-              <p className="text-xs font-semibold text-white">
-                {activeNode.sector}: {activeNode.name}
+              <p className="mt-0.5 font-mono text-xs text-pixel-cyan">
+                WORLD {activeLevel.worldCode}: {activeLevel.name}
               </p>
             </div>
           </div>
 
-          {/* Quick-Jump Sector Navigation */}
+          {/* Quick-Jump World Pills */}
           <nav
-            aria-label="Star chart sectors"
+            aria-label="World stages"
             className="flex flex-1 items-center gap-1.5 overflow-x-auto py-1 lg:justify-center"
           >
-            {STAR_NODES.map((node) => {
-              const isActive = node.id === activeId && panelOpen
+            {WORLD_LEVELS.map((lvl) => {
+              const isActive = lvl.id === activeId && panelOpen
               return (
                 <button
-                  key={node.id}
+                  key={lvl.id}
                   type="button"
-                  onClick={() => handleSelect(node.id)}
-                  className={`shrink-0 rounded-md border px-2.5 py-1 font-mono text-[11px] transition ${
+                  onClick={() => handleSelect(lvl.id)}
+                  className={`pixel-btn shrink-0 px-2.5 py-1 font-pixel text-[8px] transition ${
                     isActive
-                      ? "border-cyan bg-cyan/15 text-white shadow-[0_0_12px_rgba(56,189,248,0.25)]"
-                      : "border-hud-border/80 bg-hud-inset/70 text-text-dim hover:border-cyan/45 hover:text-slate-200"
+                      ? "border-pixel-gold bg-pixel-gold/20 text-pixel-gold"
+                      : "bg-arcade-inset text-pixel-dim hover:border-pixel-cyan hover:text-pixel-cyan"
                   }`}
                 >
-                  {node.name}
+                  {lvl.worldCode}
                 </button>
               )
             })}
           </nav>
 
-          <div className="hidden items-center gap-2 font-mono text-[11px] text-emerald xl:flex">
-            <Rocket size={13} />
-            <span>SYSTEMS NOMINAL</span>
-          </div>
+          {/* CRT Toggle */}
+          <button
+            type="button"
+            onClick={() => setCrtEnabled((v) => !v)}
+            className={`pixel-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 font-pixel text-[8px] transition ${
+              crtEnabled
+                ? "border-pixel-green bg-pixel-green/15 text-pixel-green"
+                : "bg-arcade-inset text-pixel-dim"
+            }`}
+          >
+            <Monitor size={12} />
+            <span>CRT {crtEnabled ? "ON" : "OFF"}</span>
+          </button>
         </div>
       </header>
 
-      {/* Main Navigation Console & Docking HUD */}
+      {/* Main World Map + Level Panel */}
       <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-4 p-3 sm:p-5 lg:flex-row lg:items-stretch">
         <div
           className={`transition-all duration-300 ${
-            panelOpen ? "h-[46vh] lg:h-[calc(100vh-5.5rem)] lg:w-[54%]" : "h-[78vh] w-full"
+            panelOpen ? "h-[45vh] lg:h-[calc(100vh-5.5rem)] lg:w-[54%]" : "h-[76vh] w-full"
           }`}
         >
-          <StarChartMap activeId={activeId} onSelect={handleSelect} />
+          <WorldMap activeId={activeId} visited={visited} onSelect={handleSelect} />
         </div>
 
         <AnimatePresence mode="wait">
@@ -123,8 +132,6 @@ export function App() {
           )}
         </AnimatePresence>
       </main>
-
-      <CommsLogTerminal navigate={handleSelect} onWarp={triggerWarp} />
     </div>
   )
 }

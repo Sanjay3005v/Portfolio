@@ -1,0 +1,271 @@
+import { useEffect, useRef, useState } from "react"
+import { useReducedMotion } from "framer-motion"
+import {
+  WORLD_LEVELS,
+  getLevel,
+  type LevelId,
+  type WorldLevel,
+} from "../data/worldMap"
+
+type Props = {
+  activeId: LevelId
+  visited: Set<LevelId>
+  onSelect: (id: LevelId) => void
+}
+
+type DustPuff = {
+  id: number
+  x: number
+  y: number
+}
+
+export function WorldMap({ activeId, visited, onSelect }: Props) {
+  const reduced = useReducedMotion()
+  const initial = getLevel(activeId)
+  const [hero, setHero] = useState({
+    x: initial.x,
+    y: initial.y - 30,
+    stepFrame: 0,
+    jumping: false,
+  })
+  const [dust, setDust] = useState<DustPuff[]>([])
+  const [stageBanner, setStageBanner] = useState<string | null>(null)
+  const prevIdRef = useRef<LevelId>(activeId)
+  const dustCounter = useRef(0)
+
+  useEffect(() => {
+    const prevId = prevIdRef.current
+    if (prevId === activeId) return
+    prevIdRef.current = activeId
+
+    const target = getLevel(activeId)
+
+    if (reduced) {
+      return
+    }
+
+    const from = getLevel(prevId)
+    const duration = 620
+    const start = performance.now()
+    let rafId = 0
+
+    function tick(now: number) {
+      const t = Math.min(1, (now - start) / duration)
+      const x = from.x + (target.x - from.x) * t
+      const y = from.y + (target.y - from.y) * t - 30
+      const stepFrame = Math.floor(t * 10) % 2
+
+      if (t < 1) {
+        setHero({ x, y, stepFrame, jumping: false })
+        if (Math.floor(t * 12) > Math.floor((t - 0.03) * 12)) {
+          dustCounter.current += 1
+          const id = dustCounter.current
+          setDust((prev) => [...prev.slice(-8), { id, x, y: y + 20 }])
+        }
+        rafId = requestAnimationFrame(tick)
+      } else {
+        // Arrival squash-and-stretch jump + level flourish
+        setHero({ x: target.x, y: target.y - 42, stepFrame: 0, jumping: true })
+        setStageBanner(`WORLD ${target.worldCode} READY!`)
+        setTimeout(() => {
+          setHero({ x: target.x, y: target.y - 30, stepFrame: 0, jumping: false })
+          setDust([])
+        }, 220)
+        setTimeout(() => setStageBanner(null), 1300)
+      }
+    }
+
+    rafId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(rafId)
+  }, [activeId, reduced])
+
+  const activeLevel = getLevel(activeId)
+  const displayHero = reduced
+    ? { x: activeLevel.x, y: activeLevel.y - 30, stepFrame: 0, jumping: false }
+    : hero
+
+  return (
+    <div className="pixel-box relative flex h-full w-full items-center justify-center overflow-hidden bg-arcade-panel/70">
+      <div className="pointer-events-none absolute left-3 top-3 z-10 font-pixel text-[9px] text-pixel-gold">
+        SELECT A STAGE // {visited.size}/{WORLD_LEVELS.length} CLEARED
+      </div>
+
+      {stageBanner && (
+        <div className="pointer-events-none absolute right-3 top-3 z-10 border-2 border-pixel-green bg-arcade-inset px-2.5 py-1 font-pixel text-[9px] text-pixel-green">
+          {stageBanner}
+        </div>
+      )}
+
+      <svg
+        viewBox="0 0 1000 560"
+        className="h-full w-full max-h-[76vh] select-none"
+        role="img"
+        aria-label="8-bit world map level select"
+      >
+        {/* Winding cobblestone path connecting worlds */}
+        <g fill="none">
+          {WORLD_LEVELS.slice(0, -1).map((lvl, idx) => {
+            const next = WORLD_LEVELS[idx + 1]
+            const unlocked = visited.has(next.id) || visited.has(lvl.id)
+            return (
+              <line
+                key={`${lvl.id}-${next.id}`}
+                x1={lvl.x}
+                y1={lvl.y}
+                x2={next.x}
+                y2={next.y}
+                stroke={unlocked ? "#ffd541" : "#3a4485"}
+                strokeWidth={unlocked ? 6 : 4}
+                strokeDasharray="10 10"
+                opacity={unlocked ? 0.9 : 0.55}
+              />
+            )
+          })}
+        </g>
+
+        {/* Footstep dust puffs */}
+        {dust.map((d, idx) => (
+          <rect
+            key={d.id}
+            x={d.x - 4}
+            y={d.y - 4}
+            width={8}
+            height={8}
+            fill="#f7f4e8"
+            opacity={(idx + 1) / dust.length * 0.65}
+          />
+        ))}
+
+        {/* Level Nodes */}
+        {WORLD_LEVELS.map((lvl) => (
+          <LevelNode
+            key={lvl.id}
+            level={lvl}
+            isActive={lvl.id === activeId}
+            isVisited={visited.has(lvl.id)}
+            onClick={() => onSelect(lvl.id)}
+          />
+        ))}
+
+        {/* 8-bit Pixel Character Sprite */}
+        <g
+          transform={`translate(${displayHero.x}, ${displayHero.y}) scale(${
+            displayHero.jumping ? "0.9, 1.15" : "1, 1"
+          })`}
+        >
+          {/* Hat / Helmet */}
+          <rect x="-8" y="-16" width="16" height="5" fill="#ff4757" />
+          <rect x="-10" y="-11" width="20" height="3" fill="#ffd541" />
+          {/* Face */}
+          <rect x="-7" y="-8" width="14" height="8" fill="#ffd7b5" />
+          <rect x="2" y="-6" width="3" height="3" fill="#0d0f24" />
+          {/* Body */}
+          <rect x="-8" y="0" width="16" height="10" fill="#2ee6d6" />
+          {/* Legs (2-frame walk bob) */}
+          <rect
+            x="-7"
+            y={displayHero.stepFrame === 0 ? 10 : 8}
+            width="5"
+            height="6"
+            fill="#3a4485"
+          />
+          <rect
+            x="2"
+            y={displayHero.stepFrame === 1 ? 10 : 8}
+            width="5"
+            height="6"
+            fill="#3a4485"
+          />
+        </g>
+      </svg>
+    </div>
+  )
+}
+
+function LevelNode({
+  level,
+  isActive,
+  isVisited,
+  onClick,
+}: {
+  level: WorldLevel
+  isActive: boolean
+  isVisited: boolean
+  onClick: () => void
+}) {
+  const size = level.isBoss ? 34 : 24
+
+  return (
+    <g
+      transform={`translate(${level.x}, ${level.y})`}
+      onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault()
+          onClick()
+        }
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label={`Enter World ${level.worldCode}: ${level.name}`}
+      className="cursor-pointer outline-none"
+    >
+      {/* Active pulsing halo */}
+      {isActive && (
+        <rect
+          x={-(size / 2 + 7)}
+          y={-(size / 2 + 7)}
+          width={size + 14}
+          height={size + 14}
+          fill="none"
+          stroke="#ffd541"
+          strokeWidth="3"
+          className="pixel-bob"
+        />
+      )}
+
+      {/* Pixel Platform Node */}
+      <rect
+        x={-size / 2}
+        y={-size / 2}
+        width={size}
+        height={size}
+        fill={isVisited ? level.color : "#1b2048"}
+        stroke={isActive ? "#ffffff" : isVisited ? "#f7f4e8" : "#3a4485"}
+        strokeWidth="3"
+        opacity={isVisited || isActive ? 1 : 0.65}
+      />
+
+      {/* Inner pixel detail */}
+      <rect
+        x={-size / 4}
+        y={-size / 4}
+        width={size / 2}
+        height={size / 2}
+        fill="#0d0f24"
+        opacity="0.45"
+      />
+
+      {/* World Code & Name */}
+      <g transform={`translate(0, ${size / 2 + 18})`}>
+        <text
+          textAnchor="middle"
+          fill={isActive ? "#ffd541" : isVisited ? "#f7f4e8" : "#9aa3d1"}
+          fontSize="9.5"
+          className="font-pixel"
+        >
+          {level.worldCode}
+        </text>
+        <text
+          y="14"
+          textAnchor="middle"
+          fill={isActive ? "#ffffff" : "#9aa3d1"}
+          fontSize="8.5"
+          className="font-pixel"
+        >
+          {level.name}
+        </text>
+      </g>
+    </g>
+  )
+}

@@ -1,0 +1,120 @@
+import { useState } from "react"
+import {
+  Check,
+  Code2,
+  Coins,
+  Copy,
+  ExternalLink,
+  Mail,
+  Phone,
+} from "lucide-react"
+import { PixelPanel } from "../PixelPanel"
+import { GitHubIcon, LinkedInIcon } from "../icons"
+import { getLevel } from "../../data/worldMap"
+import { profile } from "../../data/profile"
+
+export function ContinueLevelPanel({ onClose }: { onClose: () => void }) {
+  const level = getLevel("continue")
+  const [copied, setCopied] = useState<string | null>(null)
+
+  function copyValue(key: string, value: string) {
+    navigator.clipboard?.writeText(value)
+    setCopied(key)
+    setTimeout(() => setCopied(null), 1800)
+  }
+
+  return (
+    <PixelPanel level={level} icon={<Coins size={16} />} onClose={onClose}>
+      <div className="border-2 border-pixel-gold bg-arcade-inset p-5 text-center">
+        <p className="font-pixel text-sm text-pixel-red sm:text-base">
+          GAME OVER — CONTINUE?
+        </p>
+        <p className="blink-coin mt-2 font-pixel text-[10px] text-pixel-gold">
+          INSERT COIN TO START A PROJECT
+        </p>
+        <p className="mt-3 text-xs leading-relaxed text-slate-200">
+          Ready for Fullstack .NET, React/Angular, and AI/RAG engineering
+          quests. Choose a channel below to continue!
+        </p>
+      </div>
+
+      {/* Insert Coin Direct Buttons */}
+      <div className="mt-5 space-y-2.5">
+        <div className="flex items-center justify-between gap-2 border-2 border-arcade-border bg-arcade-inset p-3">
+          <a
+            href={`mailto:${profile.links.email}`}
+            className="flex min-w-0 items-center gap-2.5 font-mono text-xs text-pixel-cream hover:text-pixel-gold sm:text-sm"
+          >
+            <Mail size={16} className="shrink-0 text-pixel-gold" />
+            <span className="truncate">{profile.links.email}</span>
+          </a>
+          <button
+            type="button"
+            onClick={() => copyValue("email", profile.links.email)}
+            className="pixel-btn inline-flex shrink-0 items-center gap-1 bg-arcade-panel px-2.5 py-1 font-pixel text-[8px] text-pixel-cyan"
+          >
+            {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
+            {copied === "email" ? "COPIED" : "COPY"}
+          </button>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 border-2 border-arcade-border bg-arcade-inset p-3">
+          <a
+            href={`tel:${profile.links.phone.replace(/\s+/g, "")}`}
+            className="flex min-w-0 items-center gap-2.5 font-mono text-xs text-pixel-cream hover:text-pixel-green sm:text-sm"
+          >
+            <Phone size={16} className="shrink-0 text-pixel-green" />
+            <span className="truncate">{profile.links.phone}</span>
+          </a>
+          <button
+            type="button"
+            onClick={() => copyValue("phone", profile.links.phone)}
+            className="pixel-btn inline-flex shrink-0 items-center gap-1 bg-arcade-panel px-2.5 py-1 font-pixel text-[8px] text-pixel-green"
+          >
+            {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
+            {copied === "phone" ? "COPIED" : "COPY"}
+          </button>
+        </div>
+      </div>
+
+      {/* Insert Coin External Links */}
+      <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+        <a
+          href={profile.links.github}
+          target="_blank"
+          rel="noreferrer"
+          className="pixel-btn flex items-center justify-between bg-arcade-inset p-3 font-pixel text-[9px] text-pixel-cream hover:border-pixel-cyan hover:text-pixel-cyan"
+        >
+          <span className="flex items-center gap-2">
+            <GitHubIcon size={14} /> GITHUB
+          </span>
+          <ExternalLink size={12} />
+        </a>
+
+        <a
+          href={profile.links.linkedin}
+          target="_blank"
+          rel="noreferrer"
+          className="pixel-btn flex items-center justify-between bg-arcade-inset p-3 font-pixel text-[9px] text-pixel-cream hover:border-pixel-cyan hover:text-pixel-cyan"
+        >
+          <span className="flex items-center gap-2">
+            <LinkedInIcon size={14} /> LINKEDIN
+          </span>
+          <ExternalLink size={12} />
+        </a>
+
+        <a
+          href={profile.links.leetcode}
+          target="_blank"
+          rel="noreferrer"
+          className="pixel-btn flex items-center justify-between bg-arcade-inset p-3 font-pixel text-[9px] text-pixel-cream hover:border-pixel-gold hover:text-pixel-gold"
+        >
+          <span className="flex items-center gap-2">
+            <Code2 size={14} /> LEETCODE
+          </span>
+          <ExternalLink size={12} />
+        </a>
+      </div>
+    </PixelPanel>
+  )
+}
