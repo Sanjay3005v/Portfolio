@@ -11,6 +11,7 @@ export type DiagramVariant =
   | "neural"
   | "metro"
   | "cyber"
+  | "news"
 
 type ArchNode = {
   id: string
@@ -232,6 +233,22 @@ const STYLES: Record<
     edge: "#fcee0a",
     subgraphStroke: "#701a75",
     detailBox: "border border-[#fcee0a]/50 bg-black/60 p-3.5 text-slate-200",
+    sharp: true,
+  },
+  news: {
+    box: "border-2 border-[#1c1917] bg-[#faf6ed] p-4 text-[#1c1917]",
+    modalBg: "border-2 border-[#1c1917] bg-[#f6f1e7] text-[#1c1917]",
+    title: "font-serif text-sm font-bold uppercase tracking-wider text-[#1c1917]",
+    btn: "border border-[#1c1917] bg-[#f6f1e7] text-[#1c1917] hover:bg-[#1c1917] hover:text-[#f6f1e7]",
+    nodeFill: "#ffffff",
+    nodeStroke: "#1c1917",
+    activeStroke: "#991b1b",
+    text: "#1c1917",
+    subText: "#57534e",
+    chipFill: "#f6f1e7",
+    edge: "#1c1917",
+    subgraphStroke: "#a8a29e",
+    detailBox: "border border-[#1c1917] bg-white p-3.5 text-[#1c1917]",
     sharp: true,
   },
 }

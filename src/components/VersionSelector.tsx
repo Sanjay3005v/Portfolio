@@ -7,6 +7,7 @@ import {
   Gamepad2,
   GitBranch,
   Monitor,
+  Newspaper,
   Rocket,
   Search,
   Shuffle,
@@ -24,6 +25,7 @@ export type ThemeId =
   | "neural"
   | "metro"
   | "cyber"
+  | "news"
 
 type Props = {
   onSelect: (id: ThemeId) => void
@@ -36,7 +38,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
   const [resumeOpen, setResumeOpen] = useState(false)
 
   function pickRandom() {
-    const all: ThemeId[] = ["git", "space", "arcade", "os", "neural", "metro", "cyber"]
+    const all: ThemeId[] = ["git", "space", "arcade", "os", "neural", "metro", "cyber", "news"]
     onSelect(all[Math.floor(Math.random() * all.length)])
   }
 
@@ -97,7 +99,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             Choose Your Portfolio Version
           </h1>
           <p className="mx-auto mt-2 max-w-xl text-sm text-slate-300">
-            Seven interactive worlds, one portfolio. Reloading always brings you
+            Eight interactive worlds, one portfolio. Reloading always brings you
             back here.
           </p>
 
@@ -364,6 +366,44 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             </div>
             <div className="mt-4 flex items-center justify-between border-t border-fuchsia-500/30 pt-2.5 font-mono text-[11px] font-semibold text-fuchsia-300">
               <span>JACK IN</span>
+              <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
+            </div>
+          </motion.button>
+
+          {/* 8. The Sanjay Times (Newspaper) */}
+          <motion.button
+            type="button"
+            onClick={() => onSelect("news")}
+            onMouseEnter={() => setHovered("news")}
+            onMouseLeave={() => setHovered(null)}
+            whileHover={reduced ? undefined : { y: -4 }}
+            className="group flex flex-col justify-between border-2 border-[#1c1917] bg-[#faf6ed] p-4 text-left text-[#1c1917] shadow-xl transition hover:border-[#991b1b]"
+          >
+            <div>
+              <div className="mb-3 h-16 overflow-hidden border border-[#1c1917] bg-[#f6f1e7] p-2">
+                <p className="border-b border-[#1c1917] text-center font-serif text-[9px] font-black tracking-wider">
+                  THE SANJAY TIMES
+                </p>
+                <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+                  <div className="h-6 bg-[#1c1917]/15" />
+                  <div className="space-y-1">
+                    <div className="h-1.5 w-full bg-[#1c1917]/30" />
+                    <div className="h-1.5 w-4/5 bg-[#1c1917]/20" />
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 text-[#991b1b]">
+                <Newspaper size={15} />
+                <h2 className="font-serif text-sm font-extrabold text-[#1c1917]">
+                  The Sanjay Times
+                </h2>
+              </div>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-[#44403c]">
+                Classic broadsheet newspaper with lead feature, box scores &amp; classifieds.
+              </p>
+            </div>
+            <div className="mt-4 flex items-center justify-between border-t border-[#1c1917]/30 pt-2.5 font-mono text-[11px] font-bold text-[#991b1b]">
+              <span>READ EDITION</span>
               <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
             </div>
           </motion.button>

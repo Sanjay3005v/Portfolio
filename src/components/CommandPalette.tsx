@@ -8,6 +8,7 @@ import {
   GitBranch,
   Layers,
   Monitor,
+  Newspaper,
   Rocket,
   Search,
   TrainFront,
@@ -127,6 +128,17 @@ export function CommandPalette({
         icon: Zap,
         action: () => {
           onSelectTheme("cyber")
+          onClose()
+        },
+      },
+      {
+        id: "theme-news",
+        label: "Switch to The Sanjay Times (Newspaper)",
+        category: "Theme",
+        keywords: "newspaper times editorial press print",
+        icon: Newspaper,
+        action: () => {
+          onSelectTheme("news")
           onClose()
         },
       },
