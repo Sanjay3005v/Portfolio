@@ -2,7 +2,7 @@ import { motion } from "framer-motion"
 import { BadgeCheck, Trophy, Medal } from "lucide-react"
 import { Panel, TypedComment } from "../Panel"
 import { ConfettiBurst } from "../ConfettiBurst"
-import { certifications, hackathons } from "../../data/experience"
+import { certifications, hackathons } from "../../../../data/experience"
 
 export function CertificationsPanel() {
   return (
@@ -36,7 +36,7 @@ export function CertificationsPanel() {
               <Medal size={14} /> {h.result}
             </p>
             <p className="text-xs text-text-dim">
-              {h.name} · {h.year}
+              {h.name} Â· {h.year}
             </p>
           </motion.div>
         ))}

@@ -1,7 +1,7 @@
 import { Send, Mail, Code2, Phone } from "lucide-react"
 import { Panel, TypedComment } from "../Panel"
 import { GitHubIcon, LinkedInIcon } from "../icons"
-import { profile } from "../../data/profile"
+import { profile } from "../../../../data/profile"
 
 const LINKS = [
   { label: "Email", value: profile.links.email, href: `mailto:${profile.links.email}`, Icon: Mail },
@@ -16,7 +16,7 @@ export function ContactPanel() {
     <Panel filename="contact.sh" icon={<Send size={14} />} accent="var(--color-accent-yellow)" nodeKey="contact">
       <TypedComment text="// HEAD -> contact" />
       <p className="mt-3 text-sm text-text">
-        <span className="text-accent-teal">$</span> echo "thanks for exploring the graph — let's build something."
+        <span className="text-accent-teal">$</span> echo "thanks for exploring the graph â€” let's build something."
       </p>
 
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -39,7 +39,7 @@ export function ContactPanel() {
         ))}
       </div>
 
-      <p className="mt-6 text-xs text-text-dim">// psst — there's a terminal in the corner. try typing `help`.</p>
+      <p className="mt-6 text-xs text-text-dim">// psst â€” there's a terminal in the corner. try typing `help`.</p>
     </Panel>
   )
 }

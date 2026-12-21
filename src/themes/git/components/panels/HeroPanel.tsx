@@ -1,6 +1,6 @@
 import { Rocket } from "lucide-react"
 import { Panel, Comment, TypedComment } from "../Panel"
-import { profile, highlights } from "../../data/profile"
+import { profile, highlights } from "../../../../data/profile"
 import { useTypewriter } from "../../hooks/useTypewriter"
 
 export function HeroPanel() {

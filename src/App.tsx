@@ -1,67 +1,60 @@
-import { useState } from "react"
-import { TerminalBoot } from "./components/TerminalBoot"
-import { GitGraphMap } from "./components/GitGraphMap"
-import { MobileNav } from "./components/MobileNav"
-import { EasterEggTerminal } from "./components/EasterEggTerminal"
-import { AnimatedBackground } from "./components/AnimatedBackground"
-import { KonamiOverlay } from "./components/KonamiOverlay"
-import { useKonami } from "./hooks/useKonami"
-import { HeroPanel } from "./components/panels/HeroPanel"
-import { SkillsPanel } from "./components/panels/SkillsPanel"
-import { ProjectPanel } from "./components/panels/ProjectPanel"
-import { SideProjectsPanel } from "./components/panels/SideProjectsPanel"
-import { ExperiencePanel } from "./components/panels/ExperiencePanel"
-import { CertificationsPanel } from "./components/panels/CertificationsPanel"
-import { LiveStatsPanel } from "./components/panels/LiveStatsPanel"
-import { ContactPanel } from "./components/panels/ContactPanel"
-import type { NodeId } from "./data/graph"
+import { Suspense, lazy, useState } from "react"
+import { Layers } from "lucide-react"
+import { VersionSelector, type ThemeId } from "./components/VersionSelector"
 
-const PANELS: Record<NodeId, React.ComponentType> = {
-  hero: HeroPanel,
-  skills: SkillsPanel,
-  project: ProjectPanel,
-  sideprojects: SideProjectsPanel,
-  experience: ExperiencePanel,
-  certifications: CertificationsPanel,
-  livestats: LiveStatsPanel,
-  contact: ContactPanel,
+const GitThemeApp = lazy(() => import("./themes/git/App"))
+const SpaceThemeApp = lazy(() => import("./themes/space/App"))
+const ArcadeThemeApp = lazy(() => import("./themes/arcade/App"))
+
+function getInitialTheme(): ThemeId | null {
+  const param = new URLSearchParams(window.location.search).get("theme")
+  if (param === "git" || param === "space" || param === "arcade") {
+    return param
+  }
+  return null
 }
 
 function App() {
-  const [booted, setBooted] = useState(false)
-  const [activeId, setActiveId] = useState<NodeId>("hero")
-  const konami = useKonami()
+  const [theme, setTheme] = useState<ThemeId | null>(getInitialTheme)
 
-  const ActivePanel = PANELS[activeId]
+  function selectTheme(next: ThemeId | null) {
+    setTheme(next)
+    const url = new URL(window.location.href)
+    if (next) {
+      url.searchParams.set("theme", next)
+    } else {
+      url.searchParams.delete("theme")
+    }
+    window.history.replaceState({}, "", url.toString())
+  }
+
+  if (!theme) {
+    return <VersionSelector onSelect={selectTheme} />
+  }
 
   return (
-    <div className="relative min-h-screen bg-bg">
-      <AnimatedBackground />
-      <KonamiOverlay active={konami} />
-      {!booted && <TerminalBoot onDone={() => setBooted(true)} />}
+    <div className="relative min-h-screen">
+      <Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center bg-[#070b16] font-mono text-xs text-slate-400">
+            Loading portfolio experience...
+          </div>
+        }
+      >
+        {theme === "git" && <GitThemeApp />}
+        {theme === "space" && <SpaceThemeApp />}
+        {theme === "arcade" && <ArcadeThemeApp />}
+      </Suspense>
 
-      <div className="relative z-10">
-        <header className="border-b border-border bg-bg-elevated/90 px-4 py-3 text-center text-xs text-text-dim backdrop-blur sm:text-sm">
-          <span className="text-accent-teal">sanjay@portfolio</span>
-          <span className="mx-1">:</span>
-          <span className="text-accent-blue">~/career</span>
-          <span className="mx-1">$</span> git log --graph --all --oneline
-        </header>
-
-        <MobileNav activeId={activeId} onSelect={setActiveId} />
-
-        <main className="mx-auto grid max-w-6xl grid-cols-1 gap-4 p-4 md:grid-cols-[320px_1fr] md:gap-6 md:p-8">
-          <aside className="hidden md:sticky md:top-6 md:block md:h-[calc(100vh-3rem)] md:overflow-y-auto">
-            <GitGraphMap activeId={activeId} onSelect={setActiveId} />
-          </aside>
-
-          <section className="min-h-[70vh] md:h-[calc(100vh-3rem)]">
-            <ActivePanel />
-          </section>
-        </main>
-
-        <EasterEggTerminal navigate={setActiveId} />
-      </div>
+      <button
+        type="button"
+        onClick={() => selectTheme(null)}
+        title="Switch portfolio version"
+        className="fixed bottom-4 right-4 z-50 flex items-center gap-1.5 rounded-full border border-slate-600/80 bg-slate-900/90 px-3 py-1.5 font-mono text-[11px] text-slate-200 shadow-lg backdrop-blur transition hover:border-cyan hover:text-cyan"
+      >
+        <Layers size={13} />
+        <span>Switch Version</span>
+      </button>
     </div>
   )
 }

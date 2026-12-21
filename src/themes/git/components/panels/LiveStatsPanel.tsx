@@ -1,7 +1,7 @@
 import { Activity, Code2 } from "lucide-react"
 import { Panel, TypedComment } from "../Panel"
 import { GitHubIcon } from "../icons"
-import { profile, achievements } from "../../data/profile"
+import { profile, achievements } from "../../../../data/profile"
 
 export function LiveStatsPanel() {
   return (
@@ -65,7 +65,7 @@ export function LiveStatsPanel() {
       </a>
 
       <p className="mt-4 text-xs text-text-dim">
-        // stats update live from GitHub & LeetCode — click a card to visit the real profile.
+        // stats update live from GitHub & LeetCode â€” click a card to visit the real profile.
       </p>
     </Panel>
   )

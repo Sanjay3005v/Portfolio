@@ -1,7 +1,7 @@
 import { Briefcase } from "lucide-react"
 import { Panel, Comment, TypedComment, Prop } from "../Panel"
-import { experience, education } from "../../data/experience"
-import { trainings, activities } from "../../data/profile"
+import { experience, education } from "../../../../data/experience"
+import { trainings, activities } from "../../../../data/profile"
 
 export function ExperiencePanel() {
   return (

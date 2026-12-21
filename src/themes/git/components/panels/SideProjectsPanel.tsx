@@ -1,7 +1,7 @@
 import { GraduationCap, BookOpen, Landmark, MessageSquare, Gift, Radio, Layers, ExternalLink } from "lucide-react"
 import { Panel, TypedComment } from "../Panel"
 import { GitHubIcon } from "../icons"
-import { sideProjects, type SideProject } from "../../data/sideProjects"
+import { sideProjects, type SideProject } from "../../../../data/sideProjects"
 
 const ICONS: Record<SideProject["icon"], typeof GraduationCap> = {
   mindset: GraduationCap,
@@ -15,7 +15,7 @@ const ICONS: Record<SideProject["icon"], typeof GraduationCap> = {
 export function SideProjectsPanel() {
   return (
     <Panel filename="side-quests.tsx" icon={<Layers size={14} />} accent="var(--color-accent-purple)" nodeKey="sideprojects">
-      <TypedComment text="// feat: side-quests — other builds from github.com/sanjay3005v" />
+      <TypedComment text="// feat: side-quests â€” other builds from github.com/sanjay3005v" />
       <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
         {sideProjects.map((p) => {
           const Icon = ICONS[p.icon]

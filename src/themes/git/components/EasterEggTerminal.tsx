@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { X, TerminalSquare } from "lucide-react"
-import { profile } from "../data/profile"
+import { profile } from "../../../data/profile"
 import type { NodeId } from "../data/graph"
 
 type Line = { kind: "in" | "out"; text: string }
@@ -14,17 +14,17 @@ function getResponse(raw: string, navigate: (id: NodeId) => void): string[] {
     case "help":
       return [
         "available commands:",
-        "  whoami        — who you're looking at",
-        "  ls            — list sections",
-        "  cd <section>  — jump to a section (hero, skills, project, sideprojects, experience, certifications, livestats, contact)",
+        "  whoami        â€” who you're looking at",
+        "  ls            â€” list sections",
+        "  cd <section>  â€” jump to a section (hero, skills, project, sideprojects, experience, certifications, livestats, contact)",
         "  sudo make-coffee",
         "  git blame",
         "  clear",
         "",
-        "psst — there's also a classic konami code hidden on this page.",
+        "psst â€” there's also a classic konami code hidden on this page.",
       ]
     case "whoami":
-      return [profile.name + " — " + profile.title]
+      return [profile.name + " â€” " + profile.title]
     case "ls":
       return ["hero  skills  project  sideprojects  experience  certifications  livestats  contact"]
     case "sudo make-coffee":
@@ -56,7 +56,7 @@ function getResponse(raw: string, navigate: (id: NodeId) => void): string[] {
         }
         return [`cd: no such section: ${target}`]
       }
-      return [`command not found: ${cmd} — try 'help'`]
+      return [`command not found: ${cmd} â€” try 'help'`]
     }
   }
 }
@@ -94,7 +94,7 @@ export function EasterEggTerminal({ navigate }: { navigate: (id: NodeId) => void
             className="mb-2 flex h-72 flex-col overflow-hidden rounded-lg border border-border bg-bg-elevated shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-border bg-bg-inset px-3 py-1.5 text-xs text-text-dim">
-              <span>easter-egg — zsh</span>
+              <span>easter-egg â€” zsh</span>
               <button type="button" onClick={() => setOpen(false)} className="hover:text-accent-red">
                 <X size={13} />
               </button>

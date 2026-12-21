@@ -1,6 +1,6 @@
 import { Braces } from "lucide-react"
 import { Panel, TypedComment } from "../Panel"
-import { skillGroups } from "../../data/skills"
+import { skillGroups } from "../../../../data/skills"
 
 export function SkillsPanel() {
   return (
