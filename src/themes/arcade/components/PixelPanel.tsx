@@ -46,7 +46,7 @@ export function PixelPanel({ level, icon, onClose, children }: Props) {
             >
               WORLD {level.worldCode} // {level.subtitle.toUpperCase()}
             </p>
-            <h2 className="mt-1 truncate font-pixel text-xs text-pixel-cream sm:text-sm">
+            <h2 className="mt-1 font-pixel text-xs leading-snug text-pixel-cream sm:text-sm">
               {level.name}
             </h2>
           </div>

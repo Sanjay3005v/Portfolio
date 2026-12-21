@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { createPortal } from "react-dom"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { Maximize2, Play, Square, X } from "lucide-react"
 
@@ -510,6 +511,15 @@ export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVaria
     return () => clearInterval(timer)
   }, [simulating])
 
+  useEffect(() => {
+    if (!expanded) return
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setExpanded(false)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [expanded])
+
   function handleSelectNode(id: string) {
     setSimulating(false)
     setActiveId(id)
@@ -530,36 +540,40 @@ export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVaria
         />
       </div>
 
-      <AnimatePresence>
-        {expanded && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setExpanded(false)}
-            className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
-          >
-            <motion.div
-              initial={reduced ? undefined : { scale: 0.95, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={reduced ? undefined : { scale: 0.95, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-              className={`max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-2xl border p-5 shadow-2xl sm:p-6 ${s.modalBg}`}
-            >
-              <DiagramContent
-                variant={variant}
-                isModal={true}
-                activeId={activeId}
-                simulating={simulating}
-                reduced={reduced}
-                onSelectNode={handleSelectNode}
-                onToggleSimulate={() => setSimulating((v) => !v)}
-                onToggleExpand={setExpanded}
-              />
-            </motion.div>
-          </motion.div>
+      {typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {expanded && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setExpanded(false)}
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+              >
+                <motion.div
+                  initial={reduced ? undefined : { scale: 0.95, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={reduced ? undefined : { scale: 0.95, opacity: 0 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className={`max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-2xl border p-5 shadow-2xl sm:p-6 ${s.modalBg}`}
+                >
+                  <DiagramContent
+                    variant={variant}
+                    isModal={true}
+                    activeId={activeId}
+                    simulating={simulating}
+                    reduced={reduced}
+                    onSelectNode={handleSelectNode}
+                    onToggleSimulate={() => setSimulating((v) => !v)}
+                    onToggleExpand={setExpanded}
+                  />
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body,
         )}
-      </AnimatePresence>
     </>
   )
 }
