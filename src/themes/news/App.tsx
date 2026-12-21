@@ -33,15 +33,16 @@ export function App() {
   const [direction, setDirection] = useState(1)
   const [openIdx, setOpenIdx] = useState<number | null>(0)
   const [copied, setCopied] = useState<string | null>(null)
-
-  const todayStr = new Date()
-    .toLocaleDateString("en-US", {
-      weekday: "long",
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    })
-    .toUpperCase()
+  const [todayStr] = useState(() =>
+    new Date()
+      .toLocaleDateString("en-US", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })
+      .toUpperCase(),
+  )
 
   function goTo(nextIdx: number) {
     if (nextIdx < 0 || nextIdx >= PAGES.length || nextIdx === pageIdx) return
@@ -120,8 +121,11 @@ export function App() {
           </div>
         </header>
 
-        {/* Animated Page-Turn Body */}
-        <div className="mt-6 overflow-hidden">
+        {/* Animated Realistic Newspaper Page-Turn Body */}
+        <div
+          className="relative mt-6 overflow-hidden"
+          style={{ perspective: "2200px", transformStyle: "preserve-3d" }}
+        >
           <AnimatePresence mode="wait" custom={direction}>
             <motion.div
               key={PAGES[pageIdx].id}
@@ -130,24 +134,36 @@ export function App() {
                 reduced
                   ? { opacity: 0 }
                   : {
-                      opacity: 0,
-                      rotateY: direction > 0 ? 16 : -16,
-                      x: direction > 0 ? 36 : -36,
+                      opacity: 0.25,
+                      rotateY: direction > 0 ? 82 : -82,
+                      scale: 0.97,
                     }
               }
-              animate={{ opacity: 1, rotateY: 0, x: 0 }}
+              animate={{ opacity: 1, rotateY: 0, scale: 1 }}
               exit={
                 reduced
                   ? { opacity: 0 }
                   : {
-                      opacity: 0,
-                      rotateY: direction > 0 ? -16 : 16,
-                      x: direction > 0 ? -36 : 36,
+                      opacity: 0.15,
+                      rotateY: direction > 0 ? -88 : 88,
+                      scale: 0.96,
                     }
               }
-              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-              style={{ transformOrigin: direction > 0 ? "left center" : "right center" }}
+              transition={{ duration: 0.48, ease: [0.32, 0.72, 0, 1] }}
+              style={{
+                transformOrigin: direction > 0 ? "left center" : "right center",
+                backfaceVisibility: "hidden",
+              }}
+              className="relative bg-[#faf6ed]"
             >
+              {/* Newspaper spine crease shadow */}
+              <div
+                className="pointer-events-none absolute inset-y-0 left-0 z-10 w-6 opacity-35"
+                style={{
+                  background:
+                    "linear-gradient(to right, rgba(28,25,23,0.22), transparent)",
+                }}
+              />
               {/* PAGE 1: FRONT PAGE */}
               {pageIdx === 0 && (
                 <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.65fr_1fr]">
@@ -465,6 +481,31 @@ export function App() {
               )}
             </motion.div>
           </AnimatePresence>
+
+          {/* Bottom Dog-Ear Page-Turn Corners */}
+          <div className="mt-6 flex items-center justify-between border-t border-[#1c1917]/25 pt-3">
+            {pageIdx > 0 ? (
+              <button
+                type="button"
+                onClick={() => goTo(pageIdx - 1)}
+                className="group relative inline-flex items-center gap-1.5 border border-[#1c1917] bg-[#f6f1e7] px-3 py-1.5 font-mono text-[11px] font-bold text-[#1c1917] transition hover:bg-[#1c1917] hover:text-white"
+              >
+                <ChevronLeft size={13} /> Flip Back ({PAGES[pageIdx - 1].label})
+              </button>
+            ) : (
+              <span />
+            )}
+
+            {pageIdx < PAGES.length - 1 && (
+              <button
+                type="button"
+                onClick={() => goTo(pageIdx + 1)}
+                className="group relative inline-flex items-center gap-1.5 border border-[#1c1917] bg-[#f6f1e7] px-3 py-1.5 font-mono text-[11px] font-bold text-[#1c1917] shadow-[-3px_-3px_0_rgba(28,25,23,0.18)] transition hover:bg-[#991b1b] hover:text-white"
+              >
+                Turn to {PAGES[pageIdx + 1].label} <ChevronRight size={13} />
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
