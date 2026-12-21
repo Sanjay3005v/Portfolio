@@ -1,67 +1,130 @@
 import { useState } from "react"
-import { TerminalBoot } from "./components/TerminalBoot"
-import { GitGraphMap } from "./components/GitGraphMap"
-import { MobileNav } from "./components/MobileNav"
-import { EasterEggTerminal } from "./components/EasterEggTerminal"
-import { AnimatedBackground } from "./components/AnimatedBackground"
-import { KonamiOverlay } from "./components/KonamiOverlay"
+import { AnimatePresence } from "framer-motion"
+import { Rocket, Telescope } from "lucide-react"
+import { StarfieldBackground } from "./components/StarfieldBackground"
+import { MissionBoot } from "./components/MissionBoot"
+import { StarChartMap } from "./components/StarChartMap"
+import { CommsLogTerminal } from "./components/CommsLogTerminal"
+import { WarpOverlay } from "./components/WarpOverlay"
 import { useKonami } from "./hooks/useKonami"
-import { HeroPanel } from "./components/panels/HeroPanel"
-import { SkillsPanel } from "./components/panels/SkillsPanel"
-import { ProjectPanel } from "./components/panels/ProjectPanel"
-import { SideProjectsPanel } from "./components/panels/SideProjectsPanel"
-import { ExperiencePanel } from "./components/panels/ExperiencePanel"
-import { CertificationsPanel } from "./components/panels/CertificationsPanel"
-import { LiveStatsPanel } from "./components/panels/LiveStatsPanel"
-import { ContactPanel } from "./components/panels/ContactPanel"
-import type { NodeId } from "./data/graph"
+import { STAR_NODES, getNode, type SectorId } from "./data/starChart"
+import { HomeBasePanel } from "./components/panels/HomeBasePanel"
+import { SkillsNebulaPanel } from "./components/panels/SkillsNebulaPanel"
+import { MissionLogPanel } from "./components/panels/MissionLogPanel"
+import { OutpostsPanel } from "./components/panels/OutpostsPanel"
+import { StationHexawarePanel } from "./components/panels/StationHexawarePanel"
+import { TrophyBeltPanel } from "./components/panels/TrophyBeltPanel"
+import { CommsArrayPanel } from "./components/panels/CommsArrayPanel"
+import { SignalBeaconPanel } from "./components/panels/SignalBeaconPanel"
 
-const PANELS: Record<NodeId, React.ComponentType> = {
-  hero: HeroPanel,
-  skills: SkillsPanel,
-  project: ProjectPanel,
-  sideprojects: SideProjectsPanel,
-  experience: ExperiencePanel,
-  certifications: CertificationsPanel,
-  livestats: LiveStatsPanel,
-  contact: ContactPanel,
+const PANELS: Record<SectorId, React.ComponentType<{ onClose: () => void }>> = {
+  home: HomeBasePanel,
+  skills: SkillsNebulaPanel,
+  mission: MissionLogPanel,
+  outposts: OutpostsPanel,
+  station: StationHexawarePanel,
+  trophies: TrophyBeltPanel,
+  comms: CommsArrayPanel,
+  beacon: SignalBeaconPanel,
 }
 
-function App() {
+export function App() {
   const [booted, setBooted] = useState(false)
-  const [activeId, setActiveId] = useState<NodeId>("hero")
-  const konami = useKonami()
+  const [activeId, setActiveId] = useState<SectorId>("home")
+  const [panelOpen, setPanelOpen] = useState(true)
+  const [manualWarp, setManualWarp] = useState(false)
+  const konamiWarp = useKonami()
 
+  const activeNode = getNode(activeId)
   const ActivePanel = PANELS[activeId]
 
+  function handleSelect(id: SectorId) {
+    setActiveId(id)
+    setPanelOpen(true)
+  }
+
+  function triggerWarp() {
+    setManualWarp(true)
+    setTimeout(() => setManualWarp(false), 3000)
+  }
+
   return (
-    <div className="relative min-h-screen bg-bg">
-      <AnimatedBackground />
-      <KonamiOverlay active={konami} />
-      {!booted && <TerminalBoot onDone={() => setBooted(true)} />}
+    <div className="relative flex min-h-screen flex-col bg-space-void text-text">
+      <StarfieldBackground />
+      <WarpOverlay active={konamiWarp || manualWarp} />
 
-      <div className="relative z-10">
-        <header className="border-b border-border bg-bg-elevated/90 px-4 py-3 text-center text-xs text-text-dim backdrop-blur sm:text-sm">
-          <span className="text-accent-teal">sanjay@portfolio</span>
-          <span className="mx-1">:</span>
-          <span className="text-accent-blue">~/career</span>
-          <span className="mx-1">$</span> git log --graph --all --oneline
-        </header>
+      <AnimatePresence>
+        {!booted && <MissionBoot onDone={() => setBooted(true)} />}
+      </AnimatePresence>
 
-        <MobileNav activeId={activeId} onSelect={setActiveId} />
+      {/* Top Mission Control HUD Bar */}
+      <header className="relative z-20 border-b border-hud-border/80 bg-hud-panel/75 px-4 py-2.5 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan/40 bg-cyan/10 text-cyan">
+              <Telescope size={16} />
+            </div>
+            <div>
+              <p className="font-mono text-[10px] tracking-widest text-cyan">
+                USS SANJAY-V // NAV-CONSOLE
+              </p>
+              <p className="text-xs font-semibold text-white">
+                {activeNode.sector}: {activeNode.name}
+              </p>
+            </div>
+          </div>
 
-        <main className="mx-auto grid max-w-6xl grid-cols-1 gap-4 p-4 md:grid-cols-[320px_1fr] md:gap-6 md:p-8">
-          <aside className="hidden md:sticky md:top-6 md:block md:h-[calc(100vh-3rem)] md:overflow-y-auto">
-            <GitGraphMap activeId={activeId} onSelect={setActiveId} />
-          </aside>
+          {/* Quick-Jump Sector Navigation */}
+          <nav
+            aria-label="Star chart sectors"
+            className="flex flex-1 items-center gap-1.5 overflow-x-auto py-1 lg:justify-center"
+          >
+            {STAR_NODES.map((node) => {
+              const isActive = node.id === activeId && panelOpen
+              return (
+                <button
+                  key={node.id}
+                  type="button"
+                  onClick={() => handleSelect(node.id)}
+                  className={`shrink-0 rounded-md border px-2.5 py-1 font-mono text-[11px] transition ${
+                    isActive
+                      ? "border-cyan bg-cyan/15 text-white shadow-[0_0_12px_rgba(56,189,248,0.25)]"
+                      : "border-hud-border/80 bg-hud-inset/70 text-text-dim hover:border-cyan/45 hover:text-slate-200"
+                  }`}
+                >
+                  {node.name}
+                </button>
+              )
+            })}
+          </nav>
 
-          <section className="min-h-[70vh] md:h-[calc(100vh-3rem)]">
-            <ActivePanel />
-          </section>
-        </main>
+          <div className="hidden items-center gap-2 font-mono text-[11px] text-emerald xl:flex">
+            <Rocket size={13} />
+            <span>SYSTEMS NOMINAL</span>
+          </div>
+        </div>
+      </header>
 
-        <EasterEggTerminal navigate={setActiveId} />
-      </div>
+      {/* Main Navigation Console & Docking HUD */}
+      <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-4 p-3 sm:p-5 lg:flex-row lg:items-stretch">
+        <div
+          className={`transition-all duration-300 ${
+            panelOpen ? "h-[46vh] lg:h-[calc(100vh-5.5rem)] lg:w-[54%]" : "h-[78vh] w-full"
+          }`}
+        >
+          <StarChartMap activeId={activeId} onSelect={handleSelect} />
+        </div>
+
+        <AnimatePresence mode="wait">
+          {panelOpen && (
+            <div className="h-[58vh] lg:h-[calc(100vh-5.5rem)] lg:w-[46%]">
+              <ActivePanel onClose={() => setPanelOpen(false)} />
+            </div>
+          )}
+        </AnimatePresence>
+      </main>
+
+      <CommsLogTerminal navigate={handleSelect} onWarp={triggerWarp} />
     </div>
   )
 }
