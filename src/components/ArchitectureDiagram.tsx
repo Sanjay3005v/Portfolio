@@ -1,4 +1,6 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import { Maximize2, Play, Square, X } from "lucide-react"
 
 export type DiagramVariant =
   | "git"
@@ -11,8 +13,10 @@ export type DiagramVariant =
 
 type ArchNode = {
   id: string
+  tier: string
   label: string
   sub: string
+  chips: string[]
   tech: string
   detail: string
   x: number
@@ -24,240 +28,398 @@ type ArchNode = {
 const ARCH_NODES: ArchNode[] = [
   {
     id: "spa",
+    tier: "PRESENTATION",
     label: "Angular 22 SPA",
-    sub: "Client UI & Guards",
-    tech: "Angular 22 · TypeScript 6.0 · AuthGuard / GuestGuard",
+    sub: "Client UI & Route Guards",
+    chips: ["AuthGuard", "GuestGuard", "Bearer Interceptor"],
+    tech: "Angular 22 · TypeScript 6.0.2 · Reactive Forms",
     detail:
-      "Quote generation, live dashboard metrics, reactive form validation, dynamic premium recalculation, HTTP Bearer interceptors, and Excel batch UI.",
-    x: 190,
-    y: 12,
-    w: 180,
-    h: 46,
+      "Quote generation, live dashboard metrics, reactive form validation, dynamic premium recalculation, HTTP Bearer interceptors, and Excel batch processing UI.",
+    x: 270,
+    y: 28,
+    w: 300,
+    h: 72,
   },
   {
     id: "api",
-    label: "ASP.NET Core 10 API",
-    sub: "Controllers & Scalar",
-    tech: "ASP.NET Core Web API · JWT Bearer · Scalar OpenAPI",
+    tier: "API GATEWAY",
+    label: "ASP.NET Core 10 Web API",
+    sub: "REST Controllers & OpenAPI",
+    chips: ["AuthController", "QuoteController", "Scalar UI"],
+    tech: "ASP.NET Core 10 · JWT Bearer Auth · Scalar OpenAPI",
     detail:
-      "REST endpoints for Auth, Quote Management, Excel Import/Export, and Testing, with RFC 7807 Problem Details error handling.",
-    x: 190,
-    y: 86,
-    w: 180,
-    h: 46,
+      "REST API controllers for Authentication, Quote Management, Excel Import/Export, and Testing, with interactive Scalar/Swagger docs and RFC 7807 Problem Details.",
+    x: 270,
+    y: 138,
+    w: 300,
+    h: 72,
   },
   {
     id: "services",
-    label: "Business Services",
-    sub: "Domain & Pricing",
-    tech: "AuthService · QuoteService · PremiumCalculator · ExcelService",
+    tier: "DOMAIN LOGIC",
+    label: "Business Services Layer",
+    sub: "Clean Architecture Core",
+    chips: ["AuthService", "QuoteService", "PremiumCalc", "ExcelService"],
+    tech: "BCrypt.Net-Next · ClosedXML · Lifecycle State Machine",
     detail:
-      "BCrypt password hashing & JWT generation, quote lifecycle (Active/Converted/Expired/Cancelled), dynamic risk pricing, and ClosedXML .xlsx roundtrips.",
-    x: 190,
-    y: 160,
-    w: 180,
-    h: 46,
+      "AuthService (BCrypt hashing, JWT), QuoteService (Active/Converted/Expired/Cancelled + deduplication), PremiumCalculatorService (dynamic risk pricing), and ExcelService.",
+    x: 250,
+    y: 248,
+    w: 340,
+    h: 76,
   },
   {
     id: "repo",
-    label: "EF Core + SQLite",
-    sub: "GenericRepository",
-    tech: "Entity Framework Core · AppDbContext · SQLite",
+    tier: "PERSISTENCE",
+    label: "GenericRepository + EF Core",
+    sub: "SQLite Relational Store",
+    chips: ["AppDbContext", "5 Entities", "Unique Indexes"],
+    tech: "Entity Framework Core · SQLite · Schema Migrations",
     detail:
-      "Clean Architecture persistence across 5 core entities (Customers, Pets, Quotes, Coverages) with unique constraints, deduplication, and indexing.",
-    x: 55,
-    y: 238,
-    w: 180,
-    h: 46,
+      "Persistence via GenericRepository and EF Core AppDbContext across 5 core entities (Customers, Pets, Quotes, Coverages) with seeding, unique constraints, and indexing.",
+    x: 70,
+    y: 364,
+    w: 310,
+    h: 76,
   },
   {
     id: "qa",
-    label: "NUnit + Moq Suite",
-    sub: "21 Passing Tests",
-    tech: "NUnit · Moq · Automated QA",
+    tier: "QUALITY ASSURANCE",
+    label: "NUnit + Moq Test Suite",
+    sub: "21 Automated Passing Tests",
+    chips: ["Auth Tests", "Pricing Tests", "Excel Roundtrip"],
+    tech: "NUnit · Moq · LINQ & Controller Verification",
     detail:
-      "Covers auth flows, quote lifecycle, premium calculations, LINQ queries, controller actions, and Excel import/export integrity.",
-    x: 325,
-    y: 238,
-    w: 180,
-    h: 46,
+      "Automated test suite covering authentication, quote lifecycle workflows, dynamic premium calculations, LINQ queries, controller actions, and Excel roundtrip integrity.",
+    x: 460,
+    y: 364,
+    w: 310,
+    h: 76,
   },
 ]
 
-const EDGES: { from: string; to: string; label?: string }[] = [
-  { from: "spa", to: "api", label: "HTTPS + JWT" },
-  { from: "api", to: "services", label: "DI" },
-  { from: "services", to: "repo", label: "LINQ" },
-  { from: "services", to: "qa", label: "Mocked" },
+const EDGES: { from: string; to: string; label: string }[] = [
+  { from: "spa", to: "api", label: "HTTPS + JWT Bearer" },
+  { from: "api", to: "services", label: "Dependency Injection" },
+  { from: "services", to: "repo", label: "EF Core / LINQ" },
+  { from: "services", to: "qa", label: "Moq Verification" },
 ]
+
+const FLOW_ORDER = ["spa", "api", "services", "repo", "qa"]
 
 const STYLES: Record<
   DiagramVariant,
   {
     box: string
+    modalBg: string
     title: string
+    btn: string
     nodeFill: string
     nodeStroke: string
     activeStroke: string
     text: string
     subText: string
+    chipFill: string
     edge: string
+    subgraphStroke: string
     detailBox: string
     sharp?: boolean
   }
 > = {
   git: {
-    box: "rounded border border-border bg-bg-inset p-3.5",
-    title: "font-mono text-[11px] font-semibold text-accent-teal",
+    box: "rounded-lg border border-border bg-bg-inset p-4",
+    modalBg: "border-border bg-bg-elevated text-text",
+    title: "font-mono text-xs font-semibold text-accent-teal",
+    btn: "rounded border border-border bg-bg-elevated text-text-dim hover:border-accent-teal hover:text-accent-teal",
     nodeFill: "#252526",
     nodeStroke: "#3c3c3c",
     activeStroke: "#4ec9b0",
     text: "#d4d4d4",
-    subText: "#808080",
+    subText: "#9cdcfe",
+    chipFill: "#181818",
     edge: "#569cd6",
-    detailBox: "rounded border border-border bg-bg-elevated p-3 text-text",
+    subgraphStroke: "#3c3c3c",
+    detailBox: "rounded border border-border bg-bg-elevated p-3.5 text-text",
   },
   space: {
-    box: "rounded-xl border border-hud-border bg-hud-inset/90 p-3.5",
-    title: "font-mono text-[11px] font-semibold uppercase tracking-wider text-cyan",
+    box: "rounded-xl border border-hud-border bg-hud-inset/90 p-4",
+    modalBg: "border-cyan/40 bg-hud-panel/95 text-slate-100",
+    title: "font-mono text-xs font-semibold uppercase tracking-wider text-cyan",
+    btn: "rounded-lg border border-hud-border bg-hud-panel text-cyan hover:border-cyan",
     nodeFill: "#0b132b",
     nodeStroke: "#1e3a5f",
     activeStroke: "#38bdf8",
     text: "#e2e8f0",
-    subText: "#94a3b8",
-    edge: "#2dd4bf",
-    detailBox: "rounded-lg border border-cyan/35 bg-hud-panel/90 p-3 text-slate-200",
+    subText: "#2dd4bf",
+    chipFill: "#060b1a",
+    edge: "#38bdf8",
+    subgraphStroke: "#1e3a5f",
+    detailBox: "rounded-xl border border-cyan/35 bg-hud-panel/90 p-3.5 text-slate-200",
   },
   arcade: {
-    box: "border-2 border-arcade-border bg-arcade-inset p-3.5",
-    title: "font-pixel text-[9px] text-pixel-gold",
+    box: "border-2 border-arcade-border bg-arcade-inset p-4",
+    modalBg: "border-4 border-pixel-gold bg-arcade-panel text-pixel-cream",
+    title: "font-pixel text-[10px] text-pixel-gold",
+    btn: "pixel-btn bg-arcade-panel text-pixel-gold hover:border-pixel-cyan hover:text-pixel-cyan",
     nodeFill: "#151938",
     nodeStroke: "#3a4485",
     activeStroke: "#ffd541",
     text: "#f7f4e8",
-    subText: "#9aa3d1",
+    subText: "#2ee6d6",
+    chipFill: "#0a0c1d",
     edge: "#4be36f",
-    detailBox: "border-2 border-pixel-gold/70 bg-arcade-panel p-3 text-pixel-cream",
+    subgraphStroke: "#3a4485",
+    detailBox: "border-2 border-pixel-gold/70 bg-arcade-panel p-3.5 text-pixel-cream",
     sharp: true,
   },
   os: {
-    box: "rounded-xl border border-slate-700/80 bg-slate-950/80 p-3.5",
-    title: "font-mono text-[11px] font-semibold uppercase tracking-wider text-teal-400",
+    box: "rounded-xl border border-slate-700/80 bg-slate-950/80 p-4",
+    modalBg: "border-slate-700 bg-slate-900/95 text-slate-100",
+    title: "font-mono text-xs font-semibold uppercase tracking-wider text-teal-400",
+    btn: "rounded-lg border border-slate-700 bg-slate-900 text-slate-200 hover:border-teal-400 hover:text-teal-300",
     nodeFill: "#0f172a",
     nodeStroke: "#334155",
     activeStroke: "#2dd4bf",
     text: "#f1f5f9",
-    subText: "#94a3b8",
+    subText: "#38bdf8",
+    chipFill: "#020617",
     edge: "#38bdf8",
-    detailBox: "rounded-lg border border-slate-700 bg-slate-900/90 p-3 text-slate-200",
+    subgraphStroke: "#1e293b",
+    detailBox: "rounded-xl border border-slate-700 bg-slate-900/90 p-3.5 text-slate-200",
   },
   neural: {
-    box: "rounded-2xl border border-purple-500/30 bg-[#080414]/90 p-3.5",
-    title: "font-mono text-[11px] font-semibold uppercase tracking-wider text-purple-300",
+    box: "rounded-2xl border border-purple-500/30 bg-[#080414]/90 p-4",
+    modalBg: "border-purple-500/40 bg-[#0d0720]/95 text-slate-100",
+    title: "font-mono text-xs font-semibold uppercase tracking-wider text-purple-300",
+    btn: "rounded-full border border-purple-500/40 bg-purple-950/50 text-purple-200 hover:border-purple-400",
     nodeFill: "#0d0620",
-    nodeStroke: "#3b1d6a",
+    nodeStroke: "#4c1d95",
     activeStroke: "#c084fc",
-    text: "#f1f5f9",
-    subText: "#a78bfa",
+    text: "#f8fafc",
+    subText: "#e879f9",
+    chipFill: "#05030d",
     edge: "#e879f9",
-    detailBox: "rounded-xl border border-purple-500/35 bg-black/50 p-3 text-slate-200",
+    subgraphStroke: "#3b0764",
+    detailBox: "rounded-xl border border-purple-500/35 bg-black/50 p-3.5 text-slate-200",
   },
   metro: {
-    box: "rounded-xl border-2 border-slate-900 bg-slate-50 p-3.5",
-    title: "font-mono text-[11px] font-bold uppercase tracking-wider text-[#0066cc]",
+    box: "rounded-2xl border-2 border-slate-900 bg-white p-4 shadow-[4px_4px_0_#0f172a]",
+    modalBg: "border-2 border-slate-900 bg-[#f3f1ea] text-slate-900",
+    title: "font-mono text-xs font-bold uppercase tracking-wider text-[#0066cc]",
+    btn: "rounded-lg border-2 border-slate-900 bg-white text-slate-900 hover:bg-slate-100",
     nodeFill: "#ffffff",
     nodeStroke: "#0f172a",
     activeStroke: "#0066cc",
     text: "#0f172a",
-    subText: "#475569",
+    subText: "#0d9488",
+    chipFill: "#f1f5f9",
     edge: "#0066cc",
-    detailBox: "rounded-xl border-2 border-slate-900 bg-white p-3 text-slate-800",
+    subgraphStroke: "#cbd5e1",
+    detailBox: "rounded-xl border-2 border-slate-900 bg-slate-50 p-3.5 text-slate-800",
   },
   cyber: {
-    box: "border border-[#00f0ff]/40 bg-[#0a0214]/95 p-3.5",
-    title: "font-mono text-[11px] font-bold uppercase tracking-widest text-[#fcee0a]",
+    box: "border-2 border-[#00f0ff]/45 bg-[#0a0214]/95 p-4",
+    modalBg: "border-2 border-[#fcee0a] bg-[#0d0319]/95 text-slate-100",
+    title: "font-mono text-xs font-bold uppercase tracking-widest text-[#fcee0a]",
+    btn: "border border-[#ff007f]/60 bg-[#140529] text-[#00f0ff] hover:border-[#fcee0a] hover:text-[#fcee0a]",
     nodeFill: "#120424",
     nodeStroke: "#ff007f",
     activeStroke: "#00f0ff",
     text: "#f8fafc",
-    subText: "#00f0ff",
+    subText: "#fcee0a",
+    chipFill: "#06010d",
     edge: "#fcee0a",
-    detailBox: "border border-[#fcee0a]/50 bg-black/60 p-3 text-slate-200",
+    subgraphStroke: "#701a75",
+    detailBox: "border border-[#fcee0a]/50 bg-black/60 p-3.5 text-slate-200",
     sharp: true,
   },
 }
 
 export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVariant }) {
+  const reduced = useReducedMotion()
   const [activeId, setActiveId] = useState("services")
+  const [simulating, setSimulating] = useState(false)
+  const [expanded, setExpanded] = useState(false)
+
   const s = STYLES[variant]
   const active = ARCH_NODES.find((n) => n.id === activeId) ?? ARCH_NODES[0]
   const getNode = (id: string) => ARCH_NODES.find((n) => n.id === id) ?? ARCH_NODES[0]
 
-  return (
-    <div className={s.box}>
-      <div className="flex items-center justify-between gap-2">
-        <p className={s.title}>Clean Architecture Flowchart</p>
-        <span className="font-mono text-[10px] opacity-70">Click a node</span>
+  useEffect(() => {
+    if (!simulating) return
+    const timer = setInterval(() => {
+      setActiveId((curr) => {
+        const idx = FLOW_ORDER.indexOf(curr)
+        return FLOW_ORDER[(idx + 1) % FLOW_ORDER.length]
+      })
+    }, 1150)
+    return () => clearInterval(timer)
+  }, [simulating])
+
+  const DiagramContent = ({ isModal }: { isModal: boolean }) => (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className={s.title}>Mermaid Clean Architecture // Pet Insurance Microservice</p>
+          <p className="mt-0.5 font-mono text-[10px] opacity-70">
+            Click any node to inspect layer · Simulate live request flow
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSimulating((v) => !v)}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-[10px] font-semibold transition ${s.btn}`}
+          >
+            {simulating ? <Square size={11} /> : <Play size={11} />}
+            <span>{simulating ? "Stop Flow" : "Simulate Flow"}</span>
+          </button>
+
+          {!isModal ? (
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              title="Expand full diagram"
+              className={`inline-flex items-center gap-1 px-2.5 py-1 font-mono text-[10px] font-semibold transition ${s.btn}`}
+            >
+              <Maximize2 size={11} />
+              <span>Expand</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setExpanded(false)}
+              aria-label="Close expanded diagram"
+              className={`inline-flex items-center gap-1 px-2.5 py-1 font-mono text-[10px] font-semibold transition ${s.btn}`}
+            >
+              <X size={13} />
+              <span>Close</span>
+            </button>
+          )}
+        </div>
       </div>
 
-      <svg viewBox="0 0 560 296" className="mt-2.5 w-full select-none">
+      {/* Large Mermaid Flowchart SVG */}
+      <svg
+        viewBox="0 0 840 462"
+        className={`mt-3 w-full select-none ${isModal ? "max-h-[58vh]" : "min-h-[280px] sm:min-h-[340px]"}`}
+      >
         <defs>
           <marker
-            id={`arrow-${variant}`}
-            markerWidth="8"
-            markerHeight="8"
-            refX="6"
-            refY="4"
+            id={`arrow-${variant}-${isModal ? "m" : "i"}`}
+            markerWidth="9"
+            markerHeight="9"
+            refX="7"
+            refY="4.5"
             orient="auto"
           >
-            <polygon points="0 1, 7 4, 0 7" fill={s.edge} />
+            <polygon points="0 1, 8 4.5, 0 8" fill={s.edge} />
           </marker>
         </defs>
 
-        {/* Mermaid-style edges */}
-        {EDGES.map((edge) => {
+        {/* Subgraph / Tier dashed containers */}
+        <rect
+          x="18"
+          y="10"
+          width="804"
+          height="214"
+          rx={s.sharp ? 0 : 12}
+          fill="none"
+          stroke={s.subgraphStroke}
+          strokeDasharray="6 5"
+          strokeWidth="1.2"
+          opacity="0.7"
+        />
+        <text x="32" y="28" fill={s.subText} fontSize="10" className="font-mono font-bold" opacity="0.75">
+          subgraph API &amp; PRESENTATION
+        </text>
+
+        <rect
+          x="18"
+          y="234"
+          width="804"
+          height="220"
+          rx={s.sharp ? 0 : 12}
+          fill="none"
+          stroke={s.subgraphStroke}
+          strokeDasharray="6 5"
+          strokeWidth="1.2"
+          opacity="0.7"
+        />
+        <text x="32" y="254" fill={s.subText} fontSize="10" className="font-mono font-bold" opacity="0.75">
+          subgraph CORE DOMAIN, DATA &amp; QA
+        </text>
+
+        {/* Mermaid Edges + Animated Data Packets */}
+        {EDGES.map((edge, idx) => {
           const from = getNode(edge.from)
           const to = getNode(edge.to)
           const x1 = from.x + from.w / 2
           const y1 = from.y + from.h
           const x2 = to.x + to.w / 2
-          const y2 = to.y - 2
+          const y2 = to.y - 3
           const midY = (y1 + y2) / 2
           const isLit = activeId === edge.from || activeId === edge.to
+          const pathD = `M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}`
 
           return (
             <g key={`${edge.from}-${edge.to}`}>
               <path
-                d={`M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}`}
+                d={pathD}
                 fill="none"
                 stroke={s.edge}
-                strokeWidth={isLit ? 2.2 : 1.5}
-                opacity={isLit ? 1 : 0.6}
-                markerEnd={`url(#arrow-${variant})`}
+                strokeWidth={isLit ? 2.6 : 1.7}
+                opacity={isLit ? 1 : 0.55}
+                markerEnd={`url(#arrow-${variant}-${isModal ? "m" : "i"})`}
               />
-              {edge.label && (
-                <text
-                  x={(x1 + x2) / 2 + (x1 === x2 ? 28 : 0)}
-                  y={midY - 4}
-                  textAnchor="middle"
-                  fill={s.subText}
-                  fontSize="9"
-                  className="font-mono"
-                >
-                  {edge.label}
-                </text>
+              {!reduced && isLit && (
+                <motion.circle
+                  r="4"
+                  fill={s.activeStroke}
+                  initial={{ cx: x1, cy: y1 }}
+                  animate={{ cx: [x1, x1, x2, x2], cy: [y1, midY, midY, y2] }}
+                  transition={{
+                    duration: 1.4 + idx * 0.15,
+                    repeat: Infinity,
+                    ease: "linear",
+                  }}
+                />
               )}
+              <rect
+                x={(x1 + x2) / 2 - 58}
+                y={midY - 9}
+                width="116"
+                height="16"
+                rx={s.sharp ? 0 : 4}
+                fill={s.chipFill}
+                stroke={s.subgraphStroke}
+                strokeWidth="1"
+              />
+              <text
+                x={(x1 + x2) / 2}
+                y={midY + 2}
+                textAnchor="middle"
+                fill={s.subText}
+                fontSize="9.5"
+                className="font-mono font-semibold"
+              >
+                {edge.label}
+              </text>
             </g>
           )
         })}
 
-        {/* Mermaid-style nodes */}
+        {/* Mermaid Nodes */}
         {ARCH_NODES.map((node) => {
           const isActive = node.id === activeId
           return (
             <g
               key={node.id}
-              onClick={() => setActiveId(node.id)}
+              onClick={() => {
+                setSimulating(false)
+                setActiveId(node.id)
+              }}
               className="cursor-pointer"
             >
               <rect
@@ -265,17 +427,26 @@ export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVaria
                 y={node.y}
                 width={node.w}
                 height={node.h}
-                rx={s.sharp ? 0 : 8}
+                rx={s.sharp ? 0 : 10}
                 fill={s.nodeFill}
                 stroke={isActive ? s.activeStroke : s.nodeStroke}
-                strokeWidth={isActive ? 2.5 : 1.5}
+                strokeWidth={isActive ? 2.8 : 1.6}
               />
               <text
+                x={node.x + 14}
+                y={node.y + 16}
+                fill={s.subText}
+                fontSize="8.5"
+                className="font-mono font-bold"
+              >
+                {node.tier}
+              </text>
+              <text
                 x={node.x + node.w / 2}
-                y={node.y + 19}
+                y={node.y + 34}
                 textAnchor="middle"
                 fill={isActive ? s.activeStroke : s.text}
-                fontSize="11"
+                fontSize="13.5"
                 fontWeight="700"
                 className="font-mono"
               >
@@ -283,25 +454,72 @@ export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVaria
               </text>
               <text
                 x={node.x + node.w / 2}
-                y={node.y + 35}
+                y={node.y + 50}
                 textAnchor="middle"
-                fill={s.subText}
-                fontSize="9.5"
+                fill={s.text}
+                opacity="0.72"
+                fontSize="10"
                 className="font-mono"
               >
                 {node.sub}
+              </text>
+              <text
+                x={node.x + node.w / 2}
+                y={node.y + 64}
+                textAnchor="middle"
+                fill={s.subText}
+                fontSize="8.5"
+                className="font-mono"
+              >
+                {node.chips.join("  ·  ")}
               </text>
             </g>
           )
         })}
       </svg>
 
-      <div className={`mt-2.5 ${s.detailBox}`}>
-        <p className="font-mono text-xs font-semibold" style={{ color: s.activeStroke }}>
-          {active.tech}
+      {/* Selected Node Details */}
+      <div className={`mt-3 ${s.detailBox}`}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="font-mono text-xs font-bold" style={{ color: s.activeStroke }}>
+            {active.label} — {active.tech}
+          </p>
+          <span className="font-mono text-[10px] opacity-75">{active.tier}</span>
+        </div>
+        <p className="mt-1.5 text-xs leading-relaxed opacity-90 sm:text-sm">
+          {active.detail}
         </p>
-        <p className="mt-1 text-xs leading-relaxed opacity-90">{active.detail}</p>
       </div>
-    </div>
+    </>
+  )
+
+  return (
+    <>
+      <div className={s.box}>
+        <DiagramContent isModal={false} />
+      </div>
+
+      <AnimatePresence>
+        {expanded && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setExpanded(false)}
+            className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+          >
+            <motion.div
+              initial={reduced ? undefined : { scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={reduced ? undefined : { scale: 0.95, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className={`max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-2xl border p-5 shadow-2xl sm:p-6 ${s.modalBg}`}
+            >
+              <DiagramContent isModal={true} />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   )
 }
