@@ -136,9 +136,9 @@ export function App() {
       </header>
 
       {/* Desktop Canvas */}
-      <div ref={constraintsRef} className="relative flex-1 overflow-hidden p-4">
-        {/* Desktop Icons Column */}
-        <div className="relative z-10 grid w-fit grid-cols-2 gap-2 sm:grid-cols-1">
+      <div ref={constraintsRef} className="relative flex-1 overflow-hidden">
+        {/* Desktop Icons */}
+        <div className="absolute left-3 top-3 z-10 grid grid-flow-col grid-rows-6 gap-1.5 sm:gap-2">
           {OS_APPS.map((app) => {
             const Icon = APP_ICONS[app.id]
             return (
