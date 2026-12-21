@@ -1,5 +1,16 @@
 import { useState } from "react"
-import { Award, Check, Code2, Copy, Mail, Newspaper, Phone } from "lucide-react"
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import {
+  Award,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Code2,
+  Copy,
+  Mail,
+  Newspaper,
+  Phone,
+} from "lucide-react"
 import { profile, highlights, achievements, trainings, activities } from "../../data/profile"
 import { skillGroups } from "../../data/skills"
 import { project } from "../../data/project"
@@ -8,9 +19,35 @@ import { experience, education, certifications, hackathons } from "../../data/ex
 import { ArchitectureDiagram } from "../../components/ArchitectureDiagram"
 import { GitHubIcon, LinkedInIcon } from "../git/components/icons"
 
+const PAGES = [
+  { id: "front", label: "Page 1 · Front Page" },
+  { id: "wire", label: "Page 2 · The Build Wire" },
+  { id: "career", label: "Page 3 · Career & Academy" },
+  { id: "scores", label: "Page 4 · Box Scores & Classifieds" },
+  { id: "letters", label: "Page 5 · Letters & Telemetry" },
+] as const
+
 export function App() {
+  const reduced = useReducedMotion()
+  const [pageIdx, setPageIdx] = useState(0)
+  const [direction, setDirection] = useState(1)
   const [openIdx, setOpenIdx] = useState<number | null>(0)
   const [copied, setCopied] = useState<string | null>(null)
+
+  const todayStr = new Date()
+    .toLocaleDateString("en-US", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    })
+    .toUpperCase()
+
+  function goTo(nextIdx: number) {
+    if (nextIdx < 0 || nextIdx >= PAGES.length || nextIdx === pageIdx) return
+    setDirection(nextIdx > pageIdx ? 1 : -1)
+    setPageIdx(nextIdx)
+  }
 
   function copy(key: string, val: string) {
     navigator.clipboard?.writeText(val)
@@ -20,15 +57,18 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#f6f1e7] px-3 py-6 text-[#1c1917] sm:px-6">
-      <div className="mx-auto max-w-6xl border-2 border-[#1c1917] bg-[#faf6ed] p-5 shadow-[8px_8px_0_#1c1917] sm:p-8">
-        {/* Masthead */}
+      <div
+        className="mx-auto max-w-6xl border-2 border-[#1c1917] bg-[#faf6ed] p-5 shadow-[8px_8px_0_#1c1917] sm:p-8"
+        style={{ perspective: "1600px" }}
+      >
+        {/* Masthead with Today's Date */}
         <header className="border-b-4 border-double border-[#1c1917] pb-4 text-center">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1c1917] pb-2 font-mono text-[10px] uppercase tracking-widest text-[#57534e]">
-            <span>VOL. XXVI · NO. 01</span>
+            <span>{todayStr}</span>
             <span className="flex items-center gap-1.5 font-bold text-[#991b1b]">
               <Newspaper size={12} /> SPECIAL ENGINEERING EDITION
             </span>
-            <span>CHENNAI · FULLSTACK &amp; AI</span>
+            <span>VOL. XXVI · PAGE {pageIdx + 1} OF {PAGES.length}</span>
           </div>
 
           <h1
@@ -40,239 +80,392 @@ export function App() {
           <p className="mt-2 font-mono text-xs uppercase tracking-widest text-[#57534e]">
             {profile.name} — {profile.title} · "{profile.tagline}"
           </p>
+
+          {/* Page Tabs + Prev / Next Turn Controls */}
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#1c1917]/30 pt-3">
+            <button
+              type="button"
+              disabled={pageIdx === 0}
+              onClick={() => goTo(pageIdx - 1)}
+              className="inline-flex items-center gap-1 border border-[#1c1917] bg-white px-2.5 py-1 font-mono text-[11px] font-bold disabled:opacity-35 hover:bg-[#1c1917] hover:text-white"
+            >
+              <ChevronLeft size={13} /> Prev Page
+            </button>
+
+            <div className="flex flex-wrap justify-center gap-1.5">
+              {PAGES.map((p, idx) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => goTo(idx)}
+                  className={`border px-2.5 py-1 font-mono text-[10px] font-bold transition ${
+                    pageIdx === idx
+                      ? "border-[#991b1b] bg-[#991b1b] text-white"
+                      : "border-[#1c1917]/40 bg-white text-[#1c1917] hover:border-[#1c1917]"
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              disabled={pageIdx === PAGES.length - 1}
+              onClick={() => goTo(pageIdx + 1)}
+              className="inline-flex items-center gap-1 border border-[#1c1917] bg-white px-2.5 py-1 font-mono text-[11px] font-bold disabled:opacity-35 hover:bg-[#1c1917] hover:text-white"
+            >
+              Next Page <ChevronRight size={13} />
+            </button>
+          </div>
         </header>
 
-        {/* Front Page Grid */}
-        <div className="mt-6 grid grid-cols-1 gap-6 border-b-2 border-[#1c1917] pb-6 lg:grid-cols-[1.6fr_1fr]">
-          {/* Lead Story: Flagship Project */}
-          <article className="space-y-4 lg:border-r lg:border-[#1c1917]/30 lg:pr-6">
-            <span className="inline-block bg-[#991b1b] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-white">
-              FRONT PAGE FEATURE · {project.tag}
-            </span>
-            <h2
-              className="text-2xl font-extrabold leading-tight text-[#1c1917] sm:text-3xl"
-              style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+        {/* Animated Page-Turn Body */}
+        <div className="mt-6 overflow-hidden">
+          <AnimatePresence mode="wait" custom={direction}>
+            <motion.div
+              key={PAGES[pageIdx].id}
+              custom={direction}
+              initial={
+                reduced
+                  ? { opacity: 0 }
+                  : {
+                      opacity: 0,
+                      rotateY: direction > 0 ? 16 : -16,
+                      x: direction > 0 ? 36 : -36,
+                    }
+              }
+              animate={{ opacity: 1, rotateY: 0, x: 0 }}
+              exit={
+                reduced
+                  ? { opacity: 0 }
+                  : {
+                      opacity: 0,
+                      rotateY: direction > 0 ? -16 : 16,
+                      x: direction > 0 ? -36 : 36,
+                    }
+              }
+              transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              style={{ transformOrigin: direction > 0 ? "left center" : "right center" }}
             >
-              {project.name}
-            </h2>
-            <p className="font-mono text-xs text-[#57534e]">
-              By {profile.name}, {project.role} · Stack: {project.tech.slice(0, 6).join(", ")}
-            </p>
-            <p className="text-sm leading-relaxed text-[#292524]">{project.description}</p>
-
-            <ArchitectureDiagram variant="news" />
-
-            <div className="space-y-2 pt-2">
-              <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#991b1b]">
-                Engineering Dispatches
-              </p>
-              {project.diffs.map((d, i) => {
-                const isOpen = openIdx === i
-                return (
-                  <div key={d.label} className="border border-[#1c1917]/40 bg-white">
-                    <button
-                      type="button"
-                      onClick={() => setOpenIdx(isOpen ? null : i)}
-                      className="flex w-full items-center justify-between px-3 py-2 text-left text-xs font-bold text-[#1c1917]"
+              {/* PAGE 1: FRONT PAGE */}
+              {pageIdx === 0 && (
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.65fr_1fr]">
+                  <article className="space-y-4 lg:border-r lg:border-[#1c1917]/30 lg:pr-6">
+                    <span className="inline-block bg-[#991b1b] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-white">
+                      FRONT PAGE FEATURE · {project.tag}
+                    </span>
+                    <h2
+                      className="text-2xl font-extrabold leading-tight text-[#1c1917] sm:text-3xl"
+                      style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
                     >
-                      <span>{d.label}</span>
-                      <span className="font-mono text-xs">{isOpen ? "−" : "+"}</span>
-                    </button>
-                    {isOpen && (
-                      <div className="border-t border-[#1c1917]/20 px-3 py-2 text-xs leading-relaxed text-[#44403c]">
-                        {d.detail}
-                      </div>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          </article>
+                      {project.name}
+                    </h2>
+                    <p className="font-mono text-xs text-[#57534e]">
+                      By {profile.name}, {project.role} · Stack: {project.tech.slice(0, 6).join(", ")}
+                    </p>
+                    <p className="text-sm leading-relaxed text-[#292524]">
+                      {project.description}
+                    </p>
 
-          {/* Right Column: The Wire (Side Projects + Bio Synopsis) */}
-          <aside className="space-y-5">
-            <div className="border border-[#1c1917] bg-white p-4">
-              <h3
-                className="border-b border-[#1c1917] pb-1.5 text-lg font-bold"
-                style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
-              >
-                Editor's Profile
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-[#44403c]">{profile.synopsis}</p>
-              <ul className="mt-3 space-y-1 border-t border-[#1c1917]/20 pt-2">
-                {highlights.slice(0, 5).map((h) => (
-                  <li key={h} className="text-[11px] text-[#292524]">
-                    • {h}
-                  </li>
-                ))}
-              </ul>
-            </div>
+                    <ArchitectureDiagram variant="news" />
 
-            <div>
-              <h3
-                className="border-b-2 border-[#1c1917] pb-1 text-lg font-bold uppercase"
-                style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
-              >
-                The Build Wire
-              </h3>
-              <div className="mt-3 divide-y divide-[#1c1917]/25">
-                {sideProjects.map((p) => (
-                  <div key={p.name} className="py-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <h4 className="text-sm font-bold text-[#1c1917]">{p.name}</h4>
-                      <div className="flex gap-2 font-mono text-[10px]">
-                        <a href={p.github} target="_blank" rel="noreferrer" className="text-[#991b1b] underline">
-                          Code
-                        </a>
-                        {p.live && (
-                          <a href={p.live} target="_blank" rel="noreferrer" className="text-[#1c1917] underline">
-                            Live
-                          </a>
-                        )}
-                      </div>
+                    <div className="space-y-2 pt-2">
+                      <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#991b1b]">
+                        Engineering Dispatches
+                      </p>
+                      {project.diffs.map((d, i) => {
+                        const isOpen = openIdx === i
+                        return (
+                          <div key={d.label} className="border border-[#1c1917]/40 bg-white">
+                            <button
+                              type="button"
+                              onClick={() => setOpenIdx(isOpen ? null : i)}
+                              className="flex w-full items-center justify-between px-3 py-2 text-left text-xs font-bold text-[#1c1917]"
+                            >
+                              <span>{d.label}</span>
+                              <span className="font-mono text-xs">{isOpen ? "−" : "+"}</span>
+                            </button>
+                            {isOpen && (
+                              <div className="border-t border-[#1c1917]/20 px-3 py-2 text-xs leading-relaxed text-[#44403c]">
+                                {d.detail}
+                              </div>
+                            )}
+                          </div>
+                        )
+                      })}
                     </div>
-                    <p className="mt-1 text-xs text-[#44403c]">{p.description}</p>
+                  </article>
+
+                  <aside className="space-y-4">
+                    <div className="border-2 border-[#1c1917] bg-white p-4">
+                      <h3
+                        className="border-b border-[#1c1917] pb-1.5 text-xl font-bold"
+                        style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+                      >
+                        Editor's Profile
+                      </h3>
+                      <p className="mt-2.5 text-xs leading-relaxed text-[#44403c]">
+                        {profile.synopsis}
+                      </p>
+                      <ul className="mt-3 space-y-1.5 border-t border-[#1c1917]/20 pt-2.5">
+                        {highlights.map((h) => (
+                          <li key={h} className="text-xs text-[#292524]">
+                            • {h}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </aside>
+                </div>
+              )}
+
+              {/* PAGE 2: THE BUILD WIRE */}
+              {pageIdx === 1 && (
+                <div>
+                  <h2
+                    className="border-b-2 border-[#1c1917] pb-2 text-2xl font-extrabold uppercase"
+                    style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+                  >
+                    The Build Wire — 6 Shipped Systems
+                  </h2>
+                  <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+                    {sideProjects.map((p, idx) => (
+                      <article key={p.name} className="flex flex-col justify-between border border-[#1c1917] bg-white p-4">
+                        <div>
+                          <div className="flex items-center justify-between gap-2 border-b border-[#1c1917]/20 pb-2">
+                            <span className="font-mono text-[10px] font-bold uppercase text-[#991b1b]">
+                              WIRE DISPATCH #{idx + 1}
+                            </span>
+                            <div className="flex gap-3 font-mono text-[11px] font-bold">
+                              <a href={p.github} target="_blank" rel="noreferrer" className="text-[#991b1b] underline">
+                                GitHub
+                              </a>
+                              {p.live && (
+                                <a href={p.live} target="_blank" rel="noreferrer" className="text-[#1c1917] underline">
+                                  Live Demo
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                          <h3
+                            className="mt-2.5 text-lg font-bold text-[#1c1917]"
+                            style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+                          >
+                            {p.name}
+                          </h3>
+                          <p className="mt-1.5 text-xs leading-relaxed text-[#44403c]">
+                            {p.description}
+                          </p>
+                        </div>
+                        <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#1c1917]/15 pt-2.5">
+                          {p.tech.map((t) => (
+                            <span key={t} className="border border-[#1c1917]/30 bg-[#f6f1e7] px-2 py-0.5 font-mono text-[10px]">
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      </article>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </div>
-          </aside>
-        </div>
-
-        {/* Lower Broadsheet: Box Scores, Career, Classifieds */}
-        <div className="mt-6 grid grid-cols-1 gap-6 border-b-2 border-[#1c1917] pb-6 md:grid-cols-3">
-          {/* Career & Academy */}
-          <div className="space-y-3">
-            <h3
-              className="border-b-2 border-[#1c1917] pb-1 text-lg font-bold"
-              style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
-            >
-              Career &amp; Academy
-            </h3>
-            {experience.map((e) => (
-              <div key={e.company} className="border border-[#1c1917]/30 bg-white p-3">
-                <p className="text-sm font-bold">{e.company}</p>
-                <p className="font-mono text-[11px] text-[#991b1b]">
-                  {e.role} · {e.period}
-                </p>
-                <p className="mt-1.5 text-xs text-[#44403c]">{e.summary}</p>
-              </div>
-            ))}
-            <div className="border border-[#1c1917]/30 bg-white p-3">
-              <p className="text-xs font-bold">{education.college}</p>
-              <p className="text-xs text-[#44403c]">{education.degree}</p>
-              <p className="mt-1 font-mono text-[11px] font-bold text-[#1c1917]">
-                {education.cgpa} · {education.grades}
-              </p>
-            </div>
-            <ul className="space-y-1 text-xs text-[#44403c]">
-              {trainings.concat(activities).map((t) => (
-                <li key={t}>• {t}</li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Box Scores & Honors */}
-          <div className="space-y-3">
-            <h3
-              className="border-b-2 border-[#1c1917] pb-1 text-lg font-bold"
-              style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
-            >
-              Box Scores &amp; Honors
-            </h3>
-            <div className="grid grid-cols-3 gap-2">
-              {achievements.map((a) => (
-                <div key={a.label} className="border border-[#1c1917] bg-white p-2 text-center">
-                  <p className="font-mono text-sm font-bold text-[#991b1b]">{a.value}</p>
-                  <p className="font-mono text-[9px] uppercase text-[#57534e]">{a.label}</p>
                 </div>
-              ))}
-            </div>
-            {hackathons.map((h) => (
-              <div key={`${h.name}-${h.year}`} className="flex justify-between border border-[#1c1917] bg-white px-3 py-2 text-xs font-bold">
-                <span>{h.name} ({h.result})</span>
-                <span className="font-mono text-[#991b1b]">{h.year}</span>
-              </div>
-            ))}
-            {certifications.map((c) => (
-              <div key={c.name} className="flex items-center justify-between border border-[#1c1917]/30 bg-white px-3 py-2 text-xs">
-                <span className="flex items-center gap-1.5">
-                  <Award size={13} className="text-[#991b1b]" /> {c.name}
-                </span>
-                <span className="font-mono text-[10px]">{c.year}</span>
-              </div>
-            ))}
-          </div>
+              )}
 
-          {/* Classifieds: Tech Stack */}
-          <div className="space-y-3">
-            <h3
-              className="border-b-2 border-[#1c1917] pb-1 text-lg font-bold"
-              style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
-            >
-              Tech Classifieds
-            </h3>
-            <div className="space-y-2">
-              {skillGroups.map((g) => (
-                <div key={g.label} className="border border-[#1c1917]/30 bg-white p-2.5">
-                  <p className="font-mono text-[10px] font-bold uppercase text-[#991b1b]">
-                    {g.label.replace("_", " ")}
-                  </p>
-                  <p className="mt-1 font-mono text-[11px] text-[#292524]">
-                    {g.items.join(" · ")}
-                  </p>
+              {/* PAGE 3: CAREER & ACADEMY */}
+              {pageIdx === 2 && (
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                  <div className="space-y-4">
+                    <h2
+                      className="border-b-2 border-[#1c1917] pb-1.5 text-2xl font-bold"
+                      style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+                    >
+                      Industry Appointments
+                    </h2>
+                    {experience.map((e) => (
+                      <div key={e.company} className="border border-[#1c1917] bg-white p-4">
+                        <p className="text-lg font-bold">{e.company}</p>
+                        <p className="font-mono text-xs font-bold text-[#991b1b]">
+                          {e.role} · {e.period}
+                        </p>
+                        <p className="mt-2 text-sm leading-relaxed text-[#44403c]">{e.summary}</p>
+                      </div>
+                    ))}
+
+                    <h3
+                      className="border-b border-[#1c1917] pb-1 pt-2 text-lg font-bold"
+                      style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+                    >
+                      Field Activities
+                    </h3>
+                    <ul className="space-y-2 text-xs text-[#292524]">
+                      {activities.map((a) => (
+                        <li key={a} className="border border-[#1c1917]/25 bg-white p-3">
+                          {a}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="space-y-4">
+                    <h2
+                      className="border-b-2 border-[#1c1917] pb-1.5 text-2xl font-bold"
+                      style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+                    >
+                      Academic Gazette
+                    </h2>
+                    <div className="border border-[#1c1917] bg-white p-4">
+                      <p className="text-base font-bold">{education.college}</p>
+                      <p className="mt-1 text-sm text-[#44403c]">{education.degree}</p>
+                      <p className="mt-0.5 font-mono text-xs text-[#57534e]">{education.university} · {education.year}</p>
+                      <p className="mt-3 inline-block border border-[#1c1917] bg-[#f6f1e7] px-3 py-1 font-mono text-xs font-bold text-[#991b1b]">
+                        {education.cgpa} · {education.grades}
+                      </p>
+                    </div>
+
+                    <h3
+                      className="border-b border-[#1c1917] pb-1 pt-2 text-lg font-bold"
+                      style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+                    >
+                      Specialized Trainings
+                    </h3>
+                    <ul className="space-y-2 text-xs text-[#292524]">
+                      {trainings.map((t) => (
+                        <li key={t} className="border border-[#1c1917]/25 bg-white p-3">
+                          {t}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
-              ))}
-            </div>
-          </div>
+              )}
+
+              {/* PAGE 4: BOX SCORES & CLASSIFIEDS */}
+              {pageIdx === 3 && (
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                  <div className="space-y-4">
+                    <h2
+                      className="border-b-2 border-[#1c1917] pb-1.5 text-2xl font-bold"
+                      style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+                    >
+                      Box Scores &amp; Honors
+                    </h2>
+                    <div className="grid grid-cols-3 gap-2.5">
+                      {achievements.map((a) => (
+                        <div key={a.label} className="border-2 border-[#1c1917] bg-white p-3 text-center">
+                          <p className="font-mono text-base font-bold text-[#991b1b]">{a.value}</p>
+                          <p className="mt-0.5 font-mono text-[10px] uppercase text-[#57534e]">{a.label}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="space-y-2">
+                      {hackathons.map((h) => (
+                        <div key={`${h.name}-${h.year}`} className="flex justify-between border border-[#1c1917] bg-white px-4 py-3 text-xs font-bold">
+                          <span>{h.name} — {h.result}</span>
+                          <span className="font-mono text-[#991b1b]">{h.year}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="space-y-2">
+                      {certifications.map((c) => (
+                        <div key={c.name} className="flex items-center justify-between border border-[#1c1917]/40 bg-white px-4 py-3 text-xs">
+                          <span className="flex items-center gap-2 font-medium">
+                            <Award size={14} className="text-[#991b1b]" /> {c.name}
+                          </span>
+                          <span className="font-mono text-xs font-bold">{c.year}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <h2
+                      className="border-b-2 border-[#1c1917] pb-1.5 text-2xl font-bold"
+                      style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+                    >
+                      Tech Classifieds
+                    </h2>
+                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      {skillGroups.map((g) => (
+                        <div key={g.label} className="border border-[#1c1917] bg-white p-3">
+                          <p className="font-mono text-[10px] font-bold uppercase text-[#991b1b]">
+                            {g.label.replace("_", " ")}
+                          </p>
+                          <p className="mt-1 font-mono text-[11px] text-[#57534e]">{g.comment}</p>
+                          <p className="mt-1.5 font-mono text-xs font-semibold text-[#1c1917]">
+                            {g.items.join(" · ")}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* PAGE 5: LETTERS TO THE EDITOR & TELEMETRY */}
+              {pageIdx === 4 && (
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                  <div className="space-y-3">
+                    <h2
+                      className="border-b-2 border-[#1c1917] pb-1.5 text-2xl font-bold"
+                      style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+                    >
+                      Letters to the Editor // Contact
+                    </h2>
+                    <p className="text-xs leading-relaxed text-[#44403c]">
+                      Available for Fullstack .NET, React, Angular, and AI/RAG engineering opportunities. Reach the newsroom directly:
+                    </p>
+                    <div className="flex items-center justify-between border border-[#1c1917] bg-white px-4 py-3">
+                      <span className="flex items-center gap-2 font-mono text-xs font-semibold">
+                        <Mail size={14} /> {profile.links.email}
+                      </span>
+                      <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex items-center gap-1 border border-[#1c1917] px-2.5 py-1 font-mono text-[10px] font-bold">
+                        {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
+                        {copied === "email" ? "Copied" : "Copy"}
+                      </button>
+                    </div>
+                    <div className="flex items-center justify-between border border-[#1c1917] bg-white px-4 py-3">
+                      <span className="flex items-center gap-2 font-mono text-xs font-semibold">
+                        <Phone size={14} /> {profile.links.phone}
+                      </span>
+                      <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex items-center gap-1 border border-[#1c1917] px-2.5 py-1 font-mono text-[10px] font-bold">
+                        {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
+                        {copied === "phone" ? "Copied" : "Copy"}
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 pt-2">
+                      <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[#1c1917] bg-white px-3 py-2.5 font-mono text-xs font-bold hover:bg-[#1c1917] hover:text-white">
+                        <GitHubIcon size={14} /> GitHub
+                      </a>
+                      <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[#1c1917] bg-white px-3 py-2.5 font-mono text-xs font-bold hover:bg-[#1c1917] hover:text-white">
+                        <LinkedInIcon size={14} /> LinkedIn
+                      </a>
+                      <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[#1c1917] bg-white px-3 py-2.5 font-mono text-xs font-bold hover:bg-[#1c1917] hover:text-white">
+                        <Code2 size={14} /> LeetCode
+                      </a>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    <h2
+                      className="border-b-2 border-[#1c1917] pb-1.5 text-2xl font-bold"
+                      style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
+                    >
+                      Live Wire Telemetry
+                    </h2>
+                    <a href={profile.links.github} target="_blank" rel="noreferrer" className="block border border-[#1c1917] bg-white p-1.5">
+                      <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=default&hide_border=true`} alt="GitHub stats" className="w-full" />
+                    </a>
+                    <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="block border border-[#1c1917] bg-white p-1.5">
+                      <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=light&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full" />
+                    </a>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
         </div>
-
-        {/* Footer: Contact & Live Embeds */}
-        <footer className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="space-y-2">
-            <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#991b1b]">
-              Letters to the Editor // Contact
-            </p>
-            <div className="flex items-center justify-between border border-[#1c1917] bg-white px-3 py-2">
-              <span className="flex items-center gap-2 font-mono text-xs">
-                <Mail size={13} /> {profile.links.email}
-              </span>
-              <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex items-center gap-1 border border-[#1c1917] px-2 py-0.5 font-mono text-[10px]">
-                {copied === "email" ? <Check size={10} /> : <Copy size={10} />}
-                {copied === "email" ? "Copied" : "Copy"}
-              </button>
-            </div>
-            <div className="flex items-center justify-between border border-[#1c1917] bg-white px-3 py-2">
-              <span className="flex items-center gap-2 font-mono text-xs">
-                <Phone size={13} /> {profile.links.phone}
-              </span>
-              <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex items-center gap-1 border border-[#1c1917] px-2 py-0.5 font-mono text-[10px]">
-                {copied === "phone" ? <Check size={10} /> : <Copy size={10} />}
-                {copied === "phone" ? "Copied" : "Copy"}
-              </button>
-            </div>
-            <div className="flex gap-2 pt-1">
-              <a href={profile.links.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 border border-[#1c1917] bg-white px-3 py-1.5 font-mono text-xs font-bold hover:bg-[#1c1917] hover:text-white">
-                <GitHubIcon size={13} /> GitHub
-              </a>
-              <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 border border-[#1c1917] bg-white px-3 py-1.5 font-mono text-xs font-bold hover:bg-[#1c1917] hover:text-white">
-                <LinkedInIcon size={13} /> LinkedIn
-              </a>
-              <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 border border-[#1c1917] bg-white px-3 py-1.5 font-mono text-xs font-bold hover:bg-[#1c1917] hover:text-white">
-                <Code2 size={13} /> LeetCode
-              </a>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <a href={profile.links.github} target="_blank" rel="noreferrer" className="border border-[#1c1917] bg-white p-1">
-              <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=default&hide_border=true`} alt="GitHub stats" className="w-full" />
-            </a>
-            <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="border border-[#1c1917] bg-white p-1">
-              <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=light&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full" />
-            </a>
-          </div>
-        </footer>
       </div>
     </div>
   )
