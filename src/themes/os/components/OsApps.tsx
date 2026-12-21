@@ -1,0 +1,544 @@
+import { useState, type FormEvent } from "react"
+import {
+  Activity,
+  Award,
+  Briefcase,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Code2,
+  Copy,
+  ExternalLink,
+  FolderOpen,
+  GraduationCap,
+  Mail,
+  Phone,
+  Rocket,
+  Sparkles,
+  Terminal,
+  Trophy,
+  User,
+} from "lucide-react"
+import { profile, highlights, achievements, trainings, activities } from "../../../data/profile"
+import { skillGroups } from "../../../data/skills"
+import { project } from "../../../data/project"
+import { sideProjects } from "../../../data/sideProjects"
+import { experience, certifications, hackathons, education } from "../../../data/experience"
+import { GitHubIcon, LinkedInIcon } from "../../git/components/icons"
+import { OS_APPS, type OsAppId } from "../data/apps"
+
+export function AboutApp() {
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-3 border-b border-slate-800 pb-4">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-sky-400/40 bg-sky-400/15 text-sky-400">
+          <User size={22} />
+        </div>
+        <div>
+          <h1 className="text-xl font-bold text-white">{profile.name}</h1>
+          <p className="font-mono text-xs text-teal-400">{profile.title}</p>
+        </div>
+      </div>
+
+      <p className="rounded-lg border border-slate-800 bg-slate-950/70 p-3 font-mono text-xs leading-relaxed text-amber-300">
+        "{profile.tagline}"
+      </p>
+
+      <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
+        {profile.synopsis}
+      </p>
+
+      <div className="grid grid-cols-3 gap-2">
+        {achievements.map((a) => (
+          <div
+            key={a.label}
+            className="rounded-lg border border-slate-800 bg-slate-950/80 p-2.5 text-center"
+          >
+            <p className="font-mono text-sm font-bold text-sky-400">{a.value}</p>
+            <p className="mt-0.5 font-mono text-[10px] text-slate-400">{a.label}</p>
+          </div>
+        ))}
+      </div>
+
+      <div>
+        <h3 className="flex items-center gap-1.5 font-mono text-xs font-semibold text-teal-400">
+          <Sparkles size={13} /> Highlights
+        </h3>
+        <ul className="mt-2 space-y-1.5">
+          {highlights.map((h) => (
+            <li
+              key={h}
+              className="rounded-md border border-slate-800/80 bg-slate-950/50 px-3 py-1.5 text-xs text-slate-300"
+            >
+              {h}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+export function SkillsApp() {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {skillGroups.map((g) => (
+        <div
+          key={g.label}
+          className="rounded-lg border border-slate-800 bg-slate-950/75 p-3"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-mono text-xs font-semibold uppercase text-violet-400">
+              {g.label.replace("_", " ")}
+            </h3>
+            <span className="font-mono text-[10px] text-slate-500">{g.comment}</span>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {g.items.map((item) => (
+              <span
+                key={item}
+                className="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[11px] text-slate-200"
+              >
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function FlagshipApp() {
+  const [openIdx, setOpenIdx] = useState<number | null>(0)
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <div className="flex items-center gap-2">
+          <span className="rounded bg-teal-400/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-teal-400">
+            {project.tag}
+          </span>
+          <span className="font-mono text-xs text-amber-300">{project.role}</span>
+        </div>
+        <h2 className="mt-2 text-lg font-bold text-white">{project.name}</h2>
+        <p className="mt-2 text-xs leading-relaxed text-slate-300">
+          {project.description}
+        </p>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5">
+        {project.tech.map((t) => (
+          <span
+            key={t}
+            className="rounded border border-teal-500/30 bg-teal-500/10 px-2 py-0.5 font-mono text-[11px] text-teal-300"
+          >
+            {t}
+          </span>
+        ))}
+      </div>
+
+      <div className="space-y-2">
+        {project.diffs.map((d, i) => {
+          const isOpen = openIdx === i
+          return (
+            <div
+              key={d.label}
+              className="rounded-lg border border-slate-800 bg-slate-950/80"
+            >
+              <button
+                type="button"
+                onClick={() => setOpenIdx(isOpen ? null : i)}
+                className="flex w-full items-center justify-between px-3 py-2 text-left text-xs font-semibold text-slate-100"
+              >
+                <span className="flex items-center gap-2">
+                  <Rocket size={12} className="text-teal-400" />
+                  {d.label}
+                </span>
+                {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+              </button>
+              {isOpen && (
+                <div className="border-t border-slate-800 px-3 py-2.5 text-xs leading-relaxed text-slate-300">
+                  {d.detail}
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+export function ProjectsApp() {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {sideProjects.map((p) => (
+        <div
+          key={p.name}
+          className="flex flex-col justify-between rounded-lg border border-slate-800 bg-slate-950/80 p-3.5"
+        >
+          <div>
+            <div className="flex items-center gap-2">
+              <FolderOpen size={14} className="text-amber-400" />
+              <h3 className="text-sm font-semibold text-white">{p.name}</h3>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-slate-300">
+              {p.description}
+            </p>
+            <div className="mt-2.5 flex flex-wrap gap-1">
+              {p.tech.map((t) => (
+                <span
+                  key={t}
+                  className="rounded bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] text-sky-300"
+                >
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-3 flex items-center gap-2 border-t border-slate-800 pt-2.5">
+            <a
+              href={p.github}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-[11px] text-slate-200 hover:border-sky-400 hover:text-sky-400"
+            >
+              <GitHubIcon size={12} /> GitHub
+            </a>
+            {p.live && (
+              <a
+                href={p.live}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 rounded border border-teal-500/40 bg-teal-500/15 px-2 py-1 font-mono text-[11px] text-teal-300 hover:bg-teal-500/25"
+              >
+                <ExternalLink size={12} /> Live
+              </a>
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function CareerApp() {
+  return (
+    <div className="space-y-4">
+      <div>
+        <h3 className="flex items-center gap-1.5 font-mono text-xs font-semibold text-sky-400">
+          <Briefcase size={13} /> Experience
+        </h3>
+        {experience.map((e) => (
+          <div
+            key={e.company}
+            className="mt-2 rounded-lg border border-slate-800 bg-slate-950/80 p-3.5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-bold text-white">{e.company}</p>
+              <span className="font-mono text-[11px] text-teal-400">{e.period}</span>
+            </div>
+            <p className="font-mono text-xs text-sky-300">{e.role}</p>
+            <p className="mt-2 text-xs leading-relaxed text-slate-300">{e.summary}</p>
+          </div>
+        ))}
+      </div>
+
+      <div>
+        <h3 className="flex items-center gap-1.5 font-mono text-xs font-semibold text-violet-400">
+          <GraduationCap size={13} /> Education
+        </h3>
+        <div className="mt-2 rounded-lg border border-slate-800 bg-slate-950/80 p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-bold text-white">{education.college}</p>
+            <span className="font-mono text-[11px] text-amber-300">{education.year}</span>
+          </div>
+          <p className="mt-1 text-xs text-slate-300">{education.degree}</p>
+          <p className="font-mono text-[11px] text-slate-400">{education.university}</p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-xs text-emerald-300">
+              {education.cgpa}
+            </span>
+            <span className="rounded bg-slate-900 px-2 py-0.5 font-mono text-xs text-slate-300">
+              {education.grades}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3 className="font-mono text-xs font-semibold text-amber-400">Trainings</h3>
+        <ul className="mt-1.5 space-y-1.5">
+          {trainings.map((t) => (
+            <li
+              key={t}
+              className="rounded border border-slate-800 bg-slate-950/60 px-3 py-1.5 text-xs text-slate-300"
+            >
+              {t}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3 className="font-mono text-xs font-semibold text-teal-400">Activities</h3>
+        <ul className="mt-1.5 space-y-1.5">
+          {activities.map((a) => (
+            <li
+              key={a}
+              className="rounded border border-slate-800 bg-slate-950/60 px-3 py-1.5 text-xs text-slate-300"
+            >
+              {a}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
+export function AwardsApp() {
+  return (
+    <div className="space-y-4">
+      <div>
+        <h3 className="flex items-center gap-1.5 font-mono text-xs font-semibold text-amber-400">
+          <Trophy size={13} /> Hackathon Wins
+        </h3>
+        <div className="mt-2 space-y-2">
+          {hackathons.map((h) => (
+            <div
+              key={`${h.name}-${h.year}`}
+              className="flex items-center justify-between rounded-lg border border-amber-400/30 bg-amber-400/10 p-3"
+            >
+              <div>
+                <p className="text-sm font-semibold text-white">{h.name}</p>
+                <p className="font-mono text-xs text-amber-300">{h.result}</p>
+              </div>
+              <span className="font-mono text-xs font-bold text-amber-300">{h.year}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h3 className="flex items-center gap-1.5 font-mono text-xs font-semibold text-pink-400">
+          <Award size={13} /> Certifications
+        </h3>
+        <div className="mt-2 space-y-2">
+          {certifications.map((c) => (
+            <div
+              key={c.name}
+              className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/80 p-3"
+            >
+              <p className="text-xs font-medium text-slate-200">{c.name}</p>
+              <span className="shrink-0 font-mono text-[11px] text-sky-400">{c.year}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function MonitorApp() {
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-2 font-mono text-xs text-emerald-400">
+        <Activity size={14} /> LIVE DEVELOPER TELEMETRY
+      </div>
+
+      <a
+        href={profile.links.github}
+        target="_blank"
+        rel="noreferrer"
+        className="block overflow-hidden rounded-lg border border-slate-800 bg-slate-950 transition hover:border-emerald-400"
+      >
+        <img
+          loading="lazy"
+          src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=dark&bg_color=090d16&hide_border=true&text_color=e2e8f0&icon_color=34d399&title_color=38bdf8`}
+          alt="GitHub stats for sanjay3005v"
+          className="w-full"
+        />
+      </a>
+
+      <a
+        href={profile.links.leetcode}
+        target="_blank"
+        rel="noreferrer"
+        className="block overflow-hidden rounded-lg border border-slate-800 bg-slate-950 transition hover:border-sky-400"
+      >
+        <img
+          loading="lazy"
+          src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&extension=activity`}
+          alt="LeetCode stats for Sanjay-V"
+          className="w-full"
+        />
+      </a>
+    </div>
+  )
+}
+
+export function ContactApp() {
+  const [copied, setCopied] = useState<string | null>(null)
+
+  function copy(key: string, val: string) {
+    navigator.clipboard?.writeText(val)
+    setCopied(key)
+    setTimeout(() => setCopied(null), 1600)
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/80 p-3">
+        <a
+          href={`mailto:${profile.links.email}`}
+          className="flex min-w-0 items-center gap-2 font-mono text-xs text-slate-200 hover:text-sky-400"
+        >
+          <Mail size={15} className="shrink-0 text-sky-400" />
+          <span className="truncate">{profile.links.email}</span>
+        </a>
+        <button
+          type="button"
+          onClick={() => copy("email", profile.links.email)}
+          className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-[10px] text-slate-300"
+        >
+          {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
+          {copied === "email" ? "Copied" : "Copy"}
+        </button>
+      </div>
+
+      <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/80 p-3">
+        <a
+          href={`tel:${profile.links.phone.replace(/\s+/g, "")}`}
+          className="flex min-w-0 items-center gap-2 font-mono text-xs text-slate-200 hover:text-teal-400"
+        >
+          <Phone size={15} className="shrink-0 text-teal-400" />
+          <span className="truncate">{profile.links.phone}</span>
+        </a>
+        <button
+          type="button"
+          onClick={() => copy("phone", profile.links.phone)}
+          className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-[10px] text-slate-300"
+        >
+          {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
+          {copied === "phone" ? "Copied" : "Copy"}
+        </button>
+      </div>
+
+      <div className="grid grid-cols-3 gap-2 pt-2">
+        <a
+          href={profile.links.github}
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-800 bg-slate-950 p-2.5 font-mono text-xs text-slate-200 hover:border-sky-400 hover:text-sky-400"
+        >
+          <GitHubIcon size={14} /> GitHub
+        </a>
+        <a
+          href={profile.links.linkedin}
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-800 bg-slate-950 p-2.5 font-mono text-xs text-slate-200 hover:border-sky-400 hover:text-sky-400"
+        >
+          <LinkedInIcon size={14} /> LinkedIn
+        </a>
+        <a
+          href={profile.links.leetcode}
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-800 bg-slate-950 p-2.5 font-mono text-xs text-slate-200 hover:border-amber-400 hover:text-amber-400"
+        >
+          <Code2 size={14} /> LeetCode
+        </a>
+      </div>
+    </div>
+  )
+}
+
+export function TerminalApp({ onOpenApp }: { onOpenApp: (id: OsAppId) => void }) {
+  const [input, setInput] = useState("")
+  const [lines, setLines] = useState<string[]>([
+    "SanjayOS 2.6.0 (zsh) — Type 'help' for commands.",
+  ])
+
+  function submit(e: FormEvent) {
+    e.preventDefault()
+    const raw = input.trim()
+    if (!raw) return
+    setInput("")
+    const [cmd, arg] = raw.toLowerCase().split(/\s+/)
+
+    if (cmd === "clear") {
+      setLines([])
+      return
+    }
+    if (cmd === "help") {
+      setLines((p) => [
+        ...p,
+        `$ ${raw}`,
+        "Commands: help | ls | open <app> | whoami | neofetch | clear",
+      ])
+      return
+    }
+    if (cmd === "ls") {
+      setLines((p) => [
+        ...p,
+        `$ ${raw}`,
+        OS_APPS.map((a) => a.title).join("  "),
+      ])
+      return
+    }
+    if (cmd === "whoami") {
+      setLines((p) => [...p, `$ ${raw}`, `${profile.name} — ${profile.title}`])
+      return
+    }
+    if (cmd === "neofetch") {
+      setLines((p) => [
+        ...p,
+        `$ ${raw}`,
+        "OS: SanjayOS 2.6 | Stack: .NET 10 / React 19 / Angular 22 / Python | Streak: 200d LeetCode",
+      ])
+      return
+    }
+    if (cmd === "open") {
+      const match = OS_APPS.find(
+        (a) => a.id === arg || a.title.toLowerCase().includes(arg ?? ""),
+      )
+      if (match) {
+        onOpenApp(match.id)
+        setLines((p) => [...p, `$ ${raw}`, `Launched ${match.title}`])
+      } else {
+        setLines((p) => [
+          ...p,
+          `$ ${raw}`,
+          `App not found. Try: ${OS_APPS.map((a) => a.id).join(", ")}`,
+        ])
+      }
+      return
+    }
+    setLines((p) => [...p, `$ ${raw}`, `zsh: command not found: ${cmd}`])
+  }
+
+  return (
+    <div className="flex h-full flex-col font-mono text-xs">
+      <div className="flex-1 space-y-1.5 overflow-y-auto rounded-lg border border-slate-800 bg-slate-950 p-3 text-slate-300">
+        {lines.map((l, i) => (
+          <p key={i} className={l.startsWith("$") ? "text-emerald-400" : ""}>
+            {l}
+          </p>
+        ))}
+      </div>
+      <form onSubmit={submit} className="mt-2 flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-950 px-3 py-2">
+        <Terminal size={13} className="text-emerald-400" />
+        <input
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="open flagship | neofetch | ls"
+          className="w-full bg-transparent text-white placeholder:text-slate-500 focus:outline-none"
+        />
+      </form>
+    </div>
+  )
+}

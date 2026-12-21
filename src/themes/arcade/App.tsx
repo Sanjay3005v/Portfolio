@@ -1,12 +1,13 @@
-import { useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { AnimatePresence } from "framer-motion"
-import { Gamepad2, Monitor } from "lucide-react"
+import { Gamepad2, Monitor, Volume2, VolumeX } from "lucide-react"
 import { ArcadeBackground } from "./components/ArcadeBackground"
 import { CartridgeBoot } from "./components/CartridgeBoot"
 import { WorldMap } from "./components/WorldMap"
 import { SecretLevelOverlay } from "./components/SecretLevelOverlay"
 import { useKonami } from "../../hooks/useKonami"
 import { WORLD_LEVELS, getLevel, type LevelId } from "./data/worldMap"
+import { playStageJump } from "./sfx"
 import { StartLevelPanel } from "./components/panels/StartLevelPanel"
 import { SkillTreeLevelPanel } from "./components/panels/SkillTreeLevelPanel"
 import { BossLevelPanel } from "./components/panels/BossLevelPanel"
@@ -33,20 +34,42 @@ export function App() {
   const [visited, setVisited] = useState<Set<LevelId>>(() => new Set(["start"]))
   const [panelOpen, setPanelOpen] = useState(true)
   const [crtEnabled, setCrtEnabled] = useState(true)
+  const [sfxEnabled, setSfxEnabled] = useState(false)
   const secretUnlocked = useKonami()
 
   const activeLevel = getLevel(activeId)
   const ActivePanel = LEVEL_PANELS[activeId]
 
-  function handleSelect(id: LevelId) {
-    setActiveId(id)
-    setVisited((prev) => {
-      const next = new Set(prev)
-      next.add(id)
-      return next
-    })
-    setPanelOpen(true)
-  }
+  const handleSelect = useCallback(
+    (id: LevelId) => {
+      if (sfxEnabled) playStageJump()
+      setActiveId(id)
+      setVisited((prev) => {
+        const next = new Set(prev)
+        next.add(id)
+        return next
+      })
+      setPanelOpen(true)
+    },
+    [sfxEnabled],
+  )
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
+      if (e.key === "d" || e.key === "D") {
+        const idx = WORLD_LEVELS.findIndex((l) => l.id === activeId)
+        const next = WORLD_LEVELS[(idx + 1) % WORLD_LEVELS.length].id
+        handleSelect(next)
+      } else if (e.key === "a" || e.key === "A") {
+        const idx = WORLD_LEVELS.findIndex((l) => l.id === activeId)
+        const prev = WORLD_LEVELS[(idx - 1 + WORLD_LEVELS.length) % WORLD_LEVELS.length].id
+        handleSelect(prev)
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [activeId, handleSelect])
 
   return (
     <div className="relative flex min-h-screen flex-col bg-arcade-bg text-pixel-cream">
@@ -69,7 +92,7 @@ export function App() {
                 SANJAY-V // SCORE {String(visited.size * 1250).padStart(6, "0")}
               </p>
               <p className="mt-0.5 font-mono text-xs text-pixel-cyan">
-                WORLD {activeLevel.worldCode}: {activeLevel.name}
+                WORLD {activeLevel.worldCode}: {activeLevel.name} (A/D TO WALK)
               </p>
             </div>
           </div>
@@ -98,19 +121,34 @@ export function App() {
             })}
           </nav>
 
-          {/* CRT Toggle */}
-          <button
-            type="button"
-            onClick={() => setCrtEnabled((v) => !v)}
-            className={`pixel-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 font-pixel text-[8px] transition ${
-              crtEnabled
-                ? "border-pixel-green bg-pixel-green/15 text-pixel-green"
-                : "bg-arcade-inset text-pixel-dim"
-            }`}
-          >
-            <Monitor size={12} />
-            <span>CRT {crtEnabled ? "ON" : "OFF"}</span>
-          </button>
+          {/* CRT & SFX Toggles */}
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSfxEnabled((v) => !v)}
+              className={`pixel-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 font-pixel text-[8px] transition ${
+                sfxEnabled
+                  ? "border-pixel-gold bg-pixel-gold/15 text-pixel-gold"
+                  : "bg-arcade-inset text-pixel-dim"
+              }`}
+            >
+              {sfxEnabled ? <Volume2 size={12} /> : <VolumeX size={12} />}
+              <span>SFX {sfxEnabled ? "ON" : "OFF"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setCrtEnabled((v) => !v)}
+              className={`pixel-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 font-pixel text-[8px] transition ${
+                crtEnabled
+                  ? "border-pixel-green bg-pixel-green/15 text-pixel-green"
+                  : "bg-arcade-inset text-pixel-dim"
+              }`}
+            >
+              <Monitor size={12} />
+              <span>CRT {crtEnabled ? "ON" : "OFF"}</span>
+            </button>
+          </div>
         </div>
       </header>
 

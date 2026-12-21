@@ -1,6 +1,6 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { AnimatePresence } from "framer-motion"
-import { Rocket, Telescope } from "lucide-react"
+import { Pause, Play, Rocket, Telescope } from "lucide-react"
 import { StarfieldBackground } from "./components/StarfieldBackground"
 import { MissionBoot } from "./components/MissionBoot"
 import { StarChartMap } from "./components/StarChartMap"
@@ -32,13 +32,27 @@ export function App() {
   const [booted, setBooted] = useState(false)
   const [activeId, setActiveId] = useState<SectorId>("home")
   const [panelOpen, setPanelOpen] = useState(true)
+  const [autopilot, setAutopilot] = useState(false)
   const [manualWarp, setManualWarp] = useState(false)
   const konamiWarp = useKonami()
 
   const activeNode = getNode(activeId)
   const ActivePanel = PANELS[activeId]
 
+  useEffect(() => {
+    if (!autopilot) return
+    const timer = setInterval(() => {
+      setActiveId((curr) => {
+        const idx = STAR_NODES.findIndex((n) => n.id === curr)
+        return STAR_NODES[(idx + 1) % STAR_NODES.length].id
+      })
+      setPanelOpen(true)
+    }, 4500)
+    return () => clearInterval(timer)
+  }, [autopilot])
+
   function handleSelect(id: SectorId) {
+    setAutopilot(false)
     setActiveId(id)
     setPanelOpen(true)
   }
@@ -98,9 +112,24 @@ export function App() {
             })}
           </nav>
 
-          <div className="hidden items-center gap-2 font-mono text-[11px] text-emerald xl:flex">
-            <Rocket size={13} />
-            <span>SYSTEMS NOMINAL</span>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setAutopilot((a) => !a)}
+              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11px] transition ${
+                autopilot
+                  ? "border-amber bg-amber/15 text-amber"
+                  : "border-hud-border bg-hud-inset/70 text-text-dim hover:border-cyan hover:text-cyan"
+              }`}
+            >
+              {autopilot ? <Pause size={12} /> : <Play size={12} />}
+              <span>{autopilot ? "AUTOPILOT ON" : "TOUR"}</span>
+            </button>
+
+            <div className="hidden items-center gap-1.5 font-mono text-[11px] text-emerald xl:flex">
+              <Rocket size={13} />
+              <span>NOMINAL</span>
+            </div>
           </div>
         </div>
       </header>

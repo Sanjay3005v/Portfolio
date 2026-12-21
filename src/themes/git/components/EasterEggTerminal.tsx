@@ -16,7 +16,8 @@ function getResponse(raw: string, navigate: (id: NodeId) => void): string[] {
         "available commands:",
         "  whoami        â€” who you're looking at",
         "  ls            â€” list sections",
-        "  cd <section>  â€” jump to a section (hero, skills, project, sideprojects, experience, certifications, livestats, contact)",
+        "  cd <section>  — jump to a section (hero, skills, project, sideprojects, experience, certifications, livestats, contact)",
+        "  git checkout <theme> — switch theme (space, arcade, os, selector)",
         "  sudo make-coffee",
         "  git blame",
         "  clear",
@@ -38,6 +39,25 @@ function getResponse(raw: string, navigate: (id: NodeId) => void): string[] {
     case "sudo rm -rf /":
       return ["nice try. this isn't that kind of portfolio."]
     default: {
+      if (cmd.startsWith("git checkout ")) {
+        const branch = cmd.slice(13).trim()
+        const map: Record<string, string | null> = {
+          space: "space",
+          "space-mission-control": "space",
+          arcade: "arcade",
+          "retro-arcade": "arcade",
+          os: "os",
+          "sanjay-os": "os",
+          selector: null,
+        }
+        if (branch in map) {
+          window.dispatchEvent(
+            new CustomEvent("switch-portfolio-theme", { detail: map[branch] }),
+          )
+          return [`Switched to '${branch}'`]
+        }
+        return [`error: pathspec '${branch}' did not match (try: space, arcade, os, selector)`]
+      }
       if (cmd.startsWith("cd ")) {
         const target = cmd.slice(3).trim() as NodeId
         const valid: NodeId[] = [
