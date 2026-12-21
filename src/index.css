@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --color-bg: #1e1e1e;
+  --color-bg-elevated: #252526;
+  --color-bg-inset: #181818;
+  --color-border: #3c3c3c;
+  --color-text: #d4d4d4;
+  --color-text-dim: #808080;
+  --color-accent-blue: #569cd6;
+  --color-accent-teal: #4ec9b0;
+  --color-accent-orange: #ce9178;
+  --color-accent-green: #6a9955;
+  --color-accent-yellow: #dcdcaa;
+  --color-accent-purple: #c586c0;
+  --color-accent-red: #f44747;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  background: var(--color-bg);
+  color: var(--color-text);
+  overflow-x: hidden;
+}
+
+body {
+  font-family: var(--font-mono);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-accent-blue);
+  color: var(--color-bg);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bg-inset);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent-blue);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
