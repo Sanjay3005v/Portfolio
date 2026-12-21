@@ -1,32 +1,28 @@
-# React + TypeScript + Vite
+# Sanjay V — Git Commit Graph Portfolio (`git` branch)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Standalone VS Code & terminal-themed portfolio where every resume section is represented as an interactive commit node on a live `git log --graph --all --oneline` timeline.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Terminal Boot Sequence**: Simulated CLI boot screen (`TerminalBoot`) before revealing the commit graph.
+- **Interactive Commit Graph**: Click any commit node (`hero`, `skills`, `project`, `sideprojects`, `experience`, `certifications`, `livestats`, `contact`) to inspect its panel.
+- **Diff & Code Aesthetic**: Typewriter comments, syntax-inspired color palette, and expandable project architecture diffs.
+- **Easter Eggs**:
+  - Bottom-right `easter-egg — zsh` terminal (`help`, `whoami`, `ls`, `cd <section>`, `git blame`, `git status`, `sudo make-coffee`, `clear`).
+  - Konami code (`↑ ↑ ↓ ↓ ← → ← → B A`) overlay & confetti burst.
 
-## React Compiler
+## Run Locally
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Available Scripts
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start Vite dev server with HMR |
+| `npm run build` | Type-check (`tsc -b`) and build for production |
+| `npm run preview` | Preview the production build locally |
+| `npm run lint` | Run Oxlint checks |
