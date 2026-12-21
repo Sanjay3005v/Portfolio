@@ -6,30 +6,11 @@ const GitThemeApp = lazy(() => import("./themes/git/App"))
 const SpaceThemeApp = lazy(() => import("./themes/space/App"))
 const ArcadeThemeApp = lazy(() => import("./themes/arcade/App"))
 
-function getInitialTheme(): ThemeId | null {
-  const param = new URLSearchParams(window.location.search).get("theme")
-  if (param === "git" || param === "space" || param === "arcade") {
-    return param
-  }
-  return null
-}
-
 function App() {
-  const [theme, setTheme] = useState<ThemeId | null>(getInitialTheme)
-
-  function selectTheme(next: ThemeId | null) {
-    setTheme(next)
-    const url = new URL(window.location.href)
-    if (next) {
-      url.searchParams.set("theme", next)
-    } else {
-      url.searchParams.delete("theme")
-    }
-    window.history.replaceState({}, "", url.toString())
-  }
+  const [theme, setTheme] = useState<ThemeId | null>(null)
 
   if (!theme) {
-    return <VersionSelector onSelect={selectTheme} />
+    return <VersionSelector onSelect={setTheme} />
   }
 
   return (
@@ -48,7 +29,7 @@ function App() {
 
       <button
         type="button"
-        onClick={() => selectTheme(null)}
+        onClick={() => setTheme(null)}
         title="Switch portfolio version"
         className="fixed bottom-4 right-4 z-50 flex items-center gap-1.5 rounded-full border border-slate-600/80 bg-slate-900/90 px-3 py-1.5 font-mono text-[11px] text-slate-200 shadow-lg backdrop-blur transition hover:border-cyan hover:text-cyan"
       >
