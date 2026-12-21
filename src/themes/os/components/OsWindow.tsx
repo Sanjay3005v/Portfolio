@@ -1,5 +1,10 @@
-import type { ReactNode, RefObject } from "react"
-import { motion, useDragControls, useReducedMotion } from "framer-motion"
+import { useEffect, type ReactNode, type RefObject } from "react"
+import {
+  motion,
+  useDragControls,
+  useMotionValue,
+  useReducedMotion,
+} from "framer-motion"
 import { Maximize2, Minimize2, Minus, X } from "lucide-react"
 import type { OsAppMeta } from "../data/apps"
 
@@ -16,6 +21,18 @@ type Props = {
   children: ReactNode
 }
 
+function getSafeInitialPos(app: OsAppMeta) {
+  if (typeof window === "undefined") return app.defaultPos
+  const maxW = Math.min(window.innerWidth * 0.94, app.defaultSize.w)
+  const maxH = Math.min(window.innerHeight * 0.72, app.defaultSize.h)
+  const maxX = Math.max(16, window.innerWidth - maxW - 20)
+  const maxY = Math.max(16, window.innerHeight - maxH - 110)
+  return {
+    x: Math.min(app.defaultPos.x, maxX),
+    y: Math.min(app.defaultPos.y, maxY),
+  }
+}
+
 export function OsWindow({
   app,
   icon,
@@ -30,6 +47,20 @@ export function OsWindow({
 }: Props) {
   const reduced = useReducedMotion()
   const dragControls = useDragControls()
+  const initialPos = getSafeInitialPos(app)
+  const x = useMotionValue(maximized ? 0 : initialPos.x)
+  const y = useMotionValue(maximized ? 0 : initialPos.y)
+
+  useEffect(() => {
+    if (maximized) {
+      x.set(0)
+      y.set(0)
+    } else {
+      const safe = getSafeInitialPos(app)
+      x.set(safe.x)
+      y.set(safe.y)
+    }
+  }, [maximized, app, x, y])
 
   return (
     <motion.div
@@ -37,42 +68,32 @@ export function OsWindow({
       dragControls={dragControls}
       dragListener={false}
       dragMomentum={false}
+      dragElastic={0}
       dragConstraints={constraintsRef}
-      initial={
-        reduced
-          ? { opacity: 0 }
-          : {
-              opacity: 0,
-              scale: 0.94,
-              x: app.defaultPos.x,
-              y: app.defaultPos.y,
-            }
-      }
-      animate={
-        maximized
-          ? { opacity: 1, scale: 1, x: 0, y: 0 }
-          : { opacity: 1, scale: 1 }
-      }
-      exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
-      transition={{ duration: 0.18 }}
+      initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+      transition={{ duration: 0.14, ease: "easeOut" }}
       onPointerDown={onFocus}
       style={{
+        x,
+        y,
         zIndex,
         width: maximized ? "100%" : `min(94vw, ${app.defaultSize.w}px)`,
-        height: maximized ? "100%" : `min(72vh, ${app.defaultSize.h}px)`,
+        height: maximized ? "100%" : `min(74vh, ${app.defaultSize.h}px)`,
       }}
-      className={`absolute flex flex-col overflow-hidden border border-slate-700/80 bg-slate-900/92 shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-xl ${
-        maximized ? "inset-0 rounded-none" : "rounded-xl"
+      className={`absolute left-0 top-0 flex flex-col overflow-hidden border border-slate-700/85 bg-slate-900/95 shadow-[0_20px_50px_rgba(0,0,0,0.65)] will-change-transform ${
+        maximized ? "rounded-none" : "rounded-xl"
       }`}
     >
-      {/* Window Title Bar (drag handle) */}
+      {/* Window Title Bar (instant 1:1 drag handle) */}
       <div
         onPointerDown={(e) => {
           onFocus()
           if (!maximized) dragControls.start(e)
         }}
         onDoubleClick={onToggleMaximize}
-        className="flex cursor-grab select-none items-center justify-between border-b border-slate-800 bg-slate-950/85 px-3.5 py-2.5 active:cursor-grabbing"
+        className="flex cursor-grab touch-none select-none items-center justify-between border-b border-slate-800 bg-slate-950/90 px-3.5 py-2.5 active:cursor-grabbing"
       >
         <div className="flex items-center gap-2">
           <button
