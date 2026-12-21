@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { motion } from "framer-motion"
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import {
   Award,
   Check,
@@ -30,6 +30,7 @@ type StationId =
 
 type Station = {
   id: StationId
+  code: string
   name: string
   line: string
   color: string
@@ -38,17 +39,18 @@ type Station = {
 }
 
 const STATIONS: Station[] = [
-  { id: "central", name: "Central Bio", line: "Main Line", color: "#38bdf8", x: 110, y: 220 },
-  { id: "skills", name: "Stack Junction", line: "Frontend Line", color: "#a78bfa", x: 265, y: 120 },
-  { id: "flagship", name: ".NET 10 Express", line: "Backend Line", color: "#38bdf8", x: 430, y: 220 },
-  { id: "builds", name: "RAG & Builds", line: "AI & Cloud Line", color: "#2dd4bf", x: 280, y: 340 },
-  { id: "hexaware", name: "Hexaware Plaza", line: "Backend Line", color: "#38bdf8", x: 610, y: 140 },
-  { id: "awards", name: "Trophy Square", line: "Express Line", color: "#fbbf24", x: 615, y: 335 },
-  { id: "metrics", name: "Telemetry Bay", line: "AI & Cloud Line", color: "#2dd4bf", x: 800, y: 190 },
-  { id: "terminal", name: "Signal Gate", line: "Express Line", color: "#fbbf24", x: 815, y: 315 },
+  { id: "central", code: "M1", name: "Central Bio", line: "Backend Line", color: "#0066cc", x: 100, y: 200 },
+  { id: "skills", code: "F1", name: "Stack Junction", line: "Frontend Line", color: "#7c3aed", x: 255, y: 105 },
+  { id: "flagship", code: "M2", name: ".NET 10 Express", line: "Backend Line", color: "#0066cc", x: 425, y: 200 },
+  { id: "builds", code: "A1", name: "RAG & Builds", line: "AI & Cloud Line", color: "#0d9488", x: 270, y: 315 },
+  { id: "hexaware", code: "M3", name: "Hexaware Plaza", line: "Backend Line", color: "#0066cc", x: 600, y: 120 },
+  { id: "awards", code: "E1", name: "Trophy Square", line: "Express Line", color: "#d97706", x: 605, y: 310 },
+  { id: "metrics", code: "A2", name: "Telemetry Bay", line: "AI & Cloud Line", color: "#0d9488", x: 785, y: 170 },
+  { id: "terminal", code: "E2", name: "Signal Gate", line: "Express Line", color: "#d97706", x: 805, y: 290 },
 ]
 
 export function App() {
+  const reduced = useReducedMotion()
   const [activeId, setActiveId] = useState<StationId>("central")
   const [copied, setCopied] = useState<string | null>(null)
   const active = STATIONS.find((s) => s.id === activeId) ?? STATIONS[0]
@@ -60,49 +62,71 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#090d16] text-slate-100">
-      <header className="border-b border-slate-800 bg-slate-950/90 px-4 py-3">
-        <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
-              <TrainFront size={18} />
+    <div className="min-h-screen bg-[#f3f1ea] text-slate-900">
+      {/* Swiss/Tokyo Metro Header + Live Departure LED Ticker */}
+      <header className="border-b-4 border-slate-900 bg-white px-4 py-3 shadow-sm">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-900 text-white">
+              <TrainFront size={20} />
             </div>
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-sky-400">
-                CAREER METRO // TRANSIT MAP
+              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                SANJAY METRO TRANSIT AUTHORITY
               </p>
-              <p className="text-xs font-semibold text-white">
-                {profile.name} — Next Stop: {active.name}
-              </p>
+              <h1 className="text-base font-bold tracking-tight text-slate-950">
+                {profile.name} — Career Transit Map
+              </h1>
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2 font-mono text-[10px]">
-            <span className="flex items-center gap-1.5 text-sky-400">
-              <span className="h-2 w-4 rounded-full bg-sky-400" /> Backend
-            </span>
-            <span className="flex items-center gap-1.5 text-violet-400">
-              <span className="h-2 w-4 rounded-full bg-violet-400" /> Frontend
-            </span>
-            <span className="flex items-center gap-1.5 text-teal-400">
-              <span className="h-2 w-4 rounded-full bg-teal-400" /> AI & Cloud
-            </span>
-            <span className="flex items-center gap-1.5 text-amber-400">
-              <span className="h-2 w-4 rounded-full bg-amber-400" /> Express
+          {/* LED Departure Board */}
+          <div className="flex items-center gap-3 rounded-lg border-2 border-slate-900 bg-slate-950 px-3.5 py-1.5 font-mono text-xs text-amber-400">
+            <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+            <span>
+              ARRIVING: [{active.code}] {active.name.toUpperCase()} — ON TIME
             </span>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-[1380px] grid-cols-1 gap-4 p-4 lg:grid-cols-[1.1fr_1fr]">
-        {/* Transit Map */}
-        <div className="rounded-xl border border-slate-800 bg-slate-950/80 p-3">
-          <svg viewBox="0 0 920 440" className="h-[340px] w-full sm:h-[460px]">
+      {/* Full-Width Architectural Transit Map */}
+      <main className="mx-auto max-w-6xl space-y-5 p-4 sm:p-6">
+        <div className="rounded-2xl border-2 border-slate-900 bg-white p-3 shadow-[6px_6px_0_#0f172a]">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-2">
+            <span className="font-mono text-[11px] font-bold uppercase text-slate-600">
+              Click any station to ride the express train
+            </span>
+            <div className="flex flex-wrap gap-3 font-mono text-[11px] font-semibold">
+              <span className="flex items-center gap-1.5 text-[#0066cc]">
+                <span className="h-2.5 w-5 rounded-full bg-[#0066cc]" /> Backend
+              </span>
+              <span className="flex items-center gap-1.5 text-[#7c3aed]">
+                <span className="h-2.5 w-5 rounded-full bg-[#7c3aed]" /> Frontend
+              </span>
+              <span className="flex items-center gap-1.5 text-[#0d9488]">
+                <span className="h-2.5 w-5 rounded-full bg-[#0d9488]" /> AI & Cloud
+              </span>
+              <span className="flex items-center gap-1.5 text-[#d97706]">
+                <span className="h-2.5 w-5 rounded-full bg-[#d97706]" /> Express
+              </span>
+            </div>
+          </div>
+
+          <svg viewBox="0 0 900 390" className="h-[250px] w-full sm:h-[310px]">
+            {/* Metro Grid */}
+            <defs>
+              <pattern id="metro-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e2e8f0" strokeWidth="1" />
+              </pattern>
+            </defs>
+            <rect width="900" height="390" fill="url(#metro-grid)" />
+
             {/* Color-coded Metro Lines */}
-            <path d="M 110 220 L 430 220 L 610 140 L 800 190" stroke="#38bdf8" strokeWidth="6" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity="0.7" />
-            <path d="M 110 220 L 265 120 L 610 140" stroke="#a78bfa" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity="0.65" />
-            <path d="M 110 220 L 280 340 L 430 220 L 800 190" stroke="#2dd4bf" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity="0.65" />
-            <path d="M 280 340 L 615 335 L 815 315" stroke="#fbbf24" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity="0.7" />
+            <path d="M 100 200 L 425 200 L 600 120 L 785 170" stroke="#0066cc" strokeWidth="9" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M 100 200 L 255 105 L 600 120" stroke="#7c3aed" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M 100 200 L 270 315 L 425 200 L 785 170" stroke="#0d9488" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M 270 315 L 605 310 L 805 290" stroke="#d97706" strokeWidth="8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
 
             {/* Stations */}
             {STATIONS.map((s) => {
@@ -114,18 +138,37 @@ export function App() {
                   onClick={() => setActiveId(s.id)}
                   className="cursor-pointer"
                 >
+                  {!reduced && isAct && (
+                    <motion.circle
+                      r={24}
+                      fill="none"
+                      stroke={s.color}
+                      strokeWidth="2.5"
+                      animate={{ r: [16, 28], opacity: [0.9, 0] }}
+                      transition={{ duration: 1.4, repeat: Infinity }}
+                    />
+                  )}
                   <circle
-                    r={isAct ? 16 : 11}
-                    fill="#090d16"
-                    stroke={s.color}
-                    strokeWidth={isAct ? 4 : 3}
+                    r={isAct ? 16 : 12}
+                    fill="#ffffff"
+                    stroke="#0f172a"
+                    strokeWidth={isAct ? 4.5 : 3.5}
                   />
                   <text
-                    y={28}
+                    y={3.5}
                     textAnchor="middle"
-                    fill={isAct ? "#ffffff" : "#94a3b8"}
+                    fill="#0f172a"
+                    fontSize="8.5"
+                    className="font-mono font-bold"
+                  >
+                    {s.code}
+                  </text>
+                  <text
+                    y={30}
+                    textAnchor="middle"
+                    fill="#0f172a"
                     fontSize="11.5"
-                    className="font-mono font-semibold"
+                    className="font-sans font-bold"
                   >
                     {s.name}
                   </text>
@@ -133,177 +176,204 @@ export function App() {
               )
             })}
 
-            {/* Gliding Metro Train */}
+            {/* Animated Express Train */}
             <motion.g
               initial={false}
               animate={{ x: active.x, y: active.y }}
-              transition={{ type: "spring", stiffness: 120, damping: 18 }}
+              transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 110, damping: 16 }}
             >
-              <rect x="-14" y="-9" width="28" height="18" rx="5" fill="#ffffff" stroke="#38bdf8" strokeWidth="2.5" />
-              <circle cx="-6" cy="0" r="2.5" fill="#090d16" />
-              <circle cx="6" cy="0" r="2.5" fill="#090d16" />
+              <rect x="-18" y="-11" width="36" height="22" rx="6" fill="#0f172a" stroke="#fbbf24" strokeWidth="2.5" />
+              <rect x="-12" y="-5" width="9" height="7" rx="1.5" fill="#38bdf8" />
+              <rect x="3" y="-5" width="9" height="7" rx="1.5" fill="#38bdf8" />
             </motion.g>
           </svg>
         </div>
 
-        {/* Station Timetable / Content */}
-        <section className="max-h-[78vh] overflow-y-auto rounded-xl border border-slate-800 bg-slate-900/75 p-5">
-          <div className="mb-4 flex items-center justify-between border-b border-slate-800 pb-3">
-            <div>
-              <span className="font-mono text-[10px] uppercase tracking-wider" style={{ color: active.color }}>
-                {active.line}
-              </span>
-              <h2 className="text-lg font-bold text-white">{active.name}</h2>
-            </div>
-            <span className="rounded bg-slate-950 px-2.5 py-1 font-mono text-[10px] text-slate-400">
-              ON TIME
-            </span>
-          </div>
-
-          {activeId === "central" && (
-            <div className="space-y-3">
-              <p className="font-mono text-xs text-amber-300">"{profile.tagline}"</p>
-              <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">{profile.synopsis}</p>
-              <ul className="space-y-1.5">
-                {highlights.map((h) => (
-                  <li key={h} className="rounded border border-slate-800 bg-slate-950/70 px-3 py-1.5 text-xs text-slate-300">
-                    {h}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {activeId === "skills" && (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {skillGroups.map((g) => (
-                <div key={g.label} className="rounded-lg border border-slate-800 bg-slate-950 p-3">
-                  <p className="font-mono text-xs font-semibold uppercase text-violet-300">{g.label.replace("_", " ")}</p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {g.items.map((i) => (
-                      <span key={i} className="rounded bg-slate-900 px-2 py-0.5 font-mono text-[11px] text-slate-200">{i}</span>
-                    ))}
-                  </div>
+        {/* Station Timetable Card Below Map */}
+        <AnimatePresence mode="wait">
+          <motion.section
+            key={activeId}
+            initial={reduced ? undefined : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduced ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.2 }}
+            className="rounded-2xl border-2 border-slate-900 bg-white p-5 shadow-[6px_6px_0_#0f172a] sm:p-6"
+          >
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-200 pb-3">
+              <div className="flex items-center gap-3">
+                <span
+                  className="rounded-lg px-2.5 py-1 font-mono text-xs font-bold text-white"
+                  style={{ backgroundColor: active.color }}
+                >
+                  {active.code}
+                </span>
+                <div>
+                  <p className="font-mono text-[10px] font-bold uppercase text-slate-500">
+                    {active.line}
+                  </p>
+                  <h2 className="text-xl font-bold text-slate-950">{active.name}</h2>
                 </div>
-              ))}
-            </div>
-          )}
-
-          {activeId === "flagship" && (
-            <div className="space-y-4">
-              <h3 className="text-base font-bold text-white">{project.name}</h3>
-              <p className="text-xs leading-relaxed text-slate-300">{project.description}</p>
-              <ArchitectureDiagram />
-              <div className="space-y-2">
-                {project.diffs.map((d) => (
-                  <div key={d.label} className="rounded border border-slate-800 bg-slate-950 p-3">
-                    <p className="text-xs font-semibold text-sky-300">{d.label}</p>
-                    <p className="mt-1 text-xs text-slate-300">{d.detail}</p>
-                  </div>
-                ))}
               </div>
+              <span className="rounded-full bg-emerald-100 px-3 py-1 font-mono text-xs font-bold text-emerald-800">
+                PLATFORM OPEN
+              </span>
             </div>
-          )}
 
-          {activeId === "builds" && (
-            <div className="space-y-3">
-              {sideProjects.map((p) => (
-                <div key={p.name} className="rounded-lg border border-slate-800 bg-slate-950 p-3.5">
-                  <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-bold text-white">{p.name}</h3>
-                    <div className="flex gap-2">
-                      <a href={p.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-sky-400">
-                        <GitHubIcon size={12} /> Code
-                      </a>
-                      {p.live && (
-                        <a href={p.live} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-teal-400">
-                          <ExternalLink size={12} /> Live
-                        </a>
-                      )}
+            {activeId === "central" && (
+              <div className="space-y-3">
+                <p className="rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs font-medium text-slate-800">
+                  "{profile.tagline}"
+                </p>
+                <p className="text-sm leading-relaxed text-slate-700">{profile.synopsis}</p>
+                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {highlights.map((h) => (
+                    <li key={h} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                      {h}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {activeId === "skills" && (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {skillGroups.map((g) => (
+                  <div key={g.label} className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                    <p className="font-mono text-xs font-bold uppercase text-[#7c3aed]">
+                      {g.label.replace("_", " ")}
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {g.items.map((i) => (
+                        <span key={i} className="rounded border border-slate-300 bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-slate-800">
+                          {i}
+                        </span>
+                      ))}
                     </div>
                   </div>
-                  <p className="mt-1.5 text-xs text-slate-300">{p.description}</p>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {activeId === "hexaware" && (
-            <div className="space-y-3">
-              {experience.map((e) => (
-                <div key={e.company} className="rounded-lg border border-slate-800 bg-slate-950 p-3.5">
-                  <p className="text-sm font-bold text-white">{e.company}</p>
-                  <p className="font-mono text-xs text-sky-400">{e.role} · {e.period}</p>
-                  <p className="mt-2 text-xs text-slate-300">{e.summary}</p>
-                </div>
-              ))}
-              <div className="rounded-lg border border-slate-800 bg-slate-950 p-3.5">
-                <p className="text-sm font-bold text-white">{education.college}</p>
-                <p className="text-xs text-slate-300">{education.degree}</p>
-                <p className="mt-1 font-mono text-xs text-emerald-300">{education.cgpa} · {education.grades}</p>
+                ))}
               </div>
-              {trainings.concat(activities).map((t) => (
-                <p key={t} className="rounded border border-slate-800 bg-slate-950/70 px-3 py-1.5 text-xs text-slate-300">{t}</p>
-              ))}
-            </div>
-          )}
+            )}
 
-          {activeId === "awards" && (
-            <div className="space-y-3">
-              {hackathons.map((h) => (
-                <div key={`${h.name}-${h.year}`} className="flex justify-between rounded-lg border border-amber-400/35 bg-amber-400/10 p-3">
-                  <span className="text-xs font-semibold text-white">{h.name} — {h.result}</span>
-                  <span className="font-mono text-xs text-amber-300">{h.year}</span>
+            {activeId === "flagship" && (
+              <div className="space-y-4">
+                <h3 className="text-lg font-bold text-slate-950">{project.name}</h3>
+                <p className="text-sm leading-relaxed text-slate-700">{project.description}</p>
+                <ArchitectureDiagram />
+                <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                  {project.diffs.map((d) => (
+                    <div key={d.label} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                      <p className="text-xs font-bold text-[#0066cc]">{d.label}</p>
+                      <p className="mt-1 text-xs text-slate-700">{d.detail}</p>
+                    </div>
+                  ))}
                 </div>
-              ))}
-              {certifications.map((c) => (
-                <div key={c.name} className="flex justify-between rounded-lg border border-slate-800 bg-slate-950 p-3">
-                  <span className="flex items-center gap-2 text-xs text-slate-200"><Award size={14} className="text-amber-300" /> {c.name}</span>
-                  <span className="font-mono text-xs text-sky-400">{c.year}</span>
-                </div>
-              ))}
-            </div>
-          )}
+              </div>
+            )}
 
-          {activeId === "metrics" && (
-            <div className="space-y-3">
-              <div className="grid grid-cols-3 gap-2">
-                {achievements.map((a) => (
-                  <div key={a.label} className="rounded-lg border border-slate-800 bg-slate-950 p-2.5 text-center">
-                    <p className="font-mono text-sm font-bold text-teal-400">{a.value}</p>
-                    <p className="font-mono text-[10px] text-slate-400">{a.label}</p>
+            {activeId === "builds" && (
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {sideProjects.map((p) => (
+                  <div key={p.name} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-bold text-slate-950">{p.name}</h3>
+                      <div className="flex gap-2">
+                        <a href={p.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#0066cc]">
+                          <GitHubIcon size={12} /> Code
+                        </a>
+                        {p.live && (
+                          <a href={p.live} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#0d9488]">
+                            <ExternalLink size={12} /> Live
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                    <p className="mt-1.5 text-xs text-slate-700">{p.description}</p>
                   </div>
                 ))}
               </div>
-              <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=dark&bg_color=090d16&hide_border=true&text_color=e2e8f0&icon_color=2dd4bf&title_color=38bdf8`} alt="GitHub stats" className="w-full rounded-lg border border-slate-800" />
-              <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full rounded-lg border border-slate-800" />
-            </div>
-          )}
+            )}
 
-          {activeId === "terminal" && (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950 p-3">
-                <span className="flex items-center gap-2 font-mono text-xs"><Mail size={14} className="text-sky-400" /> {profile.links.email}</span>
-                <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex items-center gap-1 rounded border border-slate-700 px-2 py-1 font-mono text-[10px]">
-                  {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
-                  {copied === "email" ? "Copied" : "Copy"}
-                </button>
+            {activeId === "hexaware" && (
+              <div className="space-y-3">
+                {experience.map((e) => (
+                  <div key={e.company} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                    <p className="text-base font-bold text-slate-950">{e.company}</p>
+                    <p className="font-mono text-xs font-semibold text-[#0066cc]">{e.role} · {e.period}</p>
+                    <p className="mt-2 text-xs text-slate-700">{e.summary}</p>
+                  </div>
+                ))}
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <p className="text-sm font-bold text-slate-950">{education.college}</p>
+                  <p className="text-xs text-slate-700">{education.degree}</p>
+                  <p className="mt-1 font-mono text-xs font-semibold text-emerald-700">{education.cgpa} · {education.grades}</p>
+                </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {trainings.concat(activities).map((t) => (
+                    <p key={t} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">{t}</p>
+                  ))}
+                </div>
               </div>
-              <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950 p-3">
-                <span className="flex items-center gap-2 font-mono text-xs"><Phone size={14} className="text-teal-400" /> {profile.links.phone}</span>
-                <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex items-center gap-1 rounded border border-slate-700 px-2 py-1 font-mono text-[10px]">
-                  {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
-                  {copied === "phone" ? "Copied" : "Copy"}
-                </button>
+            )}
+
+            {activeId === "awards" && (
+              <div className="space-y-3">
+                {hackathons.map((h) => (
+                  <div key={`${h.name}-${h.year}`} className="flex justify-between rounded-xl border border-amber-300 bg-amber-50 p-3.5">
+                    <span className="text-xs font-bold text-slate-950">{h.name} — {h.result}</span>
+                    <span className="font-mono text-xs font-bold text-amber-800">{h.year}</span>
+                  </div>
+                ))}
+                {certifications.map((c) => (
+                  <div key={c.name} className="flex justify-between rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                    <span className="flex items-center gap-2 text-xs font-semibold text-slate-800"><Award size={14} className="text-[#d97706]" /> {c.name}</span>
+                    <span className="font-mono text-xs font-bold text-[#0066cc]">{c.year}</span>
+                  </div>
+                ))}
               </div>
-              <div className="grid grid-cols-3 gap-2">
-                <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-800 bg-slate-950 p-2.5 font-mono text-xs hover:border-sky-400"><GitHubIcon size={14} /> GitHub</a>
-                <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-800 bg-slate-950 p-2.5 font-mono text-xs hover:border-sky-400"><LinkedInIcon size={14} /> LinkedIn</a>
-                <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-800 bg-slate-950 p-2.5 font-mono text-xs hover:border-amber-400"><Code2 size={14} /> LeetCode</a>
+            )}
+
+            {activeId === "metrics" && (
+              <div className="space-y-3">
+                <div className="grid grid-cols-3 gap-2">
+                  {achievements.map((a) => (
+                    <div key={a.label} className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
+                      <p className="font-mono text-base font-bold text-[#0d9488]">{a.value}</p>
+                      <p className="font-mono text-[10px] text-slate-600">{a.label}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=default&hide_border=true`} alt="GitHub stats" className="w-full rounded-xl border border-slate-200" />
+                  <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=light&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full rounded-xl border border-slate-200" />
+                </div>
               </div>
-            </div>
-          )}
-        </section>
+            )}
+
+            {activeId === "terminal" && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                  <span className="flex items-center gap-2 font-mono text-xs font-semibold"><Mail size={14} className="text-[#0066cc]" /> {profile.links.email}</span>
+                  <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 font-mono text-[11px] font-semibold">
+                    {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
+                    {copied === "email" ? "Copied" : "Copy"}
+                  </button>
+                </div>
+                <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                  <span className="flex items-center gap-2 font-mono text-xs font-semibold"><Phone size={14} className="text-[#0d9488]" /> {profile.links.phone}</span>
+                  <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 font-mono text-[11px] font-semibold">
+                    {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
+                    {copied === "phone" ? "Copied" : "Copy"}
+                  </button>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 p-3 font-mono text-xs font-bold hover:border-slate-900"><GitHubIcon size={14} /> GitHub</a>
+                  <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 p-3 font-mono text-xs font-bold hover:border-slate-900"><LinkedInIcon size={14} /> LinkedIn</a>
+                  <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 p-3 font-mono text-xs font-bold hover:border-slate-900"><Code2 size={14} /> LeetCode</a>
+                </div>
+              </div>
+            )}
+          </motion.section>
+        </AnimatePresence>
       </main>
     </div>
   )
