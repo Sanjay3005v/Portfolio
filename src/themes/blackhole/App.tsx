@@ -79,6 +79,16 @@ function getElectronPos(e: ElectronSpec, angleRad: number) {
 function GargantuaCanvas({ paused }: { paused: boolean }) {
   const reduced = useReducedMotion()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const pausedRef = useRef(paused)
+  const reducedRef = useRef(Boolean(reduced))
+
+  useEffect(() => {
+    pausedRef.current = paused
+  }, [paused])
+
+  useEffect(() => {
+    reducedRef.current = Boolean(reduced)
+  }, [reduced])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -86,32 +96,57 @@ function GargantuaCanvas({ paused }: { paused: boolean }) {
     const ctx = canvas.getContext("2d")
     if (!ctx) return
 
-    let w = (canvas.width = window.innerWidth)
-    let h = (canvas.height = window.innerHeight)
+    let w = window.innerWidth
+    let h = window.innerHeight
+    let dpr = 1
 
-    const onResize = () => {
-      w = canvas.width = window.innerWidth
-      h = canvas.height = window.innerHeight
+    const getEffectiveDpr = () => {
+      const zoomScale = window.visualViewport?.scale ?? 1
+      return Math.min(4, Math.max(1, (window.devicePixelRatio || 1) * zoomScale))
     }
-    window.addEventListener("resize", onResize)
+
+    const syncSize = () => {
+      const rect = canvas.getBoundingClientRect()
+      const nextW = rect.width > 0 ? rect.width : window.innerWidth
+      const nextH = rect.height > 0 ? rect.height : window.innerHeight
+      const wantedDpr = getEffectiveDpr()
+      const bw = Math.min(4096, Math.max(1, Math.round(nextW * wantedDpr)))
+      const bh = Math.min(4096, Math.max(1, Math.round(nextH * wantedDpr)))
+      w = nextW
+      h = nextH
+      dpr = bw / Math.max(1, nextW)
+      if (canvas.width !== bw || canvas.height !== bh) {
+        canvas.width = bw
+        canvas.height = bh
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+        ctx.fillStyle = "#020308"
+        ctx.fillRect(0, 0, w, h)
+      }
+    }
+    syncSize()
+
+    const ro = new ResizeObserver(syncSize)
+    ro.observe(canvas)
+    window.addEventListener("resize", syncSize)
+    window.visualViewport?.addEventListener("resize", syncSize)
 
     // Deep-space stars
-    const stars = Array.from({ length: 160 }, (_, i) => ({
-      angle: (i / 160) * Math.PI * 2 + (i % 7),
+    const stars = Array.from({ length: 180 }, (_, i) => ({
+      angle: (i / 180) * Math.PI * 2 + (i % 7),
       radius: 130 + ((i * 89) % 760),
       speed: 0.0012 + (i % 5) * 0.0005,
-      size: i % 5 === 0 ? 2 : 1.1,
+      size: i % 5 === 0 ? 1.4 : 0.85,
       color: i % 6 === 0 ? "#fed7aa" : i % 4 === 0 ? "#7dd3fc" : "#e2e8f0",
     }))
 
     // Swirling superheated plasma particles in the Gargantua accretion disk
-    const plasma = Array.from({ length: 340 }, (_, i) => {
+    const plasma = Array.from({ length: 380 }, (_, i) => {
       const rNorm = (i % 100) / 100
       return {
-        angle: (i * 0.6180339887) * Math.PI * 2,
+        angle: i * 0.6180339887 * Math.PI * 2,
         r: 68 + rNorm * 135,
         speed: 0.032 / (0.35 + rNorm * 1.4),
-        len: 4 + (1 - rNorm) * 12,
+        len: 4.5 + (1 - rNorm) * 12,
         color:
           rNorm < 0.2
             ? "#fef9c3"
@@ -127,6 +162,12 @@ function GargantuaCanvas({ paused }: { paused: boolean }) {
     let raf = 0
     function draw() {
       if (!ctx) return
+      const liveDpr = getEffectiveDpr()
+      if (Math.abs(liveDpr - dpr) > 0.02) {
+        syncSize()
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.globalCompositeOperation = "source-over"
       ctx.fillStyle = "rgba(2, 3, 8, 0.34)"
       ctx.fillRect(0, 0, w, h)
@@ -135,10 +176,12 @@ function GargantuaCanvas({ paused }: { paused: boolean }) {
       const cy = h / 2
       const scale = Math.min(w / 1200, h / 720)
       const tilt = -0.24 // ~ -14 deg
+      const isPaused = pausedRef.current
+      const isReduced = reducedRef.current
 
-      // 1. Deep-space infalling starfield
+      // 1. Deep-space infalling starfield (smooth anti-aliased circles)
       for (const s of stars) {
-        if (!reduced && !paused) {
+        if (!isReduced && !isPaused) {
           s.angle += s.speed * (220 / Math.max(120, s.radius))
           s.radius -= 0.1
           if (s.radius < 78) s.radius = Math.max(w, h) * 0.65
@@ -146,30 +189,33 @@ function GargantuaCanvas({ paused }: { paused: boolean }) {
         const x = cx + Math.cos(s.angle) * s.radius
         const y = cy + Math.sin(s.angle) * s.radius * 0.65
         ctx.fillStyle = s.color
-        ctx.globalAlpha = Math.min(0.8, Math.max(0.15, (s.radius - 75) / 300))
-        ctx.fillRect(x, y, s.size, s.size)
+        ctx.globalAlpha = Math.min(0.85, Math.max(0.18, (s.radius - 75) / 300))
+        ctx.beginPath()
+        ctx.arc(x, y, s.size, 0, Math.PI * 2)
+        ctx.fill()
       }
 
       // 2. Gravitational lensing glow & Gargantua plasma disk (additive)
       ctx.globalCompositeOperation = "lighter"
+      ctx.lineCap = "round"
       const diskScale = Math.max(0.7, scale)
 
       // Outer gravitational lensing Einstein halo
-      const haloGrad = ctx.createRadialGradient(cx, cy, 42 * diskScale, cx, cy, 170 * diskScale)
+      const haloGrad = ctx.createRadialGradient(cx, cy, 42 * diskScale, cx, cy, 172 * diskScale)
       haloGrad.addColorStop(0, "rgba(0,0,0,0)")
-      haloGrad.addColorStop(0.28, "rgba(254, 240, 138, 0.45)")
+      haloGrad.addColorStop(0.28, "rgba(254, 240, 138, 0.48)")
       haloGrad.addColorStop(0.45, "rgba(251, 146, 60, 0.28)")
-      haloGrad.addColorStop(0.72, "rgba(56, 189, 248, 0.08)")
+      haloGrad.addColorStop(0.72, "rgba(56, 189, 248, 0.09)")
       haloGrad.addColorStop(1, "rgba(0,0,0,0)")
       ctx.globalAlpha = 1
       ctx.fillStyle = haloGrad
       ctx.beginPath()
-      ctx.arc(cx, cy, 170 * diskScale, 0, Math.PI * 2)
+      ctx.arc(cx, cy, 172 * diskScale, 0, Math.PI * 2)
       ctx.fill()
 
-      // Back half of plasma accretion disk + gravitational lensing top/bottom warp
+      // Plasma accretion disk + relativistic Doppler boost & gravitational lens arc
       for (const p of plasma) {
-        if (!reduced && !paused) {
+        if (!isReduced && !isPaused) {
           p.angle += p.speed
         }
         const lx = Math.cos(p.angle) * p.r * diskScale
@@ -177,13 +223,13 @@ function GargantuaCanvas({ paused }: { paused: boolean }) {
         const rx = lx * Math.cos(tilt) - ly * Math.sin(tilt)
         const ry = lx * Math.sin(tilt) + ly * Math.cos(tilt)
 
-        // Gravitational lens arc bending behind/over the event horizon
         const lensLift = Math.sin(p.angle) < 0 ? -Math.abs(Math.sin(p.angle)) * 28 * diskScale : 0
         const px = cx + rx
         const py = cy + ry + lensLift
+        const dopplerBoost = 0.72 + 0.35 * Math.max(0, -Math.cos(p.angle))
 
         ctx.strokeStyle = p.color
-        ctx.globalAlpha = p.alpha
+        ctx.globalAlpha = Math.min(1, p.alpha * dopplerBoost)
         ctx.lineWidth = 1.6 * diskScale
         ctx.beginPath()
         ctx.moveTo(px, py)
@@ -202,13 +248,13 @@ function GargantuaCanvas({ paused }: { paused: boolean }) {
       // Razor-sharp photon ring
       ctx.strokeStyle = "#fef08a"
       ctx.lineWidth = 1.8 * diskScale
-      ctx.globalAlpha = 0.85
+      ctx.globalAlpha = 0.88
       ctx.beginPath()
       ctx.arc(cx, cy, 51 * diskScale, 0, Math.PI * 2)
       ctx.stroke()
       ctx.globalAlpha = 1
 
-      if (!reduced) {
+      if (!isReduced) {
         raf = requestAnimationFrame(draw)
       }
     }
@@ -216,9 +262,11 @@ function GargantuaCanvas({ paused }: { paused: boolean }) {
     draw()
     return () => {
       cancelAnimationFrame(raf)
-      window.removeEventListener("resize", onResize)
+      ro.disconnect()
+      window.removeEventListener("resize", syncSize)
+      window.visualViewport?.removeEventListener("resize", syncSize)
     }
-  }, [paused, reduced])
+  }, [])
 
   return (
     <canvas
@@ -238,6 +286,14 @@ export function App() {
   const [copied, setCopied] = useState<string | null>(null)
 
   const pauseOrbit = !booted || paused || hovered || Boolean(reduced)
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveId(null)
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [])
 
   useEffect(() => {
     if (pauseOrbit) return
