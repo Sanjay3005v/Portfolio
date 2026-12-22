@@ -49,21 +49,21 @@ const CX = 600
 const CY = 360
 
 const ELECTRONS: ElectronSpec[] = [
-  { id: "bio", label: "Bio", sub: "Sanjay V", shell: 0, rx: 220, ry: 95, tiltDeg: -26, speed: 0.36, phase: 0.2, color: "#38bdf8" },
-  { id: "skills", label: "Skills", sub: "Tech Stack", shell: 0, rx: 220, ry: 95, tiltDeg: -26, speed: 0.36, phase: 0.2 + Math.PI, color: "#a78bfa" },
-  { id: "flagship", label: ".NET 10 Flagship", sub: "Pet Insurance", shell: 1, rx: 325, ry: 120, tiltDeg: 26, speed: -0.28, phase: 0.8, color: "#fb923c" },
-  { id: "builds", label: "Side Builds", sub: "6 Projects", shell: 1, rx: 325, ry: 120, tiltDeg: 26, speed: -0.28, phase: 0.8 + Math.PI, color: "#fbbf24" },
-  { id: "career", label: "Hexaware & Edu", sub: "Experience", shell: 2, rx: 430, ry: 145, tiltDeg: 4, speed: 0.22, phase: 1.4, color: "#34d399" },
-  { id: "awards", label: "Certs & Wins", sub: "Achievements", shell: 2, rx: 430, ry: 145, tiltDeg: 4, speed: 0.22, phase: 1.4 + Math.PI, color: "#f472b6" },
-  { id: "telemetry", label: "Telemetry", sub: "GitHub & LC", shell: 3, rx: 280, ry: 225, tiltDeg: 72, speed: -0.2, phase: 2.1, color: "#2dd4bf" },
-  { id: "contact", label: "Contact", sub: "Signal Core", shell: 3, rx: 280, ry: 225, tiltDeg: 72, speed: -0.2, phase: 2.1 + Math.PI, color: "#fb7185" },
+  { id: "bio", label: "Bio", sub: "Sanjay V", shell: 0, rx: 225, ry: 95, tiltDeg: -26, speed: 0.36, phase: 0.2, color: "#38bdf8" },
+  { id: "skills", label: "Skills", sub: "Tech Stack", shell: 0, rx: 225, ry: 95, tiltDeg: -26, speed: 0.36, phase: 0.2 + Math.PI, color: "#a78bfa" },
+  { id: "flagship", label: ".NET 10 Flagship", sub: "Pet Insurance", shell: 1, rx: 330, ry: 125, tiltDeg: 26, speed: -0.28, phase: 0.8, color: "#fb923c" },
+  { id: "builds", label: "Side Builds", sub: "6 Projects", shell: 1, rx: 330, ry: 125, tiltDeg: 26, speed: -0.28, phase: 0.8 + Math.PI, color: "#fbbf24" },
+  { id: "career", label: "Hexaware & Edu", sub: "Experience", shell: 2, rx: 435, ry: 150, tiltDeg: 4, speed: 0.22, phase: 1.4, color: "#34d399" },
+  { id: "awards", label: "Certs & Wins", sub: "Achievements", shell: 2, rx: 435, ry: 150, tiltDeg: 4, speed: 0.22, phase: 1.4 + Math.PI, color: "#f472b6" },
+  { id: "telemetry", label: "Telemetry", sub: "GitHub & LC", shell: 3, rx: 285, ry: 225, tiltDeg: 72, speed: -0.2, phase: 2.1, color: "#2dd4bf" },
+  { id: "contact", label: "Contact", sub: "Signal Core", shell: 3, rx: 285, ry: 225, tiltDeg: 72, speed: -0.2, phase: 2.1 + Math.PI, color: "#fb7185" },
 ]
 
 const ORBIT_SHELLS = [
-  { shell: 0, rx: 220, ry: 95, tiltDeg: -26, color: "#38bdf8" },
-  { shell: 1, rx: 325, ry: 120, tiltDeg: 26, color: "#fb923c" },
-  { shell: 2, rx: 430, ry: 145, tiltDeg: 4, color: "#34d399" },
-  { shell: 3, rx: 280, ry: 225, tiltDeg: 72, color: "#f472b6" },
+  { shell: 0, rx: 225, ry: 95, tiltDeg: -26, color: "#38bdf8" },
+  { shell: 1, rx: 330, ry: 125, tiltDeg: 26, color: "#fb923c" },
+  { shell: 2, rx: 435, ry: 150, tiltDeg: 4, color: "#34d399" },
+  { shell: 3, rx: 285, ry: 225, tiltDeg: 72, color: "#f472b6" },
 ]
 
 function getElectronPos(e: ElectronSpec, angleRad: number) {
@@ -76,7 +76,7 @@ function getElectronPos(e: ElectronSpec, angleRad: number) {
   }
 }
 
-function BlackHoleStarfield({ paused }: { paused: boolean }) {
+function GargantuaCanvas({ paused }: { paused: boolean }) {
   const reduced = useReducedMotion()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
 
@@ -95,37 +95,117 @@ function BlackHoleStarfield({ paused }: { paused: boolean }) {
     }
     window.addEventListener("resize", onResize)
 
-    const particles = Array.from({ length: 160 }, (_, i) => ({
+    // Deep-space stars
+    const stars = Array.from({ length: 160 }, (_, i) => ({
       angle: (i / 160) * Math.PI * 2 + (i % 7),
-      radius: 90 + ((i * 73) % 720),
-      speed: 0.002 + (i % 5) * 0.0008,
-      size: i % 4 === 0 ? 2 : 1.1,
-      color: i % 5 === 0 ? "#fb923c" : i % 3 === 0 ? "#38bdf8" : "#e2e8f0",
+      radius: 130 + ((i * 89) % 760),
+      speed: 0.0012 + (i % 5) * 0.0005,
+      size: i % 5 === 0 ? 2 : 1.1,
+      color: i % 6 === 0 ? "#fed7aa" : i % 4 === 0 ? "#7dd3fc" : "#e2e8f0",
     }))
+
+    // Swirling superheated plasma particles in the Gargantua accretion disk
+    const plasma = Array.from({ length: 340 }, (_, i) => {
+      const rNorm = (i % 100) / 100
+      return {
+        angle: (i * 0.6180339887) * Math.PI * 2,
+        r: 68 + rNorm * 135,
+        speed: 0.032 / (0.35 + rNorm * 1.4),
+        len: 4 + (1 - rNorm) * 12,
+        color:
+          rNorm < 0.2
+            ? "#fef9c3"
+            : rNorm < 0.55
+              ? "#fb923c"
+              : rNorm < 0.85
+                ? "#ea580c"
+                : "#38bdf8",
+        alpha: 0.22 + (1 - rNorm) * 0.55,
+      }
+    })
 
     let raf = 0
     function draw() {
       if (!ctx) return
-      ctx.fillStyle = "rgba(2, 3, 8, 0.35)"
+      ctx.globalCompositeOperation = "source-over"
+      ctx.fillStyle = "rgba(2, 3, 8, 0.34)"
       ctx.fillRect(0, 0, w, h)
 
       const cx = w / 2
       const cy = h / 2
+      const scale = Math.min(w / 1200, h / 720)
+      const tilt = -0.24 // ~ -14 deg
 
-      for (const p of particles) {
+      // 1. Deep-space infalling starfield
+      for (const s of stars) {
         if (!reduced && !paused) {
-          p.angle += p.speed * (240 / Math.max(110, p.radius))
-          p.radius -= 0.14
-          if (p.radius < 68) {
-            p.radius = Math.max(w, h) * 0.65
-          }
+          s.angle += s.speed * (220 / Math.max(120, s.radius))
+          s.radius -= 0.1
+          if (s.radius < 78) s.radius = Math.max(w, h) * 0.65
         }
-        const x = cx + Math.cos(p.angle) * p.radius
-        const y = cy + Math.sin(p.angle) * p.radius * 0.62
-        ctx.fillStyle = p.color
-        ctx.globalAlpha = Math.min(0.85, Math.max(0.18, (p.radius - 65) / 300))
-        ctx.fillRect(x, y, p.size, p.size)
+        const x = cx + Math.cos(s.angle) * s.radius
+        const y = cy + Math.sin(s.angle) * s.radius * 0.65
+        ctx.fillStyle = s.color
+        ctx.globalAlpha = Math.min(0.8, Math.max(0.15, (s.radius - 75) / 300))
+        ctx.fillRect(x, y, s.size, s.size)
       }
+
+      // 2. Gravitational lensing glow & Gargantua plasma disk (additive)
+      ctx.globalCompositeOperation = "lighter"
+      const diskScale = Math.max(0.7, scale)
+
+      // Outer gravitational lensing Einstein halo
+      const haloGrad = ctx.createRadialGradient(cx, cy, 42 * diskScale, cx, cy, 170 * diskScale)
+      haloGrad.addColorStop(0, "rgba(0,0,0,0)")
+      haloGrad.addColorStop(0.28, "rgba(254, 240, 138, 0.45)")
+      haloGrad.addColorStop(0.45, "rgba(251, 146, 60, 0.28)")
+      haloGrad.addColorStop(0.72, "rgba(56, 189, 248, 0.08)")
+      haloGrad.addColorStop(1, "rgba(0,0,0,0)")
+      ctx.globalAlpha = 1
+      ctx.fillStyle = haloGrad
+      ctx.beginPath()
+      ctx.arc(cx, cy, 170 * diskScale, 0, Math.PI * 2)
+      ctx.fill()
+
+      // Back half of plasma accretion disk + gravitational lensing top/bottom warp
+      for (const p of plasma) {
+        if (!reduced && !paused) {
+          p.angle += p.speed
+        }
+        const lx = Math.cos(p.angle) * p.r * diskScale
+        const ly = Math.sin(p.angle) * p.r * 0.25 * diskScale
+        const rx = lx * Math.cos(tilt) - ly * Math.sin(tilt)
+        const ry = lx * Math.sin(tilt) + ly * Math.cos(tilt)
+
+        // Gravitational lens arc bending behind/over the event horizon
+        const lensLift = Math.sin(p.angle) < 0 ? -Math.abs(Math.sin(p.angle)) * 28 * diskScale : 0
+        const px = cx + rx
+        const py = cy + ry + lensLift
+
+        ctx.strokeStyle = p.color
+        ctx.globalAlpha = p.alpha
+        ctx.lineWidth = 1.6 * diskScale
+        ctx.beginPath()
+        ctx.moveTo(px, py)
+        ctx.lineTo(px - Math.sin(p.angle) * p.len * diskScale, py + Math.cos(p.angle) * 2.2 * diskScale)
+        ctx.stroke()
+      }
+
+      // 3. Pitch-black Event Horizon Core Shadow
+      ctx.globalCompositeOperation = "source-over"
+      ctx.globalAlpha = 1
+      ctx.fillStyle = "#000000"
+      ctx.beginPath()
+      ctx.arc(cx, cy, 50 * diskScale, 0, Math.PI * 2)
+      ctx.fill()
+
+      // Razor-sharp photon ring
+      ctx.strokeStyle = "#fef08a"
+      ctx.lineWidth = 1.8 * diskScale
+      ctx.globalAlpha = 0.85
+      ctx.beginPath()
+      ctx.arc(cx, cy, 51 * diskScale, 0, Math.PI * 2)
+      ctx.stroke()
       ctx.globalAlpha = 1
 
       if (!reduced) {
@@ -157,7 +237,7 @@ export function App() {
   const [timeSec, setTimeSec] = useState(0)
   const [copied, setCopied] = useState<string | null>(null)
 
-  const pauseOrbit = paused || hovered || Boolean(reduced)
+  const pauseOrbit = !booted || paused || hovered || Boolean(reduced)
 
   useEffect(() => {
     if (pauseOrbit) return
@@ -196,8 +276,8 @@ export function App() {
         {!booted && <ThemeBoot variant="blackhole" onDone={() => setBooted(true)} />}
       </AnimatePresence>
 
-      {/* Immersive Swirling Gravitational Starfield */}
-      <BlackHoleStarfield paused={pauseOrbit} />
+      {/* Realistic Gargantua Black Hole & Gravitational Accretion Disk Canvas */}
+      <GargantuaCanvas paused={paused || hovered} />
 
       {/* Minimal Top HUD Bar */}
       <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-4 py-3">
@@ -211,19 +291,17 @@ export function App() {
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setPaused((p) => !p)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-black/70 px-3 py-1.5 font-mono text-[11px] text-slate-200 backdrop-blur-md transition hover:border-orange-400 hover:text-orange-300"
-          >
-            {paused ? <Play size={12} /> : <Pause size={12} />}
-            <span>{paused ? "Resume Orbit" : "Pause Orbit"}</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setPaused((p) => !p)}
+          className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-black/70 px-3 py-1.5 font-mono text-[11px] text-slate-200 backdrop-blur-md transition hover:border-orange-400 hover:text-orange-300"
+        >
+          {paused ? <Play size={12} /> : <Pause size={12} />}
+          <span>{paused ? "Resume Orbit" : "Pause Orbit"}</span>
+        </button>
       </header>
 
-      {/* Fullscreen Black Hole & Revolving Atom SVG */}
+      {/* Fullscreen Atomic Electron Shells & Clickable Nodes */}
       <svg
         viewBox="0 0 1200 720"
         className="relative z-10 h-full w-full select-none"
@@ -231,15 +309,6 @@ export function App() {
         aria-label="Black hole singularity with revolving atomic electron portfolio nodes"
       >
         <defs>
-          <radialGradient id="bh-halo" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#000000" stopOpacity="1" />
-            <stop offset="32%" stopColor="#000000" stopOpacity="1" />
-            <stop offset="46%" stopColor="#fb923c" stopOpacity="0.92" />
-            <stop offset="62%" stopColor="#f59e0b" stopOpacity="0.32" />
-            <stop offset="82%" stopColor="#38bdf8" stopOpacity="0.1" />
-            <stop offset="100%" stopColor="#020308" stopOpacity="0" />
-          </radialGradient>
-
           <filter id="atom-glow" x="-60%" y="-60%" width="220%" height="220%">
             <feGaussianBlur stdDeviation="5" result="blur" />
             <feMerge>
@@ -261,74 +330,33 @@ export function App() {
             fill="none"
             stroke={o.color}
             strokeWidth="1.2"
-            strokeOpacity="0.32"
+            strokeOpacity="0.28"
             strokeDasharray="6 5"
           />
         ))}
 
-        {/* Black Hole Accretion Disk & Event Horizon Nucleus */}
-        <g>
-          {/* Outer gravitational lens aura */}
-          <circle cx={CX} cy={CY} r="135" fill="url(#bh-halo)" />
-
-          {/* Tilted blazing accretion disk */}
-          <ellipse
-            cx={CX}
-            cy={CY}
-            rx="132"
-            ry="32"
-            transform={`rotate(-14 ${CX} ${CY})`}
-            fill="none"
-            stroke="#fb923c"
-            strokeWidth="5"
-            opacity="0.72"
-            filter="url(#atom-glow)"
-          />
-          <ellipse
-            cx={CX}
-            cy={CY}
-            rx="105"
-            ry="24"
-            transform={`rotate(-14 ${CX} ${CY})`}
-            fill="none"
-            stroke="#fef08a"
-            strokeWidth="2.5"
-            opacity="0.85"
-          />
-
-          {/* Photon ring + Event horizon core */}
-          <circle
-            cx={CX}
-            cy={CY}
-            r="52"
-            fill="#000000"
-            stroke="#fb923c"
-            strokeWidth="2.8"
-            filter="url(#atom-glow)"
-          />
-          <circle cx={CX} cy={CY} r="46" fill="#000000" />
-          <text
-            x={CX}
-            y={CY - 2}
-            textAnchor="middle"
-            fill="#fed7aa"
-            fontSize="10"
-            fontWeight="700"
-            className="font-mono tracking-widest"
-          >
-            SANJAY V
-          </text>
-          <text
-            x={CX}
-            y={CY + 12}
-            textAnchor="middle"
-            fill="#94a3b8"
-            fontSize="7.5"
-            className="font-mono"
-          >
-            CLICK ELECTRON
-          </text>
-        </g>
+        {/* Event Horizon Center Label */}
+        <text
+          x={CX}
+          y={CY - 2}
+          textAnchor="middle"
+          fill="#fed7aa"
+          fontSize="10"
+          fontWeight="700"
+          className="pointer-events-none font-mono tracking-widest"
+        >
+          SANJAY V
+        </text>
+        <text
+          x={CX}
+          y={CY + 12}
+          textAnchor="middle"
+          fill="#94a3b8"
+          fontSize="7.5"
+          className="pointer-events-none font-mono"
+        >
+          CLICK ELECTRON
+        </text>
 
         {/* Revolving Electron Nodes */}
         {positions.map(({ spec, x, y }) => {
@@ -354,7 +382,7 @@ export function App() {
               <circle
                 r={isAct ? 28 : 20}
                 fill={spec.color}
-                opacity={isAct ? 0.28 : 0.14}
+                opacity={isAct ? 0.3 : 0.15}
                 filter="url(#atom-glow)"
               />
               <circle
@@ -366,7 +394,6 @@ export function App() {
               />
               <circle r="4.2" fill="#ffffff" />
 
-              {/* Electron label */}
               <rect
                 x="-52"
                 y="15"
@@ -401,10 +428,9 @@ export function App() {
         })}
       </svg>
 
-      {/* Bottom-left Quick Electron Hint */}
       {!activeSpec && (
         <div className="pointer-events-none fixed bottom-4 left-4 z-20 rounded-full border border-orange-400/30 bg-black/70 px-3.5 py-1.5 font-mono text-[11px] text-orange-200 backdrop-blur-md">
-          Hover to slow/pause · Click any revolving electron to inspect
+          Hover to pause orbit · Click any revolving electron to inspect
         </div>
       )}
 
@@ -417,7 +443,7 @@ export function App() {
             animate={{ opacity: 1, y: 0, x: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: -14, x: 14, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed right-4 top-14 z-30 flex max-h-[calc(100vh-5.5rem)] w-[min(92vw,520px)] flex-col overflow-hidden rounded-2xl border border-orange-400/40 bg-[#060812]/92 shadow-[0_0_50px_rgba(251,146,60,0.2)] backdrop-blur-xl"
+            className="fixed right-4 top-14 z-30 flex max-h-[calc(100vh-5.5rem)] w-[min(92vw,520px)] flex-col overflow-hidden rounded-2xl border border-orange-400/40 bg-[#060812]/92 shadow-[0_0_50px_rgba(251,146,60,0.22)] backdrop-blur-xl"
           >
             <div className="flex items-center justify-between border-b border-slate-800 bg-black/60 px-4 py-3">
               <div>
