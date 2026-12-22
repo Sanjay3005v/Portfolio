@@ -32,14 +32,17 @@ export function WorldMap({ activeId, visited, onSelect }: Props) {
   } = useSvgNodeDrag(WORLD_LEVELS, svgRef, { minX: 55, maxX: 945, minY: 60, maxY: 500 })
 
   const getCurrentLevel = (id: LevelId) => nodes.find((l) => l.id === id) ?? nodes[0]
+  const nodesRef = useRef(nodes)
+  useEffect(() => {
+    nodesRef.current = nodes
+  }, [nodes])
 
-  const initial = getCurrentLevel(activeId)
-  const [hero, setHero] = useState({
-    x: initial.x,
-    y: initial.y - 30,
-    stepFrame: 0,
-    jumping: false,
-  })
+  const [hero, setHero] = useState<{
+    x: number
+    y: number
+    stepFrame: number
+    jumping: boolean
+  } | null>(null)
   const [dust, setDust] = useState<DustPuff[]>([])
   const [stageBanner, setStageBanner] = useState<string | null>(null)
   const prevIdRef = useRef<LevelId>(activeId)
@@ -50,17 +53,18 @@ export function WorldMap({ activeId, visited, onSelect }: Props) {
     if (prevId === activeId) return
     prevIdRef.current = activeId
 
-    const target = getCurrentLevel(activeId)
     if (reduced) return
 
-    const fromIdx = nodes.findIndex((n) => n.id === prevId)
-    const toIdx = nodes.findIndex((n) => n.id === activeId)
+    const latest = nodesRef.current
+    const fromIdx = latest.findIndex((n) => n.id === prevId)
+    const toIdx = latest.findIndex((n) => n.id === activeId)
     if (fromIdx === -1 || toIdx === -1) return
 
+    const target = latest[toIdx]
     const stepDir = fromIdx <= toIdx ? 1 : -1
     const waypoints: WorldLevel[] = []
     for (let i = fromIdx; i !== toIdx + stepDir; i += stepDir) {
-      waypoints.push(nodes[i])
+      waypoints.push(latest[i])
     }
 
     // Compute cumulative segment lengths along the cobblestone path
@@ -106,7 +110,7 @@ export function WorldMap({ activeId, visited, onSelect }: Props) {
         setHero({ x: target.x, y: target.y - 42, stepFrame: 0, jumping: true })
         setStageBanner(`WORLD ${target.worldCode} READY!`)
         setTimeout(() => {
-          setHero({ x: target.x, y: target.y - 30, stepFrame: 0, jumping: false })
+          setHero(null)
           setDust([])
         }, 220)
         setTimeout(() => setStageBanner(null), 1300)
@@ -118,9 +122,10 @@ export function WorldMap({ activeId, visited, onSelect }: Props) {
   }, [activeId, reduced])
 
   const activeLevel = getCurrentLevel(activeId)
-  const displayHero = reduced
-    ? { x: activeLevel.x, y: activeLevel.y - 30, stepFrame: 0, jumping: false }
-    : hero
+  const displayHero =
+    !reduced && hero
+      ? hero
+      : { x: activeLevel.x, y: activeLevel.y - 30, stepFrame: 0, jumping: false }
 
   return (
     <div className="pixel-box relative flex h-full w-full items-center justify-center overflow-hidden bg-arcade-panel/70">

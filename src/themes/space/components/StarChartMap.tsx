@@ -68,14 +68,13 @@ export function StarChartMap({ activeId, onSelect }: Props) {
   } = useSvgNodeDrag(STAR_NODES, svgRef, { minX: 60, maxX: 940, minY: 60, maxY: 530 })
 
   const getCurrentNode = (id: SectorId) => nodes.find((n) => n.id === id) ?? nodes[0]
+  const nodesRef = useRef(nodes)
+  useEffect(() => {
+    nodesRef.current = nodes
+  }, [nodes])
 
   const [hoveredId, setHoveredId] = useState<SectorId | null>(null)
-  const initialNode = getCurrentNode(activeId)
-  const [ship, setShip] = useState({
-    x: initialNode.x,
-    y: initialNode.y - initialNode.radius - 14,
-    angle: -45,
-  })
+  const [ship, setShip] = useState<{ x: number; y: number; angle: number } | null>(null)
   const [trail, setTrail] = useState<TrailDot[]>([])
   const prevIdRef = useRef<SectorId>(activeId)
   const trailCounter = useRef(0)
@@ -87,8 +86,10 @@ export function StarChartMap({ activeId, onSelect }: Props) {
 
     if (reduced) return
 
+    const latest = nodesRef.current
+    const getLatest = (id: SectorId) => latest.find((n) => n.id === id) ?? latest[0]
     const chain = findStarChain(prevId, activeId)
-    const waypoints = chain.map((id) => getCurrentNode(id))
+    const waypoints = chain.map((id) => getLatest(id))
     const segments = waypoints.slice(0, -1).map((from, i) => {
       const to = waypoints[i + 1]
       const mx = (from.x + to.x) / 2
@@ -100,9 +101,6 @@ export function StarChartMap({ activeId, onSelect }: Props) {
         cy: my + (to.x - from.x) * 0.16,
       }
     })
-    const target = waypoints[waypoints.length - 1]
-    const restX = target.x
-    const restY = target.y - target.radius - 14
     const duration = Math.min(1500, Math.max(550, segments.length * 420))
     const start = performance.now()
     let rafId = 0
@@ -127,7 +125,7 @@ export function StarChartMap({ activeId, onSelect }: Props) {
         setTrail((prev) => [...prev.slice(-16), { id: dotId, x, y }])
         rafId = requestAnimationFrame(tick)
       } else {
-        setShip({ x: restX, y: restY, angle: -45 })
+        setShip(null)
         setTimeout(() => setTrail([]), 260)
       }
     }
@@ -137,13 +135,14 @@ export function StarChartMap({ activeId, onSelect }: Props) {
   }, [activeId, reduced])
 
   const activeNode = getCurrentNode(activeId)
-  const displayShip = reduced
-    ? {
-        x: activeNode.x,
-        y: activeNode.y - activeNode.radius - 14,
-        angle: -45,
-      }
-    : ship
+  const displayShip =
+    !reduced && ship
+      ? ship
+      : {
+          x: activeNode.x,
+          y: activeNode.y - activeNode.radius - 14,
+          angle: -45,
+        }
 
   return (
     <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-xl border border-hud-border/70 bg-space-deep/45 backdrop-blur-sm">

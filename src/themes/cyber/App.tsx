@@ -66,12 +66,15 @@ export function App() {
   } = useSvgNodeDrag(GRID_NODES, svgRef, { minX: 60, maxX: 900, minY: 50, maxY: 425 })
 
   const getCurrent = (id: SectorKey) => nodes.find((n) => n.id === id) ?? nodes[0]
+  const nodesRef = useRef(nodes)
+  useEffect(() => {
+    nodesRef.current = nodes
+  }, [nodes])
 
   const [activeId, setActiveId] = useState<SectorKey>("identity")
   const [copied, setCopied] = useState<string | null>(null)
-  const initial = getCurrent("identity")
-  const [cycle, setCycle] = useState({ x: initial.x, y: initial.y, angle: 0 })
-  const [ribbon, setRibbon] = useState<string>(`M ${initial.x} ${initial.y}`)
+  const [cycle, setCycle] = useState<{ x: number; y: number; angle: number } | null>(null)
+  const [ribbon, setRibbon] = useState<string>("")
   const prevRef = useRef<SectorKey>("identity")
 
   useEffect(() => {
@@ -81,14 +84,15 @@ export function App() {
 
     if (reduced) return
 
-    const fromIdx = nodes.findIndex((n) => n.id === prev)
-    const toIdx = nodes.findIndex((n) => n.id === activeId)
+    const latest = nodesRef.current
+    const fromIdx = latest.findIndex((n) => n.id === prev)
+    const toIdx = latest.findIndex((n) => n.id === activeId)
     if (fromIdx === -1 || toIdx === -1) return
 
     const stepDir = fromIdx <= toIdx ? 1 : -1
     const waypoints: GridNode[] = []
     for (let i = fromIdx; i !== toIdx + stepDir; i += stepDir) {
-      waypoints.push(nodes[i])
+      waypoints.push(latest[i])
     }
 
     // Build orthogonal 90-degree segments along the circuit lines
@@ -159,8 +163,7 @@ export function App() {
         setCycle({ x: cx, y: cy, angle })
         raf = requestAnimationFrame(step)
       } else {
-        const end = waypoints[waypoints.length - 1]
-        setCycle({ x: end.x, y: end.y, angle: 0 })
+        setCycle(null)
       }
     }
 
@@ -169,7 +172,7 @@ export function App() {
   }, [activeId, reduced])
 
   const active = getCurrent(activeId)
-  const displayCycle = reduced ? { x: active.x, y: active.y, angle: 0 } : cycle
+  const displayCycle = !reduced && cycle ? cycle : { x: active.x, y: active.y, angle: 0 }
 
   function copy(key: string, val: string) {
     navigator.clipboard?.writeText(val)
