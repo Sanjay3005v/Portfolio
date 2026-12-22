@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react"
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import { AnimatePresence, Reorder, motion, useReducedMotion } from "framer-motion"
 import {
   Award,
   Brain,
@@ -8,6 +8,7 @@ import {
   Code2,
   Copy,
   ExternalLink,
+  GripVertical,
   Mail,
   Phone,
   Rocket,
@@ -98,6 +99,7 @@ function runRagQuery(q: string): { prompt: string; answer: string; cited: NodeKe
 
 export function App() {
   const reduced = useReducedMotion()
+  const [topics, setTopics] = useState(VECTOR_TOPICS)
   const [selected, setSelected] = useState<NodeKey>("flagship")
   const [query, setQuery] = useState("")
   const [ragResult, setRagResult] = useState(() => runRagQuery(SUGGESTIONS[0]))
@@ -160,19 +162,24 @@ export function App() {
           </div>
 
           <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
-            Indexed Embeddings ({VECTOR_TOPICS.length})
+            Indexed Embeddings ({topics.length}) · Drag to reorder
           </p>
 
-          <div className="flex flex-row gap-1.5 overflow-x-auto lg:flex-col">
-            {VECTOR_TOPICS.map((t) => {
+          <Reorder.Group
+            axis="y"
+            values={topics}
+            onReorder={setTopics}
+            className="flex flex-col gap-1.5"
+          >
+            {topics.map((t) => {
               const isAct = selected === t.id
               const isCited = ragResult.cited.includes(t.id)
               return (
-                <button
+                <Reorder.Item
                   key={t.id}
-                  type="button"
+                  value={t}
                   onClick={() => setSelected(t.id)}
-                  className={`flex shrink-0 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition ${
+                  className={`flex cursor-grab items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition active:cursor-grabbing ${
                     isAct
                       ? "border-purple-400 bg-purple-500/20 text-white"
                       : isCited
@@ -181,17 +188,18 @@ export function App() {
                   }`}
                 >
                   <span className="flex items-center gap-2 text-xs font-medium">
+                    <GripVertical size={12} className="shrink-0 opacity-45" />
                     <span
-                      className="h-2 w-2 rounded-full"
+                      className="h-2 w-2 shrink-0 rounded-full"
                       style={{ backgroundColor: t.color }}
                     />
                     {t.label}
                   </span>
                   <span className="font-mono text-[10px] opacity-70">{t.score}</span>
-                </button>
+                </Reorder.Item>
               )
             })}
-          </div>
+          </Reorder.Group>
         </aside>
 
         {/* Main Copilot Workspace */}

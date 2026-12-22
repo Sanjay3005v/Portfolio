@@ -1,5 +1,6 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import { useSvgNodeDrag } from "../../hooks/useSvgDrag"
 import {
   Award,
   Check,
@@ -51,9 +52,20 @@ const STATIONS: Station[] = [
 
 export function App() {
   const reduced = useReducedMotion()
+  const svgRef = useRef<SVGSVGElement | null>(null)
+  const {
+    nodes: stations,
+    dirty,
+    onNodePointerDown,
+    onSvgPointerMove,
+    onSvgPointerUp,
+    resetNodes,
+  } = useSvgNodeDrag(STATIONS, svgRef, { minX: 60, maxX: 840, minY: 50, maxY: 345 })
+
   const [activeId, setActiveId] = useState<StationId>("central")
   const [copied, setCopied] = useState<string | null>(null)
-  const active = STATIONS.find((s) => s.id === activeId) ?? STATIONS[0]
+  const getSt = (id: StationId) => stations.find((s) => s.id === id) ?? stations[0]
+  const active = getSt(activeId)
 
   function copy(key: string, val: string) {
     navigator.clipboard?.writeText(val)
@@ -95,9 +107,18 @@ export function App() {
         <div className="rounded-2xl border-2 border-slate-900 bg-white p-3 shadow-[6px_6px_0_#0f172a]">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-2">
             <span className="font-mono text-[11px] font-bold uppercase text-slate-600">
-              Click any station to ride the express train
+              Click or drag stations to rearrange map
             </span>
-            <div className="flex flex-wrap gap-3 font-mono text-[11px] font-semibold">
+            <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] font-semibold">
+              {dirty && (
+                <button
+                  type="button"
+                  onClick={resetNodes}
+                  className="rounded border border-slate-900 bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-900 hover:bg-slate-200"
+                >
+                  Reset Map
+                </button>
+              )}
               <span className="flex items-center gap-1.5 text-[#0066cc]">
                 <span className="h-2.5 w-5 rounded-full bg-[#0066cc]" /> Backend
               </span>
@@ -113,7 +134,13 @@ export function App() {
             </div>
           </div>
 
-          <svg viewBox="0 0 900 390" className="h-[250px] w-full sm:h-[310px]">
+          <svg
+            ref={svgRef}
+            onPointerMove={onSvgPointerMove}
+            onPointerUp={() => onSvgPointerUp((id) => setActiveId(id as StationId))}
+            viewBox="0 0 900 390"
+            className="h-[250px] w-full touch-none select-none sm:h-[310px]"
+          >
             {/* Metro Grid */}
             <defs>
               <pattern id="metro-grid" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -122,21 +149,21 @@ export function App() {
             </defs>
             <rect width="900" height="390" fill="url(#metro-grid)" />
 
-            {/* Color-coded Metro Lines */}
-            <path d="M 100 200 L 425 200 L 600 120 L 785 170" stroke="#0066cc" strokeWidth="9" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M 100 200 L 255 105 L 600 120" stroke="#7c3aed" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M 100 200 L 270 315 L 425 200 L 785 170" stroke="#0d9488" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M 270 315 L 605 310 L 805 290" stroke="#d97706" strokeWidth="8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            {/* Color-coded Metro Lines (follow dragged stations) */}
+            <path d={`M ${getSt("central").x} ${getSt("central").y} L ${getSt("flagship").x} ${getSt("flagship").y} L ${getSt("hexaware").x} ${getSt("hexaware").y} L ${getSt("metrics").x} ${getSt("metrics").y}`} stroke="#0066cc" strokeWidth="9" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={`M ${getSt("central").x} ${getSt("central").y} L ${getSt("skills").x} ${getSt("skills").y} L ${getSt("hexaware").x} ${getSt("hexaware").y}`} stroke="#7c3aed" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={`M ${getSt("central").x} ${getSt("central").y} L ${getSt("builds").x} ${getSt("builds").y} L ${getSt("flagship").x} ${getSt("flagship").y} L ${getSt("metrics").x} ${getSt("metrics").y}`} stroke="#0d9488" strokeWidth="7" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={`M ${getSt("builds").x} ${getSt("builds").y} L ${getSt("awards").x} ${getSt("awards").y} L ${getSt("terminal").x} ${getSt("terminal").y}`} stroke="#d97706" strokeWidth="8" fill="none" strokeLinecap="round" strokeLinejoin="round" />
 
             {/* Stations */}
-            {STATIONS.map((s) => {
+            {stations.map((s) => {
               const isAct = s.id === activeId
               return (
                 <g
                   key={s.id}
                   transform={`translate(${s.x}, ${s.y})`}
-                  onClick={() => setActiveId(s.id)}
-                  className="cursor-pointer"
+                  onPointerDown={(e) => onNodePointerDown(s.id, e)}
+                  className="cursor-grab active:cursor-grabbing"
                 >
                   {!reduced && isAct && (
                     <motion.circle

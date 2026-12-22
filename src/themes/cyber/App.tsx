@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import { useSvgNodeDrag } from "../../hooks/useSvgDrag"
 import {
   Award,
   Check,
@@ -50,13 +51,23 @@ const GRID_NODES: GridNode[] = [
   { id: "comms", code: "08", label: "COMMS_LINK", x: 850, y: 320, color: "#fcee0a" },
 ]
 
-const getNode = (id: SectorKey) => GRID_NODES.find((n) => n.id === id) ?? GRID_NODES[0]
-
 export function App() {
   const reduced = useReducedMotion()
+  const svgRef = useRef<SVGSVGElement | null>(null)
+  const {
+    nodes,
+    dirty,
+    onNodePointerDown,
+    onSvgPointerMove,
+    onSvgPointerUp,
+    resetNodes,
+  } = useSvgNodeDrag(GRID_NODES, svgRef, { minX: 60, maxX: 900, minY: 50, maxY: 425 })
+
+  const getCurrent = (id: SectorKey) => nodes.find((n) => n.id === id) ?? nodes[0]
+
   const [activeId, setActiveId] = useState<SectorKey>("identity")
   const [copied, setCopied] = useState<string | null>(null)
-  const initial = getNode("identity")
+  const initial = getCurrent("identity")
   const [cycle, setCycle] = useState({ x: initial.x, y: initial.y, angle: 0 })
   const [ribbon, setRibbon] = useState<string>(`M ${initial.x} ${initial.y}`)
   const prevRef = useRef<SectorKey>("identity")
@@ -66,8 +77,8 @@ export function App() {
     if (prev === activeId) return
     prevRef.current = activeId
 
-    const from = getNode(prev)
-    const to = getNode(activeId)
+    const from = getCurrent(prev)
+    const to = getCurrent(activeId)
 
     if (reduced) {
       return
@@ -113,8 +124,9 @@ export function App() {
     return () => cancelAnimationFrame(raf)
   }, [activeId, reduced])
 
-  const active = getNode(activeId)
-  const displayCycle = reduced ? { x: active.x, y: active.y, angle: 0 } : cycle
+  const active = getCurrent(activeId)
+  const displayCycle =
+    reduced || dirty ? { x: active.x, y: active.y, angle: 0 } : cycle
 
   function copy(key: string, val: string) {
     navigator.clipboard?.writeText(val)
@@ -175,10 +187,25 @@ export function App() {
         {/* Light Cycle Arena Map */}
         <div className="relative overflow-hidden border-2 border-[#00f0ff]/55 bg-[#04010a]/92 p-2 shadow-[0_0_35px_rgba(0,240,255,0.14)]">
           <div className="pointer-events-none absolute left-3 top-2.5 font-mono text-[10px] text-[#00f0ff]/80">
-            CLICK ANY GRID NODE TO PILOT LIGHT CYCLE
+            CLICK OR DRAG GRID NODES TO REARRANGE
           </div>
+          {dirty && (
+            <button
+              type="button"
+              onClick={resetNodes}
+              className="absolute right-3 top-2 z-20 border border-[#fcee0a] bg-black px-2 py-0.5 font-mono text-[10px] font-bold text-[#fcee0a] hover:bg-[#fcee0a] hover:text-black"
+            >
+              RESET GRID
+            </button>
+          )}
 
-          <svg viewBox="0 0 960 480" className="h-[340px] w-full select-none sm:h-[500px]">
+          <svg
+            ref={svgRef}
+            onPointerMove={onSvgPointerMove}
+            onPointerUp={() => onSvgPointerUp((id) => setActiveId(id as SectorKey))}
+            viewBox="0 0 960 480"
+            className="h-[340px] w-full touch-none select-none sm:h-[500px]"
+          >
             <defs>
               <pattern id="tron-arena-grid" width="40" height="40" patternUnits="userSpaceOnUse">
                 <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#00f0ff" strokeOpacity="0.16" strokeWidth="1" />
@@ -195,8 +222,8 @@ export function App() {
             <rect width="960" height="480" fill="url(#tron-arena-grid)" />
 
             {/* Orthogonal Grid Circuits */}
-            {GRID_NODES.slice(0, -1).map((n, i) => {
-              const next = GRID_NODES[i + 1]
+            {nodes.slice(0, -1).map((n, i) => {
+              const next = nodes[i + 1]
               return (
                 <path
                   key={`${n.id}-${next.id}`}
@@ -220,14 +247,14 @@ export function App() {
             />
 
             {/* Nodes + Spinning Identity Disc on Active */}
-            {GRID_NODES.map((node) => {
+            {nodes.map((node) => {
               const isAct = node.id === activeId
               return (
                 <g
                   key={node.id}
                   transform={`translate(${node.x}, ${node.y})`}
-                  onClick={() => setActiveId(node.id)}
-                  className="cursor-pointer"
+                  onPointerDown={(e) => onNodePointerDown(node.id, e)}
+                  className="cursor-grab active:cursor-grabbing"
                 >
                   {isAct && (
                     <g className={reduced ? "" : "orbit-spin"}>

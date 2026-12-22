@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { AnimatePresence } from "framer-motion"
+import { AnimatePresence, motion } from "framer-motion"
 import {
   Activity,
   Award,
@@ -142,11 +142,14 @@ export function App() {
           {OS_APPS.map((app) => {
             const Icon = APP_ICONS[app.id]
             return (
-              <button
+              <motion.button
                 key={app.id}
+                drag
+                dragMomentum={false}
+                dragConstraints={constraintsRef}
                 type="button"
                 onClick={() => openOrFocus(app.id)}
-                className="group flex w-20 flex-col items-center gap-1 rounded-lg p-2 text-center transition hover:bg-white/10"
+                className="group flex w-20 cursor-grab flex-col items-center gap-1 rounded-lg p-2 text-center transition hover:bg-white/10 active:cursor-grabbing"
               >
                 <div
                   className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/85 shadow-md transition group-hover:scale-105"
@@ -157,7 +160,7 @@ export function App() {
                 <span className="w-full truncate font-mono text-[10px] text-slate-200 drop-shadow">
                   {app.title}
                 </span>
-              </button>
+              </motion.button>
             )
           })}
         </div>

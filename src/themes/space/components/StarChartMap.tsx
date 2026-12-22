@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react"
 import { useReducedMotion } from "framer-motion"
+import { useSvgNodeDrag } from "../../../hooks/useSvgDrag"
 import {
   STAR_NODES,
   STAR_ROUTES,
-  findRoutePath,
-  getNode,
   type SectorId,
   type StarNode,
 } from "../data/starChart"
@@ -35,8 +34,20 @@ function easeInOutCubic(t: number) {
 
 export function StarChartMap({ activeId, onSelect }: Props) {
   const reduced = useReducedMotion()
+  const svgRef = useRef<SVGSVGElement | null>(null)
+  const {
+    nodes,
+    dirty,
+    onNodePointerDown,
+    onSvgPointerMove,
+    onSvgPointerUp,
+    resetNodes,
+  } = useSvgNodeDrag(STAR_NODES, svgRef, { minX: 60, maxX: 940, minY: 60, maxY: 530 })
+
+  const getCurrentNode = (id: SectorId) => nodes.find((n) => n.id === id) ?? nodes[0]
+
   const [hoveredId, setHoveredId] = useState<SectorId | null>(null)
-  const initialNode = getNode(activeId)
+  const initialNode = getCurrentNode(activeId)
   const [ship, setShip] = useState({
     x: initialNode.x,
     y: initialNode.y - initialNode.radius - 14,
@@ -53,11 +64,14 @@ export function StarChartMap({ activeId, onSelect }: Props) {
 
     if (reduced) return
 
-    const target = getNode(activeId)
-    const restX = target.x
-    const restY = target.y - target.radius - 14
-
-    const { from, to, cx, cy } = findRoutePath(prevId, activeId)
+    const from = getCurrentNode(prevId)
+    const to = getCurrentNode(activeId)
+    const restX = to.x
+    const restY = to.y - to.radius - 14
+    const mx = (from.x + to.x) / 2
+    const my = (from.y + to.y) / 2
+    const cx = mx - (to.y - from.y) * 0.16
+    const cy = my + (to.x - from.x) * 0.16
     const duration = 680
     const start = performance.now()
     let rafId = 0
@@ -88,28 +102,41 @@ export function StarChartMap({ activeId, onSelect }: Props) {
     return () => cancelAnimationFrame(rafId)
   }, [activeId, reduced])
 
-  const activeNode = getNode(activeId)
-  const displayShip = reduced
-    ? {
-        x: activeNode.x,
-        y: activeNode.y - activeNode.radius - 14,
-        angle: -45,
-      }
-    : ship
+  const activeNode = getCurrentNode(activeId)
+  const displayShip =
+    reduced || dirty
+      ? {
+          x: activeNode.x,
+          y: activeNode.y - activeNode.radius - 14,
+          angle: -45,
+        }
+      : ship
 
   return (
     <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-xl border border-hud-border/70 bg-space-deep/45 backdrop-blur-sm">
       {/* Corner telemetry */}
       <div className="pointer-events-none absolute left-3 top-3 z-10 font-mono text-[10px] tracking-widest text-cyan/80">
-        CONSTELLATION NAV // CLICK ANY NODE TO PLOT COURSE
+        CONSTELLATION NAV // CLICK OR DRAG NODES TO REARRANGE
       </div>
+      {dirty && (
+        <button
+          type="button"
+          onClick={resetNodes}
+          className="absolute right-3 top-2.5 z-20 rounded border border-cyan/40 bg-hud-panel px-2 py-0.5 font-mono text-[10px] text-cyan hover:bg-cyan/15"
+        >
+          RESET CHART
+        </button>
+      )}
       <div className="pointer-events-none absolute bottom-3 left-3 z-10 font-mono text-[10px] text-text-dim">
         LOCKED: <span className="text-teal">{activeNode.designation}</span> ({activeNode.coords})
       </div>
 
       <svg
+        ref={svgRef}
+        onPointerMove={onSvgPointerMove}
+        onPointerUp={() => onSvgPointerUp((id) => onSelect(id as SectorId))}
         viewBox="0 0 1000 600"
-        className="h-full w-full max-h-[78vh] select-none"
+        className="h-full w-full max-h-[78vh] touch-none select-none"
         role="img"
         aria-label="Interactive space navigation star chart"
       >
@@ -144,8 +171,12 @@ export function StarChartMap({ activeId, onSelect }: Props) {
         {/* Travel routes */}
         <g fill="none">
           {STAR_ROUTES.map((route) => {
-            const from = getNode(route.from)
-            const to = getNode(route.to)
+            const from = getCurrentNode(route.from)
+            const to = getCurrentNode(route.to)
+            const mx = (from.x + to.x) / 2
+            const my = (from.y + to.y) / 2
+            const cx = mx - (to.y - from.y) * 0.16
+            const cy = my + (to.x - from.x) * 0.16
             const isConnected =
               route.from === activeId ||
               route.to === activeId ||
@@ -155,7 +186,7 @@ export function StarChartMap({ activeId, onSelect }: Props) {
             return (
               <path
                 key={`${route.from}-${route.to}`}
-                d={`M ${from.x} ${from.y} Q ${route.cx} ${route.cy} ${to.x} ${to.y}`}
+                d={`M ${from.x} ${from.y} Q ${cx} ${cy} ${to.x} ${to.y}`}
                 stroke={isConnected ? "#38bdf8" : "#1e3a5f"}
                 strokeWidth={isConnected ? 1.8 : 1.1}
                 strokeDasharray={isConnected ? "none" : "5 5"}
@@ -184,7 +215,7 @@ export function StarChartMap({ activeId, onSelect }: Props) {
         </g>
 
         {/* Planet / Station Nodes */}
-        {STAR_NODES.map((node) => {
+        {nodes.map((node) => {
           const isActive = node.id === activeId
           const isHovered = node.id === hoveredId
           return (
@@ -194,6 +225,7 @@ export function StarChartMap({ activeId, onSelect }: Props) {
               isActive={isActive}
               isHovered={isHovered}
               onHover={(hover) => setHoveredId(hover ? node.id : null)}
+              onPointerDown={(e) => onNodePointerDown(node.id, e)}
               onClick={() => onSelect(node.id)}
             />
           )
@@ -227,12 +259,14 @@ function StarNodeItem({
   isActive,
   isHovered,
   onHover,
+  onPointerDown,
   onClick,
 }: {
   node: StarNode
   isActive: boolean
   isHovered: boolean
   onHover: (hover: boolean) => void
+  onPointerDown: (e: ReactPointerEvent<SVGGElement>) => void
   onClick: () => void
 }) {
   const scale = isActive || isHovered ? 1.1 : 1
@@ -240,7 +274,7 @@ function StarNodeItem({
   return (
     <g
       transform={`translate(${node.x}, ${node.y})`}
-      onClick={onClick}
+      onPointerDown={onPointerDown}
       onMouseEnter={() => onHover(true)}
       onMouseLeave={() => onHover(false)}
       onKeyDown={(e) => {
@@ -252,7 +286,7 @@ function StarNodeItem({
       role="button"
       tabIndex={0}
       aria-label={`Navigate to ${node.name}: ${node.subtitle}`}
-      className="cursor-pointer outline-none"
+      className="cursor-grab active:cursor-grabbing outline-none"
     >
       {/* Ambient aura */}
       <circle

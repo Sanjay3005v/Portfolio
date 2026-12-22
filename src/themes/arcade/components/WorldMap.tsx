@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react"
 import { useReducedMotion } from "framer-motion"
+import { useSvgNodeDrag } from "../../../hooks/useSvgDrag"
 import {
   WORLD_LEVELS,
-  getLevel,
   type LevelId,
   type WorldLevel,
 } from "../data/worldMap"
@@ -21,7 +21,19 @@ type DustPuff = {
 
 export function WorldMap({ activeId, visited, onSelect }: Props) {
   const reduced = useReducedMotion()
-  const initial = getLevel(activeId)
+  const svgRef = useRef<SVGSVGElement | null>(null)
+  const {
+    nodes,
+    dirty,
+    onNodePointerDown,
+    onSvgPointerMove,
+    onSvgPointerUp,
+    resetNodes,
+  } = useSvgNodeDrag(WORLD_LEVELS, svgRef, { minX: 55, maxX: 945, minY: 60, maxY: 500 })
+
+  const getCurrentLevel = (id: LevelId) => nodes.find((l) => l.id === id) ?? nodes[0]
+
+  const initial = getCurrentLevel(activeId)
   const [hero, setHero] = useState({
     x: initial.x,
     y: initial.y - 30,
@@ -38,13 +50,13 @@ export function WorldMap({ activeId, visited, onSelect }: Props) {
     if (prevId === activeId) return
     prevIdRef.current = activeId
 
-    const target = getLevel(activeId)
+    const target = getCurrentLevel(activeId)
 
     if (reduced) {
       return
     }
 
-    const from = getLevel(prevId)
+    const from = getCurrentLevel(prevId)
     const duration = 620
     const start = performance.now()
     let rafId = 0
@@ -79,16 +91,27 @@ export function WorldMap({ activeId, visited, onSelect }: Props) {
     return () => cancelAnimationFrame(rafId)
   }, [activeId, reduced])
 
-  const activeLevel = getLevel(activeId)
-  const displayHero = reduced
-    ? { x: activeLevel.x, y: activeLevel.y - 30, stepFrame: 0, jumping: false }
-    : hero
+  const activeLevel = getCurrentLevel(activeId)
+  const displayHero =
+    reduced || dirty
+      ? { x: activeLevel.x, y: activeLevel.y - 30, stepFrame: 0, jumping: false }
+      : hero
 
   return (
     <div className="pixel-box relative flex h-full w-full items-center justify-center overflow-hidden bg-arcade-panel/70">
       <div className="pointer-events-none absolute left-3 top-3 z-10 font-pixel text-[9px] text-pixel-gold">
-        SELECT A STAGE // {visited.size}/{WORLD_LEVELS.length} CLEARED
+        CLICK OR DRAG STAGES // {visited.size}/{nodes.length} CLEARED
       </div>
+
+      {dirty && (
+        <button
+          type="button"
+          onClick={resetNodes}
+          className="pixel-btn absolute bottom-3 left-3 z-20 bg-arcade-inset px-2.5 py-1 font-pixel text-[8px] text-pixel-cyan hover:border-pixel-gold hover:text-pixel-gold"
+        >
+          RESET MAP
+        </button>
+      )}
 
       {stageBanner && (
         <div className="pointer-events-none absolute right-3 top-3 z-10 border-2 border-pixel-green bg-arcade-inset px-2.5 py-1 font-pixel text-[9px] text-pixel-green">
@@ -97,15 +120,18 @@ export function WorldMap({ activeId, visited, onSelect }: Props) {
       )}
 
       <svg
+        ref={svgRef}
+        onPointerMove={onSvgPointerMove}
+        onPointerUp={() => onSvgPointerUp((id) => onSelect(id as LevelId))}
         viewBox="0 0 1000 560"
-        className="h-full w-full max-h-[76vh] select-none"
+        className="h-full w-full max-h-[76vh] touch-none select-none"
         role="img"
         aria-label="8-bit world map level select"
       >
         {/* Winding cobblestone path connecting worlds */}
         <g fill="none">
-          {WORLD_LEVELS.slice(0, -1).map((lvl, idx) => {
-            const next = WORLD_LEVELS[idx + 1]
+          {nodes.slice(0, -1).map((lvl, idx) => {
+            const next = nodes[idx + 1]
             const unlocked = visited.has(next.id) || visited.has(lvl.id)
             return (
               <line
@@ -137,12 +163,13 @@ export function WorldMap({ activeId, visited, onSelect }: Props) {
         ))}
 
         {/* Level Nodes */}
-        {WORLD_LEVELS.map((lvl) => (
+        {nodes.map((lvl) => (
           <LevelNode
             key={lvl.id}
             level={lvl}
             isActive={lvl.id === activeId}
             isVisited={visited.has(lvl.id)}
+            onPointerDown={(e) => onNodePointerDown(lvl.id, e)}
             onClick={() => onSelect(lvl.id)}
           />
         ))}
@@ -186,11 +213,13 @@ function LevelNode({
   level,
   isActive,
   isVisited,
+  onPointerDown,
   onClick,
 }: {
   level: WorldLevel
   isActive: boolean
   isVisited: boolean
+  onPointerDown: (e: ReactPointerEvent<SVGGElement>) => void
   onClick: () => void
 }) {
   const size = level.isBoss ? 34 : 24
@@ -198,7 +227,7 @@ function LevelNode({
   return (
     <g
       transform={`translate(${level.x}, ${level.y})`}
-      onClick={onClick}
+      onPointerDown={onPointerDown}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault()
@@ -208,7 +237,7 @@ function LevelNode({
       role="button"
       tabIndex={0}
       aria-label={`Enter World ${level.worldCode}: ${level.name}`}
-      className="cursor-pointer outline-none"
+      className="cursor-grab active:cursor-grabbing outline-none"
     >
       {/* Active pulsing halo */}
       {isActive && (
