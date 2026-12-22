@@ -66,12 +66,15 @@ export function App() {
   } = useSvgNodeDrag(GRID_NODES, svgRef, { minX: 60, maxX: 900, minY: 50, maxY: 425 })
 
   const getCurrent = (id: SectorKey) => nodes.find((n) => n.id === id) ?? nodes[0]
+  const nodesRef = useRef(nodes)
+  useEffect(() => {
+    nodesRef.current = nodes
+  }, [nodes])
 
   const [activeId, setActiveId] = useState<SectorKey>("identity")
   const [copied, setCopied] = useState<string | null>(null)
-  const initial = getCurrent("identity")
-  const [cycle, setCycle] = useState({ x: initial.x, y: initial.y, angle: 0 })
-  const [ribbon, setRibbon] = useState<string>(`M ${initial.x} ${initial.y}`)
+  const [cycle, setCycle] = useState<{ x: number; y: number; angle: number } | null>(null)
+  const [ribbon, setRibbon] = useState<string>("")
   const prevRef = useRef<SectorKey>("identity")
 
   useEffect(() => {
@@ -79,46 +82,88 @@ export function App() {
     if (prev === activeId) return
     prevRef.current = activeId
 
-    const from = getCurrent(prev)
-    const to = getCurrent(activeId)
+    if (reduced) return
 
-    if (reduced) {
-      return
+    const latest = nodesRef.current
+    const fromIdx = latest.findIndex((n) => n.id === prev)
+    const toIdx = latest.findIndex((n) => n.id === activeId)
+    if (fromIdx === -1 || toIdx === -1) return
+
+    const stepDir = fromIdx <= toIdx ? 1 : -1
+    const waypoints: GridNode[] = []
+    for (let i = fromIdx; i !== toIdx + stepDir; i += stepDir) {
+      waypoints.push(latest[i])
     }
 
-    // Orthogonal 90-degree TRON Light Cycle path: horizontal first, then vertical
-    const cornerX = to.x
-    const cornerY = from.y
-    const dx1 = cornerX - from.x
-    const dy2 = to.y - cornerY
-    const totalLen = Math.abs(dx1) + Math.abs(dy2) || 1
-    const split = Math.abs(dx1) / totalLen
-    const duration = 560
+    // Build orthogonal 90-degree segments along the circuit lines
+    type Seg = { x1: number; y1: number; x2: number; y2: number; len: number; angle: number }
+    const segs: Seg[] = []
+    let totalLen = 0
+    for (let i = 0; i < waypoints.length - 1; i++) {
+      const a = waypoints[i]
+      const b = waypoints[i + 1]
+      const cornerX = stepDir > 0 ? b.x : a.x
+      const cornerY = stepDir > 0 ? a.y : b.y
+      const l1 = Math.hypot(cornerX - a.x, cornerY - a.y)
+      if (l1 > 0) {
+        segs.push({
+          x1: a.x,
+          y1: a.y,
+          x2: cornerX,
+          y2: cornerY,
+          len: l1,
+          angle: (Math.atan2(cornerY - a.y, cornerX - a.x) * 180) / Math.PI,
+        })
+        totalLen += l1
+      }
+      const l2 = Math.hypot(b.x - cornerX, b.y - cornerY)
+      if (l2 > 0) {
+        segs.push({
+          x1: cornerX,
+          y1: cornerY,
+          x2: b.x,
+          y2: b.y,
+          len: l2,
+          angle: (Math.atan2(b.y - cornerY, b.x - cornerX) * 180) / Math.PI,
+        })
+        totalLen += l2
+      }
+    }
+
+    if (totalLen === 0 || segs.length === 0) return
+
+    const duration = Math.min(1400, Math.max(450, waypoints.length * 240))
     const start = performance.now()
     let raf = 0
 
     function step(now: number) {
       const t = Math.min(1, (now - start) / duration)
-      if (t <= split && split > 0) {
-        const local = t / split
-        const cx = from.x + dx1 * local
-        const cy = from.y
-        const angle = dx1 >= 0 ? 0 : 180
-        setCycle({ x: cx, y: cy, angle })
-        setRibbon(`M ${from.x} ${from.y} L ${cx} ${cy}`)
-      } else {
-        const local = split < 1 ? (t - split) / (1 - split) : 1
-        const cx = cornerX
-        const cy = cornerY + dy2 * local
-        const angle = dy2 >= 0 ? 90 : -90
-        setCycle({ x: cx, y: cy, angle })
-        setRibbon(`M ${from.x} ${from.y} L ${cornerX} ${cornerY} L ${cx} ${cy}`)
+      let dist = t * totalLen
+      let cx = waypoints[0].x
+      let cy = waypoints[0].y
+      let angle = 0
+      const parts: string[] = [`M ${waypoints[0].x} ${waypoints[0].y}`]
+
+      for (let i = 0; i < segs.length; i++) {
+        const s = segs[i]
+        if (dist <= s.len || i === segs.length - 1) {
+          const local = Math.min(1, dist / s.len)
+          cx = s.x1 + (s.x2 - s.x1) * local
+          cy = s.y1 + (s.y2 - s.y1) * local
+          angle = s.angle
+          parts.push(`L ${cx} ${cy}`)
+          break
+        }
+        parts.push(`L ${s.x2} ${s.y2}`)
+        dist -= s.len
       }
 
+      setRibbon(parts.join(" "))
       if (t < 1) {
+        setCycle({ x: cx, y: cy, angle })
         raf = requestAnimationFrame(step)
       } else {
-        setCycle({ x: to.x, y: to.y, angle: 0 })
+        setCycle(null)
       }
     }
 
@@ -127,8 +172,7 @@ export function App() {
   }, [activeId, reduced])
 
   const active = getCurrent(activeId)
-  const displayCycle =
-    reduced || dirty ? { x: active.x, y: active.y, angle: 0 } : cycle
+  const displayCycle = !reduced && cycle ? cycle : { x: active.x, y: active.y, angle: 0 }
 
   function copy(key: string, val: string) {
     navigator.clipboard?.writeText(val)
