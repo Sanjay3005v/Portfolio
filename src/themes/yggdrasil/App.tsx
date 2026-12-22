@@ -173,15 +173,18 @@ export function App() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#03060f] text-slate-100">
+    <div className="relative min-h-screen overflow-hidden bg-[#020a09] text-slate-100">
       <AnimatePresence>
         {!booted && <ThemeBoot variant="yggdrasil" onDone={() => setBooted(true)} />}
       </AnimatePresence>
 
-      {/* Cosmic Multiverse Nebula Glow */}
+      {/* Reference-matched Emerald Trunk & Violet/Cyan Canopy Nebula */}
       <div
-        className="pointer-events-none fixed left-1/4 top-1/4 h-[520px] w-[520px] rounded-full opacity-20 blur-[140px]"
-        style={{ background: "radial-gradient(circle, #10b981 0%, #fbbf24 55%, transparent 80%)" }}
+        className="pointer-events-none fixed inset-0"
+        style={{
+          background:
+            "radial-gradient(ellipse 65% 45% at 35% 22%, rgba(168,85,247,0.22), transparent 70%), radial-gradient(ellipse 60% 45% at 62% 26%, rgba(56,189,248,0.18), transparent 70%), radial-gradient(ellipse 70% 55% at 50% 72%, rgba(16,185,129,0.26), transparent 75%), #020a09",
+        }}
       />
 
       <header className="relative z-20 border-b border-amber-400/25 bg-[#060b19]/85 px-4 py-2.5 backdrop-blur-md">
@@ -250,11 +253,81 @@ export function App() {
                   <feMergeNode in="SourceGraphic" />
                 </feMerge>
               </filter>
+              <filter id="nebula-blur" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="24" />
+              </filter>
+              <linearGradient id="trunk-grad" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stopColor="#064e3b" />
+                <stop offset="45%" stopColor="#10b981" />
+                <stop offset="75%" stopColor="#6ee7b7" />
+                <stop offset="100%" stopColor="#2dd4bf" />
+              </linearGradient>
+              <radialGradient id="core-glow" cx="50%" cy="52%" r="50%">
+                <stop offset="0%" stopColor="#a7f3d0" stopOpacity="0.9" />
+                <stop offset="40%" stopColor="#10b981" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#022c22" stopOpacity="0" />
+              </radialGradient>
             </defs>
 
-            {/* Cosmic Tree Aura Canopy & Roots Silhouette */}
-            <ellipse cx="480" cy="145" rx="340" ry="110" fill="#10b981" opacity="0.06" />
-            <ellipse cx="480" cy="455" rx="290" ry="65" fill="#fbbf24" opacity="0.05" />
+            {/* Billowing Violet, Magenta & Cyan Nebula Canopy (matching reference) */}
+            <g filter="url(#nebula-blur)" opacity="0.72">
+              <ellipse cx="480" cy="125" rx="280" ry="95" fill="#2dd4bf" opacity="0.35" />
+              <ellipse cx="320" cy="145" rx="190" ry="85" fill="#a855f7" opacity="0.55" />
+              <ellipse cx="640" cy="150" rx="195" ry="85" fill="#38bdf8" opacity="0.45" />
+              <ellipse cx="465" cy="85" rx="185" ry="65" fill="#ec4899" opacity="0.38" />
+              <ellipse cx="480" cy="155" rx="110" ry="70" fill="#a7f3d0" opacity="0.42" />
+            </g>
+
+            {/* Luminous Emerald Mist & Trunk Core */}
+            <ellipse cx="480" cy="330" rx="240" ry="155" fill="url(#core-glow)" />
+
+            {/* Organic Cosmic World Tree Trunk, Canopy Limbs & Spreading Roots */}
+            <g fill="none" strokeLinecap="round">
+              {/* Glowing central trunk */}
+              <path
+                d="M 452 475 Q 466 365 462 250 Q 458 195 420 155 M 508 475 Q 494 365 498 250 Q 502 195 540 155"
+                stroke="url(#trunk-grad)"
+                strokeWidth="14"
+                opacity="0.75"
+                filter="url(#ygg-glow)"
+              />
+              <path
+                d="M 480 465 L 480 185"
+                stroke="#a7f3d0"
+                strokeWidth="10"
+                opacity="0.65"
+                filter="url(#ygg-glow)"
+              />
+              {/* Canopy silhouetted branches */}
+              <path
+                d="M 476 220 Q 380 180 235 150 M 480 200 Q 430 130 480 78 M 484 220 Q 585 180 725 150 M 430 185 Q 345 120 290 85 M 530 185 Q 615 120 675 85"
+                stroke="#0f766e"
+                strokeWidth="5"
+                opacity="0.8"
+              />
+              {/* Sprawling gnarled roots */}
+              <path
+                d="M 465 435 Q 370 445 245 460 M 470 450 Q 340 480 185 495 M 495 435 Q 590 445 715 460 M 490 450 Q 620 480 775 495 M 480 455 Q 480 485 480 510"
+                stroke="#065f46"
+                strokeWidth="5.5"
+                opacity="0.85"
+              />
+            </g>
+
+            {/* Canopy Stardust Sparkles */}
+            {[
+              [260, 115], [340, 82], [415, 110], [545, 95], [625, 120],
+              [695, 145], [310, 175], [480, 130], [585, 165], [390, 62],
+            ].map(([sx, sy], i) => (
+              <circle
+                key={i}
+                cx={sx}
+                cy={sy}
+                r={i % 2 === 0 ? 2 : 1.3}
+                fill={i % 3 === 0 ? "#f9a8d4" : "#a7f3d0"}
+                opacity="0.75"
+              />
+            ))}
 
             {/* Timeline / Tree Branches */}
             {TREE_EDGES.map(([aId, bId]) => {
