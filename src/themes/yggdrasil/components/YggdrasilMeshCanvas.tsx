@@ -4,8 +4,8 @@ import { TREE_H, TREE_W, warpTreePoint, type BranchAnchor } from "../warp"
 
 const WIDTH = TREE_W
 const HEIGHT = TREE_H
-const COLS = 44
-const ROWS = 26
+const COLS = 48
+const ROWS = 28
 
 const VERT_SHADER = `
   attribute vec2 a_pos;
@@ -18,11 +18,59 @@ const VERT_SHADER = `
 `
 
 const FRAG_SHADER = `
+  #ifdef GL_FRAGMENT_PRECISION_HIGH
+  precision highp float;
+  #else
   precision mediump float;
+  #endif
+
   uniform sampler2D u_tex;
+  uniform vec2 u_texSize;
   varying vec2 v_uv;
+
+  vec4 catmullWeights(float t) {
+    float t2 = t * t;
+    float t3 = t2 * t;
+    return vec4(
+      -0.5 * t + t2 - 0.5 * t3,
+      1.0 - 2.5 * t2 + 1.5 * t3,
+      0.5 * t + 2.0 * t2 - 1.5 * t3,
+      -0.5 * t2 + 0.5 * t3
+    );
+  }
+
+  vec4 sampleCatmullRom(vec2 uv) {
+    vec2 px = uv * u_texSize - 0.5;
+    vec2 f = fract(px);
+    vec2 base = floor(px);
+    vec4 wx = catmullWeights(f.x);
+    vec4 wy = catmullWeights(f.y);
+    vec2 inv = 1.0 / u_texSize;
+
+    vec4 col = vec4(0.0);
+    for (int j = -1; j <= 2; j++) {
+      float wyj = (j == -1) ? wy.x : (j == 0) ? wy.y : (j == 1) ? wy.z : wy.w;
+      vec4 row = vec4(0.0);
+      for (int i = -1; i <= 2; i++) {
+        float wxi = (i == -1) ? wx.x : (i == 0) ? wx.y : (i == 1) ? wx.z : wx.w;
+        vec2 sampleUv = clamp((base + vec2(float(i) + 0.5, float(j) + 0.5)) * inv, 0.0, 1.0);
+        row += texture2D(u_tex, sampleUv) * wxi;
+      }
+      col += row * wyj;
+    }
+    return clamp(col, 0.0, 1.0);
+  }
+
   void main() {
-    gl_FragColor = texture2D(u_tex, v_uv);
+    vec4 center = sampleCatmullRom(v_uv);
+    vec2 inv = 1.0 / u_texSize;
+    vec4 blur = (
+      texture2D(u_tex, clamp(v_uv + vec2(-inv.x, 0.0), 0.0, 1.0)) +
+      texture2D(u_tex, clamp(v_uv + vec2(inv.x, 0.0), 0.0, 1.0)) +
+      texture2D(u_tex, clamp(v_uv + vec2(0.0, -inv.y), 0.0, 1.0)) +
+      texture2D(u_tex, clamp(v_uv + vec2(0.0, inv.y), 0.0, 1.0))
+    ) * 0.25;
+    gl_FragColor = clamp(center + (center - blur) * 0.22, 0.0, 1.0);
   }
 `
 
@@ -31,35 +79,77 @@ function compileShader(gl: WebGLRenderingContext, type: number, src: string) {
   if (!s) return null
   gl.shaderSource(s, src)
   gl.compileShader(s)
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+    gl.deleteShader(s)
+    return null
+  }
   return s
 }
 
 export function YggdrasilMeshCanvas({
   anchors,
   src,
+  fitMode = "slice",
 }: {
   anchors: BranchAnchor[]
   src: string
+  fitMode?: "slice" | "meet"
 }) {
   const reduced = useReducedMotion()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const anchorsRef = useRef(anchors)
+  const fitModeRef = useRef(fitMode)
+  const reducedRef = useRef(Boolean(reduced))
 
   useEffect(() => {
     anchorsRef.current = anchors
   }, [anchors])
 
   useEffect(() => {
+    fitModeRef.current = fitMode
+  }, [fitMode])
+
+  useEffect(() => {
+    reducedRef.current = Boolean(reduced)
+  }, [reduced])
+
+  useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
+
+    const getEffectiveDpr = () => {
+      const zoomScale = window.visualViewport?.scale ?? 1
+      return Math.min(4, Math.max(1, (window.devicePixelRatio || 1) * zoomScale))
+    }
+
     const gl = canvas.getContext("webgl", { alpha: false, antialias: true })
     if (!gl) {
       const ctx2d = canvas.getContext("2d")
       if (!ctx2d) return
       const fallback = new Image()
       fallback.src = src
-      fallback.onload = () => ctx2d.drawImage(fallback, 0, 0, WIDTH, HEIGHT)
-      return
+      const paint2d = () => {
+        const rect = canvas.getBoundingClientRect()
+        const cw = rect.width || window.innerWidth
+        const ch = rect.height || window.innerHeight
+        const dpr = getEffectiveDpr()
+        canvas.width = Math.min(4096, Math.max(1, Math.round(cw * dpr)))
+        canvas.height = Math.min(4096, Math.max(1, Math.round(ch * dpr)))
+        const scaleX = canvas.width / Math.max(1, cw)
+        ctx2d.setTransform(scaleX, 0, 0, scaleX, 0, 0)
+        ctx2d.imageSmoothingEnabled = true
+        ctx2d.imageSmoothingQuality = "high"
+        const mode = fitModeRef.current
+        const scale = mode === "slice" ? Math.max(cw / WIDTH, ch / HEIGHT) : Math.min(cw / WIDTH, ch / HEIGHT)
+        const dw = WIDTH * scale
+        const dh = HEIGHT * scale
+        ctx2d.fillStyle = "#020a09"
+        ctx2d.fillRect(0, 0, cw, ch)
+        ctx2d.drawImage(fallback, (cw - dw) / 2, (ch - dh) / 2, dw, dh)
+      }
+      fallback.onload = paint2d
+      window.addEventListener("resize", paint2d)
+      return () => window.removeEventListener("resize", paint2d)
     }
 
     const vs = compileShader(gl, gl.VERTEX_SHADER, VERT_SHADER)
@@ -71,9 +161,32 @@ export function YggdrasilMeshCanvas({
     gl.attachShader(prog, vs)
     gl.attachShader(prog, fs)
     gl.linkProgram(prog)
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return
     gl.useProgram(prog)
 
-    // Prebuild UV coordinates and triangle indices
+    const maxDims = gl.getParameter(gl.MAX_VIEWPORT_DIMS) as Int32Array | null
+    const maxDim = maxDims ? Math.min(4096, maxDims[0], maxDims[1]) : 4096
+
+    const syncBackingSize = () => {
+      const rect = canvas.getBoundingClientRect()
+      const cw = rect.width > 0 ? rect.width : window.innerWidth
+      const ch = rect.height > 0 ? rect.height : window.innerHeight
+      const dpr = getEffectiveDpr()
+      const bw = Math.min(maxDim, Math.max(1, Math.round(cw * dpr)))
+      const bh = Math.min(maxDim, Math.max(1, Math.round(ch * dpr)))
+      if (canvas.width !== bw || canvas.height !== bh) {
+        canvas.width = bw
+        canvas.height = bh
+      }
+      return { cw, ch, bw, bh }
+    }
+    syncBackingSize()
+
+    const ro = new ResizeObserver(syncBackingSize)
+    ro.observe(canvas)
+    window.addEventListener("resize", syncBackingSize)
+    window.visualViewport?.addEventListener("resize", syncBackingSize)
+
     const vertCount = (COLS + 1) * (ROWS + 1)
     const uvs = new Float32Array(vertCount * 2)
     const positions = new Float32Array(vertCount * 2)
@@ -113,6 +226,9 @@ export function YggdrasilMeshCanvas({
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf)
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idxArray, gl.STATIC_DRAW)
 
+    const uTexSize = gl.getUniformLocation(prog, "u_texSize")
+    gl.uniform2f(uTexSize, 1344, 756)
+
     const tex = gl.createTexture()
     gl.bindTexture(gl.TEXTURE_2D, tex)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
@@ -126,6 +242,7 @@ export function YggdrasilMeshCanvas({
     img.onload = () => {
       gl.bindTexture(gl.TEXTURE_2D, tex)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img)
+      gl.uniform2f(uTexSize, img.naturalWidth || 1344, img.naturalHeight || 756)
       loaded = true
     }
 
@@ -134,22 +251,32 @@ export function YggdrasilMeshCanvas({
 
     function render(now: number) {
       if (loaded && gl) {
+        const { cw, ch, bw, bh } = syncBackingSize()
         const timeSec = (now - startMs) / 1000
         const currentAnchors = anchorsRef.current
+        const mode = fitModeRef.current
+        const scale =
+          mode === "slice"
+            ? Math.max(cw / WIDTH, ch / HEIGHT)
+            : Math.min(cw / WIDTH, ch / HEIGHT)
+        const offX = (cw - WIDTH * scale) / 2
+        const offY = (ch - HEIGHT * scale) / 2
+
         let k = 0
         for (let r = 0; r <= ROWS; r++) {
           const py = (r / ROWS) * HEIGHT
           for (let c = 0; c <= COLS; c++) {
             const px = (c / COLS) * WIDTH
-            const warped = warpTreePoint(px, py, currentAnchors, timeSec, !reduced)
-            // Convert pixel coords to WebGL clip space [-1, 1]
-            positions[k] = (warped.x / WIDTH) * 2 - 1
-            positions[k + 1] = 1 - (warped.y / HEIGHT) * 2
+            const warped = warpTreePoint(px, py, currentAnchors, timeSec, !reducedRef.current)
+            const vx = offX + warped.x * scale
+            const vy = offY + warped.y * scale
+            positions[k] = (vx / cw) * 2 - 1
+            positions[k + 1] = 1 - (vy / ch) * 2
             k += 2
           }
         }
 
-        gl.viewport(0, 0, WIDTH, HEIGHT)
+        gl.viewport(0, 0, bw, bh)
         gl.clearColor(0.008, 0.039, 0.035, 1)
         gl.clear(gl.COLOR_BUFFER_BIT)
 
@@ -163,15 +290,25 @@ export function YggdrasilMeshCanvas({
     }
 
     rafId = requestAnimationFrame(render)
-    return () => cancelAnimationFrame(rafId)
-  }, [src, reduced])
+    return () => {
+      cancelAnimationFrame(rafId)
+      ro.disconnect()
+      window.removeEventListener("resize", syncBackingSize)
+      window.visualViewport?.removeEventListener("resize", syncBackingSize)
+      gl.deleteTexture(tex)
+      gl.deleteBuffer(uvBuf)
+      gl.deleteBuffer(posBuf)
+      gl.deleteBuffer(idxBuf)
+      gl.deleteProgram(prog)
+      gl.deleteShader(vs)
+      gl.deleteShader(fs)
+    }
+  }, [src])
 
   return (
     <canvas
       ref={canvasRef}
-      width={WIDTH}
-      height={HEIGHT}
-      className="h-full w-full object-cover"
+      className="pointer-events-none fixed inset-0 h-full w-full"
     />
   )
 }
