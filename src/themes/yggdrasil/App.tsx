@@ -178,12 +178,16 @@ export function App() {
         {!booted && <ThemeBoot variant="yggdrasil" onDone={() => setBooted(true)} />}
       </AnimatePresence>
 
-      {/* Reference-matched Emerald Trunk & Violet/Cyan Canopy Nebula */}
+      {/* Fullscreen atmospheric backdrop matching the artwork */}
+      <div
+        className="pointer-events-none fixed inset-0 bg-cover bg-center opacity-25 blur-xl"
+        style={{ backgroundImage: 'url("/yggdrasil-tree.jpg")' }}
+      />
       <div
         className="pointer-events-none fixed inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 65% 45% at 35% 22%, rgba(168,85,247,0.22), transparent 70%), radial-gradient(ellipse 60% 45% at 62% 26%, rgba(56,189,248,0.18), transparent 70%), radial-gradient(ellipse 70% 55% at 50% 72%, rgba(16,185,129,0.26), transparent 75%), #020a09",
+            "radial-gradient(circle at 50% 45%, transparent 25%, rgba(2,10,9,0.88) 100%)",
         }}
       />
 
@@ -247,87 +251,48 @@ export function App() {
           >
             <defs>
               <filter id="ygg-glow" x="-50%" y="-50%" width="200%" height="200%">
-                <feGaussianBlur stdDeviation="4.5" result="blur" />
+                <feGaussianBlur stdDeviation="4" result="blur" />
                 <feMerge>
                   <feMergeNode in="blur" />
                   <feMergeNode in="SourceGraphic" />
                 </feMerge>
               </filter>
-              <filter id="nebula-blur" x="-30%" y="-30%" width="160%" height="160%">
-                <feGaussianBlur stdDeviation="24" />
-              </filter>
-              <linearGradient id="trunk-grad" x1="0%" y1="100%" x2="0%" y2="0%">
-                <stop offset="0%" stopColor="#064e3b" />
-                <stop offset="45%" stopColor="#10b981" />
-                <stop offset="75%" stopColor="#6ee7b7" />
-                <stop offset="100%" stopColor="#2dd4bf" />
-              </linearGradient>
-              <radialGradient id="core-glow" cx="50%" cy="52%" r="50%">
-                <stop offset="0%" stopColor="#a7f3d0" stopOpacity="0.9" />
-                <stop offset="40%" stopColor="#10b981" stopOpacity="0.45" />
-                <stop offset="100%" stopColor="#022c22" stopOpacity="0" />
-              </radialGradient>
             </defs>
 
-            {/* Billowing Violet, Magenta & Cyan Nebula Canopy (matching reference) */}
-            <g filter="url(#nebula-blur)" opacity="0.72">
-              <ellipse cx="480" cy="125" rx="280" ry="95" fill="#2dd4bf" opacity="0.35" />
-              <ellipse cx="320" cy="145" rx="190" ry="85" fill="#a855f7" opacity="0.55" />
-              <ellipse cx="640" cy="150" rx="195" ry="85" fill="#38bdf8" opacity="0.45" />
-              <ellipse cx="465" cy="85" rx="185" ry="65" fill="#ec4899" opacity="0.38" />
-              <ellipse cx="480" cy="155" rx="110" ry="70" fill="#a7f3d0" opacity="0.42" />
-            </g>
+            {/* Photorealistic 16:9 Cosmic Yggdrasil Artwork */}
+            <image
+              href="/yggdrasil-tree.jpg"
+              x="0"
+              y="0"
+              width="960"
+              height="540"
+              preserveAspectRatio="xMidYMid slice"
+            />
+            <rect width="960" height="540" fill="#020a09" opacity="0.22" />
 
-            {/* Luminous Emerald Mist & Trunk Core */}
-            <ellipse cx="480" cy="330" rx="240" ry="155" fill="url(#core-glow)" />
-
-            {/* Organic Cosmic World Tree Trunk, Canopy Limbs & Spreading Roots */}
-            <g fill="none" strokeLinecap="round">
-              {/* Glowing central trunk */}
-              <path
-                d="M 452 475 Q 466 365 462 250 Q 458 195 420 155 M 508 475 Q 494 365 498 250 Q 502 195 540 155"
-                stroke="url(#trunk-grad)"
-                strokeWidth="14"
-                opacity="0.75"
-                filter="url(#ygg-glow)"
-              />
-              <path
-                d="M 480 465 L 480 185"
-                stroke="#a7f3d0"
-                strokeWidth="10"
-                opacity="0.65"
-                filter="url(#ygg-glow)"
-              />
-              {/* Canopy silhouetted branches */}
-              <path
-                d="M 476 220 Q 380 180 235 150 M 480 200 Q 430 130 480 78 M 484 220 Q 585 180 725 150 M 430 185 Q 345 120 290 85 M 530 185 Q 615 120 675 85"
-                stroke="#0f766e"
-                strokeWidth="5"
-                opacity="0.8"
-              />
-              {/* Sprawling gnarled roots */}
-              <path
-                d="M 465 435 Q 370 445 245 460 M 470 450 Q 340 480 185 495 M 495 435 Q 590 445 715 460 M 490 450 Q 620 480 775 495 M 480 455 Q 480 485 480 510"
-                stroke="#065f46"
-                strokeWidth="5.5"
-                opacity="0.85"
-              />
-            </g>
-
-            {/* Canopy Stardust Sparkles */}
-            {[
-              [260, 115], [340, 82], [415, 110], [545, 95], [625, 120],
-              [695, 145], [310, 175], [480, 130], [585, 165], [390, 62],
-            ].map(([sx, sy], i) => (
-              <circle
-                key={i}
-                cx={sx}
-                cy={sy}
-                r={i % 2 === 0 ? 2 : 1.3}
-                fill={i % 3 === 0 ? "#f9a8d4" : "#a7f3d0"}
-                opacity="0.75"
-              />
-            ))}
+            {/* Subtle drifting cosmic stardust particles */}
+            {!reduced &&
+              [
+                [210, 120, 2.2, 3.4],
+                [350, 85, 1.8, 4.1],
+                [480, 62, 2.4, 3.8],
+                [615, 95, 1.9, 4.5],
+                [740, 140, 2.1, 3.6],
+                [305, 225, 1.7, 4.2],
+                [655, 235, 1.8, 3.9],
+                [395, 365, 2.0, 4.4],
+                [565, 365, 2.0, 4.0],
+              ].map(([sx, sy, sr, dur], i) => (
+                <motion.circle
+                  key={i}
+                  cx={sx}
+                  cy={sy}
+                  r={sr}
+                  fill={i % 2 === 0 ? "#a7f3d0" : "#e9d5ff"}
+                  animate={{ opacity: [0.2, 0.95, 0.2], cy: [sy, sy - 10, sy] }}
+                  transition={{ duration: dur, repeat: Infinity, ease: "easeInOut" }}
+                />
+              ))}
 
             {/* Timeline / Tree Branches */}
             {TREE_EDGES.map(([aId, bId]) => {

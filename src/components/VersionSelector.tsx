@@ -420,14 +420,12 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             className="group flex flex-col justify-between rounded-xl border border-amber-400/40 bg-[#050a17]/95 p-4 text-left shadow-xl transition hover:border-emerald-400"
           >
             <div>
-              <div className="mb-3 h-16 overflow-hidden rounded border border-amber-400/25 bg-[#03060f] p-1">
-                <svg viewBox="0 0 180 48" className="h-full w-full">
-                  <path d="M 90 40 L 90 12 M 90 22 L 42 12 M 90 22 L 138 12 M 90 36 L 48 44 M 90 36 L 132 44" stroke="#10b981" strokeWidth="1.8" fill="none" />
-                  <circle cx="90" cy="10" r="4" fill="#fbbf24" />
-                  <circle cx="42" cy="12" r="3.5" fill="#34d399" />
-                  <circle cx="138" cy="12" r="3.5" fill="#60a5fa" />
-                  <circle cx="90" cy="24" r="4" fill="#38bdf8" />
-                </svg>
+              <div className="relative mb-3 h-16 overflow-hidden rounded border border-amber-400/25 bg-[#020a09]">
+                <img
+                  src="/yggdrasil-tree.jpg"
+                  alt="Yggdrasil World Tree"
+                  className="h-full w-full object-cover opacity-90 transition-transform duration-300 group-hover:scale-105"
+                />
               </div>
               <div className="flex items-center gap-2 text-amber-300">
                 <Sparkles size={15} />
