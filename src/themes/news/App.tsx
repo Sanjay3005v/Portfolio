@@ -169,14 +169,14 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f1e7] px-3 py-6 text-[#1c1917] sm:px-6">
+    <div className="min-h-svh bg-[#f6f1e7] px-3 py-6 text-[#1c1917] sm:px-6">
       <div
-        className="mx-auto max-w-6xl border-2 border-[#1c1917] bg-[#faf6ed] p-5 shadow-[8px_8px_0_#1c1917] sm:p-8"
+        className="mx-auto max-w-6xl border-2 border-[#1c1917] bg-[#faf6ed] p-5 shadow-[var(--ds-shadow-ink)] sm:p-8"
         style={{ perspective: "2000px" }}
       >
         {/* Masthead with Today's Date */}
-        <header className="border-b-4 border-double border-[#1c1917] pb-4 text-center">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1c1917] pb-2 font-mono text-[10px] uppercase tracking-widest text-[#57534e]">
+        <header className="border-b-2 border-[#1c1917] pb-4 text-center">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 font-mono text-[10px] uppercase tracking-widest text-[#57534e]">
             <span>{todayStr}</span>
             <span className="flex items-center gap-1.5 font-bold text-[#991b1b]">
               <Newspaper size={12} /> SPECIAL ENGINEERING EDITION
@@ -247,10 +247,10 @@ export function App() {
           style={{ perspective: "2000px", transformStyle: "preserve-3d" }}
         >
           <div
-            className="pointer-events-none absolute inset-y-0 left-1/2 z-20 hidden w-8 -translate-x-1/2 lg:block"
+            className="pointer-events-none absolute inset-y-0 left-1/2 z-20 hidden w-10 -translate-x-1/2 lg:block"
             style={{
               background:
-                "linear-gradient(to right, transparent 0%, rgba(28,25,23,0.08) 46%, rgba(28,25,23,0.22) 50%, rgba(28,25,23,0.08) 54%, transparent 100%)",
+                "linear-gradient(to right, rgba(28,25,23,0) 0%, rgba(28,25,23,0.02) 22%, rgba(28,25,23,0.08) 38%, rgba(28,25,23,0.20) 50%, rgba(28,25,23,0.08) 62%, rgba(28,25,23,0.02) 78%, rgba(28,25,23,0) 100%)",
             }}
           />
 
@@ -282,7 +282,7 @@ export function App() {
                 transformOrigin: "center center",
                 backfaceVisibility: "hidden",
               }}
-              className="relative bg-[#faf6ed]"
+              className="ds-fade-group relative bg-[#faf6ed]"
             >
               {/* PAGE 1: FRONT PAGE (Asymmetric Multi-Column 2D Editorial Grid) */}
               {currentPage.id === "front" && (

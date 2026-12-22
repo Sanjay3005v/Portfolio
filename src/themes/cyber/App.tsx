@@ -181,17 +181,16 @@ export function App() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#05010d] text-slate-100">
+    <div className="relative min-h-svh overflow-hidden bg-[#05010d] text-slate-100">
       <AnimatePresence>
         {!booted && <ThemeBoot variant="cyber" onDone={() => setBooted(true)} />}
       </AnimatePresence>
-      {/* TRON Grid Floor */}
+      {/* TRON Grid Floor (soft radial falloff, reduced grid clutter) */}
       <div
-        className="pointer-events-none fixed inset-0 opacity-25"
+        className="pointer-events-none fixed inset-0 opacity-20"
         style={{
           backgroundImage:
-            "linear-gradient(to right, rgba(0,240,255,0.28) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,0,127,0.22) 1px, transparent 1px)",
-          backgroundSize: "44px 44px",
+            "radial-gradient(circle at 50% 45%, rgba(0,240,255,0.16) 0%, rgba(255,0,127,0.08) 38%, transparent 72%)",
         }}
       />
 
@@ -359,9 +358,9 @@ export function App() {
             exit={reduced ? undefined : { opacity: 0, x: -10 }}
             transition={{ duration: 0.2 }}
             style={{ clipPath: "polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%)" }}
-            className="max-h-[78vh] overflow-y-auto border-2 border-[#ff007f]/65 bg-[#0b021a]/95 p-5 shadow-[0_0_30px_rgba(255,0,127,0.16)]"
+            className="ds-fade-group max-h-[78svh] overflow-y-auto border-2 border-[#ff007f]/65 bg-[#0b021a]/95 p-5 shadow-[0_14px_38px_-10px_rgba(255,0,127,0.28)]"
           >
-            <div className="mb-4 flex items-center justify-between border-b border-[#00f0ff]/30 pb-3">
+            <div className="mb-4 flex items-center justify-between pb-2">
               <div>
                 <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#fcee0a]">
                   DISC DATA SHARD // {active.code}
@@ -373,7 +372,11 @@ export function App() {
 
             {activeId === "identity" && (
               <div className="space-y-3">
-                <p className="font-mono text-xs text-[#fcee0a]">"{profile.tagline}"</p>
+                <blockquote className="ds-quote font-mono text-xs text-[#fcee0a]">
+                  <mark className="ds-highlight bg-[#fcee0a]/18 text-[#fcee0a]">
+                    {profile.tagline}
+                  </mark>
+                </blockquote>
                 <p className="text-xs leading-relaxed text-slate-200 sm:text-sm">{profile.synopsis}</p>
                 <div className="space-y-1.5 pt-2">
                   {highlights.map((h) => (

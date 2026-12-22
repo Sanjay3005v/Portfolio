@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import {
+  Atom,
   Brain,
   Copy,
   FileText,
@@ -11,6 +12,7 @@ import {
   Newspaper,
   Rocket,
   Search,
+  Sparkles,
   TrainFront,
   X,
   Zap,
@@ -143,6 +145,28 @@ export function CommandPalette({
         },
       },
       {
+        id: "theme-yggdrasil",
+        label: "Switch to Yggdrasil (Cosmic World Tree)",
+        category: "Theme",
+        keywords: "yggdrasil world tree avengers marvel thor loki realms",
+        icon: Sparkles,
+        action: () => {
+          onSelectTheme("yggdrasil")
+          onClose()
+        },
+      },
+      {
+        id: "theme-blackhole",
+        label: "Switch to Black Hole Atom",
+        category: "Theme",
+        keywords: "black hole singularity atom electrons orbit",
+        icon: Atom,
+        action: () => {
+          onSelectTheme("blackhole")
+          onClose()
+        },
+      },
+      {
         id: "theme-selector",
         label: "Return to Version Selector",
         category: "Navigation",
@@ -201,7 +225,7 @@ export function CommandPalette({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-[60] flex items-start justify-center bg-black/70 p-4 pt-[14vh] backdrop-blur-sm"
+          className="ds-fade-group fixed inset-0 z-[60] flex items-start justify-center bg-ds-void/75 p-4 pt-[14svh] backdrop-blur-sm"
         >
           <motion.div
             initial={{ opacity: 0, y: -12, scale: 0.97 }}
@@ -209,22 +233,22 @@ export function CommandPalette({
             exit={{ opacity: 0, y: -10, scale: 0.97 }}
             transition={{ duration: 0.16 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg overflow-hidden rounded-xl border border-slate-700 bg-slate-900 shadow-2xl"
+            className="ds-fade-group w-full max-w-lg overflow-hidden rounded-xl border border-ds-border bg-ds-surface shadow-[var(--ds-shadow-surface)]"
           >
-            <div className="flex items-center gap-2.5 border-b border-slate-800 px-4 py-3">
-              <Search size={16} className="text-sky-400" />
+            <div className="flex items-center gap-2.5 bg-ds-elevated/70 px-4 py-3">
+              <Search size={16} className="shrink-0 text-cyan" />
               <input
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Jump to a theme, open Resume PDF, or copy email..."
-                className="w-full bg-transparent font-mono text-xs text-white placeholder:text-slate-500 focus:outline-none sm:text-sm"
+                className="min-w-0 flex-1 rounded bg-transparent px-1.5 py-0.5 font-mono text-xs text-ds-text placeholder:text-ds-text-dim/70 sm:text-sm"
               />
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close command palette"
-                className="rounded p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
+                className="rounded p-1 text-ds-text-dim hover:bg-ds-elevated hover:text-ds-text"
               >
                 <X size={14} />
               </button>
@@ -232,7 +256,7 @@ export function CommandPalette({
 
             <div className="max-h-72 overflow-y-auto p-2">
               {filtered.length === 0 ? (
-                <p className="py-6 text-center font-mono text-xs text-slate-500">
+                <p className="py-6 text-center font-mono text-xs text-ds-text-dim">
                   No matching commands.
                 </p>
               ) : (
@@ -243,17 +267,17 @@ export function CommandPalette({
                       key={item.id}
                       type="button"
                       onClick={item.action}
-                      className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left transition hover:bg-slate-800"
+                      className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left transition hover:bg-ds-elevated"
                     >
-                      <span className="flex items-center gap-2.5 text-xs font-medium text-slate-100">
-                        <Icon size={15} className="text-sky-400" />
-                        <span>
+                      <span className="flex min-w-0 items-center gap-2.5 text-xs font-medium text-ds-text">
+                        <Icon size={15} className="shrink-0 text-cyan" />
+                        <span className="truncate">
                           {item.id === "action-email" && copied
                             ? "Copied email to clipboard!"
                             : item.label}
                         </span>
                       </span>
-                      <span className="rounded bg-slate-950 px-2 py-0.5 font-mono text-[10px] text-slate-400">
+                      <span className="shrink-0 rounded bg-ds-inset px-2 py-0.5 font-mono text-[10px] text-ds-text-dim">
                         {item.category}
                       </span>
                     </button>
