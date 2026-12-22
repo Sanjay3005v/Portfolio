@@ -31,7 +31,7 @@ import { OS_APPS, type OsAppId } from "../data/apps"
 export function AboutApp() {
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3 border-b border-slate-800 pb-4">
+      <div className="flex items-center gap-3 pb-3">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-sky-400/40 bg-sky-400/15 text-sky-400">
           <User size={22} />
         </div>
@@ -41,9 +41,11 @@ export function AboutApp() {
         </div>
       </div>
 
-      <p className="rounded-lg border border-slate-800 bg-slate-950/70 p-3 font-mono text-xs leading-relaxed text-amber-300">
-        "{profile.tagline}"
-      </p>
+      <blockquote className="ds-quote rounded-lg bg-slate-950/70 p-3 font-mono text-xs leading-relaxed text-amber-300">
+        <mark className="ds-highlight bg-amber-300/14 text-amber-200">
+          {profile.tagline}
+        </mark>
+      </blockquote>
 
       <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
         {profile.synopsis}
@@ -539,7 +541,7 @@ export function TerminalApp({ onOpenApp }: { onOpenApp: (id: OsAppId) => void })
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="open flagship | neofetch | ls"
-          className="w-full bg-transparent text-white placeholder:text-slate-500 focus:outline-none"
+          className="min-w-0 flex-1 rounded bg-transparent px-1 text-white placeholder:text-slate-400"
         />
       </form>
     </div>

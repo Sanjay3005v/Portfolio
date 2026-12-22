@@ -40,7 +40,7 @@ function App() {
   }, [])
 
   return (
-    <div className="relative min-h-screen">
+    <div className="relative min-h-svh">
       <CommandPalette
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
@@ -58,7 +58,7 @@ function App() {
         <>
           <Suspense
             fallback={
-              <div className="flex min-h-screen items-center justify-center bg-[#070b16] font-mono text-xs text-slate-400">
+              <div className="flex min-h-svh items-center justify-center bg-ds-void font-mono text-xs text-ds-text-dim">
                 Loading portfolio experience...
               </div>
             }
@@ -80,7 +80,7 @@ function App() {
               type="button"
               onClick={() => setPaletteOpen(true)}
               title="Command Palette (Ctrl+K)"
-              className="flex items-center gap-1.5 rounded-full border border-slate-600/80 bg-slate-900/90 px-3 py-1.5 font-mono text-[11px] text-slate-200 shadow-lg backdrop-blur transition hover:border-violet-400 hover:text-violet-300"
+              className="flex items-center gap-1.5 rounded-full border border-ds-border bg-ds-surface/92 px-3 py-1.5 font-mono text-[11px] text-ds-text shadow-[var(--ds-shadow-surface)] backdrop-blur transition hover:border-violet-400 hover:text-violet-300"
             >
               <Search size={12} />
               <span className="hidden sm:inline">Ctrl+K</span>
@@ -89,7 +89,7 @@ function App() {
               type="button"
               onClick={() => setTheme(null)}
               title="Switch portfolio version"
-              className="flex items-center gap-1.5 rounded-full border border-slate-600/80 bg-slate-900/90 px-3 py-1.5 font-mono text-[11px] text-slate-200 shadow-lg backdrop-blur transition hover:border-cyan hover:text-cyan"
+              className="flex items-center gap-1.5 rounded-full border border-ds-border bg-ds-surface/92 px-3 py-1.5 font-mono text-[11px] text-ds-text shadow-[var(--ds-shadow-surface)] backdrop-blur transition hover:border-cyan hover:text-cyan"
             >
               <Layers size={13} />
               <span>Switch Version</span>

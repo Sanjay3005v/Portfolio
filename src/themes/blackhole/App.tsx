@@ -160,8 +160,16 @@ function GargantuaCanvas({ paused }: { paused: boolean }) {
     })
 
     let raf = 0
+    let lastDraw = performance.now()
+    let avgFrameMs = 16.7
     function draw() {
       if (!ctx) return
+      const now = performance.now()
+      const frameMs = Math.min(41.6, Math.max(4, now - lastDraw))
+      lastDraw = now
+      avgFrameMs = avgFrameMs * 0.9 + frameMs * 0.1
+      const stepScale = frameMs / 16.7
+
       const liveDpr = getEffectiveDpr()
       if (Math.abs(liveDpr - dpr) > 0.02) {
         syncSize()
@@ -178,12 +186,13 @@ function GargantuaCanvas({ paused }: { paused: boolean }) {
       const tilt = -0.24 // ~ -14 deg
       const isPaused = pausedRef.current
       const isReduced = reducedRef.current
+      const particleStride = avgFrameMs > 30 ? 2 : 1
 
       // 1. Deep-space infalling starfield (smooth anti-aliased circles)
       for (const s of stars) {
         if (!isReduced && !isPaused) {
-          s.angle += s.speed * (220 / Math.max(120, s.radius))
-          s.radius -= 0.1
+          s.angle += s.speed * stepScale * (220 / Math.max(120, s.radius))
+          s.radius -= 0.1 * stepScale
           if (s.radius < 78) s.radius = Math.max(w, h) * 0.65
         }
         const x = cx + Math.cos(s.angle) * s.radius
@@ -214,9 +223,10 @@ function GargantuaCanvas({ paused }: { paused: boolean }) {
       ctx.fill()
 
       // Plasma accretion disk + relativistic Doppler boost & gravitational lens arc
-      for (const p of plasma) {
+      for (let i = 0; i < plasma.length; i += particleStride) {
+        const p = plasma[i]
         if (!isReduced && !isPaused) {
-          p.angle += p.speed
+          p.angle += p.speed * stepScale * particleStride
         }
         const lx = Math.cos(p.angle) * p.r * diskScale
         const ly = Math.sin(p.angle) * p.r * 0.25 * diskScale
@@ -300,7 +310,7 @@ export function App() {
     let raf = 0
     let last = performance.now()
     function tick(now: number) {
-      const dt = (now - last) / 1000
+      const dt = Math.min(1 / 24, (now - last) / 1000)
       last = now
       setTimeSec((t) => t + dt)
       raf = requestAnimationFrame(tick)
@@ -327,7 +337,7 @@ export function App() {
   }
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#020308] text-slate-100">
+    <div className="relative h-svh w-full overflow-hidden bg-[#020308] text-slate-100">
       <AnimatePresence>
         {!booted && <ThemeBoot variant="blackhole" onDone={() => setBooted(true)} />}
       </AnimatePresence>
@@ -433,7 +443,7 @@ export function App() {
                 }
               }}
               aria-label={`Open ${spec.label}`}
-              className="cursor-pointer outline-none"
+              className="cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-orange-400"
             >
               <circle
                 r={isAct ? 28 : 20}
@@ -499,9 +509,9 @@ export function App() {
             animate={{ opacity: 1, y: 0, x: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: -14, x: 14, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed right-4 top-14 z-30 flex max-h-[calc(100vh-5.5rem)] w-[min(92vw,520px)] flex-col overflow-hidden rounded-2xl border border-orange-400/40 bg-[#060812]/92 shadow-[0_0_50px_rgba(251,146,60,0.22)] backdrop-blur-xl"
+            className="ds-fade-group fixed right-4 top-14 z-30 flex max-h-[calc(100svh-5.5rem)] w-[min(92vw,520px)] flex-col overflow-hidden rounded-2xl border border-orange-400/40 bg-[#060812]/92 shadow-[0_18px_50px_-10px_rgba(251,146,60,0.28)] backdrop-blur-xl"
           >
-            <div className="flex items-center justify-between border-b border-slate-800 bg-black/60 px-4 py-3">
+            <div className="flex items-center justify-between bg-black/55 px-4 py-3">
               <div>
                 <p
                   className="font-mono text-[10px] uppercase tracking-widest"
@@ -526,9 +536,11 @@ export function App() {
                 <div className="space-y-3">
                   <h3 className="text-lg font-bold text-sky-300">{profile.name}</h3>
                   <p className="font-mono text-xs text-orange-300">{profile.title}</p>
-                  <p className="rounded-xl border border-slate-800 bg-black/50 p-3 font-mono text-xs text-amber-200">
-                    "{profile.tagline}"
-                  </p>
+                  <blockquote className="ds-quote rounded-xl bg-black/50 p-3 font-mono text-xs text-amber-200">
+                    <mark className="ds-highlight bg-orange-400/18 text-amber-200">
+                      {profile.tagline}
+                    </mark>
+                  </blockquote>
                   <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">{profile.synopsis}</p>
                   <ul className="space-y-1.5 pt-1">
                     {highlights.map((h) => (

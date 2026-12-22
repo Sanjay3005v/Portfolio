@@ -34,7 +34,11 @@ export function TrophyBeltPanel({ onClose }: { onClose: () => void }) {
           {hackathons.map((h) => (
             <div
               key={`${h.name}-${h.year}`}
-              className="badge-shine relative flex items-center justify-between gap-3 overflow-hidden rounded-xl border border-amber/45 bg-gradient-to-r from-amber/15 via-hud-inset to-hud-inset p-3.5"
+              className="badge-shine relative flex items-center justify-between gap-3 overflow-hidden rounded-xl border border-amber/45 p-3.5 shadow-[0_10px_28px_-10px_rgba(251,191,36,0.22)]"
+              style={{
+                background:
+                  "linear-gradient(90deg, rgba(251,191,36,0.16) 0%, rgba(251,191,36,0.08) 38%, rgba(7,13,31,0.92) 72%, rgba(7,13,31,0.96) 100%)",
+              }}
             >
               <div>
                 <p className="text-sm font-semibold text-white">{h.name}</p>

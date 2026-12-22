@@ -26,6 +26,7 @@ const FRAG_SHADER = `
 
   uniform sampler2D u_tex;
   uniform vec2 u_texSize;
+  uniform float u_quality;
   varying vec2 v_uv;
 
   vec4 catmullWeights(float t) {
@@ -62,7 +63,7 @@ const FRAG_SHADER = `
   }
 
   void main() {
-    vec4 center = sampleCatmullRom(v_uv);
+    vec4 center = u_quality > 0.5 ? sampleCatmullRom(v_uv) : texture2D(u_tex, v_uv);
     vec2 inv = 1.0 / u_texSize;
     vec4 blur = (
       texture2D(u_tex, clamp(v_uv + vec2(-inv.x, 0.0), 0.0, 1.0)) +
@@ -227,7 +228,9 @@ export function YggdrasilMeshCanvas({
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idxArray, gl.STATIC_DRAW)
 
     const uTexSize = gl.getUniformLocation(prog, "u_texSize")
+    const uQuality = gl.getUniformLocation(prog, "u_quality")
     gl.uniform2f(uTexSize, 1344, 756)
+    gl.uniform1f(uQuality, 1)
 
     const tex = gl.createTexture()
     gl.bindTexture(gl.TEXTURE_2D, tex)
@@ -248,10 +251,18 @@ export function YggdrasilMeshCanvas({
 
     let rafId = 0
     const startMs = performance.now()
+    let prevNow = startMs
+    let avgFrameMs = 16.7
 
     function render(now: number) {
+      const dtMs = Math.min(41.6, Math.max(4, now - prevNow))
+      prevNow = now
+      avgFrameMs = avgFrameMs * 0.88 + dtMs * 0.12
+
       if (loaded && gl) {
         const { cw, ch, bw, bh } = syncBackingSize()
+        // Guarantee >= 24 FPS by dropping from 16-tap bicubic to fast 5-tap sharpen if frame time rises above ~30ms
+        gl.uniform1f(uQuality, avgFrameMs > 30 ? 0 : 1)
         const timeSec = (now - startMs) / 1000
         const currentAnchors = anchorsRef.current
         const mode = fitModeRef.current
