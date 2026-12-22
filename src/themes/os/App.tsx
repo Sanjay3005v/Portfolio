@@ -14,6 +14,7 @@ import {
 } from "lucide-react"
 import { OS_APPS, getAppMeta, type OsAppId } from "./data/apps"
 import { OsWindow } from "./components/OsWindow"
+import { ThemeBoot } from "../../components/ThemeBoot"
 import {
   AboutApp,
   AwardsApp,
@@ -46,6 +47,7 @@ type WindowState = {
 }
 
 export function App() {
+  const [booted, setBooted] = useState(false)
   const constraintsRef = useRef<HTMLDivElement | null>(null)
   const [zTop, setZTop] = useState(10)
   const [windows, setWindows] = useState<WindowState[]>([
@@ -109,6 +111,9 @@ export function App() {
 
   return (
     <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-[#060913] text-slate-100">
+      <AnimatePresence>
+        {!booted && <ThemeBoot variant="os" onDone={() => setBooted(true)} />}
+      </AnimatePresence>
       {/* OS Wallpaper */}
       <div
         className="pointer-events-none absolute inset-0"

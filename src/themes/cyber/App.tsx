@@ -19,6 +19,7 @@ import { project } from "../../data/project"
 import { sideProjects } from "../../data/sideProjects"
 import { experience, education, certifications, hackathons } from "../../data/experience"
 import { ArchitectureDiagram } from "../../components/ArchitectureDiagram"
+import { ThemeBoot } from "../../components/ThemeBoot"
 import { GitHubIcon, LinkedInIcon } from "../git/components/icons"
 
 type SectorKey =
@@ -53,6 +54,7 @@ const GRID_NODES: GridNode[] = [
 
 export function App() {
   const reduced = useReducedMotion()
+  const [booted, setBooted] = useState(false)
   const svgRef = useRef<SVGSVGElement | null>(null)
   const {
     nodes,
@@ -136,6 +138,9 @@ export function App() {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#05010d] text-slate-100">
+      <AnimatePresence>
+        {!booted && <ThemeBoot variant="cyber" onDone={() => setBooted(true)} />}
+      </AnimatePresence>
       {/* TRON Grid Floor */}
       <div
         className="pointer-events-none fixed inset-0 opacity-25"

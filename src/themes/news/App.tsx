@@ -18,6 +18,7 @@ import { project } from "../../data/project"
 import { sideProjects } from "../../data/sideProjects"
 import { experience, education, certifications, hackathons } from "../../data/experience"
 import { ArchitectureDiagram } from "../../components/ArchitectureDiagram"
+import { ThemeBoot } from "../../components/ThemeBoot"
 import { GitHubIcon, LinkedInIcon } from "../git/components/icons"
 
 type PageItem = { id: "front" | "wire" | "career" | "scores" | "letters"; label: string }
@@ -32,6 +33,7 @@ const INITIAL_PAGES: PageItem[] = [
 
 export function App() {
   const reduced = useReducedMotion()
+  const [booted, setBooted] = useState(false)
   const [pages, setPages] = useState<PageItem[]>(INITIAL_PAGES)
   const [pageIdx, setPageIdx] = useState(0)
   const [direction, setDirection] = useState(1)
@@ -71,6 +73,9 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#f6f1e7] px-3 py-6 text-[#1c1917] sm:px-6">
+      <AnimatePresence>
+        {!booted && <ThemeBoot variant="news" onDone={() => setBooted(true)} />}
+      </AnimatePresence>
       <div
         className="mx-auto max-w-6xl border-2 border-[#1c1917] bg-[#faf6ed] p-5 shadow-[8px_8px_0_#1c1917] sm:p-8"
         style={{ perspective: "2000px" }}

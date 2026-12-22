@@ -1,6 +1,7 @@
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { useSvgNodeDrag } from "../../hooks/useSvgDrag"
+import { ThemeBoot } from "../../components/ThemeBoot"
 import {
   Award,
   Check,
@@ -50,8 +51,38 @@ const STATIONS: Station[] = [
   { id: "terminal", code: "E2", name: "Signal Gate", line: "Express Line", color: "#d97706", x: 805, y: 290 },
 ]
 
+const RAIL_ADJ: Record<StationId, StationId[]> = {
+  central: ["skills", "flagship", "builds"],
+  skills: ["central", "hexaware"],
+  flagship: ["central", "builds", "hexaware", "metrics"],
+  builds: ["central", "flagship", "awards"],
+  hexaware: ["skills", "flagship", "metrics"],
+  awards: ["builds", "terminal"],
+  metrics: ["flagship", "hexaware"],
+  terminal: ["awards"],
+}
+
+function findRailPath(from: StationId, to: StationId): StationId[] {
+  if (from === to) return [from]
+  const queue: StationId[][] = [[from]]
+  const seen = new Set<StationId>([from])
+  while (queue.length > 0) {
+    const path = queue.shift()!
+    const last = path[path.length - 1]
+    for (const next of RAIL_ADJ[last] ?? []) {
+      if (next === to) return [...path, next]
+      if (!seen.has(next)) {
+        seen.add(next)
+        queue.push([...path, next])
+      }
+    }
+  }
+  return [from, to]
+}
+
 export function App() {
   const reduced = useReducedMotion()
+  const [booted, setBooted] = useState(false)
   const svgRef = useRef<SVGSVGElement | null>(null)
   const {
     nodes: stations,
@@ -66,6 +97,62 @@ export function App() {
   const [copied, setCopied] = useState<string | null>(null)
   const getSt = (id: StationId) => stations.find((s) => s.id === id) ?? stations[0]
   const active = getSt(activeId)
+  const [train, setTrain] = useState({ x: active.x, y: active.y, angle: 0 })
+  const prevIdRef = useRef<StationId>("central")
+
+  useEffect(() => {
+    const prevId = prevIdRef.current
+    if (prevId === activeId) return
+    prevIdRef.current = activeId
+    if (reduced) return
+
+    const routeIds = findRailPath(prevId, activeId)
+    const waypoints = routeIds.map((id) => getSt(id))
+    const segLens: number[] = []
+    let totalLen = 0
+    for (let i = 0; i < waypoints.length - 1; i++) {
+      const len = Math.hypot(waypoints[i + 1].x - waypoints[i].x, waypoints[i + 1].y - waypoints[i].y) || 1
+      segLens.push(len)
+      totalLen += len
+    }
+
+    const duration = Math.min(1300, Math.max(450, segLens.length * 320))
+    const start = performance.now()
+    let rafId = 0
+
+    function tick(now: number) {
+      const t = Math.min(1, (now - start) / duration)
+      let dist = t * totalLen
+      let x = active.x
+      let y = active.y
+      let angle = 0
+
+      for (let i = 0; i < segLens.length; i++) {
+        if (dist <= segLens[i] || i === segLens.length - 1) {
+          const local = segLens[i] ? Math.min(1, dist / segLens[i]) : 1
+          const dx = waypoints[i + 1].x - waypoints[i].x
+          const dy = waypoints[i + 1].y - waypoints[i].y
+          x = waypoints[i].x + dx * local
+          y = waypoints[i].y + dy * local
+          angle = (Math.atan2(dy, dx) * 180) / Math.PI
+          break
+        }
+        dist -= segLens[i]
+      }
+
+      if (t < 1) {
+        setTrain({ x, y, angle })
+        rafId = requestAnimationFrame(tick)
+      } else {
+        setTrain({ x: active.x, y: active.y, angle: 0 })
+      }
+    }
+
+    rafId = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(rafId)
+  }, [activeId, reduced])
+
+  const displayTrain = reduced || dirty ? { x: active.x, y: active.y, angle: 0 } : train
 
   function copy(key: string, val: string) {
     navigator.clipboard?.writeText(val)
@@ -75,6 +162,9 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#f3f1ea] text-slate-900">
+      <AnimatePresence>
+        {!booted && <ThemeBoot variant="metro" onDone={() => setBooted(true)} />}
+      </AnimatePresence>
       {/* Swiss/Tokyo Metro Header + Live Departure LED Ticker */}
       <header className="border-b-4 border-slate-900 bg-white px-4 py-3 shadow-sm">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
@@ -203,16 +293,12 @@ export function App() {
               )
             })}
 
-            {/* Animated Express Train */}
-            <motion.g
-              initial={false}
-              animate={{ x: active.x, y: active.y }}
-              transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 110, damping: 16 }}
-            >
+            {/* Express Train gliding along the rail path */}
+            <g transform={`translate(${displayTrain.x}, ${displayTrain.y}) rotate(${displayTrain.angle})`}>
               <rect x="-18" y="-11" width="36" height="22" rx="6" fill="#0f172a" stroke="#fbbf24" strokeWidth="2.5" />
               <rect x="-12" y="-5" width="9" height="7" rx="1.5" fill="#38bdf8" />
               <rect x="3" y="-5" width="9" height="7" rx="1.5" fill="#38bdf8" />
-            </motion.g>
+            </g>
           </svg>
         </div>
 

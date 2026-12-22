@@ -21,6 +21,7 @@ import { project } from "../../data/project"
 import { sideProjects } from "../../data/sideProjects"
 import { experience, education, certifications, hackathons } from "../../data/experience"
 import { ArchitectureDiagram } from "../../components/ArchitectureDiagram"
+import { ThemeBoot } from "../../components/ThemeBoot"
 import { GitHubIcon, LinkedInIcon } from "../git/components/icons"
 
 type NodeKey =
@@ -99,6 +100,7 @@ function runRagQuery(q: string): { prompt: string; answer: string; cited: NodeKe
 
 export function App() {
   const reduced = useReducedMotion()
+  const [booted, setBooted] = useState(false)
   const [topics, setTopics] = useState(VECTOR_TOPICS)
   const [selected, setSelected] = useState<NodeKey>("flagship")
   const [query, setQuery] = useState("")
@@ -141,6 +143,9 @@ export function App() {
 
   return (
     <div className="relative min-h-screen bg-[#070412] text-slate-100">
+      <AnimatePresence>
+        {!booted && <ThemeBoot variant="neural" onDone={() => setBooted(true)} />}
+      </AnimatePresence>
       <div
         className="pointer-events-none fixed right-1/4 top-0 h-[420px] w-[520px] rounded-full opacity-20 blur-[150px]"
         style={{ background: "radial-gradient(circle, #9333ea 0%, transparent 70%)" }}

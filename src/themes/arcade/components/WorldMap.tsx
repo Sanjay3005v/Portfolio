@@ -51,32 +51,58 @@ export function WorldMap({ activeId, visited, onSelect }: Props) {
     prevIdRef.current = activeId
 
     const target = getCurrentLevel(activeId)
+    if (reduced) return
 
-    if (reduced) {
-      return
+    const fromIdx = nodes.findIndex((n) => n.id === prevId)
+    const toIdx = nodes.findIndex((n) => n.id === activeId)
+    if (fromIdx === -1 || toIdx === -1) return
+
+    const stepDir = fromIdx <= toIdx ? 1 : -1
+    const waypoints: WorldLevel[] = []
+    for (let i = fromIdx; i !== toIdx + stepDir; i += stepDir) {
+      waypoints.push(nodes[i])
     }
 
-    const from = getCurrentLevel(prevId)
-    const duration = 620
+    // Compute cumulative segment lengths along the cobblestone path
+    const segLens: number[] = []
+    let totalLen = 0
+    for (let i = 0; i < waypoints.length - 1; i++) {
+      const len = Math.hypot(waypoints[i + 1].x - waypoints[i].x, waypoints[i + 1].y - waypoints[i].y) || 1
+      segLens.push(len)
+      totalLen += len
+    }
+
+    const duration = Math.min(1400, Math.max(480, segLens.length * 260))
     const start = performance.now()
     let rafId = 0
 
     function tick(now: number) {
       const t = Math.min(1, (now - start) / duration)
-      const x = from.x + (target.x - from.x) * t
-      const y = from.y + (target.y - from.y) * t - 30
-      const stepFrame = Math.floor(t * 10) % 2
+      let dist = t * totalLen
+      let x = target.x
+      let y = target.y - 30
+
+      for (let i = 0; i < segLens.length; i++) {
+        if (dist <= segLens[i] || i === segLens.length - 1) {
+          const local = segLens[i] ? Math.min(1, dist / segLens[i]) : 1
+          x = waypoints[i].x + (waypoints[i + 1].x - waypoints[i].x) * local
+          y = waypoints[i].y + (waypoints[i + 1].y - waypoints[i].y) * local - 30
+          break
+        }
+        dist -= segLens[i]
+      }
+
+      const stepFrame = Math.floor(t * 14) % 2
 
       if (t < 1) {
         setHero({ x, y, stepFrame, jumping: false })
-        if (Math.floor(t * 12) > Math.floor((t - 0.03) * 12)) {
+        if (Math.floor(t * 16) > Math.floor((t - 0.03) * 16)) {
           dustCounter.current += 1
           const id = dustCounter.current
           setDust((prev) => [...prev.slice(-8), { id, x, y: y + 20 }])
         }
         rafId = requestAnimationFrame(tick)
       } else {
-        // Arrival squash-and-stretch jump + level flourish
         setHero({ x: target.x, y: target.y - 42, stepFrame: 0, jumping: true })
         setStageBanner(`WORLD ${target.worldCode} READY!`)
         setTimeout(() => {
