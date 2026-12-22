@@ -97,7 +97,11 @@ export function App() {
   const [copied, setCopied] = useState<string | null>(null)
   const getSt = (id: StationId) => stations.find((s) => s.id === id) ?? stations[0]
   const active = getSt(activeId)
-  const [train, setTrain] = useState({ x: active.x, y: active.y, angle: 0 })
+  const stationsRef = useRef(stations)
+  useEffect(() => {
+    stationsRef.current = stations
+  }, [stations])
+  const [train, setTrain] = useState<{ x: number; y: number; angle: number } | null>(null)
   const prevIdRef = useRef<StationId>("central")
 
   useEffect(() => {
@@ -106,8 +110,10 @@ export function App() {
     prevIdRef.current = activeId
     if (reduced) return
 
+    const latest = stationsRef.current
+    const getLatest = (id: StationId) => latest.find((s) => s.id === id) ?? latest[0]
     const routeIds = findRailPath(prevId, activeId)
-    const waypoints = routeIds.map((id) => getSt(id))
+    const waypoints = routeIds.map((id) => getLatest(id))
     const segLens: number[] = []
     let totalLen = 0
     for (let i = 0; i < waypoints.length - 1; i++) {
@@ -123,8 +129,9 @@ export function App() {
     function tick(now: number) {
       const t = Math.min(1, (now - start) / duration)
       let dist = t * totalLen
-      let x = active.x
-      let y = active.y
+      const dest = waypoints[waypoints.length - 1]
+      let x = dest.x
+      let y = dest.y
       let angle = 0
 
       for (let i = 0; i < segLens.length; i++) {
@@ -144,7 +151,7 @@ export function App() {
         setTrain({ x, y, angle })
         rafId = requestAnimationFrame(tick)
       } else {
-        setTrain({ x: active.x, y: active.y, angle: 0 })
+        setTrain(null)
       }
     }
 
@@ -152,7 +159,7 @@ export function App() {
     return () => cancelAnimationFrame(rafId)
   }, [activeId, reduced])
 
-  const displayTrain = reduced || dirty ? { x: active.x, y: active.y, angle: 0 } : train
+  const displayTrain = !reduced && train ? train : { x: active.x, y: active.y, angle: 0 }
 
   function copy(key: string, val: string) {
     navigator.clipboard?.writeText(val)
