@@ -64,6 +64,22 @@ const TREE_EDGES: [RealmId, RealmId][] = [
   ["nidavellir", "jotunheim"],
 ]
 
+function branchCurve(a: { x: number; y: number }, b: { x: number; y: number }) {
+  const mx = (a.x + b.x) / 2
+  const my = (a.y + b.y) / 2
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  // Organic curvature perpendicular to the segment so limbs bow naturally
+  const cx = mx - dy * 0.16
+  const cy = my + dx * 0.12 - 14
+  return { cx, cy }
+}
+
+function quadBezier(t: number, p0: number, p1: number, p2: number) {
+  const u = 1 - t
+  return u * u * p0 + 2 * u * t * p1 + t * t * p2
+}
+
 function findTreePath(from: RealmId, to: RealmId): RealmId[] {
   if (from === to) return [from]
   const adj = new Map<RealmId, RealmId[]>()
@@ -123,36 +139,26 @@ export function App() {
     const getLatest = (id: RealmId) => latest.find((r) => r.id === id) ?? latest[0]
     const chain = findTreePath(prevId, activeId)
     const waypoints = chain.map((id) => getLatest(id))
-    const segLens: number[] = []
-    let totalLen = 0
-    for (let i = 0; i < waypoints.length - 1; i++) {
-      const len = Math.hypot(waypoints[i + 1].x - waypoints[i].x, waypoints[i + 1].y - waypoints[i].y) || 1
-      segLens.push(len)
-      totalLen += len
-    }
+    const segments = waypoints.slice(0, -1).map((from, i) => {
+      const to = waypoints[i + 1]
+      const { cx, cy } = branchCurve(from, to)
+      return { from, to, cx, cy }
+    })
 
-    const duration = Math.min(1300, Math.max(480, segLens.length * 360))
+    const duration = Math.min(1400, Math.max(520, segments.length * 380))
     const start = performance.now()
     let rafId = 0
 
     function tick(now: number) {
-      const t = Math.min(1, (now - start) / duration)
-      let dist = t * totalLen
-      const dest = waypoints[waypoints.length - 1]
-      let x = dest.x
-      let y = dest.y
+      const raw = Math.min(1, (now - start) / duration)
+      const scaled = raw * segments.length
+      const segIdx = Math.min(segments.length - 1, Math.floor(scaled))
+      const seg = segments[segIdx]
+      const local = Math.min(1, scaled - segIdx)
+      const x = quadBezier(local, seg.from.x, seg.cx, seg.to.x)
+      const y = quadBezier(local, seg.from.y, seg.cy, seg.to.y)
 
-      for (let i = 0; i < segLens.length; i++) {
-        if (dist <= segLens[i] || i === segLens.length - 1) {
-          const local = segLens[i] ? Math.min(1, dist / segLens[i]) : 1
-          x = waypoints[i].x + (waypoints[i + 1].x - waypoints[i].x) * local
-          y = waypoints[i].y + (waypoints[i + 1].y - waypoints[i].y) * local
-          break
-        }
-        dist -= segLens[i]
-      }
-
-      if (t < 1) {
+      if (raw < 1) {
         setOrb({ x, y })
         rafId = requestAnimationFrame(tick)
       } else {
@@ -294,23 +300,45 @@ export function App() {
                 />
               ))}
 
-            {/* Timeline / Tree Branches */}
+            {/* Dynamic Organic Tree Branches & Roots (move and flex with dragged nodes) */}
             {TREE_EDGES.map(([aId, bId]) => {
               const a = getRealm(aId)
               const b = getRealm(bId)
-              const mx = (a.x + b.x) / 2
-              const my = (a.y + b.y) / 2
+              const { cx, cy } = branchCurve(a, b)
               const isLit = activeId === aId || activeId === bId
+              const isRoot = a.tier === "ROOTS" || b.tier === "ROOTS"
+              const midX = quadBezier(0.5, a.x, cx, b.x)
+              const midY = quadBezier(0.5, a.y, cy, b.y)
+              const twigX = midX + (b.x - a.x) * 0.14
+              const twigY = midY + (isRoot ? 26 : -26)
+              const branchD = `M ${a.x} ${a.y} Q ${cx} ${cy} ${b.x} ${b.y}`
+              const twigD = `M ${midX} ${midY} Q ${(midX + twigX) / 2} ${midY - 8} ${twigX} ${twigY}`
+
               return (
-                <path
-                  key={`${aId}-${bId}`}
-                  d={`M ${a.x} ${a.y} Q ${mx} ${my - 18} ${b.x} ${b.y}`}
-                  fill="none"
-                  stroke={isLit ? "#fbbf24" : "#10b981"}
-                  strokeWidth={isLit ? 3.5 : 2}
-                  opacity={isLit ? 0.9 : 0.4}
-                  filter="url(#ygg-glow)"
-                />
+                <g key={`${aId}-${bId}`} strokeLinecap="round" fill="none">
+                  {/* Dark outer organic bark / limb body */}
+                  <path
+                    d={branchD}
+                    stroke="#042f2e"
+                    strokeWidth={isLit ? 12 : 9}
+                    opacity="0.88"
+                  />
+                  {/* Secondary organic twig sprout */}
+                  <path
+                    d={twigD}
+                    stroke="#064e3b"
+                    strokeWidth="3.5"
+                    opacity="0.75"
+                  />
+                  {/* Glowing inner cosmic sap / timeline energy */}
+                  <path
+                    d={branchD}
+                    stroke={isLit ? "#fbbf24" : "#10b981"}
+                    strokeWidth={isLit ? 3.5 : 2}
+                    opacity={isLit ? 0.95 : 0.65}
+                    filter="url(#ygg-glow)"
+                  />
+                </g>
               )
             })}
 
