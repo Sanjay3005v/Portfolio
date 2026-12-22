@@ -1,17 +1,18 @@
-import { useState } from "react"
-import { motion, useReducedMotion } from "framer-motion"
+import { useEffect, useRef, useState } from "react"
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import {
   Award,
   Check,
   Code2,
   Copy,
+  Disc,
   ExternalLink,
   Mail,
   Phone,
   ShieldAlert,
   Zap,
 } from "lucide-react"
-import { profile, highlights, achievements } from "../../data/profile"
+import { profile, highlights, achievements, trainings, activities } from "../../data/profile"
 import { skillGroups } from "../../data/skills"
 import { project } from "../../data/project"
 import { sideProjects } from "../../data/sideProjects"
@@ -19,14 +20,101 @@ import { experience, education, certifications, hackathons } from "../../data/ex
 import { ArchitectureDiagram } from "../../components/ArchitectureDiagram"
 import { GitHubIcon, LinkedInIcon } from "../git/components/icons"
 
-type BreachFilter = "ALL" | "SYSTEM" | "CODE" | "COMMS"
+type SectorKey =
+  | "identity"
+  | "skills"
+  | "flagship"
+  | "outposts"
+  | "hexaware"
+  | "awards"
+  | "telemetry"
+  | "comms"
 
-const HEX_STREAM = ["0x7A", "0xE9", "0x1C", "0xFF", "0x4B", "0x90", "0xD2", "0x3E"]
+type GridNode = {
+  id: SectorKey
+  code: string
+  label: string
+  x: number
+  y: number
+  color: string
+}
+
+const GRID_NODES: GridNode[] = [
+  { id: "identity", code: "01", label: "IDENTITY", x: 110, y: 240, color: "#00f0ff" },
+  { id: "skills", code: "02", label: "CYBERWARE", x: 260, y: 110, color: "#fcee0a" },
+  { id: "flagship", code: "03", label: "PET_INSURE", x: 470, y: 240, color: "#ff007f" },
+  { id: "outposts", code: "04", label: "OUTPOSTS", x: 280, y: 370, color: "#00f0ff" },
+  { id: "hexaware", code: "05", label: "HEXAWARE", x: 660, y: 110, color: "#fcee0a" },
+  { id: "awards", code: "06", label: "CLEARANCES", x: 670, y: 370, color: "#ff007f" },
+  { id: "telemetry", code: "07", label: "TELEMETRY", x: 850, y: 170, color: "#00f0ff" },
+  { id: "comms", code: "08", label: "COMMS_LINK", x: 850, y: 320, color: "#fcee0a" },
+]
+
+const getNode = (id: SectorKey) => GRID_NODES.find((n) => n.id === id) ?? GRID_NODES[0]
 
 export function App() {
   const reduced = useReducedMotion()
-  const [filter, setFilter] = useState<BreachFilter>("ALL")
+  const [activeId, setActiveId] = useState<SectorKey>("identity")
   const [copied, setCopied] = useState<string | null>(null)
+  const initial = getNode("identity")
+  const [cycle, setCycle] = useState({ x: initial.x, y: initial.y, angle: 0 })
+  const [ribbon, setRibbon] = useState<string>(`M ${initial.x} ${initial.y}`)
+  const prevRef = useRef<SectorKey>("identity")
+
+  useEffect(() => {
+    const prev = prevRef.current
+    if (prev === activeId) return
+    prevRef.current = activeId
+
+    const from = getNode(prev)
+    const to = getNode(activeId)
+
+    if (reduced) {
+      return
+    }
+
+    // Orthogonal 90-degree TRON Light Cycle path: horizontal first, then vertical
+    const cornerX = to.x
+    const cornerY = from.y
+    const dx1 = cornerX - from.x
+    const dy2 = to.y - cornerY
+    const totalLen = Math.abs(dx1) + Math.abs(dy2) || 1
+    const split = Math.abs(dx1) / totalLen
+    const duration = 560
+    const start = performance.now()
+    let raf = 0
+
+    function step(now: number) {
+      const t = Math.min(1, (now - start) / duration)
+      if (t <= split && split > 0) {
+        const local = t / split
+        const cx = from.x + dx1 * local
+        const cy = from.y
+        const angle = dx1 >= 0 ? 0 : 180
+        setCycle({ x: cx, y: cy, angle })
+        setRibbon(`M ${from.x} ${from.y} L ${cx} ${cy}`)
+      } else {
+        const local = split < 1 ? (t - split) / (1 - split) : 1
+        const cx = cornerX
+        const cy = cornerY + dy2 * local
+        const angle = dy2 >= 0 ? 90 : -90
+        setCycle({ x: cx, y: cy, angle })
+        setRibbon(`M ${from.x} ${from.y} L ${cornerX} ${cornerY} L ${cx} ${cy}`)
+      }
+
+      if (t < 1) {
+        raf = requestAnimationFrame(step)
+      } else {
+        setCycle({ x: to.x, y: to.y, angle: 0 })
+      }
+    }
+
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [activeId, reduced])
+
+  const active = getNode(activeId)
+  const displayCycle = reduced ? { x: active.x, y: active.y, angle: 0 } : cycle
 
   function copy(key: string, val: string) {
     navigator.clipboard?.writeText(val)
@@ -34,253 +122,334 @@ export function App() {
     setTimeout(() => setCopied(null), 1600)
   }
 
-  const show = (cat: Exclude<BreachFilter, "ALL">) =>
-    filter === "ALL" || filter === cat
-
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#0a0214] text-slate-100">
-      {/* Synthwave Retro Sunset + Scrolling Perspective Grid Horizon */}
-      <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        {/* Sunset Orb */}
-        <div
-          className="absolute left-1/2 top-24 h-64 w-64 -translate-x-1/2 rounded-full opacity-35 blur-[2px]"
-          style={{
-            background:
-              "repeating-linear-gradient(to bottom, #fcee0a 0%, #ff007f 55%, #7c3aed 100%)",
-            maskImage:
-              "repeating-linear-gradient(to bottom, #000 0px, #000 10px, transparent 10px, transparent 14px)",
-            WebkitMaskImage:
-              "repeating-linear-gradient(to bottom, #000 0px, #000 10px, transparent 10px, transparent 14px)",
-          }}
-        />
-        {/* Perspective Neon Grid Floor */}
-        <div
-          className="absolute inset-x-0 bottom-0 h-[55vh] opacity-35"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(0,240,255,0.45) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,0,127,0.45) 1px, transparent 1px)",
-            backgroundSize: "48px 36px",
-            transform: "perspective(420px) rotateX(62deg)",
-            transformOrigin: "bottom center",
-          }}
-        />
-      </div>
+    <div className="relative min-h-screen overflow-hidden bg-[#05010d] text-slate-100">
+      {/* TRON Grid Floor */}
+      <div
+        className="pointer-events-none fixed inset-0 opacity-25"
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, rgba(0,240,255,0.28) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,0,127,0.22) 1px, transparent 1px)",
+          backgroundSize: "44px 44px",
+        }}
+      />
 
-      {/* Cyberpunk Yellow & Magenta Top Bar */}
-      <header className="relative z-10 border-b-2 border-[#fcee0a] bg-[#0d0319]/90 px-4 py-3 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
+      {/* Top TRON / Cyberpunk Header with Spinning Identity Disc */}
+      <header className="relative z-20 border-b-2 border-[#00f0ff] bg-[#090216]/90 px-4 py-2.5 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center bg-[#fcee0a] text-black">
-              <Zap size={19} />
+            <div className="relative flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#00f0ff] bg-black text-[#00f0ff] shadow-[0_0_16px_rgba(0,240,255,0.55)]">
+              <Disc size={20} className={reduced ? "" : "orbit-spin"} />
             </div>
             <div>
               <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#ff007f]">
-                NIGHT_CITY // NETRUNNER BREACH HUD
+                TRON GRID // LIGHT CYCLE ARENA
               </p>
-              <h1 className="font-mono text-sm font-bold text-[#00f0ff] sm:text-base">
-                {profile.name} — {profile.title}
+              <h1 className="font-mono text-xs font-bold text-[#00f0ff] sm:text-sm">
+                {profile.name} — SECTOR [{active.code}] {active.label}
               </h1>
             </div>
           </div>
 
-          {/* Animated Breach Hex Matrix */}
-          <div className="hidden items-center gap-1.5 font-mono text-[10px] text-[#fcee0a] lg:flex">
-            {HEX_STREAM.map((hex, i) => (
-              <motion.span
-                key={hex}
-                animate={reduced ? undefined : { opacity: [0.35, 1, 0.35] }}
-                transition={{ duration: 1.5, delay: i * 0.15, repeat: Infinity }}
-                className="border border-[#fcee0a]/40 bg-black/50 px-1.5 py-0.5"
-              >
-                {hex}
-              </motion.span>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap gap-1.5 font-mono text-[11px] font-bold">
-            {(["ALL", "SYSTEM", "CODE", "COMMS"] as const).map((tab) => (
+          <div className="flex flex-wrap gap-1.5 font-mono text-[10px]">
+            {GRID_NODES.map((n) => (
               <button
-                key={tab}
+                key={n.id}
                 type="button"
-                onClick={() => setFilter(tab)}
-                className={`px-3 py-1 transition ${
-                  filter === tab
-                    ? "bg-[#fcee0a] text-black shadow-[0_0_15px_rgba(252,238,10,0.5)]"
-                    : "border border-[#00f0ff]/40 bg-[#140529] text-[#00f0ff] hover:border-[#ff007f] hover:text-[#ff007f]"
+                onClick={() => setActiveId(n.id)}
+                className={`border px-2.5 py-1 font-bold transition ${
+                  activeId === n.id
+                    ? "border-[#fcee0a] bg-[#fcee0a] text-black shadow-[0_0_12px_rgba(252,238,10,0.55)]"
+                    : "border-[#00f0ff]/35 bg-black/60 text-[#00f0ff] hover:border-[#ff007f] hover:text-[#ff007f]"
                 }`}
               >
-                {tab}
+                {n.label}
               </button>
             ))}
           </div>
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-6xl space-y-5 p-4 sm:p-6">
-        {show("SYSTEM") && (
+      {/* Main Split: TRON Light Cycle Grid + Identity Disc Data Shard */}
+      <main className="relative z-10 mx-auto grid max-w-[1440px] grid-cols-1 gap-4 p-4 lg:grid-cols-[1.15fr_1fr]">
+        {/* Light Cycle Arena Map */}
+        <div className="relative overflow-hidden border-2 border-[#00f0ff]/55 bg-[#04010a]/92 p-2 shadow-[0_0_35px_rgba(0,240,255,0.14)]">
+          <div className="pointer-events-none absolute left-3 top-2.5 font-mono text-[10px] text-[#00f0ff]/80">
+            CLICK ANY GRID NODE TO PILOT LIGHT CYCLE
+          </div>
+
+          <svg viewBox="0 0 960 480" className="h-[340px] w-full select-none sm:h-[500px]">
+            <defs>
+              <pattern id="tron-arena-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#00f0ff" strokeOpacity="0.16" strokeWidth="1" />
+              </pattern>
+              <filter id="tron-glow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="4" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <rect width="960" height="480" fill="url(#tron-arena-grid)" />
+
+            {/* Orthogonal Grid Circuits */}
+            {GRID_NODES.slice(0, -1).map((n, i) => {
+              const next = GRID_NODES[i + 1]
+              return (
+                <path
+                  key={`${n.id}-${next.id}`}
+                  d={`M ${n.x} ${n.y} L ${next.x} ${n.y} L ${next.x} ${next.y}`}
+                  fill="none"
+                  stroke="#1e1b4b"
+                  strokeWidth="3"
+                />
+              )
+            })}
+
+            {/* Light Cycle Glowing Ribbon Trail */}
+            <path
+              d={ribbon}
+              fill="none"
+              stroke="#00f0ff"
+              strokeWidth="4.5"
+              strokeLinecap="square"
+              filter="url(#tron-glow)"
+              opacity="0.9"
+            />
+
+            {/* Nodes + Spinning Identity Disc on Active */}
+            {GRID_NODES.map((node) => {
+              const isAct = node.id === activeId
+              return (
+                <g
+                  key={node.id}
+                  transform={`translate(${node.x}, ${node.y})`}
+                  onClick={() => setActiveId(node.id)}
+                  className="cursor-pointer"
+                >
+                  {isAct && (
+                    <g className={reduced ? "" : "orbit-spin"}>
+                      <circle
+                        r="30"
+                        fill="none"
+                        stroke={node.color}
+                        strokeWidth="2.5"
+                        strokeDasharray="14 6 6 6"
+                      />
+                      <circle r="23" fill="none" stroke="#ffffff" strokeWidth="1" opacity="0.6" />
+                    </g>
+                  )}
+
+                  <polygon
+                    points="0,-16 16,0 0,16 -16,0"
+                    fill="#080214"
+                    stroke={node.color}
+                    strokeWidth={isAct ? 3 : 2}
+                    filter="url(#tron-glow)"
+                  />
+                  <circle r="4" fill={node.color} />
+
+                  <text
+                    y={32}
+                    textAnchor="middle"
+                    fill={isAct ? "#ffffff" : "#94a3b8"}
+                    fontSize="11"
+                    fontWeight="700"
+                    className="font-mono"
+                  >
+                    [{node.code}] {node.label}
+                  </text>
+                </g>
+              )
+            })}
+
+            {/* Light Cycle Sprite */}
+            <g transform={`translate(${displayCycle.x}, ${displayCycle.y}) rotate(${displayCycle.angle})`}>
+              <rect x="-14" y="-6" width="28" height="12" rx="4" fill="#090d16" stroke="#00f0ff" strokeWidth="2.2" filter="url(#tron-glow)" />
+              <circle cx="-8" cy="0" r="3.5" fill="#00f0ff" />
+              <circle cx="8" cy="0" r="3.5" fill="#fcee0a" />
+            </g>
+          </svg>
+        </div>
+
+        {/* Active TRON Data Shard Panel */}
+        <AnimatePresence mode="wait">
           <motion.section
-            initial={reduced ? undefined : { opacity: 0, x: -16 }}
+            key={activeId}
+            initial={reduced ? undefined : { opacity: 0, x: 14 }}
             animate={{ opacity: 1, x: 0 }}
+            exit={reduced ? undefined : { opacity: 0, x: -10 }}
+            transition={{ duration: 0.2 }}
             style={{ clipPath: "polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%)" }}
-            className="relative overflow-hidden border-l-4 border-[#fcee0a] bg-[#120424]/92 p-5 shadow-[0_0_30px_rgba(255,0,127,0.18)]"
+            className="max-h-[78vh] overflow-y-auto border-2 border-[#ff007f]/65 bg-[#0b021a]/95 p-5 shadow-[0_0_30px_rgba(255,0,127,0.16)]"
           >
-            {/* Laser Sweep */}
-            {!reduced && (
-              <motion.div
-                animate={{ x: ["-100%", "200%"] }}
-                transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-                className="pointer-events-none absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-[#00f0ff]/10 to-transparent"
-              />
-            )}
-            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#fcee0a]">
-              SHARD_01 // IDENTITY & CORE SPECS
-            </p>
-            <p className="mt-2 font-mono text-xs text-[#00f0ff]">"{profile.tagline}"</p>
-            <p className="mt-2 text-xs leading-relaxed text-slate-200 sm:text-sm">{profile.synopsis}</p>
-            <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {highlights.slice(0, 6).map((h) => (
-                <p key={h} className="border-l-2 border-[#ff007f] bg-black/45 px-3 py-1.5 text-xs text-slate-200">
-                  {h}
+            <div className="mb-4 flex items-center justify-between border-b border-[#00f0ff]/30 pb-3">
+              <div>
+                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#fcee0a]">
+                  DISC DATA SHARD // {active.code}
                 </p>
-              ))}
-            </div>
-          </motion.section>
-        )}
-
-        {show("CODE") && (
-          <>
-            <motion.section
-              initial={reduced ? undefined : { opacity: 0, x: 16 }}
-              animate={{ opacity: 1, x: 0 }}
-              style={{ clipPath: "polygon(18px 0, 100% 0, 100% 100%, 0 100%, 0 18px)" }}
-              className="border-r-4 border-[#00f0ff] bg-[#120424]/92 p-5 shadow-[0_0_30px_rgba(0,240,255,0.14)]"
-            >
-              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#00f0ff]">
-                SHARD_02 // FLAGSHIP DAEMON — {project.name}
-              </p>
-              <p className="mt-2 text-xs leading-relaxed text-slate-200">{project.description}</p>
-              <div className="mt-4">
-                <ArchitectureDiagram variant="cyber" />
+                <h2 className="font-mono text-lg font-bold text-[#00f0ff]">{active.label}</h2>
               </div>
-            </motion.section>
+              <Zap size={18} className="text-[#ff007f]" />
+            </div>
 
-            <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="border-t-2 border-[#ff007f] bg-[#120424]/92 p-5">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#ff007f]">
-                  SHARD_03 // CYBERWARE STACK
-                </p>
-                <div className="mt-3 space-y-2.5">
-                  {skillGroups.map((g) => (
-                    <div key={g.label}>
-                      <span className="font-mono text-[11px] font-bold uppercase text-[#fcee0a]">
-                        {g.label.replace("_", " ")}:
-                      </span>{" "}
-                      <span className="font-mono text-xs text-slate-200">{g.items.join(" · ")}</span>
+            {activeId === "identity" && (
+              <div className="space-y-3">
+                <p className="font-mono text-xs text-[#fcee0a]">"{profile.tagline}"</p>
+                <p className="text-xs leading-relaxed text-slate-200 sm:text-sm">{profile.synopsis}</p>
+                <div className="space-y-1.5 pt-2">
+                  {highlights.map((h) => (
+                    <p key={h} className="border-l-2 border-[#00f0ff] bg-black/45 px-3 py-1.5 text-xs text-slate-200">
+                      {h}
+                    </p>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {activeId === "skills" && (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {skillGroups.map((g) => (
+                  <div key={g.label} className="border border-[#00f0ff]/35 bg-black/50 p-3">
+                    <p className="font-mono text-xs font-bold uppercase text-[#fcee0a]">
+                      {g.label.replace("_", " ")}
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {g.items.map((i) => (
+                        <span key={i} className="border border-[#ff007f]/40 bg-[#140529] px-2 py-0.5 font-mono text-[11px] text-[#00f0ff]">
+                          {i}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {activeId === "flagship" && (
+              <div className="space-y-4">
+                <h3 className="font-mono text-base font-bold text-white">{project.name}</h3>
+                <p className="text-xs leading-relaxed text-slate-200">{project.description}</p>
+                <ArchitectureDiagram variant="cyber" />
+                <div className="space-y-2">
+                  {project.diffs.map((d) => (
+                    <div key={d.label} className="border border-[#00f0ff]/30 bg-black/45 p-3">
+                      <p className="font-mono text-xs font-bold text-[#fcee0a]">{d.label}</p>
+                      <p className="mt-1 text-xs text-slate-200">{d.detail}</p>
                     </div>
                   ))}
                 </div>
               </div>
+            )}
 
-              <div className="border-t-2 border-[#00f0ff] bg-[#120424]/92 p-5">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#00f0ff]">
-                  SHARD_04 // DEPLOYED OUTPOSTS
-                </p>
-                <div className="mt-3 space-y-2.5">
-                  {sideProjects.map((p) => (
-                    <div key={p.name} className="flex items-center justify-between gap-2 border border-[#ff007f]/35 bg-black/50 px-3 py-2">
-                      <div>
-                        <p className="text-xs font-bold text-white">{p.name}</p>
-                        <p className="font-mono text-[10px] text-[#00f0ff]">{p.tech.join(" · ")}</p>
-                      </div>
+            {activeId === "outposts" && (
+              <div className="space-y-3">
+                {sideProjects.map((p) => (
+                  <div key={p.name} className="border border-[#ff007f]/40 bg-black/50 p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-mono text-sm font-bold text-white">{p.name}</h3>
                       <div className="flex gap-2">
-                        <a href={p.github} target="_blank" rel="noreferrer" className="text-[#fcee0a] hover:opacity-80">
-                          <GitHubIcon size={14} />
+                        <a href={p.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-[#fcee0a]">
+                          <GitHubIcon size={12} /> Code
                         </a>
                         {p.live && (
-                          <a href={p.live} target="_blank" rel="noreferrer" className="text-[#00f0ff] hover:opacity-80">
-                            <ExternalLink size={14} />
+                          <a href={p.live} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-[#00f0ff]">
+                            <ExternalLink size={12} /> Live
                           </a>
                         )}
                       </div>
                     </div>
-                  ))}
-                </div>
+                    <p className="mt-1.5 text-xs text-slate-200">{p.description}</p>
+                  </div>
+                ))}
               </div>
-            </section>
-          </>
-        )}
+            )}
 
-        {show("SYSTEM") && (
-          <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="border-l-2 border-[#00f0ff] bg-[#120424]/92 p-5">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#00f0ff]">
-                SHARD_05 // CORP & ACADEMY
-              </p>
-              {experience.map((e) => (
-                <div key={e.company} className="mt-2">
-                  <p className="text-sm font-bold text-white">{e.company}</p>
-                  <p className="font-mono text-xs text-[#ff007f]">{e.role} · {e.period}</p>
-                  <p className="mt-1 text-xs text-slate-200">{e.summary}</p>
+            {activeId === "hexaware" && (
+              <div className="space-y-3">
+                {experience.map((e) => (
+                  <div key={e.company} className="border border-[#00f0ff]/40 bg-black/50 p-3.5">
+                    <p className="text-sm font-bold text-white">{e.company}</p>
+                    <p className="font-mono text-xs text-[#ff007f]">{e.role} · {e.period}</p>
+                    <p className="mt-1.5 text-xs text-slate-200">{e.summary}</p>
+                  </div>
+                ))}
+                <div className="border border-[#fcee0a]/40 bg-black/50 p-3.5">
+                  <p className="text-sm font-bold text-white">{education.college}</p>
+                  <p className="text-xs text-slate-200">{education.degree}</p>
+                  <p className="mt-1 font-mono text-xs text-[#fcee0a]">{education.cgpa} · {education.grades}</p>
                 </div>
-              ))}
-              <div className="mt-3 border-t border-[#ff007f]/30 pt-3">
-                <p className="text-xs font-bold text-white">{education.college}</p>
-                <p className="text-xs text-slate-200">{education.degree}</p>
-                <p className="font-mono text-xs text-[#fcee0a]">{education.cgpa} · {education.grades}</p>
-              </div>
-            </div>
-
-            <div className="border-l-2 border-[#fcee0a] bg-[#120424]/92 p-5">
-              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#fcee0a]">
-                SHARD_06 // ACHIEVEMENTS & CLEARANCES
-              </p>
-              <div className="mt-2 space-y-1.5">
-                {hackathons.map((h) => (
-                  <p key={`${h.name}-${h.year}`} className="flex items-center gap-2 text-xs font-semibold text-[#fcee0a]">
-                    <ShieldAlert size={13} /> {h.name} — {h.result} ({h.year})
+                {trainings.concat(activities).map((t) => (
+                  <p key={t} className="border-l-2 border-[#ff007f] bg-black/40 px-3 py-1.5 text-xs text-slate-200">
+                    {t}
                   </p>
+                ))}
+              </div>
+            )}
+
+            {activeId === "awards" && (
+              <div className="space-y-3">
+                {hackathons.map((h) => (
+                  <div key={`${h.name}-${h.year}`} className="flex justify-between border border-[#fcee0a]/60 bg-[#fcee0a]/10 p-3">
+                    <span className="flex items-center gap-2 text-xs font-bold text-[#fcee0a]">
+                      <ShieldAlert size={13} /> {h.name} — {h.result}
+                    </span>
+                    <span className="font-mono text-xs font-bold text-[#fcee0a]">{h.year}</span>
+                  </div>
                 ))}
                 {certifications.map((c) => (
-                  <p key={c.name} className="flex items-center gap-2 text-xs text-slate-200">
-                    <Award size={13} className="text-[#00f0ff]" /> {c.name} ({c.year})
-                  </p>
+                  <div key={c.name} className="flex justify-between border border-[#00f0ff]/35 bg-black/50 p-3">
+                    <span className="flex items-center gap-2 text-xs text-slate-200">
+                      <Award size={13} className="text-[#00f0ff]" /> {c.name}
+                    </span>
+                    <span className="font-mono text-xs text-[#ff007f]">{c.year}</span>
+                  </div>
                 ))}
-                <p className="pt-1 font-mono text-xs text-[#ff007f]">
-                  {achievements.map((a) => `${a.label}: ${a.value}`).join(" // ")}
-                </p>
               </div>
-            </div>
-          </section>
-        )}
+            )}
 
-        {show("COMMS") && (
-          <section className="border-b-4 border-[#ff007f] bg-[#120424]/92 p-5">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#ff007f]">
-              SHARD_07 // ENCRYPTED COMMS
-            </p>
-            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="flex items-center justify-between border border-[#00f0ff]/40 bg-black/50 p-3">
-                <span className="flex items-center gap-2 font-mono text-xs"><Mail size={14} className="text-[#00f0ff]" /> {profile.links.email}</span>
-                <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex items-center gap-1 bg-[#fcee0a] px-2.5 py-1 font-mono text-[10px] font-bold text-black">
-                  {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
-                  {copied === "email" ? "COPIED" : "COPY"}
-                </button>
+            {activeId === "telemetry" && (
+              <div className="space-y-3">
+                <div className="grid grid-cols-3 gap-2">
+                  {achievements.map((a) => (
+                    <div key={a.label} className="border border-[#00f0ff]/40 bg-black/50 p-2.5 text-center">
+                      <p className="font-mono text-sm font-bold text-[#00f0ff]">{a.value}</p>
+                      <p className="font-mono text-[10px] text-slate-400">{a.label}</p>
+                    </div>
+                  ))}
+                </div>
+                <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=dark&bg_color=05010d&hide_border=true&text_color=e2e8f0&icon_color=00f0ff&title_color=fcee0a`} alt="GitHub stats" className="w-full border border-[#00f0ff]/35" />
+                <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full border border-[#ff007f]/35" />
               </div>
-              <div className="flex items-center justify-between border border-[#ff007f]/40 bg-black/50 p-3">
-                <span className="flex items-center gap-2 font-mono text-xs"><Phone size={14} className="text-[#ff007f]" /> {profile.links.phone}</span>
-                <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex items-center gap-1 bg-[#00f0ff] px-2.5 py-1 font-mono text-[10px] font-bold text-black">
-                  {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
-                  {copied === "phone" ? "COPIED" : "COPY"}
-                </button>
+            )}
+
+            {activeId === "comms" && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between border border-[#00f0ff]/40 bg-black/50 p-3">
+                  <span className="flex items-center gap-2 font-mono text-xs"><Mail size={14} className="text-[#00f0ff]" /> {profile.links.email}</span>
+                  <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex items-center gap-1 bg-[#fcee0a] px-2.5 py-1 font-mono text-[10px] font-bold text-black">
+                    {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
+                    {copied === "email" ? "COPIED" : "COPY"}
+                  </button>
+                </div>
+                <div className="flex items-center justify-between border border-[#ff007f]/40 bg-black/50 p-3">
+                  <span className="flex items-center gap-2 font-mono text-xs"><Phone size={14} className="text-[#ff007f]" /> {profile.links.phone}</span>
+                  <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex items-center gap-1 bg-[#00f0ff] px-2.5 py-1 font-mono text-[10px] font-bold text-black">
+                    {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
+                    {copied === "phone" ? "COPIED" : "COPY"}
+                  </button>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[#00f0ff]/40 bg-black/50 p-2.5 font-mono text-xs text-[#00f0ff] hover:bg-[#00f0ff]/15"><GitHubIcon size={14} /> GitHub</a>
+                  <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[#ff007f]/40 bg-black/50 p-2.5 font-mono text-xs text-[#ff007f] hover:bg-[#ff007f]/15"><LinkedInIcon size={14} /> LinkedIn</a>
+                  <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[#fcee0a]/40 bg-black/50 p-2.5 font-mono text-xs text-[#fcee0a] hover:bg-[#fcee0a]/15"><Code2 size={14} /> LeetCode</a>
+                </div>
               </div>
-            </div>
-            <div className="mt-3 grid grid-cols-3 gap-2">
-              <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[#00f0ff]/40 bg-black/50 p-2.5 font-mono text-xs text-[#00f0ff] hover:bg-[#00f0ff]/15"><GitHubIcon size={14} /> GitHub</a>
-              <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[#ff007f]/40 bg-black/50 p-2.5 font-mono text-xs text-[#ff007f] hover:bg-[#ff007f]/15"><LinkedInIcon size={14} /> LinkedIn</a>
-              <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[#fcee0a]/40 bg-black/50 p-2.5 font-mono text-xs text-[#fcee0a] hover:bg-[#fcee0a]/15"><Code2 size={14} /> LeetCode</a>
-            </div>
-          </section>
-        )}
+            )}
+          </motion.section>
+        </AnimatePresence>
       </main>
     </div>
   )
