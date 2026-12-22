@@ -154,7 +154,7 @@ export function WorldMap({ activeId, visited, onSelect }: Props) {
         onPointerMove={onSvgPointerMove}
         onPointerUp={() => onSvgPointerUp((id) => onSelect(id as LevelId))}
         viewBox="0 0 1000 560"
-        className="h-full w-full max-h-[76vh] touch-none select-none"
+        className="h-full w-full max-h-[76svh] touch-none select-none"
         role="img"
         aria-label="8-bit world map level select"
       >
@@ -267,7 +267,7 @@ function LevelNode({
       role="button"
       tabIndex={0}
       aria-label={`Enter World ${level.worldCode}: ${level.name}`}
-      className="cursor-grab active:cursor-grabbing outline-none"
+      className="cursor-grab rounded focus-visible:outline-2 focus-visible:outline-pixel-gold active:cursor-grabbing"
     >
       {/* Active pulsing halo */}
       {isActive && (

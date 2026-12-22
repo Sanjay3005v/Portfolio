@@ -25,9 +25,9 @@ export function ContinueLevelPanel({ onClose }: { onClose: () => void }) {
 
   return (
     <PixelPanel level={level} icon={<Coins size={16} />} onClose={onClose}>
-      <div className="border-2 border-pixel-gold bg-arcade-inset p-5 text-center">
+      <div className="border-2 border-pixel-gold bg-arcade-inset p-5 text-center shadow-[0_12px_28px_-10px_rgba(255,213,65,0.28)]">
         <p className="font-pixel text-sm text-pixel-red sm:text-base">
-          GAME OVER â€” CONTINUE?
+          GAME OVER — ACTION REQUIRED: CONTINUE?
         </p>
         <p className="blink-coin mt-2 font-pixel text-[10px] text-pixel-gold">
           INSERT COIN TO START A PROJECT

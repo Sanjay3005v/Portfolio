@@ -12,6 +12,8 @@ export type DiagramVariant =
   | "metro"
   | "cyber"
   | "news"
+  | "yggdrasil"
+  | "blackhole"
 
 type ArchNode = {
   id: string
@@ -251,6 +253,36 @@ const STYLES: Record<
     detailBox: "border border-[#1c1917] bg-white p-3.5 text-[#1c1917]",
     sharp: true,
   },
+  yggdrasil: {
+    box: "rounded-2xl border border-amber-400/35 bg-[#040914]/90 p-4",
+    modalBg: "border-amber-400/45 bg-[#070d1e]/95 text-slate-100",
+    title: "font-mono text-xs font-semibold uppercase tracking-wider text-amber-300",
+    btn: "rounded-lg border border-amber-400/40 bg-[#0b1426] text-amber-300 hover:border-emerald-400 hover:text-emerald-300",
+    nodeFill: "#081020",
+    nodeStroke: "#1f3a3d",
+    activeStroke: "#fbbf24",
+    text: "#f8fafc",
+    subText: "#34d399",
+    chipFill: "#03060f",
+    edge: "#34d399",
+    subgraphStroke: "#1e3a3a",
+    detailBox: "rounded-xl border border-amber-400/35 bg-[#081020]/90 p-3.5 text-slate-200",
+  },
+  blackhole: {
+    box: "rounded-2xl border border-orange-400/35 bg-[#05060d]/90 p-4",
+    modalBg: "border-orange-400/45 bg-[#070812]/95 text-slate-100",
+    title: "font-mono text-xs font-semibold uppercase tracking-wider text-orange-400",
+    btn: "rounded-lg border border-orange-400/40 bg-[#0b0d1b] text-orange-300 hover:border-sky-400 hover:text-sky-300",
+    nodeFill: "#090b16",
+    nodeStroke: "#3b2314",
+    activeStroke: "#fb923c",
+    text: "#f8fafc",
+    subText: "#38bdf8",
+    chipFill: "#020308",
+    edge: "#fb923c",
+    subgraphStroke: "#3b2314",
+    detailBox: "rounded-xl border border-orange-400/35 bg-[#090b16]/90 p-3.5 text-slate-200",
+  },
 }
 
 type DiagramContentProps = {
@@ -325,7 +357,7 @@ function DiagramContent({
       {/* Large Mermaid Flowchart SVG */}
       <svg
         viewBox="0 0 840 462"
-        className={`mt-3 w-full select-none ${isModal ? "max-h-[58vh]" : "min-h-[280px] sm:min-h-[340px]"}`}
+        className={`mt-3 w-full select-none ${isModal ? "max-h-[58svh]" : "min-h-[280px] sm:min-h-[340px]"}`}
       >
         <defs>
           <marker
@@ -566,14 +598,14 @@ export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVaria
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={() => setExpanded(false)}
-                className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+                className="ds-fade-group fixed inset-0 z-[100] flex items-center justify-center bg-ds-void/82 p-4 backdrop-blur-md"
               >
                 <motion.div
                   initial={reduced ? undefined : { scale: 0.95, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   exit={reduced ? undefined : { scale: 0.95, opacity: 0 }}
                   onClick={(e) => e.stopPropagation()}
-                  className={`max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-2xl border p-5 shadow-2xl sm:p-6 ${s.modalBg}`}
+                  className={`ds-fade-group max-h-[92svh] w-full max-w-5xl overflow-y-auto rounded-2xl border p-5 shadow-[var(--ds-shadow-surface)] sm:p-6 ${s.modalBg}`}
                 >
                   <DiagramContent
                     variant={variant}

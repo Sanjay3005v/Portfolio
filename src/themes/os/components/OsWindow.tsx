@@ -80,9 +80,9 @@ export function OsWindow({
         y,
         zIndex,
         width: maximized ? "100%" : `min(94vw, ${app.defaultSize.w}px)`,
-        height: maximized ? "100%" : `min(74vh, ${app.defaultSize.h}px)`,
+        height: maximized ? "100%" : `min(74svh, ${app.defaultSize.h}px)`,
       }}
-      className={`absolute left-0 top-0 flex flex-col overflow-hidden border border-slate-700/85 bg-slate-900/95 shadow-[0_20px_50px_rgba(0,0,0,0.65)] will-change-transform ${
+      className={`ds-fade-group absolute left-0 top-0 flex flex-col overflow-hidden border border-ds-border bg-ds-surface/95 shadow-[var(--ds-shadow-surface)] will-change-transform ${
         maximized ? "rounded-none" : "rounded-xl"
       }`}
     >
