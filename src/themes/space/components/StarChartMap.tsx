@@ -168,7 +168,7 @@ export function StarChartMap({ activeId, onSelect }: Props) {
         onPointerMove={onSvgPointerMove}
         onPointerUp={() => onSvgPointerUp((id) => onSelect(id as SectorId))}
         viewBox="0 0 1000 600"
-        className="h-full w-full max-h-[78vh] touch-none select-none"
+        className="h-full w-full max-h-[78svh] touch-none select-none"
         role="img"
         aria-label="Interactive space navigation star chart"
       >
@@ -318,7 +318,7 @@ function StarNodeItem({
       role="button"
       tabIndex={0}
       aria-label={`Navigate to ${node.name}: ${node.subtitle}`}
-      className="cursor-grab active:cursor-grabbing outline-none"
+      className="cursor-grab rounded focus-visible:outline-2 focus-visible:outline-cyan active:cursor-grabbing"
     >
       {/* Ambient aura */}
       <circle

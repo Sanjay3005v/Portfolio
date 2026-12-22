@@ -7,10 +7,10 @@ import { experience, education, certifications, hackathons } from "../data/exper
 
 export function ResumeModal({ onClose }: { onClose: () => void }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-slate-700 bg-white text-slate-900 shadow-2xl">
+    <div className="ds-fade-group fixed inset-0 z-50 flex items-center justify-center bg-ds-void/80 p-4 backdrop-blur-sm">
+      <div className="relative flex max-h-[90svh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-slate-300 bg-white text-slate-900 shadow-[0_24px_60px_-14px_rgba(15,23,42,0.55)]">
         {/* Toolbar (hidden when printing) */}
-        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-100 px-5 py-3 print:hidden">
+        <div className="flex items-center justify-between gap-2 bg-slate-100/90 px-5 py-3 print:hidden">
           <span className="font-mono text-xs font-semibold text-slate-700">
             ATS-Friendly Quick Resume // {profile.name}
           </span>
@@ -35,10 +35,10 @@ export function ResumeModal({ onClose }: { onClose: () => void }) {
 
         {/* Printable Resume Body */}
         <div className="overflow-y-auto p-6 sm:p-8">
-          <header className="border-b border-slate-300 pb-4">
+          <header className="pb-4">
             <h1 className="text-2xl font-bold text-slate-950">{profile.name}</h1>
             <p className="text-sm font-medium text-sky-700">{profile.title}</p>
-            <p className="mt-1.5 font-mono text-xs text-slate-600">
+            <p className="mt-1.5 break-words font-mono text-xs text-slate-600">
               {profile.links.email} · {profile.links.phone} · GitHub:{" "}
               {profile.githubUsername} · LeetCode: {profile.leetcodeUsername}
             </p>

@@ -35,13 +35,13 @@ function App() {
   const ActivePanel = PANELS[activeId]
 
   return (
-    <div className="relative min-h-screen bg-bg">
+    <div className="relative min-h-svh bg-bg">
       <AnimatedBackground />
       <KonamiOverlay active={konami} />
       {!booted && <TerminalBoot onDone={() => setBooted(true)} />}
 
       <div className="relative z-10">
-        <header className="border-b border-border bg-bg-elevated/90 px-4 py-3 text-center text-xs text-text-dim backdrop-blur sm:text-sm">
+        <header className="bg-bg-elevated/90 px-4 py-3 text-center text-xs text-text-dim backdrop-blur sm:text-sm">
           <span className="text-accent-teal">sanjay@portfolio</span>
           <span className="mx-1">:</span>
           <span className="text-accent-blue">~/career</span>
@@ -51,11 +51,11 @@ function App() {
         <MobileNav activeId={activeId} onSelect={setActiveId} />
 
         <main className="mx-auto grid max-w-6xl grid-cols-1 gap-4 p-4 md:grid-cols-[320px_1fr] md:gap-6 md:p-8">
-          <aside className="hidden md:sticky md:top-6 md:block md:h-[calc(100vh-3rem)] md:overflow-y-auto">
+          <aside className="hidden md:sticky md:top-6 md:block md:h-[calc(100svh-3rem)] md:overflow-y-auto">
             <GitGraphMap activeId={activeId} onSelect={setActiveId} />
           </aside>
 
-          <section className="min-h-[70vh] md:h-[calc(100vh-3rem)]">
+          <section className="min-h-[70svh] md:h-[calc(100svh-3rem)]">
             <ActivePanel />
           </section>
         </main>

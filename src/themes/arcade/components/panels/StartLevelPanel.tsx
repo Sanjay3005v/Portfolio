@@ -27,9 +27,11 @@ export function StartLevelPanel({ onClose }: { onClose: () => void }) {
           {profile.name}
         </h1>
         <p className="mt-1 font-mono text-xs text-pixel-cyan">{profile.title}</p>
-        <p className="mt-3 border-t-2 border-arcade-border pt-2.5 font-mono text-xs leading-relaxed text-pixel-gold">
-          "{profile.tagline}"
-        </p>
+        <blockquote className="ds-quote mt-3 pt-1 font-mono text-xs leading-relaxed text-pixel-gold">
+          <mark className="ds-highlight bg-pixel-gold/15 text-pixel-gold">
+            {profile.tagline}
+          </mark>
+        </blockquote>
       </div>
 
       {/* HP / MP Stat Meters */}

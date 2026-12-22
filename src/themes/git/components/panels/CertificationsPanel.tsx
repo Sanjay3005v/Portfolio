@@ -25,10 +25,18 @@ export function CertificationsPanel() {
             initial={{ opacity: 0, scale: 0.8, rotate: -4 }}
             animate={{ opacity: 1, scale: 1, rotate: 0 }}
             transition={{ delay: 0.1 + i * 0.15, type: "spring", stiffness: 200, damping: 14 }}
-            className="relative overflow-hidden rounded-lg border border-accent-yellow/50 bg-gradient-to-br from-accent-yellow/10 to-transparent px-4 py-3"
+            className="ds-fade-group relative overflow-hidden rounded-lg border border-accent-yellow/50 px-4 py-3 shadow-[0_10px_28px_-10px_rgba(220,220,170,0.22)]"
+            style={{
+              background:
+                "linear-gradient(135deg, rgba(220,220,170,0.12) 0%, rgba(220,220,170,0.06) 38%, rgba(220,220,170,0.015) 72%, transparent 100%)",
+            }}
           >
             <motion.div
-              className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent"
+              className="pointer-events-none absolute inset-0 -translate-x-full"
+              style={{
+                background:
+                  "linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.04) 22%, rgba(255,255,255,0.20) 50%, rgba(255,255,255,0.04) 78%, rgba(255,255,255,0) 100%)",
+              }}
               animate={{ translateX: ["-100%", "200%"] }}
               transition={{ delay: 0.6 + i * 0.15, duration: 1.1, ease: "easeInOut" }}
             />
@@ -36,7 +44,7 @@ export function CertificationsPanel() {
               <Medal size={14} /> {h.result}
             </p>
             <p className="text-xs text-text-dim">
-              {h.name} Â· {h.year}
+              {h.name} · {h.year}
             </p>
           </motion.div>
         ))}

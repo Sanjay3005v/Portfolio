@@ -156,7 +156,7 @@ export function CommsLogTerminal({ navigate, onWarp }: Props) {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Type 'help', 'dock mission', 'warp'..."
-                className="w-full bg-transparent font-mono text-xs text-white placeholder:text-text-dim/60 focus:outline-none"
+                className="min-w-0 flex-1 rounded bg-transparent px-1 font-mono text-xs text-white placeholder:text-text-dim/75"
               />
             </form>
           </motion.div>

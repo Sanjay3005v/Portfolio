@@ -25,11 +25,13 @@ export function BossLevelPanel({ onClose }: { onClose: () => void }) {
   return (
     <PixelPanel level={level} icon={<Skull size={16} />} onClose={onClose}>
       {/* Boss Health Bar */}
-      <div className="border-2 border-pixel-red bg-arcade-inset p-3.5">
-        <div className="flex items-center justify-between font-pixel text-[9px]">
-          <span className="text-pixel-red">BOSS: {project.tag} MICROSERVICE</span>
+      <div className="border-2 border-pixel-red bg-arcade-inset p-3.5 shadow-[0_8px_24px_-8px_rgba(255,71,87,0.35)]">
+        <div className="flex flex-wrap items-center justify-between gap-2 font-pixel text-[9px]">
+          <span className="text-pixel-red">
+            {remainingHp > 0 ? `ACTIVE THREAT — BOSS: ${project.tag}` : `CLEARED — BOSS: ${project.tag}`}
+          </span>
           <span className="text-pixel-gold">
-            HP {remainingHp}% ({total - defeated.size}/{total})
+            HP {remainingHp}% ({total - defeated.size}/{total} REMAINING)
           </span>
         </div>
         <div className="mt-2 h-4 border-2 border-arcade-border bg-arcade-bg p-0.5">
@@ -66,7 +68,7 @@ export function BossLevelPanel({ onClose }: { onClose: () => void }) {
       </div>
       <div className="mt-2 flex items-center gap-2 font-mono text-[11px] text-pixel-dim">
         <Wrench size={12} className="text-pixel-gold" />
-        <span>Tools: {project.tools.join(" Â· ")}</span>
+        <span>Tools: {project.tools.join(" · ")}</span>
       </div>
 
       {/* Boss Phases Checklist */}
@@ -92,15 +94,15 @@ export function BossLevelPanel({ onClose }: { onClose: () => void }) {
               <button
                 type="button"
                 onClick={() => togglePhase(idx)}
-                className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left"
+                className="flex w-full items-center justify-between gap-2 whitespace-normal px-3 py-2.5 text-left"
               >
-                <div className="flex items-center gap-2">
+                <div className="flex min-w-0 items-center gap-2">
                   <span
-                    className={`font-pixel text-[8px] ${
+                    className={`shrink-0 whitespace-nowrap font-pixel text-[8px] ${
                       isCleared ? "text-pixel-green" : "text-pixel-red"
                     }`}
                   >
-                    {isCleared ? "[CLEARED]" : `[PHASE ${idx + 1}]`}
+                    {isCleared ? "[CLEARED]" : `[URGENT PHASE ${idx + 1}]`}
                   </span>
                   <span className="text-xs font-semibold text-pixel-cream">
                     {entry.label}
