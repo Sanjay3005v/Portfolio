@@ -63,18 +63,27 @@ export function StarfieldBackground() {
 
   return (
     <div className="pointer-events-none fixed inset-0 overflow-hidden bg-space-void">
-      {/* Deep space nebula glows */}
+      {/* Deep space nebula glows using compositor-friendly eased radial gradients (no heavy blur repaints) */}
       <div
-        className="absolute -left-32 -top-32 h-[520px] w-[520px] rounded-full opacity-25 blur-[120px]"
-        style={{ background: "radial-gradient(circle, #1d4ed8 0%, transparent 70%)" }}
+        className="absolute -left-32 -top-32 h-[540px] w-[540px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(29,78,216,0.24) 0%, rgba(29,78,216,0.13) 26%, rgba(29,78,216,0.04) 52%, rgba(29,78,216,0) 74%)",
+        }}
       />
       <div
-        className="absolute -bottom-40 right-1/4 h-[560px] w-[560px] rounded-full opacity-20 blur-[140px]"
-        style={{ background: "radial-gradient(circle, #7c3aed 0%, transparent 70%)" }}
+        className="absolute -bottom-40 right-1/4 h-[580px] w-[580px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(124,58,237,0.20) 0%, rgba(124,58,237,0.10) 28%, rgba(124,58,237,0.03) 54%, rgba(124,58,237,0) 74%)",
+        }}
       />
       <div
-        className="absolute right-[-120px] top-1/4 h-[440px] w-[440px] rounded-full opacity-20 blur-[120px]"
-        style={{ background: "radial-gradient(circle, #0d9488 0%, transparent 70%)" }}
+        className="absolute right-[-120px] top-1/4 h-[460px] w-[460px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(13,148,136,0.20) 0%, rgba(13,148,136,0.10) 28%, rgba(13,148,136,0.03) 54%, rgba(13,148,136,0) 74%)",
+        }}
       />
 
       {/* Parallax star layers */}
@@ -83,7 +92,7 @@ export function StarfieldBackground() {
         return (
           <div
             key={layer}
-            className="absolute inset-0 transition-transform duration-300 ease-out"
+            className="ds-fade-group absolute inset-0 transition-transform duration-300 ease-out will-change-transform"
             style={{
               transform: reduced
                 ? undefined
@@ -91,7 +100,7 @@ export function StarfieldBackground() {
             }}
           >
             {layerStars(layer).map((star) => (
-              <motion.span
+              <span
                 key={star.id}
                 className="absolute rounded-full bg-slate-100"
                 style={{
@@ -100,19 +109,6 @@ export function StarfieldBackground() {
                   width: `${star.size}px`,
                   height: `${star.size}px`,
                   opacity: star.opacity,
-                }}
-                animate={
-                  reduced
-                    ? undefined
-                    : {
-                        opacity: [star.opacity * 0.4, star.opacity, star.opacity * 0.4],
-                      }
-                }
-                transition={{
-                  duration: star.duration,
-                  delay: star.delay,
-                  repeat: Infinity,
-                  ease: "easeInOut",
                 }}
               />
             ))}
@@ -124,19 +120,23 @@ export function StarfieldBackground() {
       {!reduced && shootingKey > 0 && (
         <motion.div
           key={shootingKey}
-          initial={{ x: "15vw", y: "12vh", opacity: 0 }}
-          animate={{ x: "82vw", y: "48vh", opacity: [0, 1, 1, 0] }}
+          initial={{ x: "15vw", y: "12svh", opacity: 0 }}
+          animate={{ x: "82vw", y: "48svh", opacity: [0, 1, 1, 0] }}
           transition={{ duration: 1.15, ease: "easeOut" }}
-          className="absolute h-[2px] w-28 -rotate-[24deg] rounded-full bg-gradient-to-r from-transparent via-cyan-300 to-white shadow-[0_0_10px_#38bdf8]"
+          className="absolute h-[2px] w-28 -rotate-[24deg] rounded-full shadow-[0_0_10px_#38bdf8]"
+          style={{
+            background:
+              "linear-gradient(90deg, rgba(103,232,249,0) 0%, rgba(103,232,249,0.22) 30%, rgba(103,232,249,0.75) 68%, #ffffff 100%)",
+          }}
         />
       )}
 
-      {/* Subtle grid vignette */}
+      {/* Subtle eased vignette */}
       <div
-        className="absolute inset-0 opacity-20"
+        className="absolute inset-0 opacity-30"
         style={{
           backgroundImage:
-            "radial-gradient(circle at center, transparent 45%, #02040a 100%)",
+            "radial-gradient(circle at center, rgba(5,9,21,0) 40%, rgba(5,9,21,0.35) 68%, rgba(5,9,21,0.82) 100%)",
         }}
       />
     </div>

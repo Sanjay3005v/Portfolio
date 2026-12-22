@@ -28,9 +28,9 @@ export function SignalBeaconPanel({ onClose }: { onClose: () => void }) {
     <HudPanel node={node} icon={<Radio size={16} />} onClose={onClose}>
       <TelemetryLabel text="ping-tx // open subspace channels" />
 
-      <div className="mt-3 rounded-xl border border-rose/35 bg-rose/10 p-4">
+      <div className="mt-3 rounded-xl border border-rose/35 bg-rose/10 p-4 shadow-[0_10px_28px_-10px_rgba(251,113,133,0.28)]">
         <div className="flex items-center gap-2 font-mono text-xs font-semibold text-rose">
-          <Send size={14} /> TRANSMISSION READY
+          <Send size={14} /> PRIORITY STATUS: IMMEDIATE TRANSMISSION READY
         </div>
         <p className="mt-1.5 text-xs leading-relaxed text-slate-200">
           Open to Fullstack .NET / React / Angular roles, AI/RAG engineering, and

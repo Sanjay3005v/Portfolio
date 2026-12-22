@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react"
 import { useReducedMotion } from "framer-motion"
+import { useSvgNodeDrag } from "../../../hooks/useSvgDrag"
 import {
   WORLD_LEVELS,
-  getLevel,
   type LevelId,
   type WorldLevel,
 } from "../data/worldMap"
@@ -21,13 +21,28 @@ type DustPuff = {
 
 export function WorldMap({ activeId, visited, onSelect }: Props) {
   const reduced = useReducedMotion()
-  const initial = getLevel(activeId)
-  const [hero, setHero] = useState({
-    x: initial.x,
-    y: initial.y - 30,
-    stepFrame: 0,
-    jumping: false,
-  })
+  const svgRef = useRef<SVGSVGElement | null>(null)
+  const {
+    nodes,
+    dirty,
+    onNodePointerDown,
+    onSvgPointerMove,
+    onSvgPointerUp,
+    resetNodes,
+  } = useSvgNodeDrag(WORLD_LEVELS, svgRef, { minX: 55, maxX: 945, minY: 60, maxY: 500 })
+
+  const getCurrentLevel = (id: LevelId) => nodes.find((l) => l.id === id) ?? nodes[0]
+  const nodesRef = useRef(nodes)
+  useEffect(() => {
+    nodesRef.current = nodes
+  }, [nodes])
+
+  const [hero, setHero] = useState<{
+    x: number
+    y: number
+    stepFrame: number
+    jumping: boolean
+  } | null>(null)
   const [dust, setDust] = useState<DustPuff[]>([])
   const [stageBanner, setStageBanner] = useState<string | null>(null)
   const prevIdRef = useRef<LevelId>(activeId)
@@ -38,37 +53,64 @@ export function WorldMap({ activeId, visited, onSelect }: Props) {
     if (prevId === activeId) return
     prevIdRef.current = activeId
 
-    const target = getLevel(activeId)
+    if (reduced) return
 
-    if (reduced) {
-      return
+    const latest = nodesRef.current
+    const fromIdx = latest.findIndex((n) => n.id === prevId)
+    const toIdx = latest.findIndex((n) => n.id === activeId)
+    if (fromIdx === -1 || toIdx === -1) return
+
+    const target = latest[toIdx]
+    const stepDir = fromIdx <= toIdx ? 1 : -1
+    const waypoints: WorldLevel[] = []
+    for (let i = fromIdx; i !== toIdx + stepDir; i += stepDir) {
+      waypoints.push(latest[i])
     }
 
-    const from = getLevel(prevId)
-    const duration = 620
+    // Compute cumulative segment lengths along the cobblestone path
+    const segLens: number[] = []
+    let totalLen = 0
+    for (let i = 0; i < waypoints.length - 1; i++) {
+      const len = Math.hypot(waypoints[i + 1].x - waypoints[i].x, waypoints[i + 1].y - waypoints[i].y) || 1
+      segLens.push(len)
+      totalLen += len
+    }
+
+    const duration = Math.min(1400, Math.max(480, segLens.length * 260))
     const start = performance.now()
     let rafId = 0
 
     function tick(now: number) {
       const t = Math.min(1, (now - start) / duration)
-      const x = from.x + (target.x - from.x) * t
-      const y = from.y + (target.y - from.y) * t - 30
-      const stepFrame = Math.floor(t * 10) % 2
+      let dist = t * totalLen
+      let x = target.x
+      let y = target.y - 30
+
+      for (let i = 0; i < segLens.length; i++) {
+        if (dist <= segLens[i] || i === segLens.length - 1) {
+          const local = segLens[i] ? Math.min(1, dist / segLens[i]) : 1
+          x = waypoints[i].x + (waypoints[i + 1].x - waypoints[i].x) * local
+          y = waypoints[i].y + (waypoints[i + 1].y - waypoints[i].y) * local - 30
+          break
+        }
+        dist -= segLens[i]
+      }
+
+      const stepFrame = Math.floor(t * 14) % 2
 
       if (t < 1) {
         setHero({ x, y, stepFrame, jumping: false })
-        if (Math.floor(t * 12) > Math.floor((t - 0.03) * 12)) {
+        if (Math.floor(t * 16) > Math.floor((t - 0.03) * 16)) {
           dustCounter.current += 1
           const id = dustCounter.current
           setDust((prev) => [...prev.slice(-8), { id, x, y: y + 20 }])
         }
         rafId = requestAnimationFrame(tick)
       } else {
-        // Arrival squash-and-stretch jump + level flourish
         setHero({ x: target.x, y: target.y - 42, stepFrame: 0, jumping: true })
         setStageBanner(`WORLD ${target.worldCode} READY!`)
         setTimeout(() => {
-          setHero({ x: target.x, y: target.y - 30, stepFrame: 0, jumping: false })
+          setHero(null)
           setDust([])
         }, 220)
         setTimeout(() => setStageBanner(null), 1300)
@@ -79,16 +121,27 @@ export function WorldMap({ activeId, visited, onSelect }: Props) {
     return () => cancelAnimationFrame(rafId)
   }, [activeId, reduced])
 
-  const activeLevel = getLevel(activeId)
-  const displayHero = reduced
-    ? { x: activeLevel.x, y: activeLevel.y - 30, stepFrame: 0, jumping: false }
-    : hero
+  const activeLevel = getCurrentLevel(activeId)
+  const displayHero =
+    !reduced && hero
+      ? hero
+      : { x: activeLevel.x, y: activeLevel.y - 30, stepFrame: 0, jumping: false }
 
   return (
     <div className="pixel-box relative flex h-full w-full items-center justify-center overflow-hidden bg-arcade-panel/70">
       <div className="pointer-events-none absolute left-3 top-3 z-10 font-pixel text-[9px] text-pixel-gold">
-        SELECT A STAGE // {visited.size}/{WORLD_LEVELS.length} CLEARED
+        CLICK OR DRAG STAGES // {visited.size}/{nodes.length} CLEARED
       </div>
+
+      {dirty && (
+        <button
+          type="button"
+          onClick={resetNodes}
+          className="pixel-btn absolute bottom-3 left-3 z-20 bg-arcade-inset px-2.5 py-1 font-pixel text-[8px] text-pixel-cyan hover:border-pixel-gold hover:text-pixel-gold"
+        >
+          RESET MAP
+        </button>
+      )}
 
       {stageBanner && (
         <div className="pointer-events-none absolute right-3 top-3 z-10 border-2 border-pixel-green bg-arcade-inset px-2.5 py-1 font-pixel text-[9px] text-pixel-green">
@@ -97,15 +150,18 @@ export function WorldMap({ activeId, visited, onSelect }: Props) {
       )}
 
       <svg
+        ref={svgRef}
+        onPointerMove={onSvgPointerMove}
+        onPointerUp={() => onSvgPointerUp((id) => onSelect(id as LevelId))}
         viewBox="0 0 1000 560"
-        className="h-full w-full max-h-[76vh] select-none"
+        className="h-full w-full max-h-[76svh] touch-none select-none"
         role="img"
         aria-label="8-bit world map level select"
       >
         {/* Winding cobblestone path connecting worlds */}
         <g fill="none">
-          {WORLD_LEVELS.slice(0, -1).map((lvl, idx) => {
-            const next = WORLD_LEVELS[idx + 1]
+          {nodes.slice(0, -1).map((lvl, idx) => {
+            const next = nodes[idx + 1]
             const unlocked = visited.has(next.id) || visited.has(lvl.id)
             return (
               <line
@@ -137,12 +193,13 @@ export function WorldMap({ activeId, visited, onSelect }: Props) {
         ))}
 
         {/* Level Nodes */}
-        {WORLD_LEVELS.map((lvl) => (
+        {nodes.map((lvl) => (
           <LevelNode
             key={lvl.id}
             level={lvl}
             isActive={lvl.id === activeId}
             isVisited={visited.has(lvl.id)}
+            onPointerDown={(e) => onNodePointerDown(lvl.id, e)}
             onClick={() => onSelect(lvl.id)}
           />
         ))}
@@ -186,11 +243,13 @@ function LevelNode({
   level,
   isActive,
   isVisited,
+  onPointerDown,
   onClick,
 }: {
   level: WorldLevel
   isActive: boolean
   isVisited: boolean
+  onPointerDown: (e: ReactPointerEvent<SVGGElement>) => void
   onClick: () => void
 }) {
   const size = level.isBoss ? 34 : 24
@@ -198,7 +257,7 @@ function LevelNode({
   return (
     <g
       transform={`translate(${level.x}, ${level.y})`}
-      onClick={onClick}
+      onPointerDown={onPointerDown}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault()
@@ -208,7 +267,7 @@ function LevelNode({
       role="button"
       tabIndex={0}
       aria-label={`Enter World ${level.worldCode}: ${level.name}`}
-      className="cursor-pointer outline-none"
+      className="cursor-grab rounded focus-visible:outline-2 focus-visible:outline-pixel-gold active:cursor-grabbing"
     >
       {/* Active pulsing halo */}
       {isActive && (

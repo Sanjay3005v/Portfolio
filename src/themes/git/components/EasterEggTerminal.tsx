@@ -111,11 +111,16 @@ export function EasterEggTerminal({ navigate }: { navigate: (id: NodeId) => void
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.97 }}
             transition={{ duration: 0.2 }}
-            className="mb-2 flex h-72 flex-col overflow-hidden rounded-lg border border-border bg-bg-elevated shadow-2xl"
+            className="ds-fade-group mb-2 flex h-72 flex-col overflow-hidden rounded-lg border border-border bg-bg-elevated shadow-[0_18px_40px_-10px_rgba(24,24,28,0.8)]"
           >
-            <div className="flex items-center justify-between border-b border-border bg-bg-inset px-3 py-1.5 text-xs text-text-dim">
-              <span>easter-egg â€” zsh</span>
-              <button type="button" onClick={() => setOpen(false)} className="hover:text-accent-red">
+            <div className="flex items-center justify-between bg-bg-inset px-3 py-1.5 text-xs text-text-dim">
+              <span>easter-egg — zsh</span>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Close terminal"
+                className="rounded p-0.5 hover:text-accent-red"
+              >
                 <X size={13} />
               </button>
             </div>
@@ -132,7 +137,7 @@ export function EasterEggTerminal({ navigate }: { navigate: (id: NodeId) => void
                 autoFocus
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
-                className="flex-1 bg-transparent text-xs text-text outline-none"
+                className="min-w-0 flex-1 rounded bg-transparent px-1 text-xs text-text"
                 placeholder="help"
                 aria-label="easter egg terminal input"
               />
