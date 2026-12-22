@@ -2,6 +2,7 @@ import { useState } from "react"
 import { motion, useReducedMotion } from "framer-motion"
 import {
   ArrowRight,
+  Atom,
   Brain,
   FileText,
   Gamepad2,
@@ -28,6 +29,7 @@ export type ThemeId =
   | "cyber"
   | "news"
   | "yggdrasil"
+  | "blackhole"
 
 type Props = {
   onSelect: (id: ThemeId) => void
@@ -40,7 +42,18 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
   const [resumeOpen, setResumeOpen] = useState(false)
 
   function pickRandom() {
-    const all: ThemeId[] = ["git", "space", "arcade", "os", "neural", "metro", "cyber", "news", "yggdrasil"]
+    const all: ThemeId[] = [
+      "git",
+      "space",
+      "arcade",
+      "os",
+      "neural",
+      "metro",
+      "cyber",
+      "news",
+      "yggdrasil",
+      "blackhole",
+    ]
     onSelect(all[Math.floor(Math.random() * all.length)])
   }
 
@@ -101,7 +114,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             Choose Your Portfolio Version
           </h1>
           <p className="mx-auto mt-2 max-w-xl text-sm text-slate-300">
-            Nine interactive worlds, one portfolio. Reloading always brings you
+            Ten interactive worlds, one portfolio. Reloading always brings you
             back here.
           </p>
 
@@ -437,6 +450,39 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             </div>
             <div className="mt-4 flex items-center justify-between border-t border-amber-400/20 pt-2.5 font-mono text-[11px] font-semibold text-emerald-300">
               <span>OPEN BIFROST</span>
+              <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
+            </div>
+          </motion.button>
+
+          {/* 10. Black Hole Atom */}
+          <motion.button
+            type="button"
+            onClick={() => onSelect("blackhole")}
+            onMouseEnter={() => setHovered("blackhole")}
+            onMouseLeave={() => setHovered(null)}
+            whileHover={reduced ? undefined : { y: -4 }}
+            className="group flex flex-col justify-between rounded-xl border border-orange-400/40 bg-[#04050b]/95 p-4 text-left shadow-xl transition hover:border-orange-400"
+          >
+            <div>
+              <div className="mb-3 h-16 overflow-hidden rounded border border-orange-400/25 bg-[#020308] p-1">
+                <svg viewBox="0 0 180 48" className="h-full w-full">
+                  <ellipse cx="90" cy="24" rx="58" ry="14" transform="rotate(-20 90 24)" fill="none" stroke="#38bdf8" strokeWidth="1" opacity="0.6" />
+                  <ellipse cx="90" cy="24" rx="58" ry="14" transform="rotate(20 90 24)" fill="none" stroke="#fb923c" strokeWidth="1" opacity="0.6" />
+                  <circle cx="90" cy="24" r="9" fill="#000000" stroke="#fb923c" strokeWidth="2" />
+                  <circle cx="42" cy="36" r="3" fill="#38bdf8" />
+                  <circle cx="138" cy="14" r="3" fill="#fb923c" />
+                </svg>
+              </div>
+              <div className="flex items-center gap-2 text-orange-400">
+                <Atom size={15} />
+                <h2 className="text-sm font-bold text-white">Black Hole Atom</h2>
+              </div>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">
+                Fullscreen singularity with revolving electron nodes &amp; top-side HUD.
+              </p>
+            </div>
+            <div className="mt-4 flex items-center justify-between border-t border-orange-400/20 pt-2.5 font-mono text-[11px] font-semibold text-orange-300">
+              <span>ENTER HORIZON</span>
               <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
             </div>
           </motion.button>

@@ -1,0 +1,606 @@
+import { useEffect, useMemo, useRef, useState } from "react"
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
+import {
+  Atom,
+  Award,
+  Check,
+  Code2,
+  Copy,
+  ExternalLink,
+  Mail,
+  Pause,
+  Play,
+  Phone,
+  X,
+} from "lucide-react"
+import { profile, highlights, achievements, trainings, activities } from "../../data/profile"
+import { skillGroups } from "../../data/skills"
+import { project } from "../../data/project"
+import { sideProjects } from "../../data/sideProjects"
+import { experience, education, certifications, hackathons } from "../../data/experience"
+import { ArchitectureDiagram } from "../../components/ArchitectureDiagram"
+import { ThemeBoot } from "../../components/ThemeBoot"
+import { GitHubIcon, LinkedInIcon } from "../git/components/icons"
+
+type ElectronId =
+  | "bio"
+  | "skills"
+  | "flagship"
+  | "builds"
+  | "career"
+  | "awards"
+  | "telemetry"
+  | "contact"
+
+type ElectronSpec = {
+  id: ElectronId
+  label: string
+  sub: string
+  shell: number
+  rx: number
+  ry: number
+  tiltDeg: number
+  speed: number
+  phase: number
+  color: string
+}
+
+const CX = 600
+const CY = 360
+
+const ELECTRONS: ElectronSpec[] = [
+  { id: "bio", label: "Bio", sub: "Sanjay V", shell: 0, rx: 220, ry: 95, tiltDeg: -26, speed: 0.36, phase: 0.2, color: "#38bdf8" },
+  { id: "skills", label: "Skills", sub: "Tech Stack", shell: 0, rx: 220, ry: 95, tiltDeg: -26, speed: 0.36, phase: 0.2 + Math.PI, color: "#a78bfa" },
+  { id: "flagship", label: ".NET 10 Flagship", sub: "Pet Insurance", shell: 1, rx: 325, ry: 120, tiltDeg: 26, speed: -0.28, phase: 0.8, color: "#fb923c" },
+  { id: "builds", label: "Side Builds", sub: "6 Projects", shell: 1, rx: 325, ry: 120, tiltDeg: 26, speed: -0.28, phase: 0.8 + Math.PI, color: "#fbbf24" },
+  { id: "career", label: "Hexaware & Edu", sub: "Experience", shell: 2, rx: 430, ry: 145, tiltDeg: 4, speed: 0.22, phase: 1.4, color: "#34d399" },
+  { id: "awards", label: "Certs & Wins", sub: "Achievements", shell: 2, rx: 430, ry: 145, tiltDeg: 4, speed: 0.22, phase: 1.4 + Math.PI, color: "#f472b6" },
+  { id: "telemetry", label: "Telemetry", sub: "GitHub & LC", shell: 3, rx: 280, ry: 225, tiltDeg: 72, speed: -0.2, phase: 2.1, color: "#2dd4bf" },
+  { id: "contact", label: "Contact", sub: "Signal Core", shell: 3, rx: 280, ry: 225, tiltDeg: 72, speed: -0.2, phase: 2.1 + Math.PI, color: "#fb7185" },
+]
+
+const ORBIT_SHELLS = [
+  { shell: 0, rx: 220, ry: 95, tiltDeg: -26, color: "#38bdf8" },
+  { shell: 1, rx: 325, ry: 120, tiltDeg: 26, color: "#fb923c" },
+  { shell: 2, rx: 430, ry: 145, tiltDeg: 4, color: "#34d399" },
+  { shell: 3, rx: 280, ry: 225, tiltDeg: 72, color: "#f472b6" },
+]
+
+function getElectronPos(e: ElectronSpec, angleRad: number) {
+  const rad = (e.tiltDeg * Math.PI) / 180
+  const lx = e.rx * Math.cos(angleRad)
+  const ly = e.ry * Math.sin(angleRad)
+  return {
+    x: CX + lx * Math.cos(rad) - ly * Math.sin(rad),
+    y: CY + lx * Math.sin(rad) + ly * Math.cos(rad),
+  }
+}
+
+function BlackHoleStarfield({ paused }: { paused: boolean }) {
+  const reduced = useReducedMotion()
+  const canvasRef = useRef<HTMLCanvasElement | null>(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext("2d")
+    if (!ctx) return
+
+    let w = (canvas.width = window.innerWidth)
+    let h = (canvas.height = window.innerHeight)
+
+    const onResize = () => {
+      w = canvas.width = window.innerWidth
+      h = canvas.height = window.innerHeight
+    }
+    window.addEventListener("resize", onResize)
+
+    const particles = Array.from({ length: 160 }, (_, i) => ({
+      angle: (i / 160) * Math.PI * 2 + (i % 7),
+      radius: 90 + ((i * 73) % 720),
+      speed: 0.002 + (i % 5) * 0.0008,
+      size: i % 4 === 0 ? 2 : 1.1,
+      color: i % 5 === 0 ? "#fb923c" : i % 3 === 0 ? "#38bdf8" : "#e2e8f0",
+    }))
+
+    let raf = 0
+    function draw() {
+      if (!ctx) return
+      ctx.fillStyle = "rgba(2, 3, 8, 0.35)"
+      ctx.fillRect(0, 0, w, h)
+
+      const cx = w / 2
+      const cy = h / 2
+
+      for (const p of particles) {
+        if (!reduced && !paused) {
+          p.angle += p.speed * (240 / Math.max(110, p.radius))
+          p.radius -= 0.14
+          if (p.radius < 68) {
+            p.radius = Math.max(w, h) * 0.65
+          }
+        }
+        const x = cx + Math.cos(p.angle) * p.radius
+        const y = cy + Math.sin(p.angle) * p.radius * 0.62
+        ctx.fillStyle = p.color
+        ctx.globalAlpha = Math.min(0.85, Math.max(0.18, (p.radius - 65) / 300))
+        ctx.fillRect(x, y, p.size, p.size)
+      }
+      ctx.globalAlpha = 1
+
+      if (!reduced) {
+        raf = requestAnimationFrame(draw)
+      }
+    }
+
+    draw()
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener("resize", onResize)
+    }
+  }, [paused, reduced])
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="pointer-events-none fixed inset-0 h-full w-full"
+    />
+  )
+}
+
+export function App() {
+  const reduced = useReducedMotion()
+  const [booted, setBooted] = useState(false)
+  const [activeId, setActiveId] = useState<ElectronId | null>(null)
+  const [paused, setPaused] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const [timeSec, setTimeSec] = useState(0)
+  const [copied, setCopied] = useState<string | null>(null)
+
+  const pauseOrbit = paused || hovered || Boolean(reduced)
+
+  useEffect(() => {
+    if (pauseOrbit) return
+    let raf = 0
+    let last = performance.now()
+    function tick(now: number) {
+      const dt = (now - last) / 1000
+      last = now
+      setTimeSec((t) => t + dt)
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [pauseOrbit])
+
+  const positions = useMemo(
+    () =>
+      ELECTRONS.map((e) => ({
+        spec: e,
+        ...getElectronPos(e, e.phase + timeSec * e.speed),
+      })),
+    [timeSec],
+  )
+
+  const activeSpec = ELECTRONS.find((e) => e.id === activeId) ?? null
+
+  function copy(key: string, val: string) {
+    navigator.clipboard?.writeText(val)
+    setCopied(key)
+    setTimeout(() => setCopied(null), 1600)
+  }
+
+  return (
+    <div className="relative h-screen w-screen overflow-hidden bg-[#020308] text-slate-100">
+      <AnimatePresence>
+        {!booted && <ThemeBoot variant="blackhole" onDone={() => setBooted(true)} />}
+      </AnimatePresence>
+
+      {/* Immersive Swirling Gravitational Starfield */}
+      <BlackHoleStarfield paused={pauseOrbit} />
+
+      {/* Minimal Top HUD Bar */}
+      <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-4 py-3">
+        <div className="flex items-center gap-2.5 rounded-full border border-orange-400/35 bg-black/65 px-3.5 py-1.5 backdrop-blur-md">
+          <Atom size={16} className="text-orange-400" />
+          <span className="font-mono text-xs font-semibold text-white">
+            {profile.name}
+          </span>
+          <span className="hidden font-mono text-[10px] text-orange-300 sm:inline">
+            // SINGULARITY ATOM
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setPaused((p) => !p)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-black/70 px-3 py-1.5 font-mono text-[11px] text-slate-200 backdrop-blur-md transition hover:border-orange-400 hover:text-orange-300"
+          >
+            {paused ? <Play size={12} /> : <Pause size={12} />}
+            <span>{paused ? "Resume Orbit" : "Pause Orbit"}</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Fullscreen Black Hole & Revolving Atom SVG */}
+      <svg
+        viewBox="0 0 1200 720"
+        className="relative z-10 h-full w-full select-none"
+        role="img"
+        aria-label="Black hole singularity with revolving atomic electron portfolio nodes"
+      >
+        <defs>
+          <radialGradient id="bh-halo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#000000" stopOpacity="1" />
+            <stop offset="32%" stopColor="#000000" stopOpacity="1" />
+            <stop offset="46%" stopColor="#fb923c" stopOpacity="0.92" />
+            <stop offset="62%" stopColor="#f59e0b" stopOpacity="0.32" />
+            <stop offset="82%" stopColor="#38bdf8" stopOpacity="0.1" />
+            <stop offset="100%" stopColor="#020308" stopOpacity="0" />
+          </radialGradient>
+
+          <filter id="atom-glow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        {/* Atomic Elliptical Orbit Paths */}
+        {ORBIT_SHELLS.map((o) => (
+          <ellipse
+            key={o.shell}
+            cx={CX}
+            cy={CY}
+            rx={o.rx}
+            ry={o.ry}
+            transform={`rotate(${o.tiltDeg} ${CX} ${CY})`}
+            fill="none"
+            stroke={o.color}
+            strokeWidth="1.2"
+            strokeOpacity="0.32"
+            strokeDasharray="6 5"
+          />
+        ))}
+
+        {/* Black Hole Accretion Disk & Event Horizon Nucleus */}
+        <g>
+          {/* Outer gravitational lens aura */}
+          <circle cx={CX} cy={CY} r="135" fill="url(#bh-halo)" />
+
+          {/* Tilted blazing accretion disk */}
+          <ellipse
+            cx={CX}
+            cy={CY}
+            rx="132"
+            ry="32"
+            transform={`rotate(-14 ${CX} ${CY})`}
+            fill="none"
+            stroke="#fb923c"
+            strokeWidth="5"
+            opacity="0.72"
+            filter="url(#atom-glow)"
+          />
+          <ellipse
+            cx={CX}
+            cy={CY}
+            rx="105"
+            ry="24"
+            transform={`rotate(-14 ${CX} ${CY})`}
+            fill="none"
+            stroke="#fef08a"
+            strokeWidth="2.5"
+            opacity="0.85"
+          />
+
+          {/* Photon ring + Event horizon core */}
+          <circle
+            cx={CX}
+            cy={CY}
+            r="52"
+            fill="#000000"
+            stroke="#fb923c"
+            strokeWidth="2.8"
+            filter="url(#atom-glow)"
+          />
+          <circle cx={CX} cy={CY} r="46" fill="#000000" />
+          <text
+            x={CX}
+            y={CY - 2}
+            textAnchor="middle"
+            fill="#fed7aa"
+            fontSize="10"
+            fontWeight="700"
+            className="font-mono tracking-widest"
+          >
+            SANJAY V
+          </text>
+          <text
+            x={CX}
+            y={CY + 12}
+            textAnchor="middle"
+            fill="#94a3b8"
+            fontSize="7.5"
+            className="font-mono"
+          >
+            CLICK ELECTRON
+          </text>
+        </g>
+
+        {/* Revolving Electron Nodes */}
+        {positions.map(({ spec, x, y }) => {
+          const isAct = spec.id === activeId
+          return (
+            <g
+              key={spec.id}
+              transform={`translate(${x}, ${y})`}
+              onMouseEnter={() => setHovered(true)}
+              onMouseLeave={() => setHovered(false)}
+              onClick={() => setActiveId(spec.id)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault()
+                  setActiveId(spec.id)
+                }
+              }}
+              aria-label={`Open ${spec.label}`}
+              className="cursor-pointer outline-none"
+            >
+              <circle
+                r={isAct ? 28 : 20}
+                fill={spec.color}
+                opacity={isAct ? 0.28 : 0.14}
+                filter="url(#atom-glow)"
+              />
+              <circle
+                r={isAct ? 13 : 10}
+                fill="#050711"
+                stroke={spec.color}
+                strokeWidth={isAct ? 3 : 2}
+                filter="url(#atom-glow)"
+              />
+              <circle r="4.2" fill="#ffffff" />
+
+              {/* Electron label */}
+              <rect
+                x="-52"
+                y="15"
+                width="104"
+                height="24"
+                rx="6"
+                fill="rgba(3, 5, 12, 0.85)"
+                stroke={isAct ? spec.color : "rgba(255,255,255,0.18)"}
+                strokeWidth="1"
+              />
+              <text
+                y="26"
+                textAnchor="middle"
+                fill="#ffffff"
+                fontSize="9.5"
+                fontWeight="700"
+                className="font-sans"
+              >
+                {spec.label}
+              </text>
+              <text
+                y="35"
+                textAnchor="middle"
+                fill={spec.color}
+                fontSize="7.5"
+                className="font-mono"
+              >
+                {spec.sub}
+              </text>
+            </g>
+          )
+        })}
+      </svg>
+
+      {/* Bottom-left Quick Electron Hint */}
+      {!activeSpec && (
+        <div className="pointer-events-none fixed bottom-4 left-4 z-20 rounded-full border border-orange-400/30 bg-black/70 px-3.5 py-1.5 font-mono text-[11px] text-orange-200 backdrop-blur-md">
+          Hover to slow/pause · Click any revolving electron to inspect
+        </div>
+      )}
+
+      {/* Side-Top Pop-up Content Drawer when an Electron Node is Clicked */}
+      <AnimatePresence>
+        {activeSpec && (
+          <motion.aside
+            key={activeSpec.id}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: -18, x: 18, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, x: 0, scale: 1 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -14, x: 14, scale: 0.96 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed right-4 top-14 z-30 flex max-h-[calc(100vh-5.5rem)] w-[min(92vw,520px)] flex-col overflow-hidden rounded-2xl border border-orange-400/40 bg-[#060812]/92 shadow-[0_0_50px_rgba(251,146,60,0.2)] backdrop-blur-xl"
+          >
+            <div className="flex items-center justify-between border-b border-slate-800 bg-black/60 px-4 py-3">
+              <div>
+                <p
+                  className="font-mono text-[10px] uppercase tracking-widest"
+                  style={{ color: activeSpec.color }}
+                >
+                  ORBITAL SHELL {activeSpec.shell + 1} // {activeSpec.sub}
+                </p>
+                <h2 className="text-base font-bold text-white">{activeSpec.label}</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveId(null)}
+                aria-label="Close panel"
+                className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-slate-300 transition hover:border-orange-400 hover:text-orange-300"
+              >
+                <X size={14} />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+              {activeSpec.id === "bio" && (
+                <div className="space-y-3">
+                  <h3 className="text-lg font-bold text-sky-300">{profile.name}</h3>
+                  <p className="font-mono text-xs text-orange-300">{profile.title}</p>
+                  <p className="rounded-xl border border-slate-800 bg-black/50 p-3 font-mono text-xs text-amber-200">
+                    "{profile.tagline}"
+                  </p>
+                  <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">{profile.synopsis}</p>
+                  <ul className="space-y-1.5 pt-1">
+                    {highlights.map((h) => (
+                      <li key={h} className="rounded-lg border border-slate-800 bg-black/40 px-3 py-1.5 text-xs text-slate-300">
+                        {h}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {activeSpec.id === "skills" && (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {skillGroups.map((g) => (
+                    <div key={g.label} className="rounded-xl border border-slate-800 bg-black/50 p-3">
+                      <p className="font-mono text-xs font-semibold uppercase text-violet-300">
+                        {g.label.replace("_", " ")}
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {g.items.map((i) => (
+                          <span key={i} className="rounded bg-slate-900 px-2 py-0.5 font-mono text-[11px] text-slate-200">
+                            {i}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {activeSpec.id === "flagship" && (
+                <div className="space-y-4">
+                  <h3 className="text-base font-bold text-orange-300">{project.name}</h3>
+                  <p className="text-xs leading-relaxed text-slate-300">{project.description}</p>
+                  <ArchitectureDiagram variant="blackhole" />
+                  <div className="space-y-2">
+                    {project.diffs.map((d) => (
+                      <div key={d.label} className="rounded-xl border border-slate-800 bg-black/50 p-3">
+                        <p className="font-mono text-xs font-semibold text-orange-300">{d.label}</p>
+                        <p className="mt-1 text-xs text-slate-300">{d.detail}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {activeSpec.id === "builds" && (
+                <div className="space-y-3">
+                  {sideProjects.map((p) => (
+                    <div key={p.name} className="rounded-xl border border-slate-800 bg-black/50 p-3.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-sm font-bold text-white">{p.name}</h3>
+                        <div className="flex gap-2">
+                          <a href={p.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-amber-300">
+                            <GitHubIcon size={12} /> Code
+                          </a>
+                          {p.live && (
+                            <a href={p.live} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-sky-300">
+                              <ExternalLink size={12} /> Live
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                      <p className="mt-1.5 text-xs text-slate-300">{p.description}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {activeSpec.id === "career" && (
+                <div className="space-y-3">
+                  {experience.map((e) => (
+                    <div key={e.company} className="rounded-xl border border-slate-800 bg-black/50 p-3.5">
+                      <p className="text-sm font-bold text-white">{e.company}</p>
+                      <p className="font-mono text-xs text-emerald-300">{e.role} · {e.period}</p>
+                      <p className="mt-1.5 text-xs text-slate-300">{e.summary}</p>
+                    </div>
+                  ))}
+                  <div className="rounded-xl border border-slate-800 bg-black/50 p-3.5">
+                    <p className="text-sm font-bold text-white">{education.college}</p>
+                    <p className="text-xs text-slate-300">{education.degree}</p>
+                    <p className="mt-1 font-mono text-xs text-emerald-300">{education.cgpa} · {education.grades}</p>
+                  </div>
+                  {trainings.concat(activities).map((t) => (
+                    <p key={t} className="rounded-lg border border-slate-800 bg-black/40 px-3 py-1.5 text-xs text-slate-300">
+                      {t}
+                    </p>
+                  ))}
+                </div>
+              )}
+
+              {activeSpec.id === "awards" && (
+                <div className="space-y-3">
+                  {hackathons.map((h) => (
+                    <div key={`${h.name}-${h.year}`} className="flex justify-between rounded-xl border border-orange-400/35 bg-orange-400/10 p-3">
+                      <span className="text-xs font-bold text-orange-200">{h.name} — {h.result}</span>
+                      <span className="font-mono text-xs text-orange-300">{h.year}</span>
+                    </div>
+                  ))}
+                  {certifications.map((c) => (
+                    <div key={c.name} className="flex justify-between rounded-xl border border-slate-800 bg-black/50 p-3">
+                      <span className="flex items-center gap-2 text-xs text-slate-200">
+                        <Award size={14} className="text-pink-400" /> {c.name}
+                      </span>
+                      <span className="font-mono text-xs text-sky-300">{c.year}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {activeSpec.id === "telemetry" && (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-3 gap-2">
+                    {achievements.map((a) => (
+                      <div key={a.label} className="rounded-xl border border-slate-800 bg-black/50 p-2.5 text-center">
+                        <p className="font-mono text-sm font-bold text-orange-300">{a.value}</p>
+                        <p className="font-mono text-[10px] text-slate-400">{a.label}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=dark&bg_color=050711&hide_border=true&text_color=e2e8f0&icon_color=fb923c&title_color=38bdf8`} alt="GitHub stats" className="w-full rounded-xl border border-slate-800" />
+                  <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full rounded-xl border border-slate-800" />
+                </div>
+              )}
+
+              {activeSpec.id === "contact" && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-black/50 p-3">
+                    <span className="flex items-center gap-2 font-mono text-xs"><Mail size={14} className="text-orange-300" /> {profile.links.email}</span>
+                    <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex items-center gap-1 rounded border border-orange-400/40 px-2.5 py-1 font-mono text-[10px]">
+                      {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
+                      {copied === "email" ? "Copied" : "Copy"}
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-black/50 p-3">
+                    <span className="flex items-center gap-2 font-mono text-xs"><Phone size={14} className="text-sky-300" /> {profile.links.phone}</span>
+                    <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex items-center gap-1 rounded border border-sky-400/40 px-2.5 py-1 font-mono text-[10px]">
+                      {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
+                      {copied === "phone" ? "Copied" : "Copy"}
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-black/50 p-2.5 font-mono text-xs hover:border-orange-400"><GitHubIcon size={14} /> GitHub</a>
+                    <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-black/50 p-2.5 font-mono text-xs hover:border-orange-400"><LinkedInIcon size={14} /> LinkedIn</a>
+                    <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-black/50 p-2.5 font-mono text-xs hover:border-sky-400"><Code2 size={14} /> LeetCode</a>
+                  </div>
+                </div>
+              )}
+            </div>
+          </motion.aside>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+export default App

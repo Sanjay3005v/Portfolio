@@ -17,7 +17,6 @@ import { sideProjects } from "../../data/sideProjects"
 import { experience, education, certifications, hackathons } from "../../data/experience"
 import { ArchitectureDiagram } from "../../components/ArchitectureDiagram"
 import { ThemeBoot } from "../../components/ThemeBoot"
-import { useSvgNodeDrag } from "../../hooks/useSvgDrag"
 import { GitHubIcon, LinkedInIcon } from "../git/components/icons"
 import { YggdrasilMeshCanvas } from "./components/YggdrasilMeshCanvas"
 import { warpTreePoint, type BranchAnchor } from "./warp"
@@ -65,15 +64,7 @@ function getTrunkJunction(tier: RealmNode["tier"]) {
 export function App() {
   const reduced = useReducedMotion()
   const [booted, setBooted] = useState(false)
-  const svgRef = useRef<SVGSVGElement | null>(null)
-  const {
-    nodes: realms,
-    dirty,
-    onNodePointerDown,
-    onSvgPointerMove,
-    onSvgPointerUp,
-    resetNodes,
-  } = useSvgNodeDrag(REALMS, svgRef, { minX: 85, maxX: 875, minY: 55, maxY: 495 })
+  const realms = REALMS
 
   const [activeId, setActiveId] = useState<RealmId>("midgard")
   const [copied, setCopied] = useState<string | null>(null)
@@ -92,13 +83,6 @@ export function App() {
     [realms],
   )
 
-  const anchorsRef = useRef(anchors)
-  const realmsRef = useRef(realms)
-  useEffect(() => {
-    anchorsRef.current = anchors
-    realmsRef.current = realms
-  }, [anchors, realms])
-
   const [orb, setOrb] = useState<{ x: number; y: number } | null>(null)
   const prevIdRef = useRef<RealmId>("midgard")
 
@@ -108,15 +92,13 @@ export function App() {
     prevIdRef.current = activeId
     if (reduced) return
 
-    const latest = realmsRef.current
-    const latestAnchors = anchorsRef.current
-    const from = latest.find((r) => r.id === prevId) ?? latest[0]
-    const to = latest.find((r) => r.id === activeId) ?? latest[0]
+    const from = realms.find((r) => r.id === prevId) ?? realms[0]
+    const to = realms.find((r) => r.id === activeId) ?? realms[0]
 
     const j1Raw = getTrunkJunction(from.tier)
     const j2Raw = getTrunkJunction(to.tier)
-    const j1 = warpTreePoint(j1Raw.x, j1Raw.y, latestAnchors, 0, false)
-    const j2 = warpTreePoint(j2Raw.x, j2Raw.y, latestAnchors, 0, false)
+    const j1 = warpTreePoint(j1Raw.x, j1Raw.y, anchors, 0, false)
+    const j2 = warpTreePoint(j2Raw.x, j2Raw.y, anchors, 0, false)
     const pts = [
       { x: from.x, y: from.y },
       j1,
@@ -160,7 +142,7 @@ export function App() {
 
     rafId = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(rafId)
-  }, [activeId, reduced])
+  }, [activeId, anchors, realms, reduced])
 
   const displayOrb = !reduced && orb ? orb : { x: active.x, y: active.y }
 
@@ -231,25 +213,13 @@ export function App() {
           <YggdrasilMeshCanvas anchors={anchors} src="/yggdrasil-tree.jpg" />
 
           <div className="pointer-events-none absolute left-3 top-2.5 z-10 rounded bg-black/50 px-2 py-0.5 font-mono text-[10px] text-emerald-200 backdrop-blur-sm">
-            DRAG ANY REALM TO BEND THE TREE BRANCHES
+            CLICK ANY REALM ON THE WORLD TREE
           </div>
-          {dirty && (
-            <button
-              type="button"
-              onClick={resetNodes}
-              className="absolute right-3 top-2.5 z-20 rounded-full border border-emerald-400/50 bg-black/70 px-2.5 py-0.5 font-mono text-[10px] text-emerald-200 backdrop-blur hover:bg-emerald-500/20"
-            >
-              RESET TREE
-            </button>
-          )}
 
           {/* Transparent Node Layer (Zero artificial connecting lines) */}
           <svg
-            ref={svgRef}
-            onPointerMove={onSvgPointerMove}
-            onPointerUp={() => onSvgPointerUp((id) => setActiveId(id as RealmId))}
             viewBox="0 0 960 540"
-            className="absolute inset-0 z-10 h-full w-full touch-none select-none"
+            className="absolute inset-0 z-10 h-full w-full select-none"
           >
             <defs>
               <filter id="ygg-glow" x="-60%" y="-60%" width="220%" height="220%">
@@ -268,8 +238,8 @@ export function App() {
                 <g
                   key={realm.id}
                   transform={`translate(${realm.x}, ${realm.y})`}
-                  onPointerDown={(e) => onNodePointerDown(realm.id, e)}
-                  className="cursor-grab active:cursor-grabbing"
+                  onClick={() => setActiveId(realm.id)}
+                  className="cursor-pointer"
                 >
                   {/* Soft cosmic halo */}
                   <circle

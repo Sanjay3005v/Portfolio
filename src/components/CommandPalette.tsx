@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import {
+  Atom,
   Brain,
   Copy,
   FileText,
@@ -151,6 +152,17 @@ export function CommandPalette({
         icon: Sparkles,
         action: () => {
           onSelectTheme("yggdrasil")
+          onClose()
+        },
+      },
+      {
+        id: "theme-blackhole",
+        label: "Switch to Black Hole Atom",
+        category: "Theme",
+        keywords: "black hole singularity atom electrons orbit",
+        icon: Atom,
+        action: () => {
+          onSelectTheme("blackhole")
           onClose()
         },
       },
