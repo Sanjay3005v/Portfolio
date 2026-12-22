@@ -118,10 +118,9 @@ export function WorldMap({ activeId, visited, onSelect }: Props) {
   }, [activeId, reduced])
 
   const activeLevel = getCurrentLevel(activeId)
-  const displayHero =
-    reduced || dirty
-      ? { x: activeLevel.x, y: activeLevel.y - 30, stepFrame: 0, jumping: false }
-      : hero
+  const displayHero = reduced
+    ? { x: activeLevel.x, y: activeLevel.y - 30, stepFrame: 0, jumping: false }
+    : hero
 
   return (
     <div className="pixel-box relative flex h-full w-full items-center justify-center overflow-hidden bg-arcade-panel/70">

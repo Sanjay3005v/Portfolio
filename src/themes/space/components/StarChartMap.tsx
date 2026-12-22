@@ -32,6 +32,29 @@ function easeInOutCubic(t: number) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 }
 
+function findStarChain(from: SectorId, to: SectorId): SectorId[] {
+  if (from === to) return [from]
+  const adj = new Map<SectorId, SectorId[]>()
+  for (const r of STAR_ROUTES) {
+    adj.set(r.from, [...(adj.get(r.from) ?? []), r.to])
+    adj.set(r.to, [...(adj.get(r.to) ?? []), r.from])
+  }
+  const queue: SectorId[][] = [[from]]
+  const seen = new Set<SectorId>([from])
+  while (queue.length > 0) {
+    const path = queue.shift()!
+    const last = path[path.length - 1]
+    for (const next of adj.get(last) ?? []) {
+      if (next === to) return [...path, next]
+      if (!seen.has(next)) {
+        seen.add(next)
+        queue.push([...path, next])
+      }
+    }
+  }
+  return [from, to]
+}
+
 export function StarChartMap({ activeId, onSelect }: Props) {
   const reduced = useReducedMotion()
   const svgRef = useRef<SVGSVGElement | null>(null)
@@ -64,33 +87,44 @@ export function StarChartMap({ activeId, onSelect }: Props) {
 
     if (reduced) return
 
-    const from = getCurrentNode(prevId)
-    const to = getCurrentNode(activeId)
-    const restX = to.x
-    const restY = to.y - to.radius - 14
-    const mx = (from.x + to.x) / 2
-    const my = (from.y + to.y) / 2
-    const cx = mx - (to.y - from.y) * 0.16
-    const cy = my + (to.x - from.x) * 0.16
-    const duration = 680
+    const chain = findStarChain(prevId, activeId)
+    const waypoints = chain.map((id) => getCurrentNode(id))
+    const segments = waypoints.slice(0, -1).map((from, i) => {
+      const to = waypoints[i + 1]
+      const mx = (from.x + to.x) / 2
+      const my = (from.y + to.y) / 2
+      return {
+        from,
+        to,
+        cx: mx - (to.y - from.y) * 0.16,
+        cy: my + (to.x - from.x) * 0.16,
+      }
+    })
+    const target = waypoints[waypoints.length - 1]
+    const restX = target.x
+    const restY = target.y - target.radius - 14
+    const duration = Math.min(1500, Math.max(550, segments.length * 420))
     const start = performance.now()
     let rafId = 0
 
     function tick(now: number) {
       const raw = Math.min(1, (now - start) / duration)
-      const t = easeInOutCubic(raw)
+      const scaled = raw * segments.length
+      const segIdx = Math.min(segments.length - 1, Math.floor(scaled))
+      const seg = segments[segIdx]
+      const t = easeInOutCubic(Math.min(1, scaled - segIdx))
 
-      const x = quadBezier(t, from.x, cx, to.x)
-      const y = quadBezier(t, from.y, cy, to.y)
-      const dx = quadTangent(t, from.x, cx, to.x)
-      const dy = quadTangent(t, from.y, cy, to.y)
+      const x = quadBezier(t, seg.from.x, seg.cx, seg.to.x)
+      const y = quadBezier(t, seg.from.y, seg.cy, seg.to.y)
+      const dx = quadTangent(t, seg.from.x, seg.cx, seg.to.x)
+      const dy = quadTangent(t, seg.from.y, seg.cy, seg.to.y)
       const angle = (Math.atan2(dy, dx) * 180) / Math.PI
 
       if (raw < 1) {
         setShip({ x, y, angle })
         trailCounter.current += 1
         const dotId = trailCounter.current
-        setTrail((prev) => [...prev.slice(-14), { id: dotId, x, y }])
+        setTrail((prev) => [...prev.slice(-16), { id: dotId, x, y }])
         rafId = requestAnimationFrame(tick)
       } else {
         setShip({ x: restX, y: restY, angle: -45 })
@@ -103,14 +137,13 @@ export function StarChartMap({ activeId, onSelect }: Props) {
   }, [activeId, reduced])
 
   const activeNode = getCurrentNode(activeId)
-  const displayShip =
-    reduced || dirty
-      ? {
-          x: activeNode.x,
-          y: activeNode.y - activeNode.radius - 14,
-          angle: -45,
-        }
-      : ship
+  const displayShip = reduced
+    ? {
+        x: activeNode.x,
+        y: activeNode.y - activeNode.radius - 14,
+        angle: -45,
+      }
+    : ship
 
   return (
     <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-xl border border-hud-border/70 bg-space-deep/45 backdrop-blur-sm">

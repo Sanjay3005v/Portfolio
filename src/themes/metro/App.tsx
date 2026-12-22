@@ -152,7 +152,7 @@ export function App() {
     return () => cancelAnimationFrame(rafId)
   }, [activeId, reduced])
 
-  const displayTrain = reduced || dirty ? { x: active.x, y: active.y, angle: 0 } : train
+  const displayTrain = reduced ? { x: active.x, y: active.y, angle: 0 } : train
 
   function copy(key: string, val: string) {
     navigator.clipboard?.writeText(val)
