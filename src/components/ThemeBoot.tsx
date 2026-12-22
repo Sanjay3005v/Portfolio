@@ -14,7 +14,7 @@ const CONFIG: Record<
     card: string
     accent: string
     ringColor: string
-    bar: string
+    barGradient: string
     text: string
     icon: React.ComponentType<{ size?: number }>
   }
@@ -28,10 +28,10 @@ const CONFIG: Record<
       "Loading 9 portfolio apps & Activity Monitor [OK]",
     ],
     bg: "bg-[#060913]",
-    card: "rounded-2xl border border-slate-700 bg-slate-900/95 shadow-2xl",
+    card: "rounded-2xl border border-ds-border bg-ds-surface/95 shadow-[var(--ds-shadow-surface)]",
     accent: "text-sky-400",
     ringColor: "#38bdf8",
-    bar: "bg-sky-400",
+    barGradient: "linear-gradient(90deg, #0284c7 0%, #38bdf8 60%, #7dd3fc 100%)",
     text: "text-slate-200",
     icon: Monitor,
   },
@@ -47,7 +47,8 @@ const CONFIG: Record<
     card: "rounded-2xl border border-purple-500/45 bg-[#0d0720]/95 shadow-[0_0_65px_rgba(168,85,247,0.3)]",
     accent: "text-purple-300",
     ringColor: "#c084fc",
-    bar: "bg-gradient-to-r from-purple-500 via-fuchsia-400 to-sky-400",
+    barGradient:
+      "linear-gradient(90deg, #9333ea 0%, #a855f7 28%, #d946ef 56%, #7dd3fc 84%, #38bdf8 100%)",
     text: "text-slate-100",
     icon: Brain,
   },
@@ -60,10 +61,10 @@ const CONFIG: Record<
       "Express train departing Central Bio [OK]",
     ],
     bg: "bg-[#f3f1ea]",
-    card: "rounded-2xl border-2 border-slate-900 bg-white shadow-[10px_10px_0_#0f172a]",
+    card: "rounded-2xl border-2 border-slate-900 bg-white shadow-[10px_10px_0_rgba(15,23,42,0.88)]",
     accent: "text-[#0066cc]",
     ringColor: "#0066cc",
-    bar: "bg-[#0066cc]",
+    barGradient: "linear-gradient(90deg, #004ea8 0%, #0066cc 60%, #38bdf8 100%)",
     text: "text-slate-900",
     icon: TrainFront,
   },
@@ -79,7 +80,8 @@ const CONFIG: Record<
     card: "border-2 border-[#00f0ff] bg-[#0b021a]/95 shadow-[0_0_60px_rgba(0,240,255,0.3)]",
     accent: "text-[#00f0ff]",
     ringColor: "#fcee0a",
-    bar: "bg-gradient-to-r from-[#00f0ff] via-[#fcee0a] to-[#ff007f]",
+    barGradient:
+      "linear-gradient(90deg, #00f0ff 0%, #38f7b8 25%, #fcee0a 52%, #ff5277 78%, #ff007f 100%)",
     text: "text-slate-100",
     icon: Disc,
   },
@@ -92,10 +94,10 @@ const CONFIG: Record<
       "Hot off the press — ready to read [OK]",
     ],
     bg: "bg-[#f6f1e7]",
-    card: "border-2 border-[#1c1917] bg-[#faf6ed] shadow-[8px_8px_0_#1c1917]",
+    card: "border-2 border-[#1c1917] bg-[#faf6ed] shadow-[8px_8px_0_rgba(28,25,23,0.88)]",
     accent: "text-[#991b1b]",
     ringColor: "#991b1b",
-    bar: "bg-[#991b1b]",
+    barGradient: "linear-gradient(90deg, #7f1d1d 0%, #991b1b 60%, #dc2626 100%)",
     text: "text-[#1c1917]",
     icon: Newspaper,
   },
@@ -111,7 +113,8 @@ const CONFIG: Record<
     card: "rounded-2xl border border-emerald-400/45 bg-[#051412]/95 shadow-[0_0_65px_rgba(16,185,129,0.28)]",
     accent: "text-emerald-300",
     ringColor: "#34d399",
-    bar: "bg-gradient-to-r from-emerald-500 via-teal-300 to-purple-400",
+    barGradient:
+      "linear-gradient(90deg, #10b981 0%, #2dd4bf 32%, #5eead4 58%, #a78bfa 84%, #c084fc 100%)",
     text: "text-slate-100",
     icon: Sparkles,
   },
@@ -127,7 +130,8 @@ const CONFIG: Record<
     card: "rounded-2xl border border-orange-400/50 bg-[#060711]/95 shadow-[0_0_80px_rgba(251,146,60,0.32)]",
     accent: "text-orange-400",
     ringColor: "#fb923c",
-    bar: "bg-gradient-to-r from-amber-300 via-orange-500 to-sky-400",
+    barGradient:
+      "linear-gradient(90deg, #fcd34d 0%, #fbbf24 26%, #fb923c 55%, #f97316 78%, #38bdf8 100%)",
     text: "text-slate-100",
     icon: Atom,
   },
@@ -188,16 +192,16 @@ export function ThemeBoot({
       initial={{ opacity: 1 }}
       exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 1.06 }}
       transition={{ duration: 0.35, ease: "easeInOut" }}
-      className={`fixed inset-0 z-50 flex items-center justify-center overflow-hidden p-4 ${c.bg}`}
+      className={`ds-fade-group fixed inset-0 z-50 flex items-center justify-center overflow-hidden p-4 ${c.bg}`}
     >
-      {/* Dramatic animated radial aura for the last 5 themes (excluding newspaper) */}
+      {/* Compositor-only radial aura (eased multi-stop gradient, zero heavy blur repaints) */}
       {isDramatic && !reduced && (
         <motion.div
-          animate={{ scale: [0.92, 1.15, 0.92], opacity: [0.22, 0.45, 0.22] }}
+          animate={{ scale: [0.92, 1.15, 0.92], opacity: [0.24, 0.48, 0.24] }}
           transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-          className="pointer-events-none absolute h-[460px] w-[460px] rounded-full blur-[110px]"
+          className="pointer-events-none absolute h-[580px] w-[580px] rounded-full will-change-transform"
           style={{
-            background: `radial-gradient(circle, ${c.ringColor} 0%, transparent 70%)`,
+            background: `radial-gradient(circle, ${c.ringColor}66 0%, ${c.ringColor}2e 26%, ${c.ringColor}0f 52%, transparent 72%)`,
           }}
         />
       )}
@@ -266,10 +270,13 @@ export function ThemeBoot({
         </div>
 
         <div className="mt-5">
-          <div className="h-2.5 w-full overflow-hidden rounded-full bg-black/35">
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-900/35">
             <div
-              className={`h-full transition-all duration-200 ${c.bar}`}
-              style={{ width: `${progress}%` }}
+              className="h-full w-full origin-left transition-transform duration-200 will-change-transform"
+              style={{
+                transform: `scaleX(${progress / 100})`,
+                backgroundImage: c.barGradient,
+              }}
             />
           </div>
           <div className="mt-1.5 flex justify-between font-mono text-[10px] opacity-75">

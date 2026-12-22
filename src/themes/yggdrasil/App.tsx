@@ -175,7 +175,7 @@ export function App() {
   }
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#020a09] text-slate-100">
+    <div className="relative h-svh w-full overflow-hidden bg-[#020a09] text-slate-100">
       <AnimatePresence>
         {!booted && <ThemeBoot variant="yggdrasil" onDone={() => setBooted(true)} />}
       </AnimatePresence>
@@ -264,7 +264,7 @@ export function App() {
                 }
               }}
               aria-label={`Open ${realm.name} — ${realm.subtitle}`}
-              className="cursor-pointer outline-none"
+              className="cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-emerald-300"
             >
               <circle
                 r={isAct ? 26 : 18}
@@ -342,9 +342,9 @@ export function App() {
             animate={{ opacity: 1, y: 0, x: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: -14, x: 14, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed right-4 top-14 z-30 flex max-h-[calc(100vh-5.5rem)] w-[min(92vw,520px)] flex-col overflow-hidden rounded-2xl border border-emerald-400/40 bg-[#051210]/92 shadow-[0_0_50px_rgba(16,185,129,0.22)] backdrop-blur-xl"
+            className="ds-fade-group fixed right-4 top-14 z-30 flex max-h-[calc(100svh-5.5rem)] w-[min(92vw,520px)] flex-col overflow-hidden rounded-2xl border border-emerald-400/40 bg-[#051210]/92 shadow-[0_18px_50px_-10px_rgba(16,185,129,0.28)] backdrop-blur-xl"
           >
-            <div className="flex items-center justify-between border-b border-emerald-400/20 bg-black/55 px-4 py-3">
+            <div className="flex items-center justify-between bg-black/50 px-4 py-3">
               <div>
                 <p
                   className="font-mono text-[10px] uppercase tracking-widest"
@@ -371,9 +371,11 @@ export function App() {
                 <div className="space-y-3">
                   <h3 className="text-lg font-bold text-emerald-300">{profile.name}</h3>
                   <p className="font-mono text-xs text-amber-300">{profile.title}</p>
-                  <p className="rounded-xl border border-emerald-400/25 bg-black/40 p-3 font-mono text-xs text-emerald-200">
-                    "{profile.tagline}"
-                  </p>
+                  <blockquote className="ds-quote rounded-xl bg-black/45 p-3 font-mono text-xs text-emerald-200">
+                    <mark className="ds-highlight bg-emerald-400/18 text-emerald-200">
+                      {profile.tagline}
+                    </mark>
+                  </blockquote>
                   <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">{profile.synopsis}</p>
                   <ul className="space-y-1.5 pt-1">
                     {highlights.map((h) => (

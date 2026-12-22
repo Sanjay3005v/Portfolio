@@ -110,21 +110,21 @@ export function App() {
     .sort((a, b) => b.z - a.z)[0]
 
   return (
-    <div className="relative flex h-screen w-screen flex-col overflow-hidden bg-[#060913] text-slate-100">
+    <div className="relative flex h-svh w-full flex-col overflow-hidden bg-ds-void text-ds-text">
       <AnimatePresence>
         {!booted && <ThemeBoot variant="os" onDone={() => setBooted(true)} />}
       </AnimatePresence>
-      {/* OS Wallpaper */}
+      {/* OS Wallpaper (eased multi-stop radial + cobalt hue) */}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(circle at 20% 20%, rgba(56,189,248,0.16), transparent 45%), radial-gradient(circle at 80% 75%, rgba(167,139,250,0.16), transparent 45%), linear-gradient(135deg, #060913 0%, #0b1122 100%)",
+            "radial-gradient(circle at 20% 20%, rgba(56,189,248,0.16) 0%, rgba(56,189,248,0.06) 24%, transparent 48%), radial-gradient(circle at 80% 75%, rgba(129,140,248,0.16) 0%, rgba(129,140,248,0.06) 24%, transparent 48%), linear-gradient(135deg, #060914 0%, #070c1b 35%, #091024 68%, #0b142d 100%)",
         }}
       />
 
       {/* Top Menu Bar */}
-      <header className="relative z-30 flex items-center justify-between border-b border-slate-800/80 bg-slate-950/80 px-4 py-1.5 font-mono text-xs backdrop-blur-md">
+      <header className="relative z-30 flex items-center justify-between bg-ds-surface/85 px-4 py-1.5 font-mono text-xs backdrop-blur-md">
         <div className="flex items-center gap-4">
           <span className="font-bold text-sky-400">SanjayOS</span>
           <span className="hidden text-slate-400 sm:inline">
@@ -206,8 +206,8 @@ export function App() {
       </div>
 
       {/* Bottom Dock */}
-      <footer className="relative z-30 flex justify-center pb-3">
-        <div className="flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-slate-700/70 bg-slate-900/80 px-3 py-2 shadow-2xl backdrop-blur-xl">
+      <footer className="relative z-30 flex justify-center px-3 pb-3">
+        <div className="flex max-w-full items-center gap-1.5 overflow-x-auto rounded-2xl border border-ds-border bg-ds-surface/85 px-3 py-2 shadow-[var(--ds-shadow-surface)] backdrop-blur-xl">
           {OS_APPS.map((app) => {
             const Icon = APP_ICONS[app.id]
             const isOpen = windows.some((w) => w.id === app.id)

@@ -142,19 +142,22 @@ export function App() {
   const getTopic = (id: NodeKey) => VECTOR_TOPICS.find((t) => t.id === id) ?? VECTOR_TOPICS[0]
 
   return (
-    <div className="relative min-h-screen bg-[#070412] text-slate-100">
+    <div className="relative min-h-svh bg-[#070412] text-slate-100">
       <AnimatePresence>
         {!booted && <ThemeBoot variant="neural" onDone={() => setBooted(true)} />}
       </AnimatePresence>
       <div
-        className="pointer-events-none fixed right-1/4 top-0 h-[420px] w-[520px] rounded-full opacity-20 blur-[150px]"
-        style={{ background: "radial-gradient(circle, #9333ea 0%, transparent 70%)" }}
+        className="pointer-events-none fixed right-1/4 top-0 h-[520px] w-[580px] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(147,51,234,0.22) 0%, rgba(147,51,234,0.11) 28%, rgba(147,51,234,0.03) 54%, transparent 74%)",
+        }}
       />
 
       <div className="relative z-10 mx-auto grid max-w-[1400px] grid-cols-1 gap-5 p-4 lg:grid-cols-[270px_1fr]">
         {/* Left AI Vector Index Sidebar */}
-        <aside className="flex flex-col gap-3 rounded-2xl border border-purple-500/25 bg-[#0c061d]/90 p-4 backdrop-blur-xl">
-          <div className="flex items-center gap-2.5 border-b border-purple-500/20 pb-3">
+        <aside className="flex flex-col gap-3 rounded-2xl border border-purple-500/25 bg-[#0c061d]/90 p-4 shadow-[var(--ds-shadow-violet)] backdrop-blur-xl">
+          <div className="flex items-center gap-2.5 pb-2">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-500/20 text-purple-300">
               <Brain size={18} />
             </div>
@@ -217,7 +220,7 @@ export function App() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Ask Sanjay-RAG anything about his .NET, AI/RAG, or career..."
-                className="w-full bg-transparent font-mono text-xs text-white placeholder:text-slate-500 focus:outline-none sm:text-sm"
+                className="min-w-0 flex-1 rounded bg-transparent px-1.5 py-0.5 font-mono text-xs text-white placeholder:text-slate-400 sm:text-sm"
               />
               <button
                 type="submit"
@@ -283,7 +286,7 @@ export function App() {
               animate={{ opacity: 1, y: 0 }}
               exit={reduced ? undefined : { opacity: 0, y: -6 }}
               transition={{ duration: 0.18 }}
-              className="rounded-2xl border border-purple-500/25 bg-[#0c061d]/90 p-5"
+              className="ds-fade-group rounded-2xl border border-purple-500/25 bg-[#0c061d]/90 p-5 shadow-[var(--ds-shadow-violet)]"
             >
               <p className="mb-3 font-mono text-[10px] uppercase tracking-widest text-purple-300">
                 SOURCE DOCUMENT // {getTopic(selected).label}
@@ -293,6 +296,11 @@ export function App() {
                 <div className="space-y-3">
                   <h2 className="text-xl font-bold text-white">{profile.name}</h2>
                   <p className="font-mono text-xs text-sky-400">{profile.title}</p>
+                  <blockquote className="ds-quote rounded-xl bg-black/40 p-3 font-mono text-xs text-purple-200">
+                    <mark className="ds-highlight bg-purple-500/25 text-purple-100">
+                      {profile.tagline}
+                    </mark>
+                  </blockquote>
                   <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">{profile.synopsis}</p>
                   <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                     {highlights.map((h) => (
