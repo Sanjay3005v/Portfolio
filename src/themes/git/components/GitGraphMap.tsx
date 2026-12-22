@@ -35,6 +35,10 @@ export function GitGraphMap({
   const cx = useMotionValue(nodes[0].x)
   const cy = useMotionValue(nodes[0].y)
   const prevIndex = useRef(0)
+  const nodesRef = useRef(nodes)
+  useEffect(() => {
+    nodesRef.current = nodes
+  }, [nodes])
 
   const edges = useMemo(
     () =>
@@ -49,9 +53,15 @@ export function GitGraphMap({
   useEffect(() => {
     const targetIndex = nodeIndex[activeId]
     const from = prevIndex.current
+    const latest = nodesRef.current
+    if (from === targetIndex) {
+      cx.set(latest[targetIndex].x)
+      cy.set(latest[targetIndex].y)
+      return
+    }
     const lo = Math.min(from, targetIndex)
     const hi = Math.max(from, targetIndex)
-    const waypoints = nodes.slice(lo, hi + 1)
+    const waypoints = latest.slice(lo, hi + 1)
     const ordered = from <= targetIndex ? waypoints : [...waypoints].reverse()
     const xs = ordered.map((n) => n.x)
     const ys = ordered.map((n) => n.y)
