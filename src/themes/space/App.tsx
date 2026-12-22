@@ -63,7 +63,7 @@ export function App() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-space-void text-text">
+    <div className="relative flex min-h-svh flex-col bg-space-void text-text">
       <StarfieldBackground />
       <WarpOverlay active={konamiWarp || manualWarp} />
 
@@ -138,7 +138,7 @@ export function App() {
       <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-4 p-3 sm:p-5 lg:flex-row lg:items-stretch">
         <div
           className={`transition-all duration-300 ${
-            panelOpen ? "h-[46vh] lg:h-[calc(100vh-5.5rem)] lg:w-[54%]" : "h-[78vh] w-full"
+            panelOpen ? "h-[46svh] lg:h-[calc(100svh-5.5rem)] lg:w-[54%]" : "h-[78svh] w-full"
           }`}
         >
           <StarChartMap activeId={activeId} onSelect={handleSelect} />
@@ -146,7 +146,7 @@ export function App() {
 
         <AnimatePresence mode="wait">
           {panelOpen && (
-            <div className="h-[58vh] lg:h-[calc(100vh-5.5rem)] lg:w-[46%]">
+            <div className="ds-fade-group h-[58svh] lg:h-[calc(100svh-5.5rem)] lg:w-[46%]">
               <ActivePanel onClose={() => setPanelOpen(false)} />
             </div>
           )}

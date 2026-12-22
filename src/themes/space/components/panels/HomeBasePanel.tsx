@@ -19,9 +19,11 @@ export function HomeBasePanel({ onClose }: { onClose: () => void }) {
           {profile.name}
         </h1>
         <p className="mt-1 font-mono text-sm text-teal">{profile.title}</p>
-        <p className="mt-3 rounded-lg border border-hud-border bg-hud-inset/80 p-3 font-mono text-xs leading-relaxed text-amber/95">
-          "{profile.tagline}"
-        </p>
+        <blockquote className="ds-quote mt-3 rounded-lg bg-hud-inset/80 p-3 font-mono text-xs leading-relaxed text-amber/95">
+          <mark className="ds-highlight bg-amber/15 text-amber">
+            {profile.tagline}
+          </mark>
+        </blockquote>
       </div>
 
       <p className="mt-4 text-sm leading-relaxed text-slate-300">

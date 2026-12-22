@@ -72,7 +72,7 @@ export function App() {
   }, [activeId, handleSelect])
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-arcade-bg text-pixel-cream">
+    <div className="relative flex min-h-svh flex-col bg-arcade-bg text-pixel-cream">
       <ArcadeBackground crtEnabled={crtEnabled} />
       <SecretLevelOverlay active={secretUnlocked} />
 
@@ -156,7 +156,7 @@ export function App() {
       <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-4 p-3 sm:p-5 lg:flex-row lg:items-stretch">
         <div
           className={`transition-all duration-300 ${
-            panelOpen ? "h-[45vh] lg:h-[calc(100vh-5.5rem)] lg:w-[54%]" : "h-[76vh] w-full"
+            panelOpen ? "h-[45svh] lg:h-[calc(100svh-5.5rem)] lg:w-[54%]" : "h-[76svh] w-full"
           }`}
         >
           <WorldMap activeId={activeId} visited={visited} onSelect={handleSelect} />
@@ -164,7 +164,7 @@ export function App() {
 
         <AnimatePresence mode="wait">
           {panelOpen && (
-            <div className="h-[58vh] lg:h-[calc(100vh-5.5rem)] lg:w-[46%]">
+            <div className="ds-fade-group h-[58svh] lg:h-[calc(100svh-5.5rem)] lg:w-[46%]">
               <ActivePanel onClose={() => setPanelOpen(false)} />
             </div>
           )}

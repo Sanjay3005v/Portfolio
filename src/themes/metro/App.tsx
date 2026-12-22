@@ -168,12 +168,12 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f3f1ea] text-slate-900">
+    <div className="min-h-svh bg-[#f3f1ea] text-slate-900">
       <AnimatePresence>
         {!booted && <ThemeBoot variant="metro" onDone={() => setBooted(true)} />}
       </AnimatePresence>
       {/* Swiss/Tokyo Metro Header + Live Departure LED Ticker */}
-      <header className="border-b-4 border-slate-900 bg-white px-4 py-3 shadow-sm">
+      <header className="border-b-2 border-slate-900 bg-white px-4 py-3 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.22)]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-900 text-white">
@@ -238,10 +238,10 @@ export function App() {
             viewBox="0 0 900 390"
             className="h-[250px] w-full touch-none select-none sm:h-[310px]"
           >
-            {/* Metro Grid */}
+            {/* Minimal architectural grid (subtle alignment) */}
             <defs>
-              <pattern id="metro-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e2e8f0" strokeWidth="1" />
+              <pattern id="metro-grid" width="80" height="80" patternUnits="userSpaceOnUse">
+                <path d="M 80 0 L 0 0 0 80" fill="none" stroke="#cbd5e1" strokeOpacity="0.45" strokeWidth="1" />
               </pattern>
             </defs>
             <rect width="900" height="390" fill="url(#metro-grid)" />
@@ -341,9 +341,11 @@ export function App() {
 
             {activeId === "central" && (
               <div className="space-y-3">
-                <p className="rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-xs font-medium text-slate-800">
-                  "{profile.tagline}"
-                </p>
+                <blockquote className="ds-quote rounded-lg bg-slate-100/85 p-3 font-mono text-xs font-medium text-slate-800">
+                  <mark className="ds-highlight bg-sky-500/15 text-slate-900">
+                    {profile.tagline}
+                  </mark>
+                </blockquote>
                 <p className="text-sm leading-relaxed text-slate-700">{profile.synopsis}</p>
                 <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {highlights.map((h) => (

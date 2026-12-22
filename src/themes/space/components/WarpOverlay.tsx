@@ -24,7 +24,7 @@ export function WarpOverlay({ active }: { active: boolean }) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-space-void/75 backdrop-blur-sm"
+          className="ds-fade-group pointer-events-none fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-space-void/75 backdrop-blur-sm"
         >
           {!reduced &&
             streaks.map((s) => (
@@ -33,6 +33,8 @@ export function WarpOverlay({ active }: { active: boolean }) {
                 style={{
                   rotate: `${s.angle}deg`,
                   transformOrigin: "left center",
+                  background:
+                    "linear-gradient(90deg, rgba(56,189,248,0.95) 0%, rgba(255,255,255,0.85) 35%, rgba(255,255,255,0.28) 72%, rgba(255,255,255,0) 100%)",
                 }}
                 initial={{ scaleX: 0.1, opacity: 0 }}
                 animate={{ scaleX: [0.2, 2.4, 3.2], opacity: [0, 1, 0] }}
@@ -42,7 +44,7 @@ export function WarpOverlay({ active }: { active: boolean }) {
                   repeat: Infinity,
                   ease: "easeIn",
                 }}
-                className="absolute left-1/2 top-1/2 h-[2px] w-44 rounded-full bg-gradient-to-r from-cyan-400 via-white to-transparent"
+                className="absolute left-1/2 top-1/2 h-[2px] w-44 rounded-full"
               />
             ))}
 
