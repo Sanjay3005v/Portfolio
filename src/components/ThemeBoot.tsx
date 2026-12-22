@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react"
 import { motion, useReducedMotion } from "framer-motion"
-import { Brain, Disc, Monitor, Newspaper, Sparkles, TrainFront } from "lucide-react"
+import { Atom, Brain, Disc, Monitor, Newspaper, Sparkles, TrainFront } from "lucide-react"
 
-export type BootVariant = "os" | "neural" | "metro" | "cyber" | "news" | "yggdrasil"
+export type BootVariant = "os" | "neural" | "metro" | "cyber" | "news" | "yggdrasil" | "blackhole"
 
 const CONFIG: Record<
   BootVariant,
@@ -107,6 +107,21 @@ const CONFIG: Record<
     bar: "bg-emerald-400",
     text: "text-slate-100",
     icon: Sparkles,
+  },
+  blackhole: {
+    title: "SINGULARITY // ATOMIC ORBIT",
+    subtitle: "EVENT HORIZON STABILIZATION",
+    lines: [
+      "Igniting accretion disk & gravitational lens...",
+      "Spinning 8 electron orbitals around the core [OK]",
+      "Quantum state locked — click any electron [OK]",
+    ],
+    bg: "bg-[#020308]",
+    card: "rounded-2xl border border-orange-400/45 bg-[#080914]/95 shadow-[0_0_60px_rgba(251,146,60,0.22)]",
+    accent: "text-orange-400",
+    bar: "bg-orange-400",
+    text: "text-slate-100",
+    icon: Atom,
   },
 }
 

@@ -13,6 +13,7 @@ export type DiagramVariant =
   | "cyber"
   | "news"
   | "yggdrasil"
+  | "blackhole"
 
 type ArchNode = {
   id: string
@@ -266,6 +267,21 @@ const STYLES: Record<
     edge: "#34d399",
     subgraphStroke: "#1e3a3a",
     detailBox: "rounded-xl border border-amber-400/35 bg-[#081020]/90 p-3.5 text-slate-200",
+  },
+  blackhole: {
+    box: "rounded-2xl border border-orange-400/35 bg-[#05060d]/90 p-4",
+    modalBg: "border-orange-400/45 bg-[#070812]/95 text-slate-100",
+    title: "font-mono text-xs font-semibold uppercase tracking-wider text-orange-400",
+    btn: "rounded-lg border border-orange-400/40 bg-[#0b0d1b] text-orange-300 hover:border-sky-400 hover:text-sky-300",
+    nodeFill: "#090b16",
+    nodeStroke: "#3b2314",
+    activeStroke: "#fb923c",
+    text: "#f8fafc",
+    subText: "#38bdf8",
+    chipFill: "#020308",
+    edge: "#fb923c",
+    subgraphStroke: "#3b2314",
+    detailBox: "rounded-xl border border-orange-400/35 bg-[#090b16]/90 p-3.5 text-slate-200",
   },
 }
 
