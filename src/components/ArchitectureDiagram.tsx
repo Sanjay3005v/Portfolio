@@ -357,7 +357,7 @@ function DiagramContent({
       {/* Large Mermaid Flowchart SVG */}
       <svg
         viewBox="0 0 840 462"
-        className={`mt-3 w-full select-none ${isModal ? "max-h-[58vh]" : "min-h-[280px] sm:min-h-[340px]"}`}
+        className={`mt-3 w-full select-none ${isModal ? "max-h-[58svh]" : "min-h-[280px] sm:min-h-[340px]"}`}
       >
         <defs>
           <marker
@@ -598,14 +598,14 @@ export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVaria
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={() => setExpanded(false)}
-                className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+                className="ds-fade-group fixed inset-0 z-[100] flex items-center justify-center bg-ds-void/82 p-4 backdrop-blur-md"
               >
                 <motion.div
                   initial={reduced ? undefined : { scale: 0.95, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   exit={reduced ? undefined : { scale: 0.95, opacity: 0 }}
                   onClick={(e) => e.stopPropagation()}
-                  className={`max-h-[92vh] w-full max-w-5xl overflow-y-auto rounded-2xl border p-5 shadow-2xl sm:p-6 ${s.modalBg}`}
+                  className={`ds-fade-group max-h-[92svh] w-full max-w-5xl overflow-y-auto rounded-2xl border p-5 shadow-[var(--ds-shadow-surface)] sm:p-6 ${s.modalBg}`}
                 >
                   <DiagramContent
                     variant={variant}

@@ -9,6 +9,7 @@ import {
   Mail,
   Phone,
   Sparkles,
+  X,
 } from "lucide-react"
 import { profile, highlights, achievements, trainings, activities } from "../../data/profile"
 import { skillGroups } from "../../data/skills"
@@ -54,11 +55,16 @@ const REALMS: RealmNode[] = [
   { id: "bifrost", name: "Bifrost Gate", subtitle: "Contact Portal", tier: "ROOTS", origX: 480, origY: 472, x: 480, y: 472, color: "#2dd4bf" },
 ]
 
-// Internal trunk routing waypoints (no drawn lines; orb travels along the real tree's trunk/branches)
 function getTrunkJunction(tier: RealmNode["tier"]) {
   if (tier === "CANOPY") return { x: 480, y: 185 }
   if (tier === "ROOTS") return { x: 480, y: 405 }
   return { x: 480, y: 275 }
+}
+
+function pickFitMode(): "slice" | "meet" {
+  if (typeof window === "undefined") return "slice"
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight)
+  return aspect >= 1.15 && aspect <= 2.3 ? "slice" : "meet"
 }
 
 export function App() {
@@ -66,10 +72,25 @@ export function App() {
   const [booted, setBooted] = useState(false)
   const realms = REALMS
 
-  const [activeId, setActiveId] = useState<RealmId>("midgard")
+  const [activeId, setActiveId] = useState<RealmId | null>(null)
+  const [fitMode, setFitMode] = useState<"slice" | "meet">(pickFitMode)
   const [copied, setCopied] = useState<string | null>(null)
-  const getRealm = (id: RealmId) => realms.find((r) => r.id === id) ?? realms[0]
-  const active = getRealm(activeId)
+
+  const active = realms.find((r) => r.id === activeId) ?? null
+  const orbTarget = active ?? realms.find((r) => r.id === "midgard") ?? realms[0]
+
+  useEffect(() => {
+    const onResize = () => setFitMode(pickFitMode())
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveId(null)
+    }
+    window.addEventListener("resize", onResize)
+    window.addEventListener("keydown", onKeyDown)
+    return () => {
+      window.removeEventListener("resize", onResize)
+      window.removeEventListener("keydown", onKeyDown)
+    }
+  }, [])
 
   const anchors = useMemo<BranchAnchor[]>(
     () =>
@@ -87,6 +108,7 @@ export function App() {
   const prevIdRef = useRef<RealmId>("midgard")
 
   useEffect(() => {
+    if (!activeId) return
     const prevId = prevIdRef.current
     if (prevId === activeId) return
     prevIdRef.current = activeId
@@ -144,7 +166,7 @@ export function App() {
     return () => cancelAnimationFrame(rafId)
   }, [activeId, anchors, realms, reduced])
 
-  const displayOrb = !reduced && orb ? orb : { x: active.x, y: active.y }
+  const displayOrb = !reduced && orb ? orb : { x: orbTarget.x, y: orbTarget.y }
 
   function copy(key: string, val: string) {
     navigator.clipboard?.writeText(val)
@@ -153,333 +175,359 @@ export function App() {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#020a09] text-slate-100">
+    <div className="relative h-svh w-full overflow-hidden bg-[#020a09] text-slate-100">
       <AnimatePresence>
         {!booted && <ThemeBoot variant="yggdrasil" onDone={() => setBooted(true)} />}
       </AnimatePresence>
 
-      {/* Atmospheric backdrop */}
-      <div
-        className="pointer-events-none fixed inset-0 bg-cover bg-center opacity-25 blur-xl"
-        style={{ backgroundImage: 'url("/yggdrasil-tree.jpg")' }}
-      />
+      {/* Atmospheric edge fallback only needed when narrow/ultrawide uses contain framing */}
+      {fitMode === "meet" && (
+        <div
+          className="pointer-events-none fixed inset-0 bg-cover bg-center opacity-25 blur-xl"
+          style={{ backgroundImage: 'url("/yggdrasil-tree.jpg")' }}
+        />
+      )}
+
+      {/* Fullscreen HiDPI Bicubic WebGL Living Cosmic Tree Canvas */}
+      <YggdrasilMeshCanvas anchors={anchors} src="/yggdrasil-tree.jpg" fitMode={fitMode} />
+
+      {/* Subtle Edge Vignette */}
       <div
         className="pointer-events-none fixed inset-0"
         style={{
           background:
-            "radial-gradient(circle at 50% 45%, transparent 25%, rgba(2,10,9,0.88) 100%)",
+            "radial-gradient(circle at 50% 48%, transparent 55%, rgba(2,10,9,0.58) 100%)",
         }}
       />
 
-      <header className="relative z-20 border-b border-emerald-400/25 bg-[#030d0c]/85 px-4 py-2.5 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full border border-emerald-400/50 bg-emerald-400/15 text-emerald-300">
-              <Sparkles size={16} />
-            </div>
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-emerald-400">
-                YGGDRASIL // LIVING COSMIC WORLD TREE
-              </p>
-              <p className="text-xs font-semibold text-white">
-                {active.tier}: {active.name} ({active.subtitle})
-              </p>
-            </div>
-          </div>
-
-          <nav className="flex flex-1 items-center gap-1.5 overflow-x-auto py-1 lg:justify-center">
-            {realms.map((r) => (
-              <button
-                key={r.id}
-                type="button"
-                onClick={() => setActiveId(r.id)}
-                className={`shrink-0 rounded-full border px-2.5 py-1 font-mono text-[11px] transition ${
-                  activeId === r.id
-                    ? "border-emerald-300 bg-emerald-400/20 text-emerald-100 shadow-[0_0_12px_rgba(52,211,153,0.35)]"
-                    : "border-slate-800 bg-slate-950/70 text-slate-400 hover:border-emerald-400/50 hover:text-emerald-300"
-                }`}
-              >
-                {r.name}
-              </button>
-            ))}
-          </nav>
+      {/* Minimal Top HUD Bar (Fullscreen Overlay) */}
+      <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-4 py-3">
+        <div className="flex items-center gap-2.5 rounded-full border border-emerald-400/35 bg-black/65 px-3.5 py-1.5 backdrop-blur-md">
+          <Sparkles size={15} className="text-emerald-400" />
+          <span className="font-mono text-xs font-semibold text-white">
+            {profile.name}
+          </span>
+          <span className="hidden font-mono text-[10px] text-emerald-300 sm:inline">
+            // YGGDRASIL WORLD TREE
+          </span>
         </div>
+
+        <nav className="hidden items-center gap-1 rounded-full border border-emerald-400/25 bg-black/65 px-2 py-1 backdrop-blur-md md:flex">
+          {realms.map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              onClick={() => setActiveId(r.id)}
+              className={`rounded-full px-2.5 py-1 font-mono text-[10px] transition ${
+                activeId === r.id
+                  ? "bg-emerald-400/25 text-emerald-100 shadow-[0_0_10px_rgba(52,211,153,0.35)]"
+                  : "text-slate-300 hover:text-emerald-300"
+              }`}
+            >
+              {r.name}
+            </button>
+          ))}
+        </nav>
       </header>
 
-      <main className="relative z-10 mx-auto grid max-w-[1440px] grid-cols-1 gap-4 p-4 lg:grid-cols-[1.18fr_1fr]">
-        {/* Interactive Warping World Tree Stage */}
-        <div className="relative aspect-video w-full overflow-hidden rounded-2xl border border-emerald-400/30 bg-[#020a09] shadow-[0_0_50px_rgba(16,185,129,0.16)]">
-          {/* WebGL mesh-warped cosmic tree artwork: branches stretch & bend directly with nodes */}
-          <YggdrasilMeshCanvas anchors={anchors} src="/yggdrasil-tree.jpg" />
+      {/* Fullscreen Interactive Realm Anchors */}
+      <svg
+        viewBox="0 0 960 540"
+        preserveAspectRatio={fitMode === "slice" ? "xMidYMid slice" : "xMidYMid meet"}
+        className="relative z-10 h-full w-full select-none"
+        role="img"
+        aria-label="Yggdrasil cosmic world tree with interactive realm nodes"
+      >
+        <defs>
+          <filter id="ygg-glow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="4" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
 
-          <div className="pointer-events-none absolute left-3 top-2.5 z-10 rounded bg-black/50 px-2 py-0.5 font-mono text-[10px] text-emerald-200 backdrop-blur-sm">
-            CLICK ANY REALM ON THE WORLD TREE
-          </div>
+        {realms.map((realm) => {
+          const isAct = realm.id === activeId
+          return (
+            <g
+              key={realm.id}
+              transform={`translate(${realm.x}, ${realm.y})`}
+              onClick={() => setActiveId(realm.id)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault()
+                  setActiveId(realm.id)
+                }
+              }}
+              aria-label={`Open ${realm.name} — ${realm.subtitle}`}
+              className="cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-emerald-300"
+            >
+              <circle
+                r={isAct ? 26 : 18}
+                fill={realm.color}
+                opacity={isAct ? 0.28 : 0.14}
+                filter="url(#ygg-glow)"
+              />
+              <circle
+                r={isAct ? 13 : 9.5}
+                fill="rgba(2, 10, 9, 0.78)"
+                stroke={realm.color}
+                strokeWidth={isAct ? 2.6 : 1.7}
+                filter="url(#ygg-glow)"
+              />
+              <circle r={isAct ? 4.2 : 3} fill={realm.color} />
 
-          {/* Transparent Node Layer (Zero artificial connecting lines) */}
-          <svg
-            viewBox="0 0 960 540"
-            className="absolute inset-0 z-10 h-full w-full select-none"
-          >
-            <defs>
-              <filter id="ygg-glow" x="-60%" y="-60%" width="220%" height="220%">
-                <feGaussianBlur stdDeviation="4" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
+              <rect
+                x="-52"
+                y="15"
+                width="104"
+                height="25"
+                rx="6"
+                fill="rgba(2, 10, 9, 0.82)"
+                stroke={isAct ? realm.color : "rgba(255,255,255,0.18)"}
+                strokeWidth="1"
+              />
+              <text
+                y="26"
+                textAnchor="middle"
+                fill={isAct ? "#ffffff" : "#e2e8f0"}
+                fontSize="9.5"
+                fontWeight="700"
+                className="font-sans"
+              >
+                {realm.name}
+              </text>
+              <text
+                y="36"
+                textAnchor="middle"
+                fill={realm.color}
+                fontSize="7.5"
+                className="font-mono"
+              >
+                {realm.subtitle}
+              </text>
+            </g>
+          )
+        })}
 
-            {/* Realm Anchors directly on the tree branches & roots */}
-            {realms.map((realm) => {
-              const isAct = realm.id === activeId
-              return (
-                <g
-                  key={realm.id}
-                  transform={`translate(${realm.x}, ${realm.y})`}
-                  onClick={() => setActiveId(realm.id)}
-                  className="cursor-pointer"
-                >
-                  {/* Soft cosmic halo */}
-                  <circle
-                    r={isAct ? 26 : 18}
-                    fill={realm.color}
-                    opacity={isAct ? 0.25 : 0.12}
-                    filter="url(#ygg-glow)"
-                  />
-                  {/* Anchor ring */}
-                  <circle
-                    r={isAct ? 14 : 10}
-                    fill="rgba(2, 10, 9, 0.72)"
-                    stroke={realm.color}
-                    strokeWidth={isAct ? 2.8 : 1.8}
-                    filter="url(#ygg-glow)"
-                  />
-                  <circle r={isAct ? 4.5 : 3.2} fill={realm.color} />
+        {/* Glowing Bifrost Energy Orb traveling along branches */}
+        <circle
+          cx={displayOrb.x}
+          cy={displayOrb.y}
+          r="6"
+          fill="#a7f3d0"
+          stroke="#ffffff"
+          strokeWidth="1.8"
+          filter="url(#ygg-glow)"
+          className="pointer-events-none"
+        />
+      </svg>
 
-                  {/* Crisp legible label pill */}
-                  <rect
-                    x="-54"
-                    y="16"
-                    width="108"
-                    height="27"
-                    rx="6"
-                    fill="rgba(2, 10, 9, 0.78)"
-                    stroke={isAct ? realm.color : "rgba(255,255,255,0.16)"}
-                    strokeWidth="1"
-                  />
-                  <text
-                    y="28"
-                    textAnchor="middle"
-                    fill={isAct ? "#ffffff" : "#e2e8f0"}
-                    fontSize="10.5"
-                    fontWeight="700"
-                    className="font-sans"
-                  >
-                    {realm.name}
-                  </text>
-                  <text
-                    y="39"
-                    textAnchor="middle"
-                    fill={realm.color}
-                    fontSize="8"
-                    className="font-mono"
-                  >
-                    {realm.subtitle}
-                  </text>
-                </g>
-              )
-            })}
-
-            {/* Glowing Bifrost Energy Orb traveling inside the tree */}
-            <circle
-              cx={displayOrb.x}
-              cy={displayOrb.y}
-              r="6.5"
-              fill="#a7f3d0"
-              stroke="#ffffff"
-              strokeWidth="2"
-              filter="url(#ygg-glow)"
-            />
-          </svg>
+      {!active && (
+        <div className="pointer-events-none fixed bottom-4 left-4 z-20 rounded-full border border-emerald-400/30 bg-black/70 px-3.5 py-1.5 font-mono text-[11px] text-emerald-200 backdrop-blur-md">
+          Click any realm on Yggdrasil to inspect
         </div>
+      )}
 
-        {/* Active Realm Details Panel */}
-        <AnimatePresence mode="wait">
-          <motion.section
-            key={activeId}
-            initial={reduced ? undefined : { opacity: 0, x: 14 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={reduced ? undefined : { opacity: 0, x: -10 }}
-            transition={{ duration: 0.2 }}
-            className="max-h-[78vh] overflow-y-auto rounded-2xl border border-emerald-400/30 bg-[#051210]/90 p-5 backdrop-blur-xl"
+      {/* Side-Top Pop-up Content Drawer when a Realm Node is Clicked */}
+      <AnimatePresence>
+        {active && (
+          <motion.aside
+            key={active.id}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: -18, x: 18, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, x: 0, scale: 1 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -14, x: 14, scale: 0.96 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="ds-fade-group fixed right-4 top-14 z-30 flex max-h-[calc(100svh-5.5rem)] w-[min(92vw,520px)] flex-col overflow-hidden rounded-2xl border border-emerald-400/40 bg-[#051210]/92 shadow-[0_18px_50px_-10px_rgba(16,185,129,0.28)] backdrop-blur-xl"
           >
-            <div className="mb-4 border-b border-emerald-400/20 pb-3">
-              <p className="font-mono text-[10px] uppercase tracking-widest" style={{ color: active.color }}>
-                REALM // {active.tier}
-              </p>
-              <h2 className="text-xl font-bold text-white">{active.name} — {active.subtitle}</h2>
+            <div className="flex items-center justify-between bg-black/50 px-4 py-3">
+              <div>
+                <p
+                  className="font-mono text-[10px] uppercase tracking-widest"
+                  style={{ color: active.color }}
+                >
+                  REALM // {active.tier}
+                </p>
+                <h2 className="text-base font-bold text-white">
+                  {active.name} — {active.subtitle}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveId(null)}
+                aria-label="Close panel"
+                className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-slate-300 transition hover:border-emerald-400 hover:text-emerald-300"
+              >
+                <X size={14} />
+              </button>
             </div>
 
-            {activeId === "midgard" && (
-              <div className="space-y-3">
-                <h3 className="text-lg font-bold text-emerald-300">{profile.name}</h3>
-                <p className="font-mono text-xs text-amber-300">{profile.title}</p>
-                <p className="rounded-xl border border-emerald-400/25 bg-black/40 p-3 font-mono text-xs text-emerald-200">
-                  "{profile.tagline}"
-                </p>
-                <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">{profile.synopsis}</p>
-                <ul className="space-y-1.5 pt-2">
-                  {highlights.map((h) => (
-                    <li key={h} className="rounded-lg border border-slate-800 bg-black/35 px-3 py-1.5 text-xs text-slate-300">
-                      {h}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {activeId === "alfheim" && (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {skillGroups.map((g) => (
-                  <div key={g.label} className="rounded-xl border border-emerald-500/25 bg-black/40 p-3">
-                    <p className="font-mono text-xs font-semibold uppercase text-emerald-300">
-                      {g.label.replace("_", " ")}
-                    </p>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {g.items.map((i) => (
-                        <span key={i} className="rounded bg-emerald-950/60 px-2 py-0.5 font-mono text-[11px] text-slate-200">
-                          {i}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {activeId === "asgard" && (
-              <div className="space-y-4">
-                <h3 className="text-lg font-bold text-amber-300">{project.name}</h3>
-                <p className="text-xs leading-relaxed text-slate-300">{project.description}</p>
-                <ArchitectureDiagram variant="yggdrasil" />
-                <div className="space-y-2">
-                  {project.diffs.map((d) => (
-                    <div key={d.label} className="rounded-xl border border-amber-400/25 bg-black/40 p-3">
-                      <p className="font-mono text-xs font-semibold text-amber-300">{d.label}</p>
-                      <p className="mt-1 text-xs text-slate-300">{d.detail}</p>
-                    </div>
-                  ))}
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+              {active.id === "midgard" && (
+                <div className="space-y-3">
+                  <h3 className="text-lg font-bold text-emerald-300">{profile.name}</h3>
+                  <p className="font-mono text-xs text-amber-300">{profile.title}</p>
+                  <blockquote className="ds-quote rounded-xl bg-black/45 p-3 font-mono text-xs text-emerald-200">
+                    <mark className="ds-highlight bg-emerald-400/18 text-emerald-200">
+                      {profile.tagline}
+                    </mark>
+                  </blockquote>
+                  <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">{profile.synopsis}</p>
+                  <ul className="space-y-1.5 pt-1">
+                    {highlights.map((h) => (
+                      <li key={h} className="rounded-lg border border-slate-800 bg-black/35 px-3 py-1.5 text-xs text-slate-300">
+                        {h}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
-            )}
+              )}
 
-            {activeId === "nidavellir" && (
-              <div className="space-y-3">
-                {sideProjects.map((p) => (
-                  <div key={p.name} className="rounded-xl border border-amber-400/25 bg-black/40 p-3.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-sm font-bold text-white">{p.name}</h3>
-                      <div className="flex gap-2">
-                        <a href={p.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-amber-300">
-                          <GitHubIcon size={12} /> Code
-                        </a>
-                        {p.live && (
-                          <a href={p.live} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-emerald-300">
-                            <ExternalLink size={12} /> Live
-                          </a>
-                        )}
+              {active.id === "alfheim" && (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {skillGroups.map((g) => (
+                    <div key={g.label} className="rounded-xl border border-emerald-500/25 bg-black/40 p-3">
+                      <p className="font-mono text-xs font-semibold uppercase text-emerald-300">
+                        {g.label.replace("_", " ")}
+                      </p>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {g.items.map((i) => (
+                          <span key={i} className="rounded bg-emerald-950/60 px-2 py-0.5 font-mono text-[11px] text-slate-200">
+                            {i}
+                          </span>
+                        ))}
                       </div>
                     </div>
-                    <p className="mt-1.5 text-xs text-slate-300">{p.description}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {activeId === "vanaheim" && (
-              <div className="space-y-3">
-                {experience.map((e) => (
-                  <div key={e.company} className="rounded-xl border border-sky-400/25 bg-black/40 p-3.5">
-                    <p className="text-sm font-bold text-white">{e.company}</p>
-                    <p className="font-mono text-xs text-sky-300">{e.role} · {e.period}</p>
-                    <p className="mt-1.5 text-xs text-slate-300">{e.summary}</p>
-                  </div>
-                ))}
-                <div className="rounded-xl border border-emerald-400/25 bg-black/40 p-3.5">
-                  <p className="text-sm font-bold text-white">{education.college}</p>
-                  <p className="text-xs text-slate-300">{education.degree}</p>
-                  <p className="mt-1 font-mono text-xs text-emerald-300">{education.cgpa} · {education.grades}</p>
+                  ))}
                 </div>
-                {trainings.concat(activities).map((t) => (
-                  <p key={t} className="rounded-lg border border-slate-800 bg-black/35 px-3 py-1.5 text-xs text-slate-300">
-                    {t}
-                  </p>
-                ))}
-              </div>
-            )}
+              )}
 
-            {activeId === "jotunheim" && (
-              <div className="space-y-3">
-                {hackathons.map((h) => (
-                  <div key={`${h.name}-${h.year}`} className="flex justify-between rounded-xl border border-amber-400/35 bg-amber-400/10 p-3">
-                    <span className="text-xs font-bold text-amber-200">{h.name} — {h.result}</span>
-                    <span className="font-mono text-xs text-amber-300">{h.year}</span>
+              {active.id === "asgard" && (
+                <div className="space-y-4">
+                  <h3 className="text-base font-bold text-amber-300">{project.name}</h3>
+                  <p className="text-xs leading-relaxed text-slate-300">{project.description}</p>
+                  <ArchitectureDiagram variant="yggdrasil" />
+                  <div className="space-y-2">
+                    {project.diffs.map((d) => (
+                      <div key={d.label} className="rounded-xl border border-amber-400/25 bg-black/40 p-3">
+                        <p className="font-mono text-xs font-semibold text-amber-300">{d.label}</p>
+                        <p className="mt-1 text-xs text-slate-300">{d.detail}</p>
+                      </div>
+                    ))}
                   </div>
-                ))}
-                {certifications.map((c) => (
-                  <div key={c.name} className="flex justify-between rounded-xl border border-slate-800 bg-black/40 p-3">
-                    <span className="flex items-center gap-2 text-xs text-slate-200">
-                      <Award size={14} className="text-violet-300" /> {c.name}
-                    </span>
-                    <span className="font-mono text-xs text-amber-300">{c.year}</span>
-                  </div>
-                ))}
-              </div>
-            )}
+                </div>
+              )}
 
-            {activeId === "muspelheim" && (
-              <div className="space-y-3">
-                <div className="grid grid-cols-3 gap-2">
-                  {achievements.map((a) => (
-                    <div key={a.label} className="rounded-xl border border-slate-800 bg-black/40 p-2.5 text-center">
-                      <p className="font-mono text-sm font-bold text-amber-300">{a.value}</p>
-                      <p className="font-mono text-[10px] text-slate-400">{a.label}</p>
+              {active.id === "nidavellir" && (
+                <div className="space-y-3">
+                  {sideProjects.map((p) => (
+                    <div key={p.name} className="rounded-xl border border-amber-400/25 bg-black/40 p-3.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-sm font-bold text-white">{p.name}</h3>
+                        <div className="flex gap-2">
+                          <a href={p.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-amber-300">
+                            <GitHubIcon size={12} /> Code
+                          </a>
+                          {p.live && (
+                            <a href={p.live} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-emerald-300">
+                              <ExternalLink size={12} /> Live
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                      <p className="mt-1.5 text-xs text-slate-300">{p.description}</p>
                     </div>
                   ))}
                 </div>
-                <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=dark&bg_color=051210&hide_border=true&text_color=e2e8f0&icon_color=34d399&title_color=fbbf24`} alt="GitHub stats" className="w-full rounded-xl border border-slate-800" />
-                <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full rounded-xl border border-slate-800" />
-              </div>
-            )}
+              )}
 
-            {activeId === "bifrost" && (
-              <div className="space-y-3">
-                <div className="flex items-center justify-between rounded-xl border border-teal-400/30 bg-black/40 p-3">
-                  <span className="flex items-center gap-2 font-mono text-xs"><Mail size={14} className="text-amber-300" /> {profile.links.email}</span>
-                  <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex items-center gap-1 rounded border border-amber-400/40 px-2.5 py-1 font-mono text-[10px]">
-                    {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
-                    {copied === "email" ? "Copied" : "Copy"}
-                  </button>
+              {active.id === "vanaheim" && (
+                <div className="space-y-3">
+                  {experience.map((e) => (
+                    <div key={e.company} className="rounded-xl border border-sky-400/25 bg-black/40 p-3.5">
+                      <p className="text-sm font-bold text-white">{e.company}</p>
+                      <p className="font-mono text-xs text-sky-300">{e.role} · {e.period}</p>
+                      <p className="mt-1.5 text-xs text-slate-300">{e.summary}</p>
+                    </div>
+                  ))}
+                  <div className="rounded-xl border border-emerald-400/25 bg-black/40 p-3.5">
+                    <p className="text-sm font-bold text-white">{education.college}</p>
+                    <p className="text-xs text-slate-300">{education.degree}</p>
+                    <p className="mt-1 font-mono text-xs text-emerald-300">{education.cgpa} · {education.grades}</p>
+                  </div>
+                  {trainings.concat(activities).map((t) => (
+                    <p key={t} className="rounded-lg border border-slate-800 bg-black/35 px-3 py-1.5 text-xs text-slate-300">
+                      {t}
+                    </p>
+                  ))}
                 </div>
-                <div className="flex items-center justify-between rounded-xl border border-teal-400/30 bg-black/40 p-3">
-                  <span className="flex items-center gap-2 font-mono text-xs"><Phone size={14} className="text-emerald-300" /> {profile.links.phone}</span>
-                  <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex items-center gap-1 rounded border border-emerald-400/40 px-2.5 py-1 font-mono text-[10px]">
-                    {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
-                    {copied === "phone" ? "Copied" : "Copy"}
-                  </button>
+              )}
+
+              {active.id === "jotunheim" && (
+                <div className="space-y-3">
+                  {hackathons.map((h) => (
+                    <div key={`${h.name}-${h.year}`} className="flex justify-between rounded-xl border border-amber-400/35 bg-amber-400/10 p-3">
+                      <span className="text-xs font-bold text-amber-200">{h.name} — {h.result}</span>
+                      <span className="font-mono text-xs text-amber-300">{h.year}</span>
+                    </div>
+                  ))}
+                  {certifications.map((c) => (
+                    <div key={c.name} className="flex justify-between rounded-xl border border-slate-800 bg-black/40 p-3">
+                      <span className="flex items-center gap-2 text-xs text-slate-200">
+                        <Award size={14} className="text-violet-300" /> {c.name}
+                      </span>
+                      <span className="font-mono text-xs text-amber-300">{c.year}</span>
+                    </div>
+                  ))}
                 </div>
-                <div className="grid grid-cols-3 gap-2">
-                  <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-black/40 p-2.5 font-mono text-xs hover:border-amber-400"><GitHubIcon size={14} /> GitHub</a>
-                  <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-black/40 p-2.5 font-mono text-xs hover:border-amber-400"><LinkedInIcon size={14} /> LinkedIn</a>
-                  <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-black/40 p-2.5 font-mono text-xs hover:border-emerald-400"><Code2 size={14} /> LeetCode</a>
+              )}
+
+              {active.id === "muspelheim" && (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-3 gap-2">
+                    {achievements.map((a) => (
+                      <div key={a.label} className="rounded-xl border border-slate-800 bg-black/40 p-2.5 text-center">
+                        <p className="font-mono text-sm font-bold text-amber-300">{a.value}</p>
+                        <p className="font-mono text-[10px] text-slate-400">{a.label}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=dark&bg_color=051210&hide_border=true&text_color=e2e8f0&icon_color=34d399&title_color=fbbf24`} alt="GitHub stats" className="w-full rounded-xl border border-slate-800" />
+                  <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full rounded-xl border border-slate-800" />
                 </div>
-              </div>
-            )}
-          </motion.section>
-        </AnimatePresence>
-      </main>
+              )}
+
+              {active.id === "bifrost" && (
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between rounded-xl border border-teal-400/30 bg-black/40 p-3">
+                    <span className="flex items-center gap-2 font-mono text-xs"><Mail size={14} className="text-amber-300" /> {profile.links.email}</span>
+                    <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex items-center gap-1 rounded border border-amber-400/40 px-2.5 py-1 font-mono text-[10px]">
+                      {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
+                      {copied === "email" ? "Copied" : "Copy"}
+                    </button>
+                  </div>
+                  <div className="flex items-center justify-between rounded-xl border border-teal-400/30 bg-black/40 p-3">
+                    <span className="flex items-center gap-2 font-mono text-xs"><Phone size={14} className="text-emerald-300" /> {profile.links.phone}</span>
+                    <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex items-center gap-1 rounded border border-emerald-400/40 px-2.5 py-1 font-mono text-[10px]">
+                      {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
+                      {copied === "phone" ? "Copied" : "Copy"}
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-black/40 p-2.5 font-mono text-xs hover:border-amber-400"><GitHubIcon size={14} /> GitHub</a>
+                    <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-black/40 p-2.5 font-mono text-xs hover:border-amber-400"><LinkedInIcon size={14} /> LinkedIn</a>
+                    <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-black/40 p-2.5 font-mono text-xs hover:border-emerald-400"><Code2 size={14} /> LeetCode</a>
+                  </div>
+                </div>
+              )}
+            </div>
+          </motion.aside>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
