@@ -12,6 +12,7 @@ export type DiagramVariant =
   | "metro"
   | "cyber"
   | "news"
+  | "yggdrasil"
 
 type ArchNode = {
   id: string
@@ -250,6 +251,21 @@ const STYLES: Record<
     subgraphStroke: "#a8a29e",
     detailBox: "border border-[#1c1917] bg-white p-3.5 text-[#1c1917]",
     sharp: true,
+  },
+  yggdrasil: {
+    box: "rounded-2xl border border-amber-400/35 bg-[#040914]/90 p-4",
+    modalBg: "border-amber-400/45 bg-[#070d1e]/95 text-slate-100",
+    title: "font-mono text-xs font-semibold uppercase tracking-wider text-amber-300",
+    btn: "rounded-lg border border-amber-400/40 bg-[#0b1426] text-amber-300 hover:border-emerald-400 hover:text-emerald-300",
+    nodeFill: "#081020",
+    nodeStroke: "#1f3a3d",
+    activeStroke: "#fbbf24",
+    text: "#f8fafc",
+    subText: "#34d399",
+    chipFill: "#03060f",
+    edge: "#34d399",
+    subgraphStroke: "#1e3a3a",
+    detailBox: "rounded-xl border border-amber-400/35 bg-[#081020]/90 p-3.5 text-slate-200",
   },
 }
 

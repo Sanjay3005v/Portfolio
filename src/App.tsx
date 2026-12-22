@@ -12,6 +12,7 @@ const NeuralThemeApp = lazy(() => import("./themes/neural/App"))
 const MetroThemeApp = lazy(() => import("./themes/metro/App"))
 const CyberThemeApp = lazy(() => import("./themes/cyber/App"))
 const NewsThemeApp = lazy(() => import("./themes/news/App"))
+const YggdrasilThemeApp = lazy(() => import("./themes/yggdrasil/App"))
 
 function App() {
   const [theme, setTheme] = useState<ThemeId | null>(null)
@@ -69,6 +70,7 @@ function App() {
             {theme === "metro" && <MetroThemeApp />}
             {theme === "cyber" && <CyberThemeApp />}
             {theme === "news" && <NewsThemeApp />}
+            {theme === "yggdrasil" && <YggdrasilThemeApp />}
           </Suspense>
 
           <div className="fixed bottom-16 right-4 z-50 flex items-center gap-2">

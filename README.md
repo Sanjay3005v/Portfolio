@@ -1,6 +1,6 @@
 # Sanjay V — Interactive Multi-Theme Portfolio (`main`)
 
-Connector hub hosting **eight interactive portfolio experiences** built from the same resume, project, and live stats data using React, TypeScript, Vite, Tailwind CSS, Framer Motion, and Lucide icons.
+Connector hub hosting **nine interactive portfolio experiences** built from the same resume, project, and live stats data using React, TypeScript, Vite, Tailwind CSS, Framer Motion, and Lucide icons.
 
 ## Themes Included
 
@@ -11,7 +11,8 @@ Connector hub hosting **eight interactive portfolio experiences** built from the
 5. **AI Neural Graph / Ask Sanjay-RAG** (`src/themes/neural/`) — Interactive vector knowledge graph with **"Ask Sanjay-RAG"** prompt bar, suggested queries, and citation-grounded answers.
 6. **Career Metro** (`src/themes/metro/`) — Color-coded subway transit map with an animated gliding train across 8 stations.
 7. **Cyberpunk Netrunner HUD** (`src/themes/cyber/`) — Synthwave neon grid with holographic data shards and breach-protocol category filters (`ALL`, `SYSTEM`, `CODE`, `COMMS`).
-8. **The Sanjay Times (Newspaper)** (`src/themes/news/`) — Classic broadsheet newspaper editorial layout with front-page feature, The Build Wire, Box Scores, Tech Classifieds, and Letters to the Editor.
+8. **The Sanjay Times (Newspaper)** (`src/themes/news/`) — Classic broadsheet newspaper editorial layout with center-fold 3D page turns and 2D drag-and-drop stories.
+9. **Yggdrasil — Cosmic World Tree** (`src/themes/yggdrasil/`) — MCU/Avengers-inspired cosmic World Tree connecting the Realms with Bifrost orb travel and draggable realm nodes.
 
 ## Interactive Features
 

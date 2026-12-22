@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react"
 import { motion, useReducedMotion } from "framer-motion"
-import { Brain, Disc, Monitor, Newspaper, TrainFront } from "lucide-react"
+import { Brain, Disc, Monitor, Newspaper, Sparkles, TrainFront } from "lucide-react"
 
-export type BootVariant = "os" | "neural" | "metro" | "cyber" | "news"
+export type BootVariant = "os" | "neural" | "metro" | "cyber" | "news" | "yggdrasil"
 
 const CONFIG: Record<
   BootVariant,
@@ -92,6 +92,21 @@ const CONFIG: Record<
     bar: "bg-[#991b1b]",
     text: "text-[#1c1917]",
     icon: Newspaper,
+  },
+  yggdrasil: {
+    title: "YGGDRASIL // WORLD TREE",
+    subtitle: "COSMIC BIFROST ALIGNMENT",
+    lines: [
+      "Weaving timeline branches across the Realms...",
+      "Igniting Bifrost & Asgardian starlight core [OK]",
+      "Nine Realms connected — welcome, Traveler [OK]",
+    ],
+    bg: "bg-[#03060f]",
+    card: "rounded-2xl border border-amber-400/45 bg-[#070d1e]/95 shadow-[0_0_50px_rgba(251,191,36,0.2)]",
+    accent: "text-amber-300",
+    bar: "bg-emerald-400",
+    text: "text-slate-100",
+    icon: Sparkles,
   },
 }
 

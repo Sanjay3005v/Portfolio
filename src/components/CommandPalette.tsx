@@ -11,6 +11,7 @@ import {
   Newspaper,
   Rocket,
   Search,
+  Sparkles,
   TrainFront,
   X,
   Zap,
@@ -139,6 +140,17 @@ export function CommandPalette({
         icon: Newspaper,
         action: () => {
           onSelectTheme("news")
+          onClose()
+        },
+      },
+      {
+        id: "theme-yggdrasil",
+        label: "Switch to Yggdrasil (Cosmic World Tree)",
+        category: "Theme",
+        keywords: "yggdrasil world tree avengers marvel thor loki realms",
+        icon: Sparkles,
+        action: () => {
+          onSelectTheme("yggdrasil")
           onClose()
         },
       },

@@ -11,6 +11,7 @@ import {
   Rocket,
   Search,
   Shuffle,
+  Sparkles,
   TrainFront,
   Zap,
 } from "lucide-react"
@@ -26,6 +27,7 @@ export type ThemeId =
   | "metro"
   | "cyber"
   | "news"
+  | "yggdrasil"
 
 type Props = {
   onSelect: (id: ThemeId) => void
@@ -38,7 +40,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
   const [resumeOpen, setResumeOpen] = useState(false)
 
   function pickRandom() {
-    const all: ThemeId[] = ["git", "space", "arcade", "os", "neural", "metro", "cyber", "news"]
+    const all: ThemeId[] = ["git", "space", "arcade", "os", "neural", "metro", "cyber", "news", "yggdrasil"]
     onSelect(all[Math.floor(Math.random() * all.length)])
   }
 
@@ -99,7 +101,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             Choose Your Portfolio Version
           </h1>
           <p className="mx-auto mt-2 max-w-xl text-sm text-slate-300">
-            Eight interactive worlds, one portfolio. Reloading always brings you
+            Nine interactive worlds, one portfolio. Reloading always brings you
             back here.
           </p>
 
@@ -404,6 +406,39 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             </div>
             <div className="mt-4 flex items-center justify-between border-t border-[#1c1917]/30 pt-2.5 font-mono text-[11px] font-bold text-[#991b1b]">
               <span>READ EDITION</span>
+              <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
+            </div>
+          </motion.button>
+
+          {/* 9. Yggdrasil World Tree */}
+          <motion.button
+            type="button"
+            onClick={() => onSelect("yggdrasil")}
+            onMouseEnter={() => setHovered("yggdrasil")}
+            onMouseLeave={() => setHovered(null)}
+            whileHover={reduced ? undefined : { y: -4 }}
+            className="group flex flex-col justify-between rounded-xl border border-amber-400/40 bg-[#050a17]/95 p-4 text-left shadow-xl transition hover:border-emerald-400"
+          >
+            <div>
+              <div className="mb-3 h-16 overflow-hidden rounded border border-amber-400/25 bg-[#03060f] p-1">
+                <svg viewBox="0 0 180 48" className="h-full w-full">
+                  <path d="M 90 40 L 90 12 M 90 22 L 42 12 M 90 22 L 138 12 M 90 36 L 48 44 M 90 36 L 132 44" stroke="#10b981" strokeWidth="1.8" fill="none" />
+                  <circle cx="90" cy="10" r="4" fill="#fbbf24" />
+                  <circle cx="42" cy="12" r="3.5" fill="#34d399" />
+                  <circle cx="138" cy="12" r="3.5" fill="#60a5fa" />
+                  <circle cx="90" cy="24" r="4" fill="#38bdf8" />
+                </svg>
+              </div>
+              <div className="flex items-center gap-2 text-amber-300">
+                <Sparkles size={15} />
+                <h2 className="text-sm font-bold text-white">Yggdrasil Tree</h2>
+              </div>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">
+                MCU cosmic World Tree with Bifrost orb &amp; draggable Nine Realms.
+              </p>
+            </div>
+            <div className="mt-4 flex items-center justify-between border-t border-amber-400/20 pt-2.5 font-mono text-[11px] font-semibold text-emerald-300">
+              <span>OPEN BIFROST</span>
               <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
             </div>
           </motion.button>
