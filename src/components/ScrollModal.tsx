@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react"
+import { useEffect, useRef, useState, type FormEvent } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import {
   Award,
@@ -36,6 +36,7 @@ export function ScrollModal() {
   const [copied, setCopied] = useState(false)
   const [formState, setFormState] = useState({ name: "", email: "", message: "" })
   const [sentNotice, setSentNotice] = useState(false)
+  const sheetTouchY = useRef<number | null>(null)
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -97,10 +98,25 @@ export function ScrollModal() {
             animate={reduced ? { opacity: 1 } : { opacity: 1, x: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, x: 24, scale: 0.98 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="ink-scroll-shadow relative flex max-h-[78svh] w-full flex-col overflow-hidden rounded-t-3xl border border-gold/45 bg-ink-panel/95 md:max-h-[calc(100svh-5rem)] md:w-[min(92vw,560px)] md:rounded-2xl"
+            className="ink-scroll-shadow relative flex max-h-[64svh] w-full flex-col overflow-hidden rounded-t-3xl border border-gold/45 bg-ink-panel/95 md:max-h-[calc(100svh-5rem)] md:w-[min(52vw,540px)] md:rounded-2xl"
           >
-            {/* Header */}
-            <div className="flex items-center justify-between gap-3 border-b border-ink-border/70 bg-ink-deep/90 px-5 py-3.5">
+            {/* Mobile drag-down dismiss handle */}
+            <div
+              onTouchStart={(e) => {
+                sheetTouchY.current = e.touches[0].clientY
+              }}
+              onTouchEnd={(e) => {
+                if (sheetTouchY.current === null) return
+                const dy = e.changedTouches[0].clientY - sheetTouchY.current
+                sheetTouchY.current = null
+                if (dy > 48) closeSection()
+              }}
+              className="flex flex-col border-b border-ink-border/70 bg-ink-deep/90"
+            >
+              <div className="flex justify-center pt-2 md:hidden">
+                <span className="h-1 w-10 rounded-full bg-ink-muted/40" />
+              </div>
+              <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-3.5">
               <div className="flex min-w-0 items-center gap-3">
                 <img
                   src={spec.imageUrl}
@@ -132,10 +148,11 @@ export function ScrollModal() {
               >
                 <X size={15} />
               </button>
+              </div>
             </div>
 
             {/* Body */}
-            <div className="flex-1 space-y-4 overflow-y-auto p-5 text-xs sm:text-sm">
+            <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain touch-pan-y p-4 text-xs sm:p-5 sm:text-sm">
               {/* 1. RAT — About Me */}
               {spec.id === "rat" && (
                 <div className="space-y-4">

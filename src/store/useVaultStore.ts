@@ -5,6 +5,7 @@ interface PortfolioStoreState {
   activeId: ZodiacId | null
   hoveredId: ZodiacId | null
   focusedIndex: number
+  snapSeq: number
   classicView: boolean
   creditsOpen: boolean
 
@@ -21,6 +22,7 @@ export const useVaultStore = create<PortfolioStoreState>((set, get) => ({
   activeId: null,
   hoveredId: null,
   focusedIndex: 0,
+  snapSeq: 0,
   classicView: false,
   creditsOpen: false,
 
@@ -28,22 +30,29 @@ export const useVaultStore = create<PortfolioStoreState>((set, get) => ({
 
   setFocusedIndex: (idx) => {
     const len = PORTFOLIO_NODES.length
-    set({ focusedIndex: ((idx % len) + len) % len })
+    const normalized = ((idx % len) + len) % len
+    if (get().focusedIndex !== normalized) {
+      set({ focusedIndex: normalized })
+    }
   },
 
   stepFocus: (delta) => {
     const len = PORTFOLIO_NODES.length
     const next = (((get().focusedIndex + delta) % len) + len) % len
-    set({ focusedIndex: next, hoveredId: PORTFOLIO_NODES[next].id })
+    set((s) => ({
+      focusedIndex: next,
+      snapSeq: s.snapSeq + 1,
+    }))
   },
 
   openSection: (id) => {
     const idx = PORTFOLIO_NODES.findIndex((n) => n.id === id)
-    set({
+    set((s) => ({
       activeId: id,
       hoveredId: null,
-      focusedIndex: idx >= 0 ? idx : get().focusedIndex,
-    })
+      focusedIndex: idx >= 0 ? idx : s.focusedIndex,
+      snapSeq: s.snapSeq + 1,
+    }))
   },
 
   closeSection: () => set({ activeId: null }),

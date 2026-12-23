@@ -29,26 +29,28 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
   return (
     <>
       {/* Top Floating Bar */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex flex-wrap items-center justify-between gap-2 p-3 sm:p-4">
-        <div className="pointer-events-auto flex items-center gap-3 rounded-full border border-ink-border bg-ink-panel/88 px-4 py-1.5 backdrop-blur-md">
-          <div className="h-2.5 w-2.5 rounded-full bg-jade" />
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-2 p-2.5 sm:p-4">
+        <div className="pointer-events-auto flex min-w-0 items-center gap-2.5 rounded-full border border-ink-border bg-ink-panel/88 px-3 py-1.5 backdrop-blur-md sm:gap-3 sm:px-4">
+          <div className="h-2.5 w-2.5 shrink-0 rounded-full bg-jade" />
           <div className="min-w-0">
             <h1
-              className="text-sm font-bold tracking-wide text-parchment sm:text-base"
+              className="truncate text-xs font-bold tracking-wide text-parchment sm:text-base"
               style={{ fontFamily: "var(--font-display)" }}
             >
               {data.name}
             </h1>
-            <p className="font-mono text-[10px] text-jade-bright">{data.title}</p>
+            <p className="truncate font-mono text-[9px] text-jade-bright sm:text-[10px]">
+              {data.title}
+            </p>
           </div>
         </div>
 
-        <div className="pointer-events-auto flex flex-wrap items-center gap-2">
+        <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
             type="button"
             onClick={() => setCreditsOpen(true)}
             title="Asset attribution"
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-ink-border bg-ink-panel/88 px-3 font-mono text-xs text-ink-text backdrop-blur-md transition hover:border-gold hover:text-gold"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink-border bg-ink-panel/88 font-mono text-xs text-ink-text backdrop-blur-md transition hover:border-gold hover:text-gold sm:w-auto sm:gap-1.5 sm:px-3"
           >
             <Info size={14} />
             <span className="hidden sm:inline">Credits</span>
@@ -57,7 +59,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
           <button
             type="button"
             onClick={() => setClassicView(true)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-jade/55 bg-jade/15 px-3.5 font-mono text-xs font-semibold text-jade-bright backdrop-blur-md transition hover:bg-jade/25"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-jade/55 bg-jade/15 px-3 font-mono text-[11px] font-semibold text-jade-bright backdrop-blur-md transition hover:bg-jade/25 sm:px-3.5 sm:text-xs"
           >
             <FileText size={14} />
             <span>Classic View</span>
@@ -80,7 +82,11 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
           className="pointer-events-none fixed inset-x-0 bottom-3 z-20 flex flex-col items-center gap-2 px-3"
         >
           {isMobile ? (
-            <div className="pointer-events-auto flex w-full max-w-sm items-center justify-between gap-2 rounded-2xl border border-gold/40 bg-ink-panel/92 px-3 py-2 backdrop-blur-md">
+            <>
+              <p className="font-mono text-[10px] text-ink-muted/90">
+                Swipe screen to spin · Tap stone or card to open
+              </p>
+              <div className="pointer-events-auto flex w-full max-w-sm items-center justify-between gap-2 rounded-2xl border border-gold/40 bg-ink-panel/92 px-3 py-2 backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => stepFocus(-1)}
@@ -123,6 +129,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
                 <ChevronRight size={16} />
               </button>
             </div>
+            </>
           ) : (
             <>
               <div className="pointer-events-none rounded-full border border-gold/40 bg-ink-void/90 px-4 py-1 text-center backdrop-blur-md">
@@ -167,7 +174,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
 
           {!isMobile && (
             <p className="font-mono text-[10px] text-ink-muted/85">
-              Click any orbiting medallion or pick a section below to inspect · Drag to orbit
+              Drag anywhere or scroll to rotate · Click any medallion or section below to inspect
             </p>
           )}
         </div>
