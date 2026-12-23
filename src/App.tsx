@@ -1,103 +1,89 @@
-import { Suspense, lazy, useEffect, useState } from "react"
-import { Layers, Search } from "lucide-react"
-import { VersionSelector, type ThemeId } from "./components/VersionSelector"
-import { CommandPalette } from "./components/CommandPalette"
-import { ResumeModal } from "./components/ResumeModal"
+import { useEffect, useRef, useState } from "react"
+import { AnimatePresence } from "framer-motion"
+import { ZODIAC_SPECS } from "./data/zodiac"
+import { useVaultStore } from "./store/useVaultStore"
+import { ZodiacScene } from "./three/ZodiacScene"
+import { IntroSequence } from "./components/IntroSequence"
+import { ScreenEffectsOverlay } from "./components/ScreenEffectsOverlay"
+import { HudOverlay } from "./components/HudOverlay"
+import { ScrollModal } from "./components/ScrollModal"
+import { CreditsModal } from "./components/CreditsModal"
+import { ClassicView } from "./components/ClassicView"
+import { playSfx } from "./utils/sound"
 
-const GitThemeApp = lazy(() => import("./themes/git/App"))
-const SpaceThemeApp = lazy(() => import("./themes/space/App"))
-const ArcadeThemeApp = lazy(() => import("./themes/arcade/App"))
-const OsThemeApp = lazy(() => import("./themes/os/App"))
-const NeuralThemeApp = lazy(() => import("./themes/neural/App"))
-const MetroThemeApp = lazy(() => import("./themes/metro/App"))
-const CyberThemeApp = lazy(() => import("./themes/cyber/App"))
-const NewsThemeApp = lazy(() => import("./themes/news/App"))
-const YggdrasilThemeApp = lazy(() => import("./themes/yggdrasil/App"))
-const BlackHoleThemeApp = lazy(() => import("./themes/blackhole/App"))
+export function App() {
+  const classicView = useVaultStore((s) => s.classicView)
+  const unlocked = useVaultStore((s) => s.unlocked)
+  const showIntro = useVaultStore((s) => s.showIntro)
+  const triggerFinale = useVaultStore((s) => s.triggerFinale)
+  const stopFinale = useVaultStore((s) => s.stopFinale)
 
-function App() {
-  const [theme, setTheme] = useState<ThemeId | null>(null)
-  const [paletteOpen, setPaletteOpen] = useState(false)
-  const [resumeOpen, setResumeOpen] = useState(false)
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== "undefined" && window.innerWidth < 768,
+  )
+  const finalePlayedRef = useRef(false)
 
   useEffect(() => {
-    function onSwitch(e: Event) {
-      const next = (e as CustomEvent<ThemeId | null>).detail
-      setTheme(next ?? null)
-    }
-    function onKeyDown(e: KeyboardEvent) {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault()
-        setPaletteOpen((v) => !v)
-      }
-    }
-    window.addEventListener("switch-portfolio-theme", onSwitch)
-    window.addEventListener("keydown", onKeyDown)
-    return () => {
-      window.removeEventListener("switch-portfolio-theme", onSwitch)
-      window.removeEventListener("keydown", onKeyDown)
-    }
+    const mq = window.matchMedia("(max-width: 767px)")
+    const onChange = () => setIsMobile(mq.matches)
+    onChange()
+    mq.addEventListener("change", onChange)
+    return () => mq.removeEventListener("change", onChange)
   }, [])
 
+  // Keyboard navigation ring: Left/Right arrows + Enter
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      const tag = (e.target as HTMLElement | null)?.tagName
+      if (tag === "INPUT" || tag === "TEXTAREA") return
+
+      const state = useVaultStore.getState()
+      if (state.classicView || state.creditsOpen || state.showIntro) return
+      if (state.activeId || state.phase !== "idle") return
+
+      if (e.key === "ArrowRight") {
+        e.preventDefault()
+        state.stepFocus(1)
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault()
+        state.stepFocus(-1)
+      } else if (e.key === "Enter") {
+        e.preventDefault()
+        const spec = ZODIAC_SPECS[state.focusedIndex]
+        if (spec) state.requestActivate(spec.id)
+      }
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [])
+
+  // Automatically trigger the 12-Talisman Sky-Beam Finale once all 12 are unlocked
+  useEffect(() => {
+    if (unlocked.length === 12 && !finalePlayedRef.current) {
+      finalePlayedRef.current = true
+      playSfx("gong", 0.7)
+      triggerFinale()
+      const timer = setTimeout(() => stopFinale(), 6500)
+      return () => clearTimeout(timer)
+    }
+  }, [unlocked.length, triggerFinale, stopFinale])
+
+  if (classicView) {
+    return <ClassicView />
+  }
+
   return (
-    <div className="relative min-h-svh">
-      <CommandPalette
-        open={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
-        onSelectTheme={setTheme}
-        onOpenResume={() => setResumeOpen(true)}
-      />
-      {resumeOpen && <ResumeModal onClose={() => setResumeOpen(false)} />}
+    <main className="relative h-svh w-full overflow-hidden bg-ink-void text-ink-text">
+      <div className="h-full w-full select-none">
+        <ZodiacScene isMobile={isMobile} />
+      </div>
+      <ScreenEffectsOverlay />
+      <HudOverlay isMobile={isMobile} />
+      <ScrollModal />
+      <CreditsModal />
 
-      {!theme ? (
-        <VersionSelector
-          onSelect={setTheme}
-          onOpenPalette={() => setPaletteOpen(true)}
-        />
-      ) : (
-        <>
-          <Suspense
-            fallback={
-              <div className="flex min-h-svh items-center justify-center bg-ds-void font-mono text-xs text-ds-text-dim">
-                Loading portfolio experience...
-              </div>
-            }
-          >
-            {theme === "git" && <GitThemeApp />}
-            {theme === "space" && <SpaceThemeApp />}
-            {theme === "arcade" && <ArcadeThemeApp />}
-            {theme === "os" && <OsThemeApp />}
-            {theme === "neural" && <NeuralThemeApp />}
-            {theme === "metro" && <MetroThemeApp />}
-            {theme === "cyber" && <CyberThemeApp />}
-            {theme === "news" && <NewsThemeApp />}
-            {theme === "yggdrasil" && <YggdrasilThemeApp />}
-            {theme === "blackhole" && <BlackHoleThemeApp />}
-          </Suspense>
-
-          <div className="fixed bottom-16 right-4 z-50 flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setPaletteOpen(true)}
-              title="Command Palette (Ctrl+K)"
-              className="flex items-center gap-1.5 rounded-full border border-ds-border bg-ds-surface/92 px-3 py-1.5 font-mono text-[11px] text-ds-text shadow-[var(--ds-shadow-surface)] backdrop-blur transition hover:border-violet-400 hover:text-violet-300"
-            >
-              <Search size={12} />
-              <span className="hidden sm:inline">Ctrl+K</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setTheme(null)}
-              title="Switch portfolio version"
-              className="flex items-center gap-1.5 rounded-full border border-ds-border bg-ds-surface/92 px-3 py-1.5 font-mono text-[11px] text-ds-text shadow-[var(--ds-shadow-surface)] backdrop-blur transition hover:border-cyan hover:text-cyan"
-            >
-              <Layers size={13} />
-              <span>Switch Version</span>
-            </button>
-          </div>
-        </>
-      )}
-    </div>
+      <AnimatePresence>{showIntro && <IntroSequence />}</AnimatePresence>
+    </main>
   )
 }
 

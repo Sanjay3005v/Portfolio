@@ -1,0 +1,141 @@
+{
+  "name": "Sanjay V",
+  "title": "Fullstack .NET, React & AI Developer",
+  "about": "Proficient C# .NET Fullstack Developer with strong grounding in Java, Python, React, and Angular. Backed by a consistent 200-day LeetCode problem-solving streak (350+ problems), clean architecture discipline across SQL Server & EF Core, and hands-on experience shipping resilient AI/RAG pipelines with multi-LLM fallback reliability.",
+  "skills": [
+    "C# & ASP.NET Core 10",
+    "TypeScript 6 & React",
+    "Angular 22",
+    "Python & FastAPI",
+    "Java Core & OOP",
+    "SQL Server 2022 & SQLite",
+    "Entity Framework Core",
+    "AI / RAG & Multi-LLM Fallback",
+    "NUnit & Moq Testing",
+    "JWT Bearer & BCrypt",
+    "Tailwind CSS & GSAP",
+    "Microsoft Azure"
+  ],
+  "projects": [
+    {
+      "name": "Pet Insurance Quote Management System",
+      "description": "Enterprise full-stack insurance platform built with ASP.NET Core 10 Web API and Angular 22. Implements JWT authentication, dynamic actuarial risk pricing, quote lifecycle state transitions (Active, Converted, Expired, Cancelled), ClosedXML batch Excel import/export, and 21 automated NUnit + Moq verification tests.",
+      "tech": ["ASP.NET Core 10", "Angular 22", "EF Core", "SQLite", "ClosedXML", "NUnit"],
+      "link": "https://github.com/sanjay3005v",
+      "image": "/models/svg/tiger.svg"
+    },
+    {
+      "name": "Enterprise Knowledge RAG Copilot",
+      "description": "Retrieval-augmented assistant indexing internal technical docs with vector embeddings, semantic reranking, grounded source citations, and multi-provider LLM fallback routing.",
+      "tech": ["Python", "RAG", "Vector Search", "React", "TypeScript"],
+      "link": "https://github.com/sanjay3005v",
+      "image": "/models/svg/dragon.svg"
+    },
+    {
+      "name": "Maverick Mindset & SyncCast",
+      "description": "Collaborative developer productivity suite featuring real-time room synchronization, WebSockets, and modular clean-architecture API services.",
+      "tech": ["React", "TypeScript", ".NET Web API", "SignalR / WebSockets"],
+      "link": "https://github.com/sanjay3005v",
+      "image": "/models/svg/horse.svg"
+    }
+  ],
+  "experience": [
+    {
+      "company": "Hexaware Technologies",
+      "role": "Software Engineer Trainee / Mavericks Cohort",
+      "period": "2025 – Present",
+      "summary": "Trained in enterprise C# .NET Fullstack engineering, SQL Server 2022, React, Angular, and Generative AI systems. Twice earned First Prize in the Hexaware Mavericks Hackathon (2025 & 2026)."
+    },
+    {
+      "company": "Hexavarsity & Qspiders Academy",
+      "role": "Intensive Engineering Tracks",
+      "period": "2024 – 2025",
+      "summary": "Completed specialized training in C# .NET Fullstack Development with React, Python Fundamentals & Generative AI, and Core Java data structures."
+    }
+  ],
+  "achievement": {
+    "headline": "2× First Prize Winner — Hexaware Mavericks Hackathon (2025 & 2026)",
+    "summary": "Architected, tested, and pitched winning production-ready full-stack AI and fintech solutions under strict hackathon deadlines while maintaining a 200-day LeetCode problem-solving streak.",
+    "metrics": [
+      { "label": "Hackathon Golds", "value": "2× 1st Place" },
+      { "label": "LeetCode Streak", "value": "200 Days" },
+      { "label": "DSA Solved", "value": "350+ Problems" }
+    ]
+  },
+  "sideProjects": [
+    {
+      "name": "Maverick Bank",
+      "description": "Full-stack banking ledger with role-based account workflows, transaction validation, and audit logs.",
+      "tech": [".NET", "SQL Server", "React"],
+      "link": "https://github.com/sanjay3005v",
+      "image": "/models/svg/pig.svg"
+    },
+    {
+      "name": "WishPool & Real-Time Chat",
+      "description": "Collaborative wishlisting & instant messaging platform backed by stateful rooms and clean REST APIs.",
+      "tech": ["TypeScript", "React", "WebSockets"],
+      "link": "https://github.com/sanjay3005v",
+      "image": "/models/svg/snake.svg"
+    },
+    {
+      "name": "ZODIAC VAULT 3D",
+      "description": "Cel-shaded WebGL portfolio pairing React Three Fiber shaders, GSAP choreography, and 12 interactive zodiac stone powers.",
+      "tech": ["Three.js", "R3F", "GSAP", "GLSL"],
+      "link": "https://github.com/sanjay3005v",
+      "image": "/models/svg/rat.svg"
+    }
+  ],
+  "workflow": [
+    "01. Deconstruct Requirements & Domain Invariants — Model explicit state machines, failure paths, and API contracts before touching UI.",
+    "02. Thin Slices + Typed Vertical Delivery — Build schema, service logic, NUnit/type checks, and responsive frontend together.",
+    "03. Multi-LLM & Resilience by Default — Guard external dependencies with deterministic fallbacks, validation, and graceful degraded states.",
+    "04. Performance & Tactile Polish — Budget 60fps rendering, keyboard navigation, accessible contrast, and real test verification."
+  ],
+  "education": [
+    {
+      "institution": "Panimalar Engineering College (Anna University)",
+      "degree": "B.E. Computer Science and Engineering",
+      "period": "2022 – 2026",
+      "details": "Strong academic foundation in Algorithms, Operating Systems, Database Management Systems, and Distributed Software Design."
+    }
+  ],
+  "funFacts": [
+    "Maintains a 200+ day LeetCode coding streak across dynamic programming, graphs, and trees.",
+    "Loves experimenting with creative interactive portfolio metaphors — from OS desktops and black holes to 3D stone vaults.",
+    "Mentors juniors on structuring DSA prep and system design fundamentals."
+  ],
+  "certifications": [
+    {
+      "name": "Anthropic Certified Claude Developer — Foundation",
+      "issuer": "Anthropic",
+      "year": "2026"
+    },
+    {
+      "name": "Oracle Fusion AI Agent Studio Certified Foundations Associate",
+      "issuer": "Oracle",
+      "year": "2026"
+    },
+    {
+      "name": "Microsoft Azure Fundamentals (AZ-900)",
+      "issuer": "Microsoft",
+      "year": "2026"
+    }
+  ],
+  "testimonials": [
+    {
+      "quote": "Sanjay turns ambiguous problem statements into clean, testable .NET & React architectures remarkably fast — two back-to-back hackathon wins speak for themselves.",
+      "author": "Cohort Engineering Lead",
+      "role": "Hexaware Mavericks Program"
+    },
+    {
+      "quote": "His DSA mentoring sessions gave our study group a concrete weekly roadmap that took us from hesitant beginners to confident problem solvers.",
+      "author": "Peer Study Circle",
+      "role": "Panimalar Engineering College"
+    }
+  ],
+  "contact": {
+    "email": "sanjay3005v@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/sanjay-v30052005",
+    "github": "https://github.com/sanjay3005v"
+  }
+}
