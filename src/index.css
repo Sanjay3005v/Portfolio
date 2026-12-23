@@ -1,24 +1,23 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Orbitron", "Space Grotesk", sans-serif;
+  --font-display: "Cinzel", Georgia, serif;
   --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 
-  /* Classic Omnitrix Galvan Tech Palette */
-  --color-ink-void: #050a07;
-  --color-ink-deep: #09130d;
-  --color-ink-panel: #0d1b13;
-  --color-ink-elevated: #14281c;
-  --color-ink-border: #234730;
-  --color-jade: #4ec914;
-  --color-jade-bright: #89ed22;
-  --color-omni-neon: #94f728;
+  /* Nidavellir Cosmic Obsidian & Uru Gold Palette */
+  --color-ink-void: #080510;
+  --color-ink-deep: #110b20;
+  --color-ink-panel: #161029;
+  --color-ink-elevated: #21193b;
+  --color-ink-border: #3a2d5e;
+  --color-jade: #eab308;
+  --color-jade-bright: #fde047;
   --color-cinnabar: #ef4444;
-  --color-gold: #a3e635;
-  --color-parchment: #f0fdf4;
-  --color-ink-text: #e2efe7;
-  --color-ink-muted: #8fb39b;
+  --color-gold: #facc15;
+  --color-parchment: #faf5e8;
+  --color-ink-text: #efe9dc;
+  --color-ink-muted: #aba0c7;
 }
 
 @layer base {
@@ -52,21 +51,15 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-omni-neon);
+    outline: 2px solid var(--color-gold);
     outline-offset: 2px;
   }
 }
 
-.omni-panel-shadow {
+.gauntlet-panel-shadow {
   box-shadow:
-    0 24px 60px -14px rgba(4, 14, 8, 0.92),
-    0 0 38px -8px rgba(57, 255, 20, 0.25);
-}
-
-.omni-glow-ring {
-  box-shadow:
-    0 0 22px rgba(57, 255, 20, 0.35),
-    inset 0 0 12px rgba(57, 255, 20, 0.18);
+    0 24px 60px -14px rgba(8, 4, 18, 0.92),
+    0 0 38px -10px rgba(250, 204, 21, 0.25);
 }
 
 @media (prefers-reduced-motion: reduce) {
