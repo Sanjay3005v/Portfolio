@@ -1,114 +1,119 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import {
   Award,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   ExternalLink,
+  Flame,
+  GraduationCap,
+  Layers,
   Mail,
+  Phone,
   Send,
   Sparkles,
+  Trophy,
   X,
 } from "lucide-react"
 import portfolioData from "../data/portfolio.json"
-import type { PortfolioData } from "../types/portfolio"
-import { getZodiac } from "../data/zodiac"
+import { PORTFOLIO_NODES, getPortfolioNode } from "../data/zodiac"
 import { useVaultStore } from "../store/useVaultStore"
+import type { PortfolioData } from "../types/portfolio"
 
 const data = portfolioData as PortfolioData
 
+/**
+ * Clean Dark-Glass Portfolio Card opened alongside the foregrounded stone medallion.
+ */
 export function ScrollModal() {
   const reduced = useReducedMotion()
   const activeId = useVaultStore((s) => s.activeId)
-  const phase = useVaultStore((s) => s.phase)
-  const closePanel = useVaultStore((s) => s.closePanel)
+  const openSection = useVaultStore((s) => s.openSection)
+  const closeSection = useVaultStore((s) => s.closeSection)
 
   const [copied, setCopied] = useState(false)
   const [formState, setFormState] = useState({ name: "", email: "", message: "" })
   const [sentNotice, setSentNotice] = useState(false)
 
-  const isVisible = Boolean(activeId && phase === "open")
-  const spec = activeId ? getZodiac(activeId) : null
-
   useEffect(() => {
-    if (!isVisible) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closePanel()
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape" && activeId) {
+        closeSection()
+      }
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [isVisible, closePanel])
+  }, [activeId, closeSection])
+
+  const spec = activeId ? getPortfolioNode(activeId) : null
+  const activeIdx = spec ? PORTFOLIO_NODES.findIndex((n) => n.id === spec.id) : 0
+
+  function stepModal(delta: number) {
+    const nextIdx = (activeIdx + delta + PORTFOLIO_NODES.length) % PORTFOLIO_NODES.length
+    openSection(PORTFOLIO_NODES[nextIdx].id)
+  }
 
   function copyEmail() {
-    navigator.clipboard?.writeText(data.contact.email)
+    void navigator.clipboard?.writeText(data.links.email)
     setCopied(true)
     setTimeout(() => setCopied(false), 1800)
   }
 
-  function handleContactSubmit(e: React.FormEvent) {
+  function handleContactSubmit(e: FormEvent) {
     e.preventDefault()
-    if (!formState.name.trim() || !formState.message.trim()) return
-    const subject = encodeURIComponent(`Portfolio Inquiry from ${formState.name}`)
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${formState.name || "Visitor"}`)
     const body = encodeURIComponent(
-      `${formState.message}\n\n— ${formState.name} (${formState.email})`,
+      `From: ${formState.name} (${formState.email})\n\n${formState.message}`,
     )
-    window.open(`mailto:${data.contact.email}?subject=${subject}&body=${body}`, "_blank")
+    window.open(`mailto:${data.links.email}?subject=${subject}&body=${body}`, "_self")
     setSentNotice(true)
-    setFormState({ name: "", email: "", message: "" })
-    setTimeout(() => setSentNotice(false), 3000)
+    setTimeout(() => setSentNotice(false), 2600)
   }
+
+  const backendGroups = data.skillGroups.filter((g) =>
+    ["languages", "database", "cloud", "api_tools"].includes(g.label),
+  )
+  const frontendAiGroups = data.skillGroups.filter((g) =>
+    ["frontend", "ai_skills", "soft_skills"].includes(g.label),
+  )
 
   return (
     <AnimatePresence>
-      {isVisible && spec && (
-        <div
-          onClick={closePanel}
-          className="fixed inset-0 z-30 flex items-end justify-center bg-ink-void/55 p-0 backdrop-blur-[2px] md:items-center md:justify-end md:p-6"
+      {activeId && spec && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={closeSection}
+          className="fixed inset-0 z-30 flex items-end justify-center bg-ink-void/45 backdrop-blur-[2px] md:items-center md:justify-end md:p-6 md:pr-10"
         >
-          {/* Glowing Scroll Unroll Container (Bottom Sheet on Mobile, Right Scroll Panel on Desktop) */}
-          <motion.aside
-            key={spec.id}
+          <motion.section
+            role="dialog"
+            aria-label={spec.sectionTitle}
             onClick={(e) => e.stopPropagation()}
-            initial={reduced ? { opacity: 0 } : { opacity: 0, scaleY: 0.25, y: 30 }}
-            animate={{ opacity: 1, scaleY: 1, y: 0 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, scaleY: 0.25, y: 24 }}
-            transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-            style={{ transformOrigin: "top center" }}
-            className="ink-scroll-shadow relative flex max-h-[82svh] w-full flex-col overflow-hidden rounded-t-3xl border-2 border-gold/55 bg-ink-panel/95 md:max-h-[calc(100svh-7rem)] md:w-[min(92vw,540px)] md:rounded-2xl"
+            initial={reduced ? { opacity: 0 } : { opacity: 0, x: 32, scale: 0.98 }}
+            animate={reduced ? { opacity: 1 } : { opacity: 1, x: 0, scale: 1 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, x: 24, scale: 0.98 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="ink-scroll-shadow relative flex max-h-[78svh] w-full flex-col overflow-hidden rounded-t-3xl border border-gold/45 bg-ink-panel/95 md:max-h-[calc(100svh-5rem)] md:w-[min(92vw,560px)] md:rounded-2xl"
           >
-            {/* Top Antique Gold Scroll Rod Accent */}
-            <div
-              className="h-1.5 w-full"
-              style={{
-                background: `linear-gradient(90deg, ${spec.accent}, #e2b857, ${spec.accent})`,
-              }}
-            />
-
             {/* Header */}
-            <div className="flex items-center justify-between gap-3 bg-ink-deep/90 px-5 py-3.5">
-              <div className="flex items-center gap-3 min-w-0">
-                <div
-                  className="flex h-11 w-11 shrink-0 items-center justify-center p-0.5"
+            <div className="flex items-center justify-between gap-3 border-b border-ink-border/70 bg-ink-deep/90 px-5 py-3.5">
+              <div className="flex min-w-0 items-center gap-3">
+                <img
+                  src={spec.imageUrl}
+                  alt={spec.sectionTitle}
+                  className="h-11 w-11 shrink-0 object-cover"
                   style={{
-                    background: `linear-gradient(135deg, ${spec.accent}, #e2b857)`,
                     clipPath:
                       "polygon(29% 0%, 71% 0%, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0% 71%, 0% 29%)",
-                    boxShadow: `0 0 18px -4px ${spec.accent}`,
                   }}
-                >
-                  <img
-                    src={spec.imageUrl}
-                    alt={spec.animal}
-                    className="h-full w-full object-cover"
-                    style={{
-                      clipPath:
-                        "polygon(29% 0%, 71% 0%, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0% 71%, 0% 29%)",
-                    }}
-                  />
-                </div>
+                />
                 <div className="min-w-0">
-                  <p className="truncate font-mono text-[10px] font-bold uppercase tracking-widest text-gold">
-                    {spec.hanzi} {spec.animal} · {spec.talismanName}
+                  <p className="truncate font-mono text-[10px] font-bold uppercase tracking-widest text-jade-bright">
+                    {spec.subtitle}
                   </p>
                   <h2
                     className="truncate text-base font-bold text-parchment sm:text-lg"
@@ -121,71 +126,182 @@ export function ScrollModal() {
 
               <button
                 type="button"
-                onClick={closePanel}
-                aria-label="Close talisman scroll"
+                onClick={closeSection}
+                aria-label="Close section"
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-border bg-ink-elevated text-ink-muted transition hover:border-gold hover:text-gold"
               >
                 <X size={15} />
               </button>
             </div>
 
-            {/* Scroll Body */}
+            {/* Body */}
             <div className="flex-1 space-y-4 overflow-y-auto p-5 text-xs sm:text-sm">
               {/* 1. RAT — About Me */}
               {spec.id === "rat" && (
-                <div className="space-y-3">
-                  <div>
+                <div className="space-y-4">
+                  <div className="rounded-xl bg-ink-deep/90 p-4">
                     <h3 className="text-xl font-bold text-parchment">{data.name}</h3>
                     <p className="font-mono text-xs text-jade-bright">{data.title}</p>
+                    <p className="mt-2 font-mono text-xs italic text-gold">{data.tagline}</p>
                   </div>
-                  <p className="leading-relaxed text-ink-text">{data.about}</p>
+                  <p className="leading-relaxed text-ink-text">{data.synopsis}</p>
+                  <div className="space-y-2">
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+                      Core Highlights
+                    </p>
+                    <ul className="space-y-1.5">
+                      {data.highlights.map((item) => (
+                        <li
+                          key={item}
+                          className="rounded-lg bg-ink-deep/75 px-3 py-2 text-xs text-ink-muted"
+                        >
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               )}
 
-              {/* 2. OX — Core Skills */}
+              {/* 2. OX — Backend, DB & Cloud */}
               {spec.id === "ox" && (
-                <div className="flex flex-wrap gap-2">
-                  {data.skills.map((skill) => (
-                    <span
-                      key={skill}
-                      className="rounded-xl border border-gold/30 bg-ink-deep/90 px-3 py-1.5 font-mono text-xs font-medium text-parchment"
-                    >
-                      {skill}
-                    </span>
+                <div className="space-y-3">
+                  {backendGroups.map((grp) => (
+                    <div key={grp.label} className="rounded-xl bg-ink-deep/90 p-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-sm font-bold text-parchment">{grp.title}</h3>
+                        <span className="font-mono text-[10px] text-ink-muted">{grp.comment}</span>
+                      </div>
+                      <div className="mt-2.5 flex flex-wrap gap-2">
+                        {grp.items.map((item) => (
+                          <span
+                            key={item}
+                            className="rounded-lg border border-gold/25 bg-ink-elevated px-3 py-1 font-mono text-xs text-jade-bright"
+                          >
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
                   ))}
                 </div>
               )}
 
-              {/* 3. TIGER — Featured Projects */}
+              {/* 3. TIGER — Frontend & AI */}
               {spec.id === "tiger" && (
                 <div className="space-y-3">
-                  {data.projects.map((p) => (
-                    <article key={p.name} className="rounded-xl bg-ink-deep/90 p-4">
+                  {frontendAiGroups.map((grp) => (
+                    <div key={grp.label} className="rounded-xl bg-ink-deep/90 p-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-sm font-bold text-parchment">{grp.title}</h3>
+                        <span className="font-mono text-[10px] text-ink-muted">{grp.comment}</span>
+                      </div>
+                      <div className="mt-2.5 flex flex-wrap gap-2">
+                        {grp.items.map((item) => (
+                          <span
+                            key={item}
+                            className="rounded-lg border border-gold/25 bg-ink-elevated px-3 py-1 font-mono text-xs text-parchment"
+                          >
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* 4. RABBIT — Flagship Project */}
+              {spec.id === "rabbit" && (
+                <div className="space-y-4">
+                  <div className="rounded-xl bg-ink-deep/90 p-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span className="rounded bg-gold/20 px-2 py-0.5 font-mono text-[10px] font-bold text-gold">
+                          {data.project.tag} · {data.project.role}
+                        </span>
+                        <h3 className="mt-1.5 text-base font-bold text-parchment">
+                          {data.project.name}
+                        </h3>
+                      </div>
+                      <a
+                        href={data.project.github}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-jade-bright hover:text-gold"
+                      >
+                        <ExternalLink size={13} /> GitHub
+                      </a>
+                    </div>
+                    <p className="mt-2.5 text-xs leading-relaxed text-ink-text">
+                      {data.project.description}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+                      Technology Stack
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {data.project.tech.map((t) => (
+                        <span
+                          key={t}
+                          className="rounded-md bg-ink-deep px-2.5 py-1 font-mono text-[11px] text-jade-bright"
+                        >
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* 5. DRAGON — System Architecture & Engineering Layers */}
+              {spec.id === "dragon" && (
+                <div className="space-y-2.5">
+                  <p className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+                    <Layers size={12} /> Clean Architecture Breakdown
+                  </p>
+                  {data.project.diffs.map((diff) => (
+                    <div key={diff.label} className="rounded-xl bg-ink-deep/90 p-3.5">
+                      <h3 className="text-xs font-bold text-parchment">{diff.label}</h3>
+                      <p className="mt-1 text-xs leading-relaxed text-ink-muted">{diff.detail}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* 6. SNAKE — AI & Enterprise Projects */}
+              {spec.id === "snake" && (
+                <div className="space-y-3">
+                  {data.sideProjects.slice(0, 2).map((sp) => (
+                    <article key={sp.name} className="rounded-xl bg-ink-deep/90 p-4">
                       <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
-                          {p.image && (
-                            <img
-                              src={p.image}
-                              alt=""
-                              className="h-7 w-7 shrink-0 rounded bg-ink-elevated p-1"
-                            />
+                        <h3 className="text-sm font-bold text-parchment">{sp.name}</h3>
+                        <div className="flex items-center gap-2.5 font-mono text-[11px]">
+                          {sp.live && (
+                            <a
+                              href={sp.live}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 text-jade-bright hover:text-gold"
+                            >
+                              <ExternalLink size={12} /> Live
+                            </a>
                           )}
-                          <h3 className="text-sm font-bold text-parchment">{p.name}</h3>
-                        </div>
-                        {p.link && (
                           <a
-                            href={p.link}
+                            href={sp.github}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-gold hover:text-jade-bright"
+                            className="inline-flex items-center gap-1 text-gold hover:text-jade-bright"
                           >
-                            <ExternalLink size={12} /> Repo
+                            <ExternalLink size={12} /> GitHub
                           </a>
-                        )}
+                        </div>
                       </div>
-                      <p className="mt-2 text-xs leading-relaxed text-ink-muted">{p.description}</p>
+                      <p className="mt-2 text-xs leading-relaxed text-ink-muted">{sp.description}</p>
                       <div className="mt-2.5 flex flex-wrap gap-1.5">
-                        {p.tech.map((t) => (
+                        {sp.tech.map((t) => (
                           <span
                             key={t}
                             className="rounded bg-ink-elevated px-2 py-0.5 font-mono text-[10px] text-jade-bright"
@@ -199,65 +315,36 @@ export function ScrollModal() {
                 </div>
               )}
 
-              {/* 4. RABBIT — Experience Timeline */}
-              {spec.id === "rabbit" && (
+              {/* 7. HORSE — Fullstack & Mobile Builds */}
+              {spec.id === "horse" && (
                 <div className="space-y-3">
-                  {data.experience.map((exp) => (
-                    <div key={exp.company} className="rounded-xl bg-ink-deep/90 p-4">
-                      <p className="text-sm font-bold text-parchment">{exp.company}</p>
-                      <p className="font-mono text-[11px] text-jade-bright">
-                        {exp.role} · {exp.period}
-                      </p>
-                      <p className="mt-2 text-xs leading-relaxed text-ink-muted">{exp.summary}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* 5. DRAGON — Biggest Achievement */}
-              {spec.id === "dragon" && (
-                <div className="space-y-4">
-                  <div className="rounded-xl bg-ink-deep/90 p-4">
-                    <p className="flex items-center gap-2 text-sm font-bold text-gold">
-                      <Sparkles size={15} /> {data.achievement.headline}
-                    </p>
-                    <p className="mt-2 text-xs leading-relaxed text-ink-text">
-                      {data.achievement.summary}
-                    </p>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2">
-                    {data.achievement.metrics.map((m) => (
-                      <div key={m.label} className="rounded-xl bg-ink-deep/90 p-3 text-center">
-                        <p className="font-mono text-sm font-bold text-jade-bright">{m.value}</p>
-                        <p className="mt-0.5 font-mono text-[10px] text-ink-muted">{m.label}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* 6. SNAKE — Side Projects */}
-              {spec.id === "snake" && (
-                <div className="space-y-3">
-                  {data.sideProjects.map((sp) => (
-                    <div key={sp.name} className="rounded-xl bg-ink-deep/90 p-4">
-                      <div className="flex items-center justify-between gap-2">
+                  {data.sideProjects.slice(2).map((sp) => (
+                    <article key={sp.name} className="rounded-xl bg-ink-deep/90 p-4">
+                      <div className="flex items-start justify-between gap-2">
                         <h3 className="text-sm font-bold text-parchment">{sp.name}</h3>
-                        {sp.link && (
+                        <div className="flex items-center gap-2.5 font-mono text-[11px]">
+                          {sp.live && (
+                            <a
+                              href={sp.live}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1 text-jade-bright hover:text-gold"
+                            >
+                              <ExternalLink size={12} /> Live
+                            </a>
+                          )}
                           <a
-                            href={sp.link}
+                            href={sp.github}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 font-mono text-[11px] text-jade-bright hover:text-gold"
+                            className="inline-flex items-center gap-1 text-gold hover:text-jade-bright"
                           >
-                            <ExternalLink size={12} /> View
+                            <ExternalLink size={12} /> GitHub
                           </a>
-                        )}
+                        </div>
                       </div>
-                      <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
-                        {sp.description}
-                      </p>
-                      <div className="mt-2 flex flex-wrap gap-1.5">
+                      <p className="mt-2 text-xs leading-relaxed text-ink-muted">{sp.description}</p>
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
                         {sp.tech.map((t) => (
                           <span
                             key={t}
@@ -267,97 +354,169 @@ export function ScrollModal() {
                           </span>
                         ))}
                       </div>
-                    </div>
+                    </article>
                   ))}
                 </div>
               )}
 
-              {/* 7. HORSE — Workflow */}
-              {spec.id === "horse" && (
-                <ol className="space-y-2.5">
-                  {data.workflow.map((step) => (
-                    <li
-                      key={step}
-                      className="rounded-xl bg-ink-deep/90 px-4 py-3 text-xs leading-relaxed text-ink-text"
-                    >
-                      {step}
-                    </li>
-                  ))}
-                </ol>
-              )}
-
-              {/* 8. GOAT — Education */}
+              {/* 8. GOAT — Experience & Trainings */}
               {spec.id === "goat" && (
-                <div className="space-y-3">
-                  {data.education.map((ed) => (
-                    <div key={ed.institution} className="rounded-xl bg-ink-deep/90 p-4">
-                      <h3 className="text-sm font-bold text-parchment">{ed.institution}</h3>
-                      <p className="font-mono text-xs text-jade-bright">
-                        {ed.degree} · {ed.period}
+                <div className="space-y-4">
+                  {data.experience.map((exp) => (
+                    <div key={exp.company} className="rounded-xl bg-ink-deep/90 p-4">
+                      <h3 className="text-sm font-bold text-parchment">{exp.company}</h3>
+                      <p className="font-mono text-[11px] text-jade-bright">
+                        {exp.role} · {exp.period}
                       </p>
-                      <p className="mt-2 text-xs leading-relaxed text-ink-muted">{ed.details}</p>
+                      <p className="mt-2 text-xs leading-relaxed text-ink-muted">{exp.summary}</p>
                     </div>
                   ))}
+                  <div className="space-y-2">
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+                      Technical Trainings
+                    </p>
+                    {data.trainings.map((tr) => (
+                      <div
+                        key={tr}
+                        className="rounded-xl bg-ink-deep/80 px-3.5 py-2.5 text-xs text-ink-text"
+                      >
+                        {tr}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 
-              {/* 9. MONKEY — Fun Facts / Hobbies */}
+              {/* 9. MONKEY — Education & Activities */}
               {spec.id === "monkey" && (
-                <ul className="space-y-2.5">
-                  {data.funFacts.map((fact) => (
-                    <li
-                      key={fact}
-                      className="rounded-xl bg-ink-deep/90 px-4 py-3 text-xs leading-relaxed text-ink-text"
-                    >
-                      {fact}
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              {/* 10. ROOSTER — Certifications */}
-              {spec.id === "rooster" && (
-                <div className="space-y-2.5">
-                  {data.certifications.map((cert) => (
-                    <div
-                      key={cert.name}
-                      className="flex items-center justify-between gap-3 rounded-xl bg-ink-deep/90 p-3.5"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <Award size={16} className="shrink-0 text-gold" />
-                        <div>
-                          <p className="text-xs font-semibold text-parchment">{cert.name}</p>
-                          <p className="font-mono text-[10px] text-ink-muted">{cert.issuer}</p>
+                <div className="space-y-4">
+                  <div className="rounded-xl bg-ink-deep/90 p-4">
+                    <div className="flex items-start gap-2.5">
+                      <GraduationCap size={18} className="mt-0.5 shrink-0 text-gold" />
+                      <div>
+                        <h3 className="text-sm font-bold text-parchment">
+                          {data.education.college}
+                        </h3>
+                        <p className="font-mono text-xs text-jade-bright">
+                          {data.education.degree}
+                        </p>
+                        <p className="mt-1 font-mono text-[11px] text-ink-muted">
+                          {data.education.university} · {data.education.year}
+                        </p>
+                        <div className="mt-2.5 flex flex-wrap gap-2">
+                          <span className="rounded bg-ink-elevated px-2.5 py-1 font-mono text-xs font-bold text-gold">
+                            {data.education.cgpa}
+                          </span>
+                          <span className="rounded bg-ink-elevated px-2.5 py-1 font-mono text-xs text-parchment">
+                            {data.education.grades}
+                          </span>
                         </div>
                       </div>
-                      <span className="shrink-0 font-mono text-xs font-bold text-jade-bright">
-                        {cert.year}
-                      </span>
                     </div>
-                  ))}
+                  </div>
+                  <div className="space-y-2">
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+                      Community &amp; Events
+                    </p>
+                    {data.activities.map((act) => (
+                      <div
+                        key={act}
+                        className="rounded-xl bg-ink-deep/80 px-3.5 py-2.5 text-xs text-ink-text"
+                      >
+                        {act}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 
-              {/* 11. DOG — Testimonials */}
-              {spec.id === "dog" && (
-                <div className="space-y-3">
-                  {data.testimonials.map((t) => (
-                    <blockquote key={t.author} className="ds-quote rounded-xl bg-ink-deep/90 p-4">
-                      <p className="text-xs leading-relaxed text-parchment">{t.quote}</p>
-                      <footer className="mt-2 font-mono text-[11px] text-gold">
-                        — {t.author} · {t.role}
-                      </footer>
-                    </blockquote>
-                  ))}
-                </div>
-              )}
-
-              {/* 12. PIG — Contact Me */}
-              {spec.id === "pig" && (
+              {/* 10. ROOSTER — Hackathon Wins & DSA Metrics */}
+              {spec.id === "rooster" && (
                 <div className="space-y-4">
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {data.achievements.map((m) => (
+                      <div key={m.label} className="rounded-xl bg-ink-deep/90 p-3 text-center">
+                        <p className="font-mono text-sm font-bold text-jade-bright">{m.value}</p>
+                        <p className="mt-0.5 font-mono text-[10px] text-ink-muted">{m.label}</p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="space-y-2.5">
+                    <p className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+                      <Trophy size={12} /> Hackathon Wins
+                    </p>
+                    {data.hackathons.map((h) => (
+                      <div
+                        key={`${h.name}-${h.year}`}
+                        className="flex items-center justify-between gap-3 rounded-xl bg-ink-deep/90 p-3.5"
+                      >
+                        <div>
+                          <p className="text-xs font-bold text-parchment">{h.name}</p>
+                          <p className="font-mono text-[11px] text-gold">{h.result}</p>
+                        </div>
+                        <span className="font-mono text-xs font-bold text-jade-bright">
+                          {h.year}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 11. DOG — Certifications & Live Stats */}
+              {spec.id === "dog" && (
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+                      Verified Certifications
+                    </p>
+                    {data.certifications.map((cert) => (
+                      <div
+                        key={cert.name}
+                        className="flex items-center justify-between gap-3 rounded-xl bg-ink-deep/90 p-3.5"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <Award size={16} className="shrink-0 text-gold" />
+                          <p className="text-xs font-semibold text-parchment">{cert.name}</p>
+                        </div>
+                        <span className="shrink-0 font-mono text-xs font-bold text-jade-bright">
+                          {cert.year}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="space-y-2.5">
+                    <p className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+                      <Flame size={12} /> Live Coding Profiles
+                    </p>
+                    <div className="overflow-hidden rounded-xl border border-ink-border bg-ink-deep p-2">
+                      <img
+                        src={`https://leetcard.jacoblin.cool/${data.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&ext=heatmap`}
+                        alt="LeetCode live stats"
+                        className="w-full rounded-lg"
+                        loading="lazy"
+                      />
+                    </div>
+                    <div className="overflow-hidden rounded-xl border border-ink-border bg-ink-deep p-2">
+                      <img
+                        src={`https://github-readme-stats.vercel.app/api?username=${data.githubUsername}&show_icons=true&theme=tokyonight&hide_border=true`}
+                        alt="GitHub live stats"
+                        className="w-full rounded-lg"
+                        loading="lazy"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* 12. PIG — Contact & Socials */}
+              {spec.id === "pig" && (
+                <div className="space-y-3.5">
                   <div className="flex items-center justify-between gap-2 rounded-xl bg-ink-deep/90 p-3.5">
                     <span className="flex min-w-0 items-center gap-2 truncate font-mono text-xs text-parchment">
-                      <Mail size={14} className="shrink-0 text-gold" /> {data.contact.email}
+                      <Mail size={14} className="shrink-0 text-gold" /> {data.links.email}
                     </span>
                     <button
                       type="button"
@@ -369,9 +528,46 @@ export function ScrollModal() {
                     </button>
                   </div>
 
-                  <form onSubmit={handleContactSubmit} className="space-y-2.5 rounded-xl bg-ink-deep/90 p-4">
+                  <a
+                    href={`tel:${data.links.phone.replace(/\s+/g, "")}`}
+                    className="flex items-center gap-2 rounded-xl bg-ink-deep/90 p-3.5 font-mono text-xs text-parchment hover:text-jade-bright"
+                  >
+                    <Phone size={14} className="text-jade" /> {data.links.phone}
+                  </a>
+
+                  <div className="grid grid-cols-3 gap-2 font-mono text-xs">
+                    <a
+                      href={data.links.github}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center justify-center gap-1 rounded-xl bg-ink-deep/90 py-2.5 text-parchment hover:text-gold"
+                    >
+                      <ExternalLink size={12} /> GitHub
+                    </a>
+                    <a
+                      href={data.links.linkedin}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center justify-center gap-1 rounded-xl bg-ink-deep/90 py-2.5 text-parchment hover:text-jade-bright"
+                    >
+                      <ExternalLink size={12} /> LinkedIn
+                    </a>
+                    <a
+                      href={data.links.leetcode}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center justify-center gap-1 rounded-xl bg-ink-deep/90 py-2.5 text-parchment hover:text-gold"
+                    >
+                      <Sparkles size={12} /> LeetCode
+                    </a>
+                  </div>
+
+                  <form
+                    onSubmit={handleContactSubmit}
+                    className="space-y-2.5 rounded-xl bg-ink-deep/90 p-4"
+                  >
                     <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-jade">
-                      Send Direct Message
+                      Send Message
                     </p>
                     <input
                       type="text"
@@ -392,43 +588,45 @@ export function ScrollModal() {
                     <textarea
                       required
                       rows={3}
-                      placeholder="Project idea or role..."
+                      placeholder="Project idea or opportunity..."
                       value={formState.message}
                       onChange={(e) => setFormState({ ...formState, message: e.target.value })}
                       className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment placeholder:text-ink-muted/60"
                     />
                     <button
                       type="submit"
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-cinnabar px-4 py-2 font-mono text-xs font-bold text-white transition hover:brightness-110"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-jade px-4 py-2 font-mono text-xs font-bold text-ink-void transition hover:brightness-110"
                     >
                       <Send size={13} />
-                      {sentNotice ? "Mail Client Opened!" : "Dispatch Scroll"}
+                      {sentNotice ? "Mail Client Opened!" : "Send Email"}
                     </button>
                   </form>
-
-                  <div className="grid grid-cols-2 gap-2.5 font-mono text-xs">
-                    <a
-                      href={data.contact.github}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex items-center justify-center gap-1.5 rounded-xl bg-ink-deep/90 py-2.5 text-parchment hover:text-gold"
-                    >
-                      <ExternalLink size={13} /> GitHub
-                    </a>
-                    <a
-                      href={data.contact.linkedin}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="flex items-center justify-center gap-1.5 rounded-xl bg-ink-deep/90 py-2.5 text-parchment hover:text-jade-bright"
-                    >
-                      <ExternalLink size={13} /> LinkedIn
-                    </a>
-                  </div>
                 </div>
               )}
             </div>
-          </motion.aside>
-        </div>
+
+            {/* Footer Prev / Next Switcher */}
+            <div className="flex items-center justify-between border-t border-ink-border/70 bg-ink-deep/90 px-4 py-2.5 font-mono text-xs">
+              <button
+                type="button"
+                onClick={() => stepModal(-1)}
+                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-ink-muted transition hover:bg-ink-elevated hover:text-parchment"
+              >
+                <ChevronLeft size={14} /> Prev
+              </button>
+              <span className="text-[11px] text-ink-muted">
+                {activeIdx + 1} / {PORTFOLIO_NODES.length}
+              </span>
+              <button
+                type="button"
+                onClick={() => stepModal(1)}
+                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-ink-muted transition hover:bg-ink-elevated hover:text-parchment"
+              >
+                Next <ChevronRight size={14} />
+              </button>
+            </div>
+          </motion.section>
+        </motion.div>
       )}
     </AnimatePresence>
   )

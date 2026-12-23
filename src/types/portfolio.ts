@@ -1,9 +1,33 @@
-export interface ProjectItem {
+export interface SkillGroup {
+  label: string
+  title: string
+  comment: string
+  items: string[]
+}
+
+export interface ProjectDiff {
+  label: string
+  detail: string
+}
+
+export interface FlagshipProject {
   name: string
+  tag: string
+  role: string
+  tech: string[]
+  tools: string[]
+  description: string
+  github: string
+  diffs: ProjectDiff[]
+}
+
+export interface SideProjectItem {
+  name: string
+  icon: "mindset" | "rag" | "bank" | "chat" | "gift" | "audio"
   description: string
   tech: string[]
-  link: string
-  image: string
+  github: string
+  live?: string
 }
 
 export interface ExperienceItem {
@@ -13,48 +37,49 @@ export interface ExperienceItem {
   summary: string
 }
 
-export interface AchievementData {
-  headline: string
-  summary: string
-  metrics: { label: string; value: string }[]
-}
-
-export interface EducationItem {
-  institution: string
-  degree: string
-  period: string
-  details: string
+export interface HackathonItem {
+  name: string
+  result: string
+  year: string
 }
 
 export interface CertificationItem {
   name: string
-  issuer: string
   year: string
 }
 
-export interface TestimonialItem {
-  quote: string
-  author: string
-  role: string
+export interface EducationData {
+  degree: string
+  college: string
+  university: string
+  year: string
+  cgpa: string
+  grades: string
 }
 
 export interface PortfolioData {
   name: string
   title: string
-  about: string
-  skills: string[]
-  projects: ProjectItem[]
+  tagline: string
+  synopsis: string
+  githubUsername: string
+  leetcodeUsername: string
+  highlights: string[]
+  achievements: { label: string; value: string }[]
+  trainings: string[]
+  activities: string[]
+  skillGroups: SkillGroup[]
+  project: FlagshipProject
+  sideProjects: SideProjectItem[]
   experience: ExperienceItem[]
-  achievement: AchievementData
-  sideProjects: ProjectItem[]
-  workflow: string[]
-  education: EducationItem[]
-  funFacts: string[]
   certifications: CertificationItem[]
-  testimonials: TestimonialItem[]
-  contact: {
-    email: string
+  hackathons: HackathonItem[]
+  education: EducationData
+  links: {
     linkedin: string
     github: string
+    leetcode: string
+    email: string
+    phone: string
   }
 }

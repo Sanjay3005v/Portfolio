@@ -72,11 +72,11 @@ export function TempleEnvironment({ isMobile }: { isMobile: boolean }) {
   const lanternSeeds = useMemo(
     () =>
       Array.from({ length: lanternCount }, (_, i) => ({
-        angle: (i / lanternCount) * Math.PI * 2,
-        r: 7.2 + (i % 5) * 2.1,
-        yBase: -2.2 + (i % 6) * 1.4,
-        speed: 0.18 + (i % 4) * 0.07,
-        scale: 0.085 + (i % 3) * 0.035,
+        angle: Math.PI * 1.15 + (i / lanternCount) * Math.PI * 0.7,
+        r: 13.5 + (i % 5) * 2.4,
+        yBase: -1.5 + (i % 6) * 1.4,
+        speed: 0.14 + (i % 4) * 0.05,
+        scale: 0.06 + (i % 3) * 0.025,
       })),
     [lanternCount],
   )
@@ -183,10 +183,10 @@ export function TempleEnvironment({ isMobile }: { isMobile: boolean }) {
         </mesh>
       </group>
 
-      {/* Instanced Floating Temple Lantern Embers */}
+      {/* Distant Background Temple Lantern Embers (strictly behind the orbit ring) */}
       <instancedMesh ref={lanternsRef} args={[undefined, undefined, lanternCount]}>
-        <cylinderGeometry args={[0.85, 0.72, 1, 8]} />
-        <meshBasicMaterial color="#fb923c" transparent opacity={0.82} toneMapped={false} />
+        <sphereGeometry args={[0.75, 8, 8]} />
+        <meshBasicMaterial color="#fb923c" transparent opacity={0.5} />
       </instancedMesh>
 
       {/* Instanced Slow-Falling Sakura / Jade Ink Petals */}
