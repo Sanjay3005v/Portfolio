@@ -1,24 +1,24 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Cinzel", Georgia, serif;
-  --font-brush: "Ma Shan Zheng", "Cinzel", serif;
+  --font-display: "Orbitron", "Space Grotesk", sans-serif;
   --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 
-  /* Ink & Jade Action Cartoon palette (single cohesive midnight-indigo base) */
-  --color-ink-void: #070b1a;
-  --color-ink-deep: #0b1128;
-  --color-ink-panel: #101836;
-  --color-ink-elevated: #172248;
-  --color-ink-border: #27376b;
-  --color-jade: #2ec492;
-  --color-jade-bright: #5eead4;
-  --color-cinnabar: #e04f3e;
-  --color-gold: #e2b857;
-  --color-parchment: #efe7d6;
-  --color-ink-text: #ebe7dc;
-  --color-ink-muted: #98a8cf;
+  /* Classic Omnitrix Galvan Tech Palette */
+  --color-ink-void: #050a07;
+  --color-ink-deep: #09130d;
+  --color-ink-panel: #0d1b13;
+  --color-ink-elevated: #14281c;
+  --color-ink-border: #234730;
+  --color-jade: #4ec914;
+  --color-jade-bright: #89ed22;
+  --color-omni-neon: #94f728;
+  --color-cinnabar: #ef4444;
+  --color-gold: #a3e635;
+  --color-parchment: #f0fdf4;
+  --color-ink-text: #e2efe7;
+  --color-ink-muted: #8fb39b;
 }
 
 @layer base {
@@ -52,43 +52,21 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-gold);
+    outline: 2px solid var(--color-omni-neon);
     outline-offset: 2px;
   }
 }
 
-.ink-scroll-shadow {
+.omni-panel-shadow {
   box-shadow:
-    0 24px 60px -14px rgba(10, 18, 46, 0.85),
-    0 0 36px -8px rgba(46, 196, 146, 0.22);
+    0 24px 60px -14px rgba(4, 14, 8, 0.92),
+    0 0 38px -8px rgba(57, 255, 20, 0.25);
 }
 
-.brush-stroke-wipe {
-  background: radial-gradient(
-    ellipse at center,
-    rgba(7, 11, 26, 0.96) 0%,
-    rgba(11, 17, 40, 0.82) 38%,
-    rgba(46, 196, 146, 0.24) 68%,
-    rgba(7, 11, 26, 0) 100%
-  );
-}
-
-.ds-quote {
-  position: relative;
-  padding-left: 1.05em;
-  hanging-punctuation: first last;
-}
-
-.ds-quote::before {
-  content: "\201C";
-  position: absolute;
-  left: 0.14em;
-  top: -0.05em;
-  font-family: var(--font-display);
-  font-size: 1.35em;
-  line-height: 1;
-  color: var(--color-gold);
-  opacity: 0.85;
+.omni-glow-ring {
+  box-shadow:
+    0 0 22px rgba(57, 255, 20, 0.35),
+    inset 0 0 12px rgba(57, 255, 20, 0.18);
 }
 
 @media (prefers-reduced-motion: reduce) {

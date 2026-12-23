@@ -1,0 +1,207 @@
+import { create } from "zustand"
+import { OMNITRIX_ALIENS, type AlienId } from "../data/omnitrix"
+import {
+  playDialTurn,
+  playPopup,
+  playTimeout,
+  playTransform,
+} from "../audio/omnitrixSfx"
+
+export type OmnitrixPhase = "idle" | "selecting" | "transforming" | "transformed"
+
+interface OmnitrixStoreState {
+  phase: OmnitrixPhase
+  selectedIndex: number
+  activeId: AlienId | null
+  dialSnapSeq: number
+  muted: boolean
+  classicView: boolean
+  creditsOpen: boolean
+
+  activateDial: () => void
+  stepDial: (delta: number) => void
+  setSelectedIndexFromDrag: (idx: number) => void
+  selectAlienInDial: (id: AlienId) => void
+  triggerTransform: (id?: AlienId) => void
+  switchTransformedAlien: (delta: number) => void
+  detransform: (returnToSelecting?: boolean) => void
+  toggleMuted: () => void
+  setClassicView: (val: boolean) => void
+  setCreditsOpen: (val: boolean) => void
+}
+
+let transformTimer: ReturnType<typeof setTimeout> | null = null
+
+function clearTransformTimer() {
+  if (transformTimer !== null) {
+    clearTimeout(transformTimer)
+    transformTimer = null
+  }
+}
+
+export const useOmnitrixStore = create<OmnitrixStoreState>((set, get) => ({
+  phase: "idle",
+  selectedIndex: 0,
+  activeId: null,
+  dialSnapSeq: 0,
+  muted: false,
+  classicView: false,
+  creditsOpen: false,
+
+  activateDial: () => {
+    const { phase, muted } = get()
+    if (phase === "transforming") return
+    if (phase === "idle") {
+      if (!muted) playPopup()
+      set((s) => ({
+        phase: "selecting",
+        dialSnapSeq: s.dialSnapSeq + 1,
+      }))
+    }
+  },
+
+  stepDial: (delta) => {
+    const len = OMNITRIX_ALIENS.length
+    const { phase, selectedIndex, muted } = get()
+    if (phase === "transforming") return
+
+    if (phase === "idle") {
+      if (!muted) playPopup()
+      const next = ((selectedIndex + delta) % len + len) % len
+      set((s) => ({
+        phase: "selecting",
+        selectedIndex: next,
+        dialSnapSeq: s.dialSnapSeq + 1,
+      }))
+      return
+    }
+
+    const next = ((selectedIndex + delta) % len + len) % len
+    if (!muted) playDialTurn()
+    set((s) => ({
+      selectedIndex: next,
+      dialSnapSeq: s.dialSnapSeq + 1,
+      activeId: phase === "transformed" ? OMNITRIX_ALIENS[next].id : s.activeId,
+    }))
+  },
+
+  setSelectedIndexFromDrag: (idx) => {
+    const len = OMNITRIX_ALIENS.length
+    const normalized = ((idx % len) + len) % len
+    const { selectedIndex, muted, phase } = get()
+    if (normalized !== selectedIndex) {
+      if (!muted && phase === "selecting") playDialTurn()
+      set({ selectedIndex: normalized })
+    }
+  },
+
+  selectAlienInDial: (id) => {
+    const idx = OMNITRIX_ALIENS.findIndex((a) => a.id === id)
+    if (idx < 0) return
+    const { phase, selectedIndex, muted } = get()
+    if (phase === "transforming") return
+
+    if (phase === "idle") {
+      if (!muted) playPopup()
+      set((s) => ({
+        phase: "selecting",
+        selectedIndex: idx,
+        dialSnapSeq: s.dialSnapSeq + 1,
+      }))
+      return
+    }
+
+    if (phase === "selecting") {
+      if (selectedIndex === idx) {
+        get().triggerTransform(id)
+        return
+      }
+      if (!muted) playDialTurn()
+      set((s) => ({
+        selectedIndex: idx,
+        dialSnapSeq: s.dialSnapSeq + 1,
+      }))
+      return
+    }
+
+    if (phase === "transformed") {
+      if (!muted) playDialTurn()
+      set((s) => ({
+        selectedIndex: idx,
+        activeId: id,
+        dialSnapSeq: s.dialSnapSeq + 1,
+      }))
+    }
+  },
+
+  triggerTransform: (id) => {
+    const { phase, selectedIndex, muted } = get()
+    if (phase === "transforming") return
+
+    const targetIndex = id
+      ? OMNITRIX_ALIENS.findIndex((a) => a.id === id)
+      : selectedIndex
+    const finalIndex = targetIndex >= 0 ? targetIndex : selectedIndex
+    const spec = OMNITRIX_ALIENS[finalIndex]
+
+    clearTransformTimer()
+    if (!muted) playTransform()
+
+    set((s) => ({
+      phase: "transforming",
+      selectedIndex: finalIndex,
+      dialSnapSeq: s.dialSnapSeq + 1,
+    }))
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+
+    transformTimer = setTimeout(
+      () => {
+        transformTimer = null
+        set({
+          phase: "transformed",
+          activeId: spec.id,
+        })
+      },
+      prefersReduced ? 140 : 560,
+    )
+  },
+
+  switchTransformedAlien: (delta) => {
+    const { phase, selectedIndex, muted } = get()
+    if (phase !== "transformed") return
+    const len = OMNITRIX_ALIENS.length
+    const next = ((selectedIndex + delta) % len + len) % len
+    if (!muted) playDialTurn()
+    set((s) => ({
+      selectedIndex: next,
+      activeId: OMNITRIX_ALIENS[next].id,
+      dialSnapSeq: s.dialSnapSeq + 1,
+    }))
+  },
+
+  detransform: (returnToSelecting = false) => {
+    const { phase, muted } = get()
+    if (phase === "idle" || phase === "transforming") return
+    clearTransformTimer()
+    if (returnToSelecting) {
+      if (!muted) playPopup()
+      set({
+        phase: "selecting",
+        activeId: null,
+      })
+    } else {
+      if (!muted) playTimeout()
+      set({
+        phase: "idle",
+        activeId: null,
+      })
+    }
+  },
+
+  toggleMuted: () => set((s) => ({ muted: !s.muted })),
+  setClassicView: (val) => set({ classicView: val }),
+  setCreditsOpen: (val) => set({ creditsOpen: val }),
+}))

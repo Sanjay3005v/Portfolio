@@ -1,11 +1,12 @@
 import { useEffect } from "react"
 import { ShieldCheck, X } from "lucide-react"
-import { useVaultStore } from "../store/useVaultStore"
-import { PORTFOLIO_NODES } from "../data/zodiac"
+import { OMNITRIX_ALIENS } from "../data/omnitrix"
+import { useOmnitrixStore } from "../store/useOmnitrixStore"
+import { AlienSilhouetteBadge } from "./AlienSilhouetteBadge"
 
 export function CreditsModal() {
-  const open = useVaultStore((s) => s.creditsOpen)
-  const setOpen = useVaultStore((s) => s.setCreditsOpen)
+  const open = useOmnitrixStore((s) => s.creditsOpen)
+  const setOpen = useOmnitrixStore((s) => s.setCreditsOpen)
 
   useEffect(() => {
     if (!open) return
@@ -25,17 +26,17 @@ export function CreditsModal() {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="ink-scroll-shadow flex max-h-[88svh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-gold/45 bg-ink-panel text-ink-text"
+        className="omni-panel-shadow flex max-h-[88svh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-omni-neon/45 bg-ink-panel text-ink-text"
       >
-        <div className="flex items-center justify-between bg-ink-deep/90 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-ink-border bg-ink-deep/90 px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <ShieldCheck size={18} className="text-jade" />
+            <ShieldCheck size={18} className="text-omni-neon" />
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-gold">
-                CC0 &amp; CC-BY 3.0 ATTRIBUTION
+              <p className="font-mono text-[10px] uppercase tracking-widest text-omni-neon">
+                OMNITRIX PORTFOLIO SYSTEM
               </p>
               <h2 className="text-base font-bold text-parchment">
-                Iconography, Textures &amp; Artwork Credits
+                3D Watch, Alien Silhouettes &amp; Audio Credits
               </h2>
             </div>
           </div>
@@ -43,7 +44,7 @@ export function CreditsModal() {
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Close credits"
-            className="rounded-lg border border-ink-border bg-ink-elevated p-1.5 text-ink-muted hover:border-gold hover:text-gold"
+            className="rounded-lg border border-ink-border bg-ink-elevated p-1.5 text-ink-muted hover:border-omni-neon hover:text-omni-neon"
           >
             <X size={15} />
           </button>
@@ -51,30 +52,22 @@ export function CreditsModal() {
 
         <div className="flex-1 space-y-5 overflow-y-auto p-5 text-xs">
           <section>
-            <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-jade">
-              Cel-Shaded Medallion Motifs (/public/images/talismans/)
+            <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-omni-neon">
+              12 Alien DNA Profiles &amp; Portfolio Mapping
             </h3>
             <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {PORTFOLIO_NODES.map((n) => (
+              {OMNITRIX_ALIENS.map((alien) => (
                 <div
-                  key={n.id}
-                  className="flex items-center gap-3 rounded-xl bg-ink-deep/80 px-3 py-2.5"
+                  key={alien.id}
+                  className="flex items-center gap-3 rounded-xl bg-ink-deep/85 px-3 py-2.5"
                 >
-                  <img
-                    src={n.imageUrl}
-                    alt={n.animal}
-                    className="h-9 w-9 shrink-0 object-cover"
-                    style={{
-                      clipPath:
-                        "polygon(29% 0%, 71% 0%, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0% 71%, 0% 29%)",
-                    }}
-                  />
+                  <AlienSilhouetteBadge alien={alien} size="md" active />
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-parchment">
-                      {n.sectionTitle} ({n.animal})
+                      #{alien.code} {alien.alienName} → {alien.sectionTitle}
                     </p>
                     <p className="truncate font-mono text-[10px] text-ink-muted">
-                      Game-Icons.net SVG motif (CC-BY 3.0) on cel-shaded stone
+                      {alien.species} · {alien.homeworld}
                     </p>
                   </div>
                 </div>
@@ -83,33 +76,27 @@ export function CreditsModal() {
           </section>
 
           <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-xl bg-ink-deep/80 p-3.5">
-              <p className="font-mono text-[11px] font-bold uppercase text-gold">
-                3D Geometry &amp; Surfaces
+            <div className="rounded-xl bg-ink-deep/85 p-3.5">
+              <p className="font-mono text-[11px] font-bold uppercase text-omni-neon">
+                Procedural 3D Omnitrix &amp; Silhouettes
               </p>
               <p className="mt-1.5 text-ink-muted">
-                Procedural octagonal stone medallions paired with Poly Haven Slate stone
-                textures (<code className="text-jade">castle_wall_slates</code>, CC0 1.0).
+                Built procedurally in Three.js &amp; React Three Fiber with custom 1024px Canvas
+                textures for the hourglass dial, glowing diamond screen, and extracted alien
+                silhouettes in <code className="text-omni-neon">/public/images/aliens/</code>.
               </p>
             </div>
-            <div className="rounded-xl bg-ink-deep/80 p-3.5">
-              <p className="font-mono text-[11px] font-bold uppercase text-gold">
-                Backdrop &amp; Icon Authors
+            <div className="rounded-xl bg-ink-deep/85 p-3.5">
+              <p className="font-mono text-[11px] font-bold uppercase text-omni-neon">
+                Synthesized Web Audio SFX
               </p>
               <p className="mt-1.5 text-ink-muted">
-                Original twilight mountain pagoda cyclorama (<code className="text-jade">vault-bg.jpg</code>)
-                and Game-Icons.net contributors (Delapouite, Lorc, Skoll — CC-BY 3.0).
+                Pop-up latch, bezel ratchet clicks, transformation surge, and timeout chirps are
+                synthesized in real time via the browser Web Audio API with zero external audio
+                assets.
               </p>
             </div>
           </section>
-
-          <p className="font-mono text-[11px] text-ink-muted">
-            Manifest saved in{" "}
-            <code className="rounded bg-ink-deep px-1.5 py-0.5 text-jade">
-              /public/models/CREDITS.md
-            </code>
-            .
-          </p>
         </div>
       </div>
     </div>

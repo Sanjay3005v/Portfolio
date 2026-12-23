@@ -1,7 +1,7 @@
-import { Award, Box, ExternalLink, GraduationCap, Mail, Phone, Trophy } from "lucide-react"
+import { Award, ExternalLink, GraduationCap, Mail, Phone, Trophy, Watch } from "lucide-react"
 import portfolioData from "../data/portfolio.json"
 import type { PortfolioData } from "../types/portfolio"
-import { useVaultStore } from "../store/useVaultStore"
+import { useOmnitrixStore } from "../store/useOmnitrixStore"
 
 const data = portfolioData as PortfolioData
 
@@ -9,12 +9,12 @@ const data = portfolioData as PortfolioData
  * Clean scrolling Resume View containing Sanjay V's full developer profile.
  */
 export function ClassicView() {
-  const setClassicView = useVaultStore((s) => s.setClassicView)
+  const setClassicView = useOmnitrixStore((s) => s.setClassicView)
 
   return (
     <div className="min-h-svh bg-ink-void px-4 py-8 text-ink-text sm:px-8">
       <div className="mx-auto max-w-4xl space-y-6">
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-ink-panel p-6 ink-scroll-shadow">
+        <header className="omni-panel-shadow flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-ink-border bg-ink-panel p-6">
           <div>
             <h1 className="text-3xl font-bold text-parchment">{data.name}</h1>
             <p className="font-mono text-sm text-jade-bright">{data.title}</p>
@@ -23,21 +23,21 @@ export function ClassicView() {
           <button
             type="button"
             onClick={() => setClassicView(false)}
-            className="inline-flex items-center gap-2 rounded-full border border-jade/60 bg-jade/15 px-4 py-2 font-mono text-xs font-semibold text-jade-bright hover:bg-jade/25"
+            className="inline-flex items-center gap-2 rounded-full border border-omni-neon/60 bg-jade/15 px-4 py-2 font-mono text-xs font-semibold text-omni-neon hover:bg-jade/25"
           >
-            <Box size={14} /> Return to 3D View
+            <Watch size={14} /> Return to Omnitrix 3D
           </button>
         </header>
 
-        <section className="rounded-2xl bg-ink-panel p-6">
-          <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-gold">
+        <section className="rounded-2xl border border-ink-border/60 bg-ink-panel p-6">
+          <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-omni-neon">
             About Me
           </h2>
           <p className="mt-2.5 text-sm leading-relaxed text-ink-text">{data.synopsis}</p>
         </section>
 
-        <section className="rounded-2xl bg-ink-panel p-6">
-          <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-gold">
+        <section className="rounded-2xl border border-ink-border/60 bg-ink-panel p-6">
+          <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-omni-neon">
             Technical Skills
           </h2>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -59,10 +59,10 @@ export function ClassicView() {
           </div>
         </section>
 
-        <section className="rounded-2xl bg-ink-panel p-6">
+        <section className="rounded-2xl border border-ink-border/60 bg-ink-panel p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-gold">
+              <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-omni-neon">
                 Flagship Project
               </h2>
               <h3 className="mt-1 text-base font-bold text-parchment">{data.project.name}</h3>
@@ -71,7 +71,7 @@ export function ClassicView() {
               href={data.project.github}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 font-mono text-xs text-jade-bright hover:text-gold"
+              className="inline-flex items-center gap-1 font-mono text-xs text-jade-bright hover:text-omni-neon"
             >
               <ExternalLink size={13} /> GitHub
             </a>
@@ -86,8 +86,8 @@ export function ClassicView() {
           </div>
         </section>
 
-        <section className="rounded-2xl bg-ink-panel p-6">
-          <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-gold">
+        <section className="rounded-2xl border border-ink-border/60 bg-ink-panel p-6">
+          <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-omni-neon">
             Projects
           </h2>
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -123,8 +123,8 @@ export function ClassicView() {
         </section>
 
         <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div className="rounded-2xl bg-ink-panel p-6">
-            <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-gold">
+          <div className="rounded-2xl border border-ink-border/60 bg-ink-panel p-6">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-omni-neon">
               Experience
             </h2>
             {data.experience.map((exp) => (
@@ -138,12 +138,12 @@ export function ClassicView() {
             ))}
           </div>
 
-          <div className="rounded-2xl bg-ink-panel p-6">
-            <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-gold">
+          <div className="rounded-2xl border border-ink-border/60 bg-ink-panel p-6">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-omni-neon">
               Education
             </h2>
             <div className="mt-3 flex items-start gap-2.5">
-              <GraduationCap size={16} className="mt-0.5 shrink-0 text-gold" />
+              <GraduationCap size={16} className="mt-0.5 shrink-0 text-omni-neon" />
               <div>
                 <p className="text-sm font-bold text-parchment">{data.education.college}</p>
                 <p className="font-mono text-xs text-jade-bright">{data.education.degree}</p>
@@ -156,8 +156,8 @@ export function ClassicView() {
         </section>
 
         <section className="grid grid-cols-1 gap-6 md:grid-cols-2">
-          <div className="rounded-2xl bg-ink-panel p-6">
-            <h2 className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-widest text-gold">
+          <div className="rounded-2xl border border-ink-border/60 bg-ink-panel p-6">
+            <h2 className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-widest text-omni-neon">
               <Trophy size={13} /> Hackathons &amp; Stats
             </h2>
             <div className="mt-3 grid grid-cols-3 gap-2">
@@ -170,8 +170,8 @@ export function ClassicView() {
             </div>
           </div>
 
-          <div className="rounded-2xl bg-ink-panel p-6">
-            <h2 className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-widest text-gold">
+          <div className="rounded-2xl border border-ink-border/60 bg-ink-panel p-6">
+            <h2 className="flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-widest text-omni-neon">
               <Award size={13} /> Certifications
             </h2>
             <ul className="mt-3 space-y-2 text-xs">
@@ -185,23 +185,23 @@ export function ClassicView() {
           </div>
         </section>
 
-        <footer className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-ink-panel p-6 font-mono text-xs">
+        <footer className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-ink-border/60 bg-ink-panel p-6 font-mono text-xs">
           <div className="flex flex-wrap items-center gap-4">
             <span className="inline-flex items-center gap-2 text-parchment">
-              <Mail size={14} className="text-gold" /> {data.links.email}
+              <Mail size={14} className="text-omni-neon" /> {data.links.email}
             </span>
             <span className="inline-flex items-center gap-2 text-parchment">
               <Phone size={14} className="text-jade" /> {data.links.phone}
             </span>
           </div>
           <div className="flex gap-4">
-            <a href={data.links.github} target="_blank" rel="noreferrer" className="text-gold">
+            <a href={data.links.github} target="_blank" rel="noreferrer" className="text-omni-neon">
               GitHub
             </a>
             <a href={data.links.linkedin} target="_blank" rel="noreferrer" className="text-jade-bright">
               LinkedIn
             </a>
-            <a href={data.links.leetcode} target="_blank" rel="noreferrer" className="text-gold">
+            <a href={data.links.leetcode} target="_blank" rel="noreferrer" className="text-omni-neon">
               LeetCode
             </a>
           </div>

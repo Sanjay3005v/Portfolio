@@ -12,26 +12,29 @@ import {
   Layers,
   Mail,
   Phone,
+  RotateCcw,
   Send,
   Sparkles,
   Trophy,
   X,
 } from "lucide-react"
 import portfolioData from "../data/portfolio.json"
-import { PORTFOLIO_NODES, getPortfolioNode } from "../data/zodiac"
-import { useVaultStore } from "../store/useVaultStore"
+import { OMNITRIX_ALIENS, getAlienSpec } from "../data/omnitrix"
+import { useOmnitrixStore } from "../store/useOmnitrixStore"
 import type { PortfolioData } from "../types/portfolio"
+import { AlienSilhouetteBadge } from "./AlienSilhouetteBadge"
 
 const data = portfolioData as PortfolioData
 
 /**
- * Clean Dark-Glass Portfolio Card opened alongside the foregrounded stone medallion.
+ * Omnitrix DNA Data Slate opened alongside the transformed 3D watch.
  */
-export function ScrollModal() {
+export function AlienDataModal() {
   const reduced = useReducedMotion()
-  const activeId = useVaultStore((s) => s.activeId)
-  const openSection = useVaultStore((s) => s.openSection)
-  const closeSection = useVaultStore((s) => s.closeSection)
+  const phase = useOmnitrixStore((s) => s.phase)
+  const activeId = useOmnitrixStore((s) => s.activeId)
+  const switchTransformedAlien = useOmnitrixStore((s) => s.switchTransformedAlien)
+  const detransform = useOmnitrixStore((s) => s.detransform)
 
   const [copied, setCopied] = useState(false)
   const [formState, setFormState] = useState({ name: "", email: "", message: "" })
@@ -40,21 +43,16 @@ export function ScrollModal() {
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape" && activeId) {
-        closeSection()
+      if (e.key === "Escape" && (phase === "transformed" || phase === "selecting")) {
+        detransform(false)
       }
     }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
-  }, [activeId, closeSection])
+  }, [phase, detransform])
 
-  const spec = activeId ? getPortfolioNode(activeId) : null
-  const activeIdx = spec ? PORTFOLIO_NODES.findIndex((n) => n.id === spec.id) : 0
-
-  function stepModal(delta: number) {
-    const nextIdx = (activeIdx + delta + PORTFOLIO_NODES.length) % PORTFOLIO_NODES.length
-    openSection(PORTFOLIO_NODES[nextIdx].id)
-  }
+  const spec = activeId ? getAlienSpec(activeId) : null
+  const activeIdx = spec ? OMNITRIX_ALIENS.findIndex((a) => a.id === spec.id) : 0
 
   function copyEmail() {
     void navigator.clipboard?.writeText(data.links.email)
@@ -82,25 +80,25 @@ export function ScrollModal() {
 
   return (
     <AnimatePresence>
-      {activeId && spec && (
+      {phase === "transformed" && activeId && spec && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          onClick={closeSection}
+          onClick={() => detransform(false)}
           className="fixed inset-0 z-30 flex items-end justify-center bg-ink-void/45 backdrop-blur-[2px] md:items-center md:justify-end md:p-6 md:pr-10"
         >
           <motion.section
             role="dialog"
-            aria-label={spec.sectionTitle}
+            aria-label={`${spec.alienName} — ${spec.sectionTitle}`}
             onClick={(e) => e.stopPropagation()}
-            initial={reduced ? { opacity: 0 } : { opacity: 0, x: 32, scale: 0.98 }}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, x: 32, scale: 0.97 }}
             animate={reduced ? { opacity: 1 } : { opacity: 1, x: 0, scale: 1 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, x: 24, scale: 0.98 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, x: 24, scale: 0.97 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="ink-scroll-shadow relative flex max-h-[64svh] w-full flex-col overflow-hidden rounded-t-3xl border border-gold/45 bg-ink-panel/95 md:max-h-[calc(100svh-5rem)] md:w-[min(52vw,540px)] md:rounded-2xl"
+            className="omni-panel-shadow relative flex max-h-[64svh] w-full flex-col overflow-hidden rounded-t-3xl border border-omni-neon/45 bg-ink-panel/95 md:max-h-[calc(100svh-5rem)] md:w-[min(52vw,545px)] md:rounded-2xl"
           >
-            {/* Mobile drag-down dismiss handle */}
+            {/* Header + Mobile swipe-down dismiss handle */}
             <div
               onTouchStart={(e) => {
                 sheetTouchY.current = e.touches[0].clientY
@@ -109,61 +107,54 @@ export function ScrollModal() {
                 if (sheetTouchY.current === null) return
                 const dy = e.changedTouches[0].clientY - sheetTouchY.current
                 sheetTouchY.current = null
-                if (dy > 48) closeSection()
+                if (dy > 48) detransform(false)
               }}
-              className="flex flex-col border-b border-ink-border/70 bg-ink-deep/90"
+              className="flex flex-col border-b border-ink-border/80 bg-ink-deep/92"
             >
               <div className="flex justify-center pt-2 md:hidden">
                 <span className="h-1 w-10 rounded-full bg-ink-muted/40" />
               </div>
               <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-3.5">
-              <div className="flex min-w-0 items-center gap-3">
-                <img
-                  src={spec.imageUrl}
-                  alt={spec.sectionTitle}
-                  className="h-11 w-11 shrink-0 object-cover"
-                  style={{
-                    clipPath:
-                      "polygon(29% 0%, 71% 0%, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0% 71%, 0% 29%)",
-                  }}
-                />
-                <div className="min-w-0">
-                  <p className="truncate font-mono text-[10px] font-bold uppercase tracking-widest text-jade-bright">
-                    {spec.subtitle}
-                  </p>
-                  <h2
-                    className="truncate text-base font-bold text-parchment sm:text-lg"
-                    style={{ fontFamily: "var(--font-display)" }}
-                  >
-                    {spec.sectionTitle}
-                  </h2>
+                <div className="flex min-w-0 items-center gap-3">
+                  <AlienSilhouetteBadge alien={spec} size="lg" active />
+                  <div className="min-w-0">
+                    <p className="truncate font-mono text-[10px] font-bold uppercase tracking-widest text-omni-neon">
+                      DNA #{spec.code} · {spec.alienName} ({spec.species})
+                    </p>
+                    <h2
+                      className="truncate text-base font-bold text-parchment sm:text-lg"
+                      style={{ fontFamily: "var(--font-display)" }}
+                    >
+                      {spec.sectionTitle}
+                    </h2>
+                  </div>
                 </div>
-              </div>
 
-              <button
-                type="button"
-                onClick={closeSection}
-                aria-label="Close section"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-border bg-ink-elevated text-ink-muted transition hover:border-gold hover:text-gold"
-              >
-                <X size={15} />
-              </button>
+                <button
+                  type="button"
+                  onClick={() => detransform(false)}
+                  aria-label="De-transform and return to watch"
+                  title="De-transform (Esc)"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-border bg-ink-elevated text-ink-muted transition hover:border-omni-neon hover:text-omni-neon"
+                >
+                  <X size={15} />
+                </button>
               </div>
             </div>
 
             {/* Body */}
             <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain touch-pan-y p-4 text-xs sm:p-5 sm:text-sm">
-              {/* 1. RAT — About Me */}
-              {spec.id === "rat" && (
+              {/* 1. GREY MATTER — About Me */}
+              {spec.id === "grey-matter" && (
                 <div className="space-y-4">
-                  <div className="rounded-xl bg-ink-deep/90 p-4">
+                  <div className="rounded-xl border border-ink-border/70 bg-ink-deep/90 p-4">
                     <h3 className="text-xl font-bold text-parchment">{data.name}</h3>
                     <p className="font-mono text-xs text-jade-bright">{data.title}</p>
                     <p className="mt-2 font-mono text-xs italic text-gold">{data.tagline}</p>
                   </div>
                   <p className="leading-relaxed text-ink-text">{data.synopsis}</p>
                   <div className="space-y-2">
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-omni-neon">
                       Core Highlights
                     </p>
                     <ul className="space-y-1.5">
@@ -180,11 +171,14 @@ export function ScrollModal() {
                 </div>
               )}
 
-              {/* 2. OX — Backend, DB & Cloud */}
-              {spec.id === "ox" && (
+              {/* 2. UPGRADE — Backend, DB & Cloud */}
+              {spec.id === "upgrade" && (
                 <div className="space-y-3">
                   {backendGroups.map((grp) => (
-                    <div key={grp.label} className="rounded-xl bg-ink-deep/90 p-4">
+                    <div
+                      key={grp.label}
+                      className="rounded-xl border border-ink-border/70 bg-ink-deep/90 p-4"
+                    >
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-sm font-bold text-parchment">{grp.title}</h3>
                         <span className="font-mono text-[10px] text-ink-muted">{grp.comment}</span>
@@ -193,7 +187,7 @@ export function ScrollModal() {
                         {grp.items.map((item) => (
                           <span
                             key={item}
-                            className="rounded-lg border border-gold/25 bg-ink-elevated px-3 py-1 font-mono text-xs text-jade-bright"
+                            className="rounded-lg border border-jade/30 bg-ink-elevated px-3 py-1 font-mono text-xs text-jade-bright"
                           >
                             {item}
                           </span>
@@ -204,11 +198,14 @@ export function ScrollModal() {
                 </div>
               )}
 
-              {/* 3. TIGER — Frontend & AI */}
-              {spec.id === "tiger" && (
+              {/* 3. GHOSTFREAK — Frontend & AI */}
+              {spec.id === "ghostfreak" && (
                 <div className="space-y-3">
                   {frontendAiGroups.map((grp) => (
-                    <div key={grp.label} className="rounded-xl bg-ink-deep/90 p-4">
+                    <div
+                      key={grp.label}
+                      className="rounded-xl border border-ink-border/70 bg-ink-deep/90 p-4"
+                    >
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-sm font-bold text-parchment">{grp.title}</h3>
                         <span className="font-mono text-[10px] text-ink-muted">{grp.comment}</span>
@@ -217,7 +214,7 @@ export function ScrollModal() {
                         {grp.items.map((item) => (
                           <span
                             key={item}
-                            className="rounded-lg border border-gold/25 bg-ink-elevated px-3 py-1 font-mono text-xs text-parchment"
+                            className="rounded-lg border border-jade/30 bg-ink-elevated px-3 py-1 font-mono text-xs text-parchment"
                           >
                             {item}
                           </span>
@@ -228,13 +225,13 @@ export function ScrollModal() {
                 </div>
               )}
 
-              {/* 4. RABBIT — Flagship Project */}
-              {spec.id === "rabbit" && (
+              {/* 4. HEATBLAST — Flagship Project */}
+              {spec.id === "heatblast" && (
                 <div className="space-y-4">
-                  <div className="rounded-xl bg-ink-deep/90 p-4">
+                  <div className="rounded-xl border border-ink-border/70 bg-ink-deep/90 p-4">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="rounded bg-gold/20 px-2 py-0.5 font-mono text-[10px] font-bold text-gold">
+                        <span className="rounded bg-jade/20 px-2 py-0.5 font-mono text-[10px] font-bold text-omni-neon">
                           {data.project.tag} · {data.project.role}
                         </span>
                         <h3 className="mt-1.5 text-base font-bold text-parchment">
@@ -245,7 +242,7 @@ export function ScrollModal() {
                         href={data.project.github}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-jade-bright hover:text-gold"
+                        className="inline-flex shrink-0 items-center gap-1 font-mono text-xs text-jade-bright hover:text-omni-neon"
                       >
                         <ExternalLink size={13} /> GitHub
                       </a>
@@ -256,7 +253,7 @@ export function ScrollModal() {
                   </div>
 
                   <div>
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-omni-neon">
                       Technology Stack
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
@@ -273,14 +270,17 @@ export function ScrollModal() {
                 </div>
               )}
 
-              {/* 5. DRAGON — System Architecture & Engineering Layers */}
-              {spec.id === "dragon" && (
+              {/* 5. FOUR ARMS — System Architecture & Engineering Layers */}
+              {spec.id === "four-arms" && (
                 <div className="space-y-2.5">
-                  <p className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+                  <p className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-omni-neon">
                     <Layers size={12} /> Clean Architecture Breakdown
                   </p>
                   {data.project.diffs.map((diff) => (
-                    <div key={diff.label} className="rounded-xl bg-ink-deep/90 p-3.5">
+                    <div
+                      key={diff.label}
+                      className="rounded-xl border border-ink-border/60 bg-ink-deep/90 p-3.5"
+                    >
                       <h3 className="text-xs font-bold text-parchment">{diff.label}</h3>
                       <p className="mt-1 text-xs leading-relaxed text-ink-muted">{diff.detail}</p>
                     </div>
@@ -288,11 +288,14 @@ export function ScrollModal() {
                 </div>
               )}
 
-              {/* 6. SNAKE — AI & Enterprise Projects */}
-              {spec.id === "snake" && (
+              {/* 6. DIAMONDHEAD — AI & Enterprise Projects */}
+              {spec.id === "diamondhead" && (
                 <div className="space-y-3">
                   {data.sideProjects.slice(0, 2).map((sp) => (
-                    <article key={sp.name} className="rounded-xl bg-ink-deep/90 p-4">
+                    <article
+                      key={sp.name}
+                      className="rounded-xl border border-ink-border/70 bg-ink-deep/90 p-4"
+                    >
                       <div className="flex items-start justify-between gap-2">
                         <h3 className="text-sm font-bold text-parchment">{sp.name}</h3>
                         <div className="flex items-center gap-2.5 font-mono text-[11px]">
@@ -301,7 +304,7 @@ export function ScrollModal() {
                               href={sp.live}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1 text-jade-bright hover:text-gold"
+                              className="inline-flex items-center gap-1 text-jade-bright hover:text-omni-neon"
                             >
                               <ExternalLink size={12} /> Live
                             </a>
@@ -332,11 +335,14 @@ export function ScrollModal() {
                 </div>
               )}
 
-              {/* 7. HORSE — Fullstack & Mobile Builds */}
-              {spec.id === "horse" && (
+              {/* 7. XLR8 — Fullstack & Mobile Builds */}
+              {spec.id === "xlr8" && (
                 <div className="space-y-3">
                   {data.sideProjects.slice(2).map((sp) => (
-                    <article key={sp.name} className="rounded-xl bg-ink-deep/90 p-4">
+                    <article
+                      key={sp.name}
+                      className="rounded-xl border border-ink-border/70 bg-ink-deep/90 p-4"
+                    >
                       <div className="flex items-start justify-between gap-2">
                         <h3 className="text-sm font-bold text-parchment">{sp.name}</h3>
                         <div className="flex items-center gap-2.5 font-mono text-[11px]">
@@ -345,7 +351,7 @@ export function ScrollModal() {
                               href={sp.live}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1 text-jade-bright hover:text-gold"
+                              className="inline-flex items-center gap-1 text-jade-bright hover:text-omni-neon"
                             >
                               <ExternalLink size={12} /> Live
                             </a>
@@ -376,11 +382,14 @@ export function ScrollModal() {
                 </div>
               )}
 
-              {/* 8. GOAT — Experience & Trainings */}
-              {spec.id === "goat" && (
+              {/* 8. WILDMUTT — Experience & Trainings */}
+              {spec.id === "wildmutt" && (
                 <div className="space-y-4">
                   {data.experience.map((exp) => (
-                    <div key={exp.company} className="rounded-xl bg-ink-deep/90 p-4">
+                    <div
+                      key={exp.company}
+                      className="rounded-xl border border-ink-border/70 bg-ink-deep/90 p-4"
+                    >
                       <h3 className="text-sm font-bold text-parchment">{exp.company}</h3>
                       <p className="font-mono text-[11px] text-jade-bright">
                         {exp.role} · {exp.period}
@@ -389,7 +398,7 @@ export function ScrollModal() {
                     </div>
                   ))}
                   <div className="space-y-2">
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-omni-neon">
                       Technical Trainings
                     </p>
                     {data.trainings.map((tr) => (
@@ -404,12 +413,12 @@ export function ScrollModal() {
                 </div>
               )}
 
-              {/* 9. MONKEY — Education & Activities */}
-              {spec.id === "monkey" && (
+              {/* 9. BLITZWOLFER — Education & Activities */}
+              {spec.id === "blitzwolfer" && (
                 <div className="space-y-4">
-                  <div className="rounded-xl bg-ink-deep/90 p-4">
+                  <div className="rounded-xl border border-ink-border/70 bg-ink-deep/90 p-4">
                     <div className="flex items-start gap-2.5">
-                      <GraduationCap size={18} className="mt-0.5 shrink-0 text-gold" />
+                      <GraduationCap size={18} className="mt-0.5 shrink-0 text-omni-neon" />
                       <div>
                         <h3 className="text-sm font-bold text-parchment">
                           {data.education.college}
@@ -421,7 +430,7 @@ export function ScrollModal() {
                           {data.education.university} · {data.education.year}
                         </p>
                         <div className="mt-2.5 flex flex-wrap gap-2">
-                          <span className="rounded bg-ink-elevated px-2.5 py-1 font-mono text-xs font-bold text-gold">
+                          <span className="rounded bg-ink-elevated px-2.5 py-1 font-mono text-xs font-bold text-omni-neon">
                             {data.education.cgpa}
                           </span>
                           <span className="rounded bg-ink-elevated px-2.5 py-1 font-mono text-xs text-parchment">
@@ -432,7 +441,7 @@ export function ScrollModal() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-omni-neon">
                       Community &amp; Events
                     </p>
                     {data.activities.map((act) => (
@@ -447,20 +456,23 @@ export function ScrollModal() {
                 </div>
               )}
 
-              {/* 10. ROOSTER — Hackathon Wins & DSA Metrics */}
-              {spec.id === "rooster" && (
+              {/* 10. CANNONBOLT — Hackathon Wins & DSA Metrics */}
+              {spec.id === "cannonbolt" && (
                 <div className="space-y-4">
                   <div className="grid grid-cols-3 gap-2.5">
                     {data.achievements.map((m) => (
-                      <div key={m.label} className="rounded-xl bg-ink-deep/90 p-3 text-center">
-                        <p className="font-mono text-sm font-bold text-jade-bright">{m.value}</p>
+                      <div
+                        key={m.label}
+                        className="rounded-xl border border-ink-border/70 bg-ink-deep/90 p-3 text-center"
+                      >
+                        <p className="font-mono text-sm font-bold text-omni-neon">{m.value}</p>
                         <p className="mt-0.5 font-mono text-[10px] text-ink-muted">{m.label}</p>
                       </div>
                     ))}
                   </div>
 
                   <div className="space-y-2.5">
-                    <p className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+                    <p className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-omni-neon">
                       <Trophy size={12} /> Hackathon Wins
                     </p>
                     {data.hackathons.map((h) => (
@@ -481,11 +493,11 @@ export function ScrollModal() {
                 </div>
               )}
 
-              {/* 11. DOG — Certifications & Live Stats */}
-              {spec.id === "dog" && (
+              {/* 11. STINKFLY — Certifications & Live Stats */}
+              {spec.id === "stinkfly" && (
                 <div className="space-y-4">
                   <div className="space-y-2">
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-omni-neon">
                       Verified Certifications
                     </p>
                     {data.certifications.map((cert) => (
@@ -494,7 +506,7 @@ export function ScrollModal() {
                         className="flex items-center justify-between gap-3 rounded-xl bg-ink-deep/90 p-3.5"
                       >
                         <div className="flex items-center gap-2.5">
-                          <Award size={16} className="shrink-0 text-gold" />
+                          <Award size={16} className="shrink-0 text-omni-neon" />
                           <p className="text-xs font-semibold text-parchment">{cert.name}</p>
                         </div>
                         <span className="shrink-0 font-mono text-xs font-bold text-jade-bright">
@@ -505,7 +517,7 @@ export function ScrollModal() {
                   </div>
 
                   <div className="space-y-2.5">
-                    <p className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+                    <p className="flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-wider text-omni-neon">
                       <Flame size={12} /> Live Coding Profiles
                     </p>
                     <div className="overflow-hidden rounded-xl border border-ink-border bg-ink-deep p-2">
@@ -528,17 +540,17 @@ export function ScrollModal() {
                 </div>
               )}
 
-              {/* 12. PIG — Contact & Socials */}
-              {spec.id === "pig" && (
+              {/* 12. WAY BIG — Contact & Socials */}
+              {spec.id === "way-big" && (
                 <div className="space-y-3.5">
                   <div className="flex items-center justify-between gap-2 rounded-xl bg-ink-deep/90 p-3.5">
                     <span className="flex min-w-0 items-center gap-2 truncate font-mono text-xs text-parchment">
-                      <Mail size={14} className="shrink-0 text-gold" /> {data.links.email}
+                      <Mail size={14} className="shrink-0 text-omni-neon" /> {data.links.email}
                     </span>
                     <button
                       type="button"
                       onClick={copyEmail}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-gold/40 bg-ink-elevated px-2.5 py-1 font-mono text-[10px] font-semibold text-gold hover:border-gold"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-omni-neon/40 bg-ink-elevated px-2.5 py-1 font-mono text-[10px] font-semibold text-omni-neon hover:border-omni-neon"
                     >
                       {copied ? <Check size={11} /> : <Copy size={11} />}
                       {copied ? "Copied" : "Copy"}
@@ -557,7 +569,7 @@ export function ScrollModal() {
                       href={data.links.github}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex items-center justify-center gap-1 rounded-xl bg-ink-deep/90 py-2.5 text-parchment hover:text-gold"
+                      className="flex items-center justify-center gap-1 rounded-xl bg-ink-deep/90 py-2.5 text-parchment hover:text-omni-neon"
                     >
                       <ExternalLink size={12} /> GitHub
                     </a>
@@ -573,7 +585,7 @@ export function ScrollModal() {
                       href={data.links.leetcode}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex items-center justify-center gap-1 rounded-xl bg-ink-deep/90 py-2.5 text-parchment hover:text-gold"
+                      className="flex items-center justify-center gap-1 rounded-xl bg-ink-deep/90 py-2.5 text-parchment hover:text-omni-neon"
                     >
                       <Sparkles size={12} /> LeetCode
                     </a>
@@ -612,7 +624,7 @@ export function ScrollModal() {
                     />
                     <button
                       type="submit"
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-jade px-4 py-2 font-mono text-xs font-bold text-ink-void transition hover:brightness-110"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-jade px-4 py-2 font-mono text-xs font-bold text-ink-void transition hover:bg-omni-neon"
                     >
                       <Send size={13} />
                       {sentNotice ? "Mail Client Opened!" : "Send Email"}
@@ -622,22 +634,33 @@ export function ScrollModal() {
               )}
             </div>
 
-            {/* Footer Prev / Next Switcher */}
-            <div className="flex items-center justify-between border-t border-ink-border/70 bg-ink-deep/90 px-4 py-2.5 font-mono text-xs">
+            {/* Footer Prev / Re-dial / Next Switcher */}
+            <div className="flex items-center justify-between gap-2 border-t border-ink-border/80 bg-ink-deep/92 px-3 py-2.5 font-mono text-xs sm:px-4">
               <button
                 type="button"
-                onClick={() => stepModal(-1)}
-                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-ink-muted transition hover:bg-ink-elevated hover:text-parchment"
+                onClick={() => switchTransformedAlien(-1)}
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-ink-muted transition hover:bg-ink-elevated hover:text-parchment"
               >
                 <ChevronLeft size={14} /> Prev
               </button>
-              <span className="text-[11px] text-ink-muted">
-                {activeIdx + 1} / {PORTFOLIO_NODES.length}
-              </span>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => detransform(true)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-omni-neon/40 bg-jade/15 px-2.5 py-1 text-[11px] font-semibold text-omni-neon transition hover:bg-jade/25"
+                >
+                  <RotateCcw size={12} /> Re-dial
+                </button>
+                <span className="hidden text-[11px] text-ink-muted sm:inline">
+                  {activeIdx + 1} / {OMNITRIX_ALIENS.length}
+                </span>
+              </div>
+
               <button
                 type="button"
-                onClick={() => stepModal(1)}
-                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-ink-muted transition hover:bg-ink-elevated hover:text-parchment"
+                onClick={() => switchTransformedAlien(1)}
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-ink-muted transition hover:bg-ink-elevated hover:text-parchment"
               >
                 Next <ChevronRight size={14} />
               </button>

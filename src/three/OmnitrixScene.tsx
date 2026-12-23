@@ -1,0 +1,189 @@
+import { Suspense, useEffect, useRef, type MutableRefObject } from "react"
+import { Canvas, useFrame, useThree } from "@react-three/fiber"
+import { useReducedMotion } from "framer-motion"
+import * as THREE from "three"
+import { useOmnitrixStore } from "../store/useOmnitrixStore"
+import { OmnitrixStage } from "./OmnitrixStage"
+import { OmnitrixWatch } from "./OmnitrixWatch"
+
+function CameraRig({ tiltRef }: { tiltRef: MutableRefObject<{ x: number; y: number }> }) {
+  const { size } = useThree()
+  const reduced = useReducedMotion()
+  const phase = useOmnitrixStore((s) => s.phase)
+
+  const aspect = size.width / Math.max(size.height, 1)
+  const isNarrow = aspect < 0.75
+  const baseZ = isNarrow ? 7.8 : aspect < 1.05 ? 6.8 : 6.1
+
+  useFrame(({ camera, pointer }, dt) => {
+    const pointerX = reduced || phase === "transformed" ? 0 : pointer.x * 0.25
+    const pointerY = reduced || phase === "transformed" ? 0 : pointer.y * 0.16
+    const targetY = THREE.MathUtils.clamp(
+      (isNarrow ? 1.55 : 1.15) + tiltRef.current.x * 0.4 + pointerY,
+      0.5,
+      2.4,
+    )
+
+    const lerpRate = 1 - Math.exp(-6 * dt)
+    camera.position.x = THREE.MathUtils.lerp(camera.position.x, pointerX, lerpRate)
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, lerpRate)
+    camera.position.z = THREE.MathUtils.lerp(camera.position.z, baseZ, lerpRate)
+    camera.lookAt(0, isNarrow ? 0.15 : 0.02, 0)
+  })
+
+  return null
+}
+
+/**
+ * Interactive 3D Omnitrix Scene:
+ * - Drag horizontally while popped up to twist the bezel through all 12 alien silhouettes
+ * - Drag while idle to inspect the 3D wrist device angle
+ * - Scroll wheel steps/rotates the selection bezel
+ */
+export function OmnitrixScene({ isMobile }: { isMobile: boolean }) {
+  const dialAngleRef = useRef(0)
+  const dialVelocityRef = useRef(0)
+  const isDraggingRef = useRef(false)
+  const dragMovedRef = useRef(false)
+  const snapTargetRef = useRef<number | null>(null)
+  const tiltRef = useRef({ x: 0, y: 0 })
+
+  const pointerTracker = useRef({
+    active: false,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+    lastX: 0,
+    lastY: 0,
+    lastTime: 0,
+  })
+
+  useEffect(() => {
+    function onWindowMove(e: PointerEvent) {
+      const tr = pointerTracker.current
+      if (!tr.active || e.pointerId !== tr.pointerId) return
+      const state = useOmnitrixStore.getState()
+      if (state.phase === "transformed" || state.phase === "transforming") return
+
+      const now = performance.now()
+      const dt = Math.max(0.008, (now - tr.lastTime) / 1000)
+      const dx = e.clientX - tr.lastX
+      const dy = e.clientY - tr.lastY
+
+      if (!dragMovedRef.current) {
+        const totalDist = Math.hypot(e.clientX - tr.startX, e.clientY - tr.startY)
+        if (totalDist > 7) {
+          dragMovedRef.current = true
+          isDraggingRef.current = true
+          snapTargetRef.current = null
+        }
+      }
+
+      if (dragMovedRef.current) {
+        const span = Math.max(window.innerWidth, 320)
+        if (state.phase === "selecting") {
+          const dAngle = (dx / span) * Math.PI * 2.2
+          dialAngleRef.current += dAngle
+          dialVelocityRef.current = THREE.MathUtils.clamp(dAngle / dt, -7, 7)
+        } else {
+          // Gentle 3D watch inspection tilt in idle
+          tiltRef.current.y = THREE.MathUtils.clamp(
+            tiltRef.current.y + (dx / span) * 1.4,
+            -0.65,
+            0.65,
+          )
+        }
+        tiltRef.current.x = THREE.MathUtils.clamp(
+          tiltRef.current.x + dy * 0.0025,
+          -0.35,
+          0.45,
+        )
+      }
+
+      tr.lastX = e.clientX
+      tr.lastY = e.clientY
+      tr.lastTime = now
+    }
+
+    function onWindowUp(e: PointerEvent) {
+      const tr = pointerTracker.current
+      if (!tr.active || e.pointerId !== tr.pointerId) return
+      tr.active = false
+      isDraggingRef.current = false
+      setTimeout(() => {
+        dragMovedRef.current = false
+      }, 45)
+    }
+
+    window.addEventListener("pointermove", onWindowMove, { passive: true })
+    window.addEventListener("pointerup", onWindowUp, { passive: true })
+    window.addEventListener("pointercancel", onWindowUp, { passive: true })
+    return () => {
+      window.removeEventListener("pointermove", onWindowMove)
+      window.removeEventListener("pointerup", onWindowUp)
+      window.removeEventListener("pointercancel", onWindowUp)
+    }
+  }, [])
+
+  return (
+    <div
+      className="h-full w-full touch-none select-none cursor-grab active:cursor-grabbing"
+      onPointerDown={(e) => {
+        const state = useOmnitrixStore.getState()
+        if (state.phase === "transformed" || state.phase === "transforming") return
+        pointerTracker.current = {
+          active: true,
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          lastX: e.clientX,
+          lastY: e.clientY,
+          lastTime: performance.now(),
+        }
+        dragMovedRef.current = false
+      }}
+      onWheel={(e) => {
+        const state = useOmnitrixStore.getState()
+        if (state.phase === "transformed" || state.phase === "transforming") return
+        if (state.phase === "idle") {
+          state.activateDial()
+          return
+        }
+        snapTargetRef.current = null
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY
+        dialAngleRef.current -= delta * 0.0026
+        dialVelocityRef.current = THREE.MathUtils.clamp(-delta * 0.014, -4.5, 4.5)
+      }}
+    >
+      <Canvas
+        dpr={isMobile ? [1, 1.5] : [1, 2]}
+        camera={{ position: [0, 1.15, isMobile ? 7.8 : 6.1], fov: 42 }}
+        gl={{ antialias: true, powerPreference: "high-performance" }}
+        className="h-full w-full"
+      >
+        <fog attach="fog" args={["#06120b", 12, 32]} />
+
+        {/* Crisp Tech Studio Lighting with subtle Omnitrix green rim */}
+        <ambientLight intensity={1.1} color="#dcfce7" />
+        <directionalLight position={[4, 7, 7]} intensity={1.6} color="#f8fafc" />
+        <directionalLight position={[-5, 3, 4]} intensity={0.9} color="#86efac" />
+        <directionalLight position={[0, 4, -6]} intensity={0.75} color="#4ade80" />
+
+        <Suspense fallback={null}>
+          <OmnitrixStage />
+          <OmnitrixWatch
+            isMobile={isMobile}
+            dialAngleRef={dialAngleRef}
+            dialVelocityRef={dialVelocityRef}
+            isDraggingRef={isDraggingRef}
+            dragMovedRef={dragMovedRef}
+            snapTargetRef={snapTargetRef}
+            tiltRef={tiltRef}
+          />
+        </Suspense>
+
+        <CameraRig tiltRef={tiltRef} />
+      </Canvas>
+    </div>
+  )
+}

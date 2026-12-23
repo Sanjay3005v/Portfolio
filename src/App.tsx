@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react"
-import { PORTFOLIO_NODES } from "./data/zodiac"
-import { useVaultStore } from "./store/useVaultStore"
-import { ZodiacScene } from "./three/ZodiacScene"
+import { useOmnitrixStore } from "./store/useOmnitrixStore"
+import { OmnitrixScene } from "./three/OmnitrixScene"
 import { HudOverlay } from "./components/HudOverlay"
-import { ScrollModal } from "./components/ScrollModal"
+import { AlienDataModal } from "./components/AlienDataModal"
 import { CreditsModal } from "./components/CreditsModal"
 import { ClassicView } from "./components/ClassicView"
+import { TransformationFlash } from "./components/TransformationFlash"
 
 export function App() {
-  const classicView = useVaultStore((s) => s.classicView)
+  const classicView = useOmnitrixStore((s) => s.classicView)
   const [isMobile, setIsMobile] = useState(
     () => typeof window !== "undefined" && window.innerWidth < 768,
   )
@@ -21,25 +21,42 @@ export function App() {
     return () => mq.removeEventListener("change", onChange)
   }, [])
 
-  // Keyboard ring navigation: Left/Right arrows + Enter
+  // Keyboard Omnitrix controls: Space/Enter to activate or transform, Arrows to turn dial, Esc to retract
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       const tag = (e.target as HTMLElement | null)?.tagName
       if (tag === "INPUT" || tag === "TEXTAREA") return
 
-      const state = useVaultStore.getState()
-      if (state.classicView || state.creditsOpen || state.activeId) return
+      const state = useOmnitrixStore.getState()
+      if (state.classicView || state.creditsOpen) return
 
       if (e.key === "ArrowRight") {
         e.preventDefault()
-        state.stepFocus(1)
+        if (state.phase === "transformed") {
+          state.switchTransformedAlien(1)
+        } else {
+          state.stepDial(1)
+        }
       } else if (e.key === "ArrowLeft") {
         e.preventDefault()
-        state.stepFocus(-1)
-      } else if (e.key === "Enter") {
-        e.preventDefault()
-        const spec = PORTFOLIO_NODES[state.focusedIndex]
-        if (spec) state.openSection(spec.id)
+        if (state.phase === "transformed") {
+          state.switchTransformedAlien(-1)
+        } else {
+          state.stepDial(-1)
+        }
+      } else if (e.key === "Enter" || e.key === " ") {
+        if (state.phase === "idle") {
+          e.preventDefault()
+          state.activateDial()
+        } else if (state.phase === "selecting") {
+          e.preventDefault()
+          state.triggerTransform()
+        }
+      } else if (e.key === "Escape") {
+        if (state.phase === "selecting" || state.phase === "transformed") {
+          e.preventDefault()
+          state.detransform(false)
+        }
       }
     }
     window.addEventListener("keydown", onKeyDown)
@@ -53,10 +70,11 @@ export function App() {
   return (
     <main className="relative h-svh w-full overflow-hidden bg-ink-void text-ink-text">
       <div className="h-full w-full select-none">
-        <ZodiacScene isMobile={isMobile} />
+        <OmnitrixScene isMobile={isMobile} />
       </div>
       <HudOverlay isMobile={isMobile} />
-      <ScrollModal />
+      <TransformationFlash />
+      <AlienDataModal />
       <CreditsModal />
     </main>
   )
