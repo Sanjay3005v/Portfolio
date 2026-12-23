@@ -77,7 +77,7 @@ export function TalismanStone({
       const radiusZ = isMobile ? 4.0 : 4.75
 
       const cx = Math.sin(theta) * radiusX
-      const cy = -0.08 - Math.cos(theta) * 0.92
+      const cy = 0.44 - Math.cos(theta) * 0.72
       const cz = Math.cos(theta) * radiusZ - (isOtherActive ? 1.6 : 0)
 
       grp.position.x = THREE.MathUtils.lerp(grp.position.x, cx, smooth)

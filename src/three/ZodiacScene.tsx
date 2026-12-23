@@ -12,17 +12,17 @@ function CameraRig({ isMobile }: { isMobile: boolean }) {
   const reduced = useReducedMotion()
   const activeId = useVaultStore((s) => s.activeId)
 
-  const baseZ = isMobile ? 11.4 : 9.8
+  const baseZ = isMobile ? 12.2 : 10.7
 
   useFrame(({ camera, pointer }, dt) => {
     const px = reduced || activeId ? 0 : pointer.x * 0.42
-    const py = reduced || activeId ? 1.35 : 1.35 + pointer.y * 0.24
+    const py = reduced || activeId ? 1.45 : 1.45 + pointer.y * 0.24
 
     const lerpRate = Math.min(1, dt * 4.5)
     camera.position.x = THREE.MathUtils.lerp(camera.position.x, px, lerpRate)
     camera.position.y = THREE.MathUtils.lerp(camera.position.y, py, lerpRate)
     camera.position.z = THREE.MathUtils.lerp(camera.position.z, baseZ, lerpRate)
-    camera.lookAt(0, 0.1, 0)
+    camera.lookAt(0, 0.05, 0)
   })
 
   return null
@@ -75,20 +75,20 @@ export function ZodiacScene({ isMobile }: { isMobile: boolean }) {
   return (
     <Canvas
       dpr={isMobile ? [1, 1.5] : [1, 2]}
-      camera={{ position: [0, 1.35, isMobile ? 11.4 : 9.8], fov: 44 }}
+      camera={{ position: [0, 1.45, isMobile ? 12.2 : 10.7], fov: 44 }}
       gl={{ antialias: true, powerPreference: "high-performance" }}
       className="h-full w-full"
     >
-      <fog attach="fog" args={["#070b1a", 18, 46]} />
+      <fog attach="fog" args={["#0b101d", 15, 34]} />
 
-      {/* Clean Studio Lighting so cel-shaded stones read crisply without glare */}
-      <ambientLight intensity={1.0} color="#d6dff5" />
-      <directionalLight position={[5, 8, 9]} intensity={1.45} color="#fff7ea" />
-      <directionalLight position={[-6, 5, 4]} intensity={0.7} color="#b4ccf8" />
-      <directionalLight position={[0, -3, -6]} intensity={0.5} color="#6387c2" />
+      {/* Crisp Studio Lighting on simple dark slate backdrop */}
+      <ambientLight intensity={1.05} color="#dce4f7" />
+      <directionalLight position={[5, 8, 9]} intensity={1.4} color="#fff9ef" />
+      <directionalLight position={[-6, 4, 5]} intensity={0.75} color="#b6cdf7" />
+      <directionalLight position={[0, 3, -7]} intensity={0.55} color="#8ba6db" />
 
       <Suspense fallback={null}>
-        <TempleEnvironment isMobile={isMobile} />
+        <TempleEnvironment />
         <CircularOrbitRing isMobile={isMobile} />
       </Suspense>
 
