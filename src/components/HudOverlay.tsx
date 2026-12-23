@@ -173,9 +173,13 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
                 className="flex min-w-0 flex-1 items-center justify-center gap-2.5 px-2 text-left"
               >
                 <img
-                  src={focusedSpec.svgUrl}
+                  src={focusedSpec.imageUrl}
                   alt={focusedSpec.animal}
-                  className="h-7 w-7 shrink-0 rounded bg-ink-deep p-1"
+                  className="h-9 w-9 shrink-0 object-cover"
+                  style={{
+                    clipPath:
+                      "polygon(29% 0%, 71% 0%, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0% 71%, 0% 29%)",
+                  }}
                 />
                 <div className="min-w-0">
                   <p className="truncate font-mono text-[10px] font-bold uppercase text-gold">

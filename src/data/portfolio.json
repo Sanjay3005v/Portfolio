@@ -22,21 +22,21 @@
       "description": "Enterprise full-stack insurance platform built with ASP.NET Core 10 Web API and Angular 22. Implements JWT authentication, dynamic actuarial risk pricing, quote lifecycle state transitions (Active, Converted, Expired, Cancelled), ClosedXML batch Excel import/export, and 21 automated NUnit + Moq verification tests.",
       "tech": ["ASP.NET Core 10", "Angular 22", "EF Core", "SQLite", "ClosedXML", "NUnit"],
       "link": "https://github.com/sanjay3005v",
-      "image": "/models/svg/tiger.svg"
+      "image": "/images/talismans/tiger.jpg"
     },
     {
       "name": "Enterprise Knowledge RAG Copilot",
       "description": "Retrieval-augmented assistant indexing internal technical docs with vector embeddings, semantic reranking, grounded source citations, and multi-provider LLM fallback routing.",
       "tech": ["Python", "RAG", "Vector Search", "React", "TypeScript"],
       "link": "https://github.com/sanjay3005v",
-      "image": "/models/svg/dragon.svg"
+      "image": "/images/talismans/dragon.jpg"
     },
     {
       "name": "Maverick Mindset & SyncCast",
       "description": "Collaborative developer productivity suite featuring real-time room synchronization, WebSockets, and modular clean-architecture API services.",
       "tech": ["React", "TypeScript", ".NET Web API", "SignalR / WebSockets"],
       "link": "https://github.com/sanjay3005v",
-      "image": "/models/svg/horse.svg"
+      "image": "/images/talismans/horse.jpg"
     }
   ],
   "experience": [
@@ -68,21 +68,21 @@
       "description": "Full-stack banking ledger with role-based account workflows, transaction validation, and audit logs.",
       "tech": [".NET", "SQL Server", "React"],
       "link": "https://github.com/sanjay3005v",
-      "image": "/models/svg/pig.svg"
+      "image": "/images/talismans/pig.jpg"
     },
     {
       "name": "WishPool & Real-Time Chat",
       "description": "Collaborative wishlisting & instant messaging platform backed by stateful rooms and clean REST APIs.",
       "tech": ["TypeScript", "React", "WebSockets"],
       "link": "https://github.com/sanjay3005v",
-      "image": "/models/svg/snake.svg"
+      "image": "/images/talismans/snake.jpg"
     },
     {
       "name": "ZODIAC VAULT 3D",
       "description": "Cel-shaded WebGL portfolio pairing React Three Fiber shaders, GSAP choreography, and 12 interactive zodiac stone powers.",
       "tech": ["Three.js", "R3F", "GSAP", "GLSL"],
       "link": "https://github.com/sanjay3005v",
-      "image": "/models/svg/rat.svg"
+      "image": "/images/talismans/rat.jpg"
     }
   ],
   "workflow": [

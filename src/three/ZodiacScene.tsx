@@ -121,12 +121,13 @@ export function ZodiacScene({ isMobile }: { isMobile: boolean }) {
       gl={{ antialias: true, powerPreference: "high-performance" }}
       className="h-full w-full"
     >
-      <fog attach="fog" args={["#070b1a", 13, 42]} />
+      <fog attach="fog" args={["#070b1a", 18, 46]} />
 
       {/* Ink & Jade Studio-Temple Lighting Rig */}
-      <ambientLight intensity={0.72} color="#b8c7ef" />
-      <directionalLight position={[6, 9, 8]} intensity={1.65} color="#fff3dc" />
-      <directionalLight position={[-7, -3, -6]} intensity={0.9} color="#2ec492" />
+      <ambientLight intensity={0.85} color="#c5d2f2" />
+      <directionalLight position={[5, 8, 9]} intensity={2.05} color="#fff4e0" />
+      <directionalLight position={[-6, 6, 4]} intensity={0.95} color="#9fc4ff" />
+      <directionalLight position={[-7, -2, -5]} intensity={1.1} color="#2ec492" />
       <pointLight position={[0, -1.8, 1.5]} intensity={1.4} color="#e2b857" distance={11} />
 
       <Suspense fallback={null}>
@@ -145,6 +146,8 @@ export function ZodiacScene({ isMobile }: { isMobile: boolean }) {
         maxDistance={14.5}
         minPolarAngle={Math.PI * 0.28}
         maxPolarAngle={Math.PI * 0.62}
+        minAzimuthAngle={-Math.PI * 0.36}
+        maxAzimuthAngle={Math.PI * 0.36}
       />
 
       {!reduced && (

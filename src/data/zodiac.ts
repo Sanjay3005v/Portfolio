@@ -12,8 +12,6 @@ export type ZodiacId =
   | "dog"
   | "pig"
 
-export type StoneShape = "octagonal" | "disc" | "hex"
-
 export interface ZodiacSpec {
   id: ZodiacId
   order: number
@@ -24,9 +22,7 @@ export interface ZodiacSpec {
   whisper: string
   sectionTitle: string
   accent: string
-  shape: StoneShape
-  modelUrl: string
-  svgUrl: string
+  imageUrl: string
 }
 
 export const ZODIAC_SPECS: ZodiacSpec[] = [
@@ -40,9 +36,7 @@ export const ZODIAC_SPECS: ZodiacSpec[] = [
     whisper: "Quick glyphs scurry and stitch a story",
     sectionTitle: "About Me",
     accent: "#38bdf8",
-    shape: "octagonal",
-    modelUrl: "/models/zodiac/rat.glb",
-    svgUrl: "/models/svg/rat.svg",
+    imageUrl: "/images/talismans/rat.jpg",
   },
   {
     id: "ox",
@@ -54,9 +48,7 @@ export const ZODIAC_SPECS: ZodiacSpec[] = [
     whisper: "An iron tremor shakes the bedrock",
     sectionTitle: "Core Skills",
     accent: "#d97706",
-    shape: "hex",
-    modelUrl: "/models/zodiac/ox.glb",
-    svgUrl: "/models/svg/ox.svg",
+    imageUrl: "/images/talismans/ox.jpg",
   },
   {
     id: "tiger",
@@ -68,9 +60,7 @@ export const ZODIAC_SPECS: ZodiacSpec[] = [
     whisper: "Ember arcs scorch the midnight air",
     sectionTitle: "Featured Projects",
     accent: "#f97316",
-    shape: "octagonal",
-    modelUrl: "/models/zodiac/tiger.glb",
-    svgUrl: "/models/svg/tiger.svg",
+    imageUrl: "/images/talismans/tiger.jpg",
   },
   {
     id: "rabbit",
@@ -81,10 +71,8 @@ export const ZODIAC_SPECS: ZodiacSpec[] = [
     powerTitle: "Phantom Blur Dash",
     whisper: "Afterimages shimmer between heartbeats",
     sectionTitle: "Experience Timeline",
-    accent: "#6ee7b7",
-    shape: "disc",
-    modelUrl: "/models/zodiac/rabbit.glb",
-    svgUrl: "/models/svg/rabbit.svg",
+    accent: "#a855f7",
+    imageUrl: "/images/talismans/rabbit.jpg",
   },
   {
     id: "dragon",
@@ -96,9 +84,7 @@ export const ZODIAC_SPECS: ZodiacSpec[] = [
     whisper: "Thunder coils inside the carved core",
     sectionTitle: "Biggest Achievement",
     accent: "#eab308",
-    shape: "octagonal",
-    modelUrl: "/models/zodiac/dragon.glb",
-    svgUrl: "/models/svg/dragon.svg",
+    imageUrl: "/images/talismans/dragon.jpg",
   },
   {
     id: "snake",
@@ -110,9 +96,7 @@ export const ZODIAC_SPECS: ZodiacSpec[] = [
     whisper: "Light bends around unseen scales",
     sectionTitle: "Hidden Talents / Side Projects",
     accent: "#2dd4bf",
-    shape: "hex",
-    modelUrl: "/models/zodiac/snake.glb",
-    svgUrl: "/models/svg/snake.svg",
+    imageUrl: "/images/talismans/snake.jpg",
   },
   {
     id: "horse",
@@ -124,9 +108,7 @@ export const ZODIAC_SPECS: ZodiacSpec[] = [
     whisper: "Cyclone streaks gallop across the vault",
     sectionTitle: "Work Process / Workflow",
     accent: "#60a5fa",
-    shape: "disc",
-    modelUrl: "/models/zodiac/horse.glb",
-    svgUrl: "/models/svg/horse.svg",
+    imageUrl: "/images/talismans/horse.jpg",
   },
   {
     id: "goat",
@@ -138,9 +120,7 @@ export const ZODIAC_SPECS: ZodiacSpec[] = [
     whisper: "Jade vines unfurl in spring petals",
     sectionTitle: "Education & Growth",
     accent: "#4ade80",
-    shape: "octagonal",
-    modelUrl: "/models/zodiac/goat.glb",
-    svgUrl: "/models/svg/goat.svg",
+    imageUrl: "/images/talismans/goat.jpg",
   },
   {
     id: "monkey",
@@ -152,9 +132,7 @@ export const ZODIAC_SPECS: ZodiacSpec[] = [
     whisper: "Three spirits tumble and snap back",
     sectionTitle: "Fun Facts / Hobbies",
     accent: "#fbbf24",
-    shape: "hex",
-    modelUrl: "/models/zodiac/monkey.glb",
-    svgUrl: "/models/svg/monkey.svg",
+    imageUrl: "/images/talismans/monkey.jpg",
   },
   {
     id: "rooster",
@@ -166,9 +144,7 @@ export const ZODIAC_SPECS: ZodiacSpec[] = [
     whisper: "First light rings out in golden feathers",
     sectionTitle: "Certifications & Awards",
     accent: "#fb7185",
-    shape: "disc",
-    modelUrl: "/models/zodiac/rooster.glb",
-    svgUrl: "/models/svg/rooster.svg",
+    imageUrl: "/images/talismans/rooster.jpg",
   },
   {
     id: "dog",
@@ -180,9 +156,7 @@ export const ZODIAC_SPECS: ZodiacSpec[] = [
     whisper: "Emerald facets lock into a shield",
     sectionTitle: "Testimonials",
     accent: "#34d399",
-    shape: "hex",
-    modelUrl: "/models/zodiac/dog.glb",
-    svgUrl: "/models/svg/dog.svg",
+    imageUrl: "/images/talismans/dog.jpg",
   },
   {
     id: "pig",
@@ -194,9 +168,7 @@ export const ZODIAC_SPECS: ZodiacSpec[] = [
     whisper: "Prosperity showers down in crimson and gold",
     sectionTitle: "Contact Me",
     accent: "#f43f5e",
-    shape: "disc",
-    modelUrl: "/models/zodiac/pig.glb",
-    svgUrl: "/models/svg/pig.svg",
+    imageUrl: "/images/talismans/pig.jpg",
   },
 ]
 

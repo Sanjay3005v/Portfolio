@@ -1,61 +1,17 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef } from "react"
 import { useFrame } from "@react-three/fiber"
-import { Float, Html, Outlines, useGLTF } from "@react-three/drei"
+import { Float, Html, Outlines } from "@react-three/drei"
 import { useReducedMotion } from "framer-motion"
 import * as THREE from "three"
 import gsap from "gsap"
 import type { ZodiacSpec } from "../data/zodiac"
 import { useVaultStore } from "../store/useVaultStore"
-import { createCarvedStoneGeometry, loadExtrudedSvgEmblem } from "./svgEmblem"
-import { getCarvedStoneTextures, getInkToonGradient } from "./toonMaterials"
+import { createOctagonMedallionGeometry } from "./svgEmblem"
+import { getTalismanTextureBundle } from "./talismanTexture"
+import { getCarvedStoneTextures } from "./toonMaterials"
 import { PowerStage } from "../powers/PowerStage"
 import type { PowerHandle } from "../powers/types"
 import { playSfx } from "../utils/sound"
-
-/**
- * Loads the CC0 3D animal .glb (Meshopt-compressed), clones & normalizes its bounds
- * so it sits harmoniously perched on the talisman shrine crest.
- */
-function ZodiacSculptureCrest({
-  url,
-  accent,
-  highlighted,
-}: {
-  url: string
-  accent: string
-  highlighted: boolean
-}) {
-  const { scene } = useGLTF(url, false, true)
-  const { cloned, offset, normScale } = useMemo(() => {
-    const copy = scene.clone()
-    const box = new THREE.Box3().setFromObject(copy)
-    const size = new THREE.Vector3()
-    const center = new THREE.Vector3()
-    box.getSize(size)
-    box.getCenter(center)
-    const maxDim = Math.max(size.x, size.y, size.z, 0.001)
-    const s = 0.56 / maxDim
-    return {
-      cloned: copy,
-      offset: [-center.x * s, -box.min.y * s, -center.z * s] as [number, number, number],
-      normScale: s,
-    }
-  }, [scene])
-
-  return (
-    <group position={[0, 0.72, 0.04]}>
-      <group position={offset} scale={normScale}>
-        <primitive object={cloned} />
-      </group>
-      <pointLight
-        position={[0, 0.25, 0.35]}
-        color={accent}
-        intensity={highlighted ? 1.8 : 0.45}
-        distance={2.2}
-      />
-    </group>
-  )
-}
 
 interface TalismanStoneProps {
   spec: ZodiacSpec
@@ -74,10 +30,10 @@ export function TalismanStone({
   const rootRef = useRef<THREE.Group>(null)
   const stoneSpinRef = useRef<THREE.Group>(null)
   const cracksRef = useRef<THREE.Mesh>(null)
+  const faceMatRef = useRef<THREE.MeshStandardMaterial>(null)
+  const rimMatRef = useRef<THREE.MeshStandardMaterial>(null)
   const powerRef = useRef<PowerHandle>(null)
   const beamRef = useRef<THREE.Mesh>(null)
-
-  const [emblemGeo, setEmblemGeo] = useState<THREE.BufferGeometry | null>(null)
 
   const phase = useVaultStore((s) => s.phase)
   const activeId = useVaultStore((s) => s.activeId)
@@ -102,20 +58,13 @@ export function TalismanStone({
   const isUnlocked = unlocked.includes(spec.id)
   const highlighted = isThisActive || isHovered || isFocused
 
-  // Build beveled stone slab + load SVG ExtrudeGeometry silhouette
-  const stoneGeo = useMemo(() => createCarvedStoneGeometry(spec.shape), [spec.shape])
-  const toonMap = useMemo(() => getInkToonGradient(), [])
+  // Thick beveled octagon tablet geometry & synchronized bump/emissive maps
+  const medallionGeo = useMemo(() => createOctagonMedallionGeometry(), [])
   const stoneTex = useMemo(() => getCarvedStoneTextures(), [])
+  const talismanTex = useMemo(() => getTalismanTextureBundle(spec.imageUrl), [spec.imageUrl])
 
-  useEffect(() => {
-    let alive = true
-    void loadExtrudedSvgEmblem(spec.svgUrl).then((g) => {
-      if (alive) setEmblemGeo(g)
-    })
-    return () => {
-      alive = false
-    }
-  }, [spec.svgUrl])
+  // Slight inward angle so peripheral stones show off their 3D beveled stone edge
+  const restYaw = useMemo(() => -Math.atan2(basePosition[0], 12) * 0.65, [basePosition])
 
   // Intro rise entrance when `phase === "intro"`
   useEffect(() => {
@@ -186,7 +135,7 @@ export function TalismanStone({
     if (cracks) {
       tl.to(cracks.material as THREE.MeshBasicMaterial, { opacity: 0, duration: 0.2 }, 0)
     }
-    tl.to(spin.rotation, { y: 0, x: 0, duration: 0.45, ease: "power2.out" }, 0)
+    tl.to(spin.rotation, { y: restYaw, x: 0, duration: 0.45, ease: "power2.out" }, 0)
     tl.to(
       grp.position,
       {
@@ -199,12 +148,31 @@ export function TalismanStone({
       0,
     )
     tl.to(grp.scale, { x: 1, y: 1, z: 1, duration: 0.5 }, 0)
-  }, [phase, isThisActive, basePosition, setActiveId, setPhase])
+  }, [phase, isThisActive, basePosition, restYaw, setActiveId, setPhase])
 
-  // Hover & Unlock-All Finale subtle spin
-  useFrame(({ clock }, dt) => {
+  // Hover 3D tilt, emissive relief boost & Unlock-All Finale spin
+  useFrame(({ clock, pointer }, dt) => {
     const spin = stoneSpinRef.current
     if (!spin) return
+
+    const lerpRate = Math.min(1, dt * 7)
+    const targetFaceGlow = isThisActive ? 1.5 : highlighted ? 0.92 : isUnlocked ? 0.36 : 0.16
+    const targetRimGlow = isThisActive ? 0.52 : highlighted ? 0.24 : isUnlocked ? 0.1 : 0.04
+    if (faceMatRef.current) {
+      faceMatRef.current.emissiveIntensity = THREE.MathUtils.lerp(
+        faceMatRef.current.emissiveIntensity,
+        targetFaceGlow,
+        lerpRate,
+      )
+    }
+    if (rimMatRef.current) {
+      rimMatRef.current.emissiveIntensity = THREE.MathUtils.lerp(
+        rimMatRef.current.emissiveIntensity,
+        targetRimGlow,
+        lerpRate,
+      )
+    }
+
     if (finaleActive && beamRef.current) {
       spin.rotation.y += dt * 3.8
       beamRef.current.visible = true
@@ -215,9 +183,16 @@ export function TalismanStone({
     }
 
     if (phase === "idle" && !activeId) {
-      const targetRotY = highlighted ? Math.sin(clock.getElapsedTime() * 2.2) * 0.24 : 0
+      const idleRock = Math.sin(clock.getElapsedTime() * 1.4 + index * 0.8) * 0.12
+      const targetRotY = highlighted
+        ? restYaw + pointer.x * 0.26 + Math.sin(clock.getElapsedTime() * 2.1) * 0.16
+        : restYaw + idleRock
+      const targetRotX = highlighted && !reduced ? -pointer.y * 0.18 : 0
+
       spin.rotation.y = THREE.MathUtils.lerp(spin.rotation.y, targetRotY, Math.min(1, dt * 6))
-      const targetScale = highlighted ? 1.13 : 1
+      spin.rotation.x = THREE.MathUtils.lerp(spin.rotation.x, targetRotX, Math.min(1, dt * 6))
+
+      const targetScale = highlighted ? 1.14 : 1
       spin.scale.x = THREE.MathUtils.lerp(spin.scale.x, targetScale, Math.min(1, dt * 10))
       spin.scale.y = spin.scale.x
       spin.scale.z = spin.scale.x
@@ -231,6 +206,7 @@ export function TalismanStone({
       void handleClick()
     }
   })
+
   async function handleClick() {
     if (phase !== "idle" || activeId) return
     const grp = rootRef.current
@@ -251,23 +227,22 @@ export function TalismanStone({
 
     playSfx("whoosh", 0.48)
 
-    // 1. Fly stone to showcase center + anticipation squash & stretch + spin + glow cracks
+    // 1. Fly stone to showcase center + anticipation squash & stretch + 3D flip spin + glow rim
     await new Promise<void>((resolve) => {
       const tl = gsap.timeline({ onComplete: resolve })
-      // Anticipation squash before launch
       tl.to(spin.scale, { x: 1.24, y: 0.78, z: 1.18, duration: 0.14, ease: "power2.in" })
       tl.to(
         grp.position,
         { x: 0, y: 0.18, z: 2.35, duration: 0.55, ease: "back.out(1.4)" },
         ">",
       )
-      tl.to(spin.scale, { x: 1.15, y: 1.22, z: 1.15, duration: 0.3, ease: "elastic.out(1, 0.55)" }, "<")
+      tl.to(spin.scale, { x: 1.16, y: 1.22, z: 1.16, duration: 0.3, ease: "elastic.out(1, 0.55)" }, "<")
       tl.to(spin.scale, { x: 1.1, y: 1.1, z: 1.1, duration: 0.2 })
-      tl.to(spin.rotation, { y: Math.PI * 2, duration: 0.65, ease: "power2.inOut" }, "<")
+      tl.to(spin.rotation, { x: 0, y: Math.PI * 2, duration: 0.65, ease: "power2.inOut" }, "<")
       if (cracks) {
         tl.to(
           cracks.material as THREE.MeshBasicMaterial,
-          { opacity: 0.95, duration: 0.25 },
+          { opacity: 0.92, duration: 0.25 },
           "-=0.25",
         )
       }
@@ -290,12 +265,13 @@ export function TalismanStone({
     <group ref={rootRef} position={basePosition}>
       <Float
         speed={reduced ? 0 : 1.7 + (index % 3) * 0.3}
-        rotationIntensity={reduced || isThisActive ? 0 : 0.18}
-        floatIntensity={reduced || isThisActive ? 0 : 0.36}
+        rotationIntensity={reduced || isThisActive ? 0 : 0.14}
+        floatIntensity={reduced || isThisActive ? 0 : 0.34}
         floatingRange={[-0.14, 0.14]}
       >
         <group
           ref={stoneSpinRef}
+          rotation={[0, restYaw, 0]}
           onPointerOver={(e) => {
             e.stopPropagation()
             if (phase === "idle") {
@@ -312,63 +288,64 @@ export function TalismanStone({
             void handleClick()
           }}
         >
-          {/* Procedural Carved Beveled Stone Body + Poly Haven Slate + Cel Toon + Inked Outlines */}
-          <mesh geometry={stoneGeo} castShadow receiveShadow>
-            <meshToonMaterial
-              color={highlighted ? "#3b476e" : "#252f4d"}
-              map={stoneTex.map}
-              gradientMap={toonMap}
-              emissive={spec.accent}
-              emissiveIntensity={isThisActive ? 0.32 : highlighted ? 0.18 : isUnlocked ? 0.08 : 0.02}
+          {/* Chunky Chamfered 3D Octagonal Stone Medallion with Relief Bump + Selective Glow */}
+          <mesh geometry={medallionGeo} castShadow receiveShadow>
+            <meshStandardMaterial
+              ref={faceMatRef}
+              attach="material-0"
+              map={talismanTex.map}
+              bumpMap={talismanTex.bumpMap}
+              bumpScale={0.068}
+              emissive="#ffffff"
+              emissiveMap={talismanTex.emissiveMap}
+              emissiveIntensity={0.16}
+              roughness={0.62}
+              metalness={0.08}
             />
-            <Outlines thickness={0.045} color="#060916" />
+            <meshStandardMaterial
+              ref={rimMatRef}
+              attach="material-1"
+              color="#888e98"
+              map={stoneTex.map}
+              bumpMap={stoneTex.bumpMap}
+              bumpScale={0.042}
+              emissive={spec.accent}
+              emissiveIntensity={0.05}
+              roughness={0.54}
+              metalness={0.16}
+            />
+            <Outlines thickness={0.036} color="#050814" />
           </mesh>
 
-          {/* Glowing Etched Cracks Halo (ignites when spinning up) */}
-          <mesh ref={cracksRef} position={[0, 0, 0.15]}>
-            <ringGeometry args={[0.42, 0.64, spec.shape === "hex" ? 6 : 8]} />
+          {/* Glowing Carved Energy Halo Around Outer Bevel (ignites on activation) */}
+          <mesh ref={cracksRef} position={[0, 0, 0.02]} rotation={[0, 0, Math.PI / 8]}>
+            <ringGeometry args={[0.74, 0.86, 8]} />
             <meshBasicMaterial
               color={spec.accent}
-              wireframe
               transparent
               opacity={isThisActive ? 0.85 : 0}
+              side={THREE.DoubleSide}
               toneMapped={false}
             />
           </mesh>
 
-          {/* ExtrudeGeometry Glow Emblem Built From Real Game-Icons SVG Path */}
-          {emblemGeo && (
-            <mesh geometry={emblemGeo} position={[0, 0, 0.17]}>
-              <meshStandardMaterial
-                color={spec.accent}
-                emissive={spec.accent}
-                emissiveIntensity={highlighted ? 2.4 : isUnlocked ? 1.5 : 1.05}
-                roughness={0.25}
+          {/* Gold Unlocked Seal Ring Around Outer Edge */}
+          {isUnlocked && (
+            <mesh position={[0, 0, -0.02]} rotation={[0, 0, Math.PI / 8]}>
+              <ringGeometry args={[0.77, 0.82, 8]} />
+              <meshBasicMaterial
+                color="#e2b857"
+                transparent
+                opacity={0.75}
+                side={THREE.DoubleSide}
                 toneMapped={false}
               />
             </mesh>
           )}
 
-          {/* Perched Real CC0 3D Animal Sculpture from OpenGameArt / Quaternius / Kenney */}
-          <Suspense fallback={null}>
-            <ZodiacSculptureCrest
-              url={spec.modelUrl}
-              accent={spec.accent}
-              highlighted={highlighted}
-            />
-          </Suspense>
-
-          {/* Subtle Jade / Gold Unlocked Seal Ring */}
-          {isUnlocked && (
-            <mesh position={[0, 0, -0.17]} rotation={[0, Math.PI, 0]}>
-              <ringGeometry args={[0.56, 0.64, 24]} />
-              <meshBasicMaterial color="#e2b857" toneMapped={false} />
-            </mesh>
-          )}
-
           {/* Hover / Keyboard-Focus Whisper Tooltip */}
           {(isHovered || isFocused) && phase === "idle" && !activeId && (
-            <Html position={[0, -1.08, 0.25]} center distanceFactor={8} zIndexRange={[20, 0]}>
+            <Html position={[0, -1.06, 0.25]} center distanceFactor={8} zIndexRange={[20, 0]}>
               <div className="pointer-events-none whitespace-nowrap rounded-xl border border-gold/55 bg-ink-void/95 px-3 py-1.5 text-center shadow-[0_12px_28px_-6px_rgba(12,18,44,0.85)] backdrop-blur-md">
                 <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-gold">
                   {spec.hanzi} {spec.animal} · {spec.talismanName}

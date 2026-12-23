@@ -1,36 +1,29 @@
-# Third-Party 3D Models, SVGs, Textures & Audio Credits
+# Artwork, SVG, Texture & Audio Credits
 
-All 3D models, engraved SVG silhouettes, reference textures, and sound effects used in **ZODIAC VAULT** are sourced from public domain (**CC0 1.0**) or permissive attribution (**CC-BY 3.0**) creators. Every file in `/public/models/` has been optimized for web delivery using Meshopt + WebP compression via `@gltf-transform/cli`.
+All artwork, vector motifs, stone surface maps, and sound effects used in **ZODIAC VAULT** are either original sumi-e & mineral-wash pieces created for this project or sourced from **CC0 1.0 Public Domain** / **CC-BY 3.0** creators.
 
-## Zodiac 3D Sculptures (`/public/models/zodiac/`)
+## Original Stone-Carved Talisman Medallion Artwork (`/public/images/talismans/`)
 
-| Local File | Zodiac Animal | Title | Author | License | Original Source |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| `rat.glb` | Rat | Creature: Rat | CruzR (via OpenGameArt / cc0-monsters) | CC0 1.0 | https://opengameart.org/content/creature-rat |
-| `ox.glb` | Ox | Auroch Bull | OpenGameArt Community (via cc0-monsters) | CC0 1.0 | https://opengameart.org/content/auroch-male-and-female |
-| `tiger.glb` | Tiger | Tiger | cdgramos (via OpenGameArt / cc0-monsters) | CC0 1.0 | https://opengameart.org/content/tiger |
-| `rabbit.glb` | Rabbit | Hand-painted Bunny | kooow (via OpenGameArt / cc0-monsters) | CC0 1.0 | https://opengameart.org/content/hand-painted-bunny-unrigged-version |
-| `dragon.glb` | Dragon | Cethiel's Dragon 3D | kooow (via OpenGameArt / cc0-monsters) | CC0 1.0 | https://opengameart.org/content/cethiels-dragon-3d |
-| `snake.glb` | Snake | Cobra | VWolfdog (via OpenGameArt / cc0-monsters) | CC0 1.0 | https://opengameart.org/content/cobra-0 |
-| `horse.glb` | Horse | Ultimate Animated Animals: Horse | Quaternius | CC0 1.0 | https://quaternius.com/packs/ultimateanimatedanimals.html |
-| `goat.glb` | Goat | Beisa Oryx | OpenGameArt Community (via cc0-monsters) | CC0 1.0 | https://opengameart.org/content/beisa-oryx-a-type-of-antelope |
-| `monkey.glb` | Monkey | Cube Pets: Monkey | Kenney | CC0 1.0 | https://kenney.nl/assets/cube-pets |
-| `rooster.glb` | Rooster | Rooster (Animated) | abdolama (via OpenGameArt / cc0-monsters) | CC0 1.0 | https://opengameart.org/content/rooster-animated |
-| `dog.glb` | Dog | Ultimate Animated Animals: Shiba Inu | Quaternius | CC0 1.0 | https://quaternius.com/packs/ultimateanimatedanimals.html |
-| `pig.glb` | Pig | Low Poly 3D Pig | OpenGameArt Community (via cc0-monsters) | CC0 1.0 | https://opengameart.org/content/low-poly-3d-pig |
+Rendered onto thick chamfered 3D octagonal stone medallions in Three.js (`createOctagonMedallionGeometry` + real-time carved bump-relief & selective bloom pigment maps via `talismanTexture.ts`):
 
-## Temple Courtyard & Stone Props (`/public/models/props/`)
+| Local File | Zodiac Animal | Creation Method | License |
+| :--- | :--- | :--- | :--- |
+| `rat.jpg` | Rat | Original sumi-e ink & mineral wash granite medallion | Original Project Art |
+| `ox.jpg` | Ox | Original sumi-e ink & cerulean wash granite medallion | Original Project Art |
+| `tiger.jpg` | Tiger | Original sumi-e ink & ember orange granite medallion | Original Project Art |
+| `rabbit.jpg` | Rabbit | Original sumi-e ink & violet wash granite medallion | Original Project Art |
+| `dragon.jpg` | Dragon | Original sumi-e ink & cinnabar-gold granite medallion | Original Project Art |
+| `snake.jpg` | Snake | Original sumi-e ink & jade emerald granite medallion | Original Project Art |
+| `horse.jpg` | Horse | Original sumi-e ink & cobalt wash granite medallion | Original Project Art |
+| `goat.jpg` | Goat | Original sumi-e ink & sage green granite medallion | Original Project Art |
+| `monkey.jpg` | Monkey | Original sumi-e ink & amber brown granite medallion | Original Project Art |
+| `rooster.jpg` | Rooster | Original sumi-e ink & crimson-gold granite medallion | Original Project Art |
+| `dog.jpg` | Dog | Seamless speckled granite + Game-Icons `sitting-dog.svg` (`delapouite`) mineral glaze | Original Granite + CC-BY 3.0 Icon |
+| `pig.jpg` | Pig | Seamless speckled granite + Game-Icons `pig.svg` (`skoll`) rose-cinnabar mineral glaze | Original Granite + CC-BY 3.0 Icon |
 
-| Local File | Purpose | Author | License | Original Source |
-| :--- | :--- | :--- | :--- | :--- |
-| `altar-stone.glb` | Central Ritual Altar | Kenney (Graveyard Kit) | CC0 1.0 | https://kenney.nl/assets/graveyard-kit |
-| `lantern-candle.glb` | Courtyard Lantern Shrine | Kenney (Graveyard Kit) | CC0 1.0 | https://kenney.nl/assets/graveyard-kit |
-| `pillar-large.glb` | Temple Courtyard Pillars | Kenney (Graveyard Kit) | CC0 1.0 | https://kenney.nl/assets/graveyard-kit |
-| `rocks-tall.glb` | Sanctuary Cliff Rocks | Kenney (Graveyard Kit) | CC0 1.0 | https://kenney.nl/assets/graveyard-kit |
+## Vector Motifs (`/public/models/svg/`)
 
-## Engraved Emblem SVG Silhouettes (`/public/models/svg/`)
-
-Extruded procedurally at runtime using Three.js `SVGLoader` + `ExtrudeGeometry` and displayed in scroll emblems. All icons from **Game-Icons.net** under **CC-BY 3.0**:
+Used cleanly during raster synthesis and reference from **Game-Icons.net** under **CC-BY 3.0**:
 
 | File | Icon Author | License | Source |
 | :--- | :--- | :--- | :--- |
@@ -44,16 +37,16 @@ Extruded procedurally at runtime using Three.js `SVGLoader` + `ExtrudeGeometry` 
 | `goat.svg` | Skoll | CC-BY 3.0 | https://game-icons.net/1x1/skoll/goat.html |
 | `monkey.svg` | Lorc | CC-BY 3.0 | https://game-icons.net/1x1/lorc/monkey.html |
 | `rooster.svg` | Delapouite | CC-BY 3.0 | https://game-icons.net/1x1/delapouite/rooster.html |
-| `dog.svg` | Lorc | CC-BY 3.0 | https://game-icons.net/1x1/lorc/hound.html |
+| `sitting-dog.svg` (`dog.svg`) | Delapouite / Lorc | CC-BY 3.0 | https://game-icons.net/1x1/delapouite/sitting-dog.html |
 | `pig.svg` | Skoll | CC-BY 3.0 | https://game-icons.net/1x1/skoll/pig.html |
 
-## Reference Textures & Audio (`/public/textures/`, `/public/audio/`)
+## Backdrop, Surface Textures & Audio (`/public/textures/`, `/public/audio/`)
 
 | Local File | Description | Author | License | Original Source |
 | :--- | :--- | :--- | :--- | :--- |
-| `stone-diffuse.jpg` | Carved Slate Stone Diffuse Map | Poly Haven (`castle_wall_slates`) | CC0 1.0 | https://polyhaven.com/a/castle_wall_slates |
-| `stone-rough.jpg` | Carved Slate Stone Roughness Map | Poly Haven (`castle_wall_slates`) | CC0 1.0 | https://polyhaven.com/a/castle_wall_slates |
-| `mountain-ref.png` | Sky & Mountain Reference Backdrop | Poly Haven (`kloofendal_48d_partly_cloudy_puresky`) | CC0 1.0 | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky |
+| `vault-bg.jpg` | Twilight Misty Mountain Pagoda Cyclorama Backdrop | Original Painted Artwork | Original Project Art | N/A |
+| `stone-diffuse.jpg` | Carved Slate Stone Rim Diffuse Map | Poly Haven (`castle_wall_slates`) | CC0 1.0 | https://polyhaven.com/a/castle_wall_slates |
+| `stone-rough.jpg` | Carved Slate Stone Rim Bump/Roughness Map | Poly Haven (`castle_wall_slates`) | CC0 1.0 | https://polyhaven.com/a/castle_wall_slates |
 | `gong.ogg` | Temple Bell / Gong Hit | Kenney (`impact_bell_heavy_000.ogg`) | CC0 1.0 | https://kenney.nl/assets/impact-sounds |
 | `impact.ogg` | Earth Slam / Stone Impact | Kenney (`impact_mining_000.ogg`) | CC0 1.0 | https://kenney.nl/assets/impact-sounds |
 | `chime.ogg` | Crystal Activation Chime | Kenney (`impact_glass_light_000.ogg`) | CC0 1.0 | https://kenney.nl/assets/impact-sounds |

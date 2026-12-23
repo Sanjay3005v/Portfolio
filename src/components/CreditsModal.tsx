@@ -1,22 +1,7 @@
 import { useEffect } from "react"
-import { ExternalLink, ShieldCheck, X } from "lucide-react"
+import { ShieldCheck, X } from "lucide-react"
 import { useVaultStore } from "../store/useVaultStore"
 import { ZODIAC_SPECS } from "../data/zodiac"
-
-const MODEL_AUTHORS: Record<string, { title: string; author: string; source: string }> = {
-  rat: { title: "Creature: Rat", author: "CruzR (OpenGameArt)", source: "https://opengameart.org/content/creature-rat" },
-  ox: { title: "Auroch Bull", author: "OpenGameArt Community", source: "https://opengameart.org/content/auroch-male-and-female" },
-  tiger: { title: "Tiger", author: "cdgramos (OpenGameArt)", source: "https://opengameart.org/content/tiger" },
-  rabbit: { title: "Hand-painted Bunny", author: "kooow (OpenGameArt)", source: "https://opengameart.org/content/hand-painted-bunny-unrigged-version" },
-  dragon: { title: "Cethiel's Dragon 3D", author: "kooow (OpenGameArt)", source: "https://opengameart.org/content/cethiels-dragon-3d" },
-  snake: { title: "Cobra", author: "VWolfdog (OpenGameArt)", source: "https://opengameart.org/content/cobra-0" },
-  horse: { title: "Ultimate Animated Animals: Horse", author: "Quaternius", source: "https://quaternius.com/packs/ultimateanimatedanimals.html" },
-  goat: { title: "Beisa Oryx", author: "OpenGameArt Community", source: "https://opengameart.org/content/beisa-oryx-a-type-of-antelope" },
-  monkey: { title: "Cube Pets: Monkey", author: "Kenney", source: "https://kenney.nl/assets/cube-pets" },
-  rooster: { title: "Rooster (Animated)", author: "abdolama (OpenGameArt)", source: "https://opengameart.org/content/rooster-animated" },
-  dog: { title: "Ultimate Animated Animals: Shiba Inu", author: "Quaternius", source: "https://quaternius.com/packs/ultimateanimatedanimals.html" },
-  pig: { title: "Low Poly 3D Pig", author: "OpenGameArt Community", source: "https://opengameart.org/content/low-poly-3d-pig" },
-}
 
 export function CreditsModal() {
   const open = useVaultStore((s) => s.creditsOpen)
@@ -47,10 +32,10 @@ export function CreditsModal() {
             <ShieldCheck size={18} className="text-jade" />
             <div>
               <p className="font-mono text-[10px] uppercase tracking-widest text-gold">
-                CC0 & CC-BY 3.0 ATTRIBUTION
+                ORIGINAL ARTWORK, CC0 &amp; CC-BY 3.0 ATTRIBUTION
               </p>
               <h2 className="text-base font-bold text-parchment">
-                3D Models, SVGs, Textures &amp; Audio Credits
+                Talisman Artwork, Textures, SVGs &amp; Audio Credits
               </h2>
             </div>
           </div>
@@ -67,33 +52,35 @@ export function CreditsModal() {
         <div className="flex-1 space-y-5 overflow-y-auto p-5 text-xs">
           <section>
             <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-jade">
-              Zodiac 3D Sculptures (CC0 1.0 Public Domain)
+              Original Sumi-e Carved Talisman Medallions (/public/images/talismans/)
             </h3>
             <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
               {ZODIAC_SPECS.map((z) => {
-                const info = MODEL_AUTHORS[z.id]
+                const isSvgHybrid = z.id === "dog" || z.id === "pig"
                 return (
                   <div
                     key={z.id}
-                    className="flex items-center justify-between gap-2 rounded-xl bg-ink-deep/80 px-3 py-2.5"
+                    className="flex items-center gap-3 rounded-xl bg-ink-deep/80 px-3 py-2.5"
                   >
+                    <img
+                      src={z.imageUrl}
+                      alt={z.animal}
+                      className="h-9 w-9 shrink-0 object-cover"
+                      style={{
+                        clipPath:
+                          "polygon(29% 0%, 71% 0%, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0% 71%, 0% 29%)",
+                      }}
+                    />
                     <div className="min-w-0">
                       <p className="truncate font-semibold text-parchment">
-                        {z.animal} — {info.title}
+                        {z.hanzi} {z.animal} — {z.talismanName}
                       </p>
                       <p className="truncate font-mono text-[10px] text-ink-muted">
-                        {info.author} · CC0 1.0
+                        {isSvgHybrid
+                          ? `Procedural granite relief + Game-Icons (${z.id === "dog" ? "Delapouite" : "Skoll"} CC-BY 3.0)`
+                          : "Original sumi-e & mineral watercolor granite plate"}
                       </p>
                     </div>
-                    <a
-                      href={info.source}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="shrink-0 text-gold hover:text-jade"
-                      aria-label={`Source for ${z.animal}`}
-                    >
-                      <ExternalLink size={13} />
-                    </a>
                   </div>
                 )
               })}
@@ -103,20 +90,23 @@ export function CreditsModal() {
           <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="rounded-xl bg-ink-deep/80 p-3.5">
               <p className="font-mono text-[11px] font-bold uppercase text-gold">
-                Temple Props &amp; Sound FX
+                Procedural 3D Medallions &amp; Audio
               </p>
               <p className="mt-1.5 text-ink-muted">
-                Courtyard Altar, Pillars, Lanterns &amp; Rocks (Kenney Graveyard Kit — CC0) and Gong /
-                Impact / Chime / Whoosh SFX (Kenney Impact Sounds — CC0).
+                Chamfered octagonal 3D medallions with real-time luminance bump-relief &amp; selective
+                mineral bloom maps. Gong, Impact, Chime &amp; Whoosh SFX from Kenney Impact Sounds
+                (CC0 1.0).
               </p>
             </div>
             <div className="rounded-xl bg-ink-deep/80 p-3.5">
               <p className="font-mono text-[11px] font-bold uppercase text-gold">
-                Textures &amp; Engraved SVGs
+                Backdrop, Stone Rim &amp; Icon SVGs
               </p>
               <p className="mt-1.5 text-ink-muted">
-                Stone Slate Diffuse/Rough &amp; Sky Reference (Poly Haven — CC0 1.0). Extruded Zodiac
-                Emblems (Game-Icons.net — Delapouite, Lorc, Skoll — CC-BY 3.0).
+                Original painted twilight mountain temple backdrop (
+                <code className="text-jade">vault-bg.jpg</code>), Poly Haven Slate textures (
+                <code className="text-jade">castle_wall_slates</code>, CC0 1.0), and Game-Icons.net
+                SVGs (Delapouite, Lorc, Skoll — CC-BY 3.0).
               </p>
             </div>
           </section>

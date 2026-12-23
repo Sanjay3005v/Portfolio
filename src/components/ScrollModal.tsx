@@ -88,10 +88,23 @@ export function ScrollModal() {
             <div className="flex items-center justify-between gap-3 bg-ink-deep/90 px-5 py-3.5">
               <div className="flex items-center gap-3 min-w-0">
                 <div
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-gold/50 bg-ink-elevated p-1.5"
-                  style={{ boxShadow: `0 0 18px -4px ${spec.accent}` }}
+                  className="flex h-11 w-11 shrink-0 items-center justify-center p-0.5"
+                  style={{
+                    background: `linear-gradient(135deg, ${spec.accent}, #e2b857)`,
+                    clipPath:
+                      "polygon(29% 0%, 71% 0%, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0% 71%, 0% 29%)",
+                    boxShadow: `0 0 18px -4px ${spec.accent}`,
+                  }}
                 >
-                  <img src={spec.svgUrl} alt={spec.animal} className="h-full w-full opacity-95" />
+                  <img
+                    src={spec.imageUrl}
+                    alt={spec.animal}
+                    className="h-full w-full object-cover"
+                    style={{
+                      clipPath:
+                        "polygon(29% 0%, 71% 0%, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0% 71%, 0% 29%)",
+                    }}
+                  />
                 </div>
                 <div className="min-w-0">
                   <p className="truncate font-mono text-[10px] font-bold uppercase tracking-widest text-gold">

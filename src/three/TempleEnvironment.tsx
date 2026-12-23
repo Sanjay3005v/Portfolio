@@ -1,38 +1,11 @@
-import { Suspense, useMemo, useRef } from "react"
-import { useFrame, useLoader } from "@react-three/fiber"
-import { useGLTF } from "@react-three/drei"
+import { useMemo, useRef } from "react"
+import { useFrame } from "@react-three/fiber"
 import * as THREE from "three"
-
-const PROP_URLS = [
-  "/models/props/altar-stone.glb",
-  "/models/props/pillar-large.glb",
-  "/models/props/lantern-candle.glb",
-  "/models/props/rocks-tall.glb",
-] as const
-
-PROP_URLS.forEach((u) => useGLTF.preload(u, false, true))
-
-function ClonedProp({
-  url,
-  position,
-  rotation = [0, 0, 0],
-  scale = 1,
-}: {
-  url: string
-  position: [number, number, number]
-  rotation?: [number, number, number]
-  scale?: number
-}) {
-  const { scene } = useGLTF(url, false, true)
-  const cloned = useMemo(() => scene.clone(), [scene])
-  return <primitive object={cloned} position={position} rotation={rotation} scale={scale} />
-}
+import { getCarvedStoneTextures, getVaultBackdropTexture } from "./toonMaterials"
 
 const SKY_VERT = /* glsl */ `
   varying vec3 vWorldPos;
-  varying vec2 vUv;
   void main() {
-    vUv = uv;
     vec4 wp = modelMatrix * vec4(position, 1.0);
     vWorldPos = wp.xyz;
     gl_Position = projectionMatrix * viewMatrix * wp;
@@ -40,51 +13,70 @@ const SKY_VERT = /* glsl */ `
 `
 
 const SKY_FRAG = /* glsl */ `
-  uniform sampler2D uRefTex;
   varying vec3 vWorldPos;
+  void main() {
+    float h = clamp((normalize(vWorldPos).y + 0.18) * 1.08, 0.0, 1.0);
+    vec3 abyss = vec3(0.022, 0.032, 0.085);
+    vec3 indigo = vec3(0.055, 0.085, 0.21);
+    vec3 mist = vec3(0.11, 0.095, 0.19);
+    vec3 base = mix(mist, indigo, smoothstep(0.0, 0.42, h));
+    base = mix(base, abyss, smoothstep(0.42, 0.95, h));
+    gl_FragColor = vec4(base, 1.0);
+  }
+`
+
+const BACKDROP_VERT = /* glsl */ `
   varying vec2 vUv;
   void main() {
-    float h = clamp((normalize(vWorldPos).y + 0.15) * 1.1, 0.0, 1.0);
-    vec3 abyss = vec3(0.025, 0.038, 0.098);
-    vec3 indigo = vec3(0.055, 0.088, 0.215);
-    vec3 mist = vec3(0.16, 0.11, 0.22);
-    vec3 texSample = texture2D(uRefTex, vec2(vUv.x * 1.5, clamp(h * 0.8 + 0.1, 0.0, 1.0))).rgb;
-    vec3 base = mix(mist, indigo, smoothstep(0.0, 0.45, h));
-    base = mix(base, abyss, smoothstep(0.45, 0.95, h));
-    // Subtle atmospheric reference tint from Poly Haven twilight sky
-    vec3 finalCol = mix(base, base * (0.75 + texSample * 0.45), 0.35);
-    gl_FragColor = vec4(finalCol, 1.0);
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`
+
+const BACKDROP_FRAG = /* glsl */ `
+  uniform sampler2D uTex;
+  varying vec2 vUv;
+  void main() {
+    // Flip horizontal UV on BackSide concave cylinder so artwork reads naturally left-to-right
+    vec2 uv = vec2(1.0 - vUv.x, vUv.y);
+    vec3 col = texture2D(uTex, uv).rgb;
+    float edgeX = smoothstep(0.0, 0.16, vUv.x) * smoothstep(1.0, 0.84, vUv.x);
+    float edgeY = smoothstep(0.0, 0.22, vUv.y) * smoothstep(1.0, 0.82, vUv.y);
+    float alpha = edgeX * edgeY * 0.92;
+    gl_FragColor = vec4(col, alpha);
   }
 `
 
 /**
- * Twilight Ink & Jade Temple Courtyard with Misty Mountain Silhouette, Kenney CC0 Stone Props,
- * and Instanced Drifting Lantern Embers + Falling Petals.
+ * Hand-Painted Twilight Pagoda Mountain Cyclorama Backdrop, Octagonal Jade-Gold
+ * Sanctuary Dais, and Instanced Drifting Lantern Embers + Falling Petals.
  */
 export function TempleEnvironment({ isMobile }: { isMobile: boolean }) {
-  const refTex = useLoader(THREE.TextureLoader, "/textures/mountain-ref.png")
+  const backdropTex = useMemo(() => getVaultBackdropTexture(), [])
+  const stoneTex = useMemo(() => getCarvedStoneTextures(), [])
+
   const lanternCount = isMobile ? 16 : 30
-  const petalCount = isMobile ? 28 : 60
+  const petalCount = isMobile ? 28 : 56
 
   const lanternsRef = useRef<THREE.InstancedMesh>(null)
   const petalsRef = useRef<THREE.InstancedMesh>(null)
   const dummy = useMemo(() => new THREE.Object3D(), [])
 
-  const skyUniforms = useMemo(
+  const backdropUniforms = useMemo(
     () => ({
-      uRefTex: { value: refTex },
+      uTex: { value: backdropTex },
     }),
-    [refTex],
+    [backdropTex],
   )
 
   const lanternSeeds = useMemo(
     () =>
       Array.from({ length: lanternCount }, (_, i) => ({
         angle: (i / lanternCount) * Math.PI * 2,
-        r: 7.5 + (i % 5) * 2.2,
+        r: 7.2 + (i % 5) * 2.1,
         yBase: -2.2 + (i % 6) * 1.4,
         speed: 0.18 + (i % 4) * 0.07,
-        scale: 0.09 + (i % 3) * 0.035,
+        scale: 0.085 + (i % 3) * 0.035,
       })),
     [lanternCount],
   )
@@ -99,27 +91,6 @@ export function TempleEnvironment({ isMobile }: { isMobile: boolean }) {
         scale: 0.045 + (i % 3) * 0.018,
       })),
     [petalCount],
-  )
-
-  // Mountain ridge ring silhouettes built as paper-cut ink layers
-  const ridges = useMemo(
-    () =>
-      Array.from({ length: 14 }, (_, i) => {
-        const a = (i / 14) * Math.PI * 2
-        const dist = 20 + (i % 3) * 3.5
-        return {
-          pos: [Math.cos(a) * dist, -3.5 + (i % 2) * 0.9, Math.sin(a) * dist] as [
-            number,
-            number,
-            number,
-          ],
-          rotY: -a + Math.PI / 2,
-          scaleX: 4.8 + (i % 4) * 1.3,
-          scaleY: 5.5 + (i % 3) * 2.4,
-          col: i % 2 === 0 ? "#0c132b" : "#121b3b",
-        }
-      }),
-    [],
   )
 
   useFrame(({ clock }) => {
@@ -163,78 +134,54 @@ export function TempleEnvironment({ isMobile }: { isMobile: boolean }) {
 
   return (
     <group>
-      {/* Celestial Sky Gradient Dome */}
-      <mesh scale={46}>
+      {/* Seamless Midnight Indigo Sky Dome */}
+      <mesh scale={54}>
         <sphereGeometry args={[1, 24, 16]} />
         <shaderMaterial
           vertexShader={SKY_VERT}
           fragmentShader={SKY_FRAG}
-          uniforms={skyUniforms}
           side={THREE.BackSide}
           depthWrite={false}
         />
       </mesh>
 
-      {/* Distant Ink-Paper Misty Mountain Silhouette Ring */}
-      {ridges.map((r, i) => (
-        <mesh
-          key={i}
-          position={r.pos}
-          rotation={[0, r.rotY, 0]}
-          scale={[r.scaleX, r.scaleY, 1.5]}
-        >
-          <coneGeometry args={[1, 1.6, 4]} />
-          <meshBasicMaterial color={r.col} transparent opacity={0.85} />
+      {/* Curved Sumi-e Pagoda Twilight Panoramic Backdrop */}
+      <mesh position={[0, 1.4, 2]}>
+        <cylinderGeometry
+          args={[26, 26, 17, 48, 1, true, Math.PI * 0.66, Math.PI * 0.68]}
+        />
+        <shaderMaterial
+          vertexShader={BACKDROP_VERT}
+          fragmentShader={BACKDROP_FRAG}
+          uniforms={backdropUniforms}
+          side={THREE.BackSide}
+          transparent
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* Sculpted Octagonal Obsidian & Jade Sanctuary Dais */}
+      <group position={[0, -3.15, 0]}>
+        <mesh receiveShadow>
+          <cylinderGeometry args={[6.2, 6.9, 0.45, 8]} />
+          <meshStandardMaterial
+            color="#121932"
+            map={stoneTex.map}
+            bumpMap={stoneTex.bumpMap}
+            bumpScale={0.03}
+            roughness={0.78}
+            metalness={0.14}
+          />
         </mesh>
-      ))}
-
-      {/* Temple Courtyard Sanctuary Floor */}
-      <mesh position={[0, -3.15, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[15, 36]} />
-        <meshToonMaterial color="#0b1126" />
-      </mesh>
-      <mesh position={[0, -3.12, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[3.4, 3.62, 48]} />
-        <meshBasicMaterial color="#2ec492" transparent opacity={0.35} />
-      </mesh>
-      <mesh position={[0, -3.12, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[5.8, 5.95, 48]} />
-        <meshBasicMaterial color="#e2b857" transparent opacity={0.25} />
-      </mesh>
-
-      {/* Real Kenney CC0 Temple Props inside Suspense */}
-      <Suspense fallback={null}>
-        <group position={[0, -3.1, 0]}>
-          <ClonedProp url="/models/props/altar-stone.glb" position={[0, 0, 0]} scale={1.7} />
-          {[0, 1, 2, 3, 4, 5].map((idx) => {
-            const a = (idx / 6) * Math.PI * 2 + Math.PI / 6
-            return (
-              <group key={idx}>
-                <ClonedProp
-                  url="/models/props/pillar-large.glb"
-                  position={[Math.cos(a) * 6.8, 0, Math.sin(a) * 6.8]}
-                  rotation={[0, -a, 0]}
-                  scale={1.85}
-                />
-                <ClonedProp
-                  url="/models/props/lantern-candle.glb"
-                  position={[Math.cos(a + 0.28) * 5.2, 0, Math.sin(a + 0.28) * 5.2]}
-                  scale={1.25}
-                />
-              </group>
-            )
-          })}
-          {[0.4, 2.3, 4.1, 5.5].map((ang, idx) => (
-            <ClonedProp
-              key={idx}
-              url="/models/props/rocks-tall.glb"
-              position={[Math.cos(ang) * 9.5, -0.2, Math.sin(ang) * 9.5]}
-              rotation={[0, ang, 0]}
-              scale={2.4}
-            />
-          ))}
-        </group>
-      </Suspense>
+        <mesh position={[0, 0.24, 0]} rotation={[-Math.PI / 2, 0, Math.PI / 8]}>
+          <ringGeometry args={[3.15, 3.35, 8]} />
+          <meshBasicMaterial color="#2ec492" transparent opacity={0.48} />
+        </mesh>
+        <mesh position={[0, 0.24, 0]} rotation={[-Math.PI / 2, 0, Math.PI / 8]}>
+          <ringGeometry args={[5.4, 5.56, 8]} />
+          <meshBasicMaterial color="#e2b857" transparent opacity={0.34} />
+        </mesh>
+      </group>
 
       {/* Instanced Floating Temple Lantern Embers */}
       <instancedMesh ref={lanternsRef} args={[undefined, undefined, lanternCount]}>

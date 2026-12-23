@@ -48,3 +48,14 @@ export function getCarvedStoneTextures(): {
   }
   return { map: cachedDiffuse, bumpMap: cachedRough }
 }
+
+let cachedBackdropTex: THREE.Texture | null = null
+
+export function getVaultBackdropTexture(): THREE.Texture {
+  if (!cachedBackdropTex) {
+    const loader = new THREE.TextureLoader()
+    cachedBackdropTex = loader.load("/textures/vault-bg.jpg")
+    cachedBackdropTex.colorSpace = THREE.SRGBColorSpace
+  }
+  return cachedBackdropTex
+}
