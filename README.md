@@ -2,6 +2,25 @@
 
 Connector hub hosting **ten interactive portfolio experiences** built from the same resume, project, and live stats data using React, TypeScript, Vite, Tailwind CSS, Framer Motion, and Lucide icons.
 
+## Live Vercel Deployments (Per Branch)
+
+| Branch | Theme | Live Vercel URL |
+| --- | --- | --- |
+| `main` | Multi-Theme Hub (Production) | https://portfolio-alpha-drab-97.vercel.app |
+| `infinity-gauntlet` | Thanos 3D Infinity Gauntlet & Snap | https://portfolio-git-infinity-gauntlet-sanjays-projects-e6c8423a.vercel.app |
+| `ben10-omnitrix` | Ben 10 Classic OS Omnitrix 3D | https://portfolio-git-ben10-omnitrix-sanjays-projects-e6c8423a.vercel.app |
+| `zodiac-vault` | 3D Zodiac Talismans Vault | https://portfolio-git-zodiac-vault-sanjays-projects-e6c8423a.vercel.app |
+| `git` | Git Commit Graph | https://portfolio-git-git-sanjays-projects-e6c8423a.vercel.app |
+| `space-mission-control` | Space Mission Control | https://portfolio-git-space-mission-control-sanjays-projects-e6c8423a.vercel.app |
+| `retro-arcade` | 8-Bit Arcade Quest | https://portfolio-git-retro-arcade-sanjays-projects-e6c8423a.vercel.app |
+| `sanjay-os` | SanjayOS Desktop | https://portfolio-git-sanjay-os-sanjays-projects-e6c8423a.vercel.app |
+| `ai-neural` | AI Neural Graph / Ask Sanjay-RAG | https://portfolio-git-ai-neural-sanjays-projects-e6c8423a.vercel.app |
+| `career-metro` | Career Metro Transit Map | https://portfolio-git-career-metro-sanjays-projects-e6c8423a.vercel.app |
+| `cyberpunk-tron` | Cyberpunk Netrunner HUD | https://portfolio-git-cyberpunk-tron-sanjays-projects-e6c8423a.vercel.app |
+| `sanjay-times` | The Sanjay Times (Newspaper) | https://portfolio-git-sanjay-times-sanjays-projects-e6c8423a.vercel.app |
+| `yggdrasil` | Yggdrasil — Cosmic World Tree | https://portfolio-git-yggdrasil-sanjays-projects-e6c8423a.vercel.app |
+| `blackhole-atom` | Black Hole Atom | https://portfolio-git-blackhole-atom-sanjays-projects-e6c8423a.vercel.app |
+
 ## Themes Included
 
 1. **Git Commit Graph** (`src/themes/git/`) — VS Code & terminal aesthetic (`git log --graph`), commit diffs, `git checkout <theme>` terminal command, and Konami overlay.
