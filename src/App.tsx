@@ -14,6 +14,7 @@ import { ExperiencePanel } from "./components/panels/ExperiencePanel"
 import { CertificationsPanel } from "./components/panels/CertificationsPanel"
 import { LiveStatsPanel } from "./components/panels/LiveStatsPanel"
 import { ContactPanel } from "./components/panels/ContactPanel"
+import { InkCanvasHost, InkThemeToggle } from "./ink/InkThemeToggle"
 import type { NodeId } from "./data/graph"
 
 const PANELS: Record<NodeId, React.ComponentType> = {
@@ -35,17 +36,21 @@ function App() {
   const ActivePanel = PANELS[activeId]
 
   return (
-    <div className="relative min-h-screen bg-bg">
+    <div className="relative min-h-screen bg-bg text-text">
+      <InkCanvasHost defaultTheme="dark" storageKey="sanjay-ink-git" />
       <AnimatedBackground />
       <KonamiOverlay active={konami} />
       {!booted && <TerminalBoot onDone={() => setBooted(true)} />}
 
       <div className="relative z-10">
-        <header className="border-b border-border bg-bg-elevated/90 px-4 py-3 text-center text-xs text-text-dim backdrop-blur sm:text-sm">
-          <span className="text-accent-teal">sanjay@portfolio</span>
-          <span className="mx-1">:</span>
-          <span className="text-accent-blue">~/career</span>
-          <span className="mx-1">$</span> git log --graph --all --oneline
+        <header className="flex items-center justify-between gap-2 border-b border-border bg-bg-elevated/90 px-4 py-2.5 text-xs text-text-dim backdrop-blur sm:text-sm">
+          <div className="flex-1 text-center">
+            <span className="text-accent-teal">sanjay@portfolio</span>
+            <span className="mx-1">:</span>
+            <span className="text-accent-blue">~/career</span>
+            <span className="mx-1">$</span> git log --graph --all --oneline
+          </div>
+          <InkThemeToggle className="h-8 w-8 shrink-0 rounded-lg border border-border bg-bg-inset text-text hover:border-accent-blue hover:text-accent-blue" />
         </header>
 
         <MobileNav activeId={activeId} onSelect={setActiveId} />
