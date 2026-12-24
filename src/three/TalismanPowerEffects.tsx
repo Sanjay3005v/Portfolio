@@ -76,6 +76,76 @@ const SMOKE_FRAG = /* glsl */ `
   }
 `
 
+const PIG_EYE_FLARE_FRAG = /* glsl */ `
+  uniform float uIntensity;
+  uniform float uTime;
+  varying vec2 vUv;
+
+  void main() {
+    vec2 p = (vUv - 0.5) * 2.0;
+    float r = length(p);
+
+    // Tight incandescent eye core + fiery crimson-orange glow
+    float core = exp(-r * r * 90.0);
+    float halo = exp(-r * r * 14.0);
+
+    // Crisp 4-point anime lens glint
+    float hSpike = exp(-abs(p.y) * 24.0) * exp(-abs(p.x) * 3.0);
+    float vSpike = exp(-abs(p.x) * 24.0) * exp(-abs(p.y) * 3.0);
+    float crossFlare = (hSpike + vSpike) * (0.85 + 0.15 * sin(uTime * 24.0));
+
+    float edgeFade = 1.0 - smoothstep(0.6, 1.0, r);
+    float alpha = (core * 0.95 + halo * 0.58 + crossFlare * 0.68) * edgeFade * uIntensity;
+
+    vec3 crimson = vec3(0.96, 0.10, 0.12);
+    vec3 gold = vec3(1.0, 0.58, 0.12);
+    vec3 whiteHot = vec3(1.0, 0.96, 0.78);
+
+    vec3 col = mix(crimson, gold, clamp(halo * 0.85 + crossFlare * 0.55, 0.0, 1.0));
+    col = mix(col, whiteHot, clamp(core * 1.15 + crossFlare * 0.3, 0.0, 1.0));
+
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.96));
+  }
+`
+
+const PIG_BEAM_FRAG = /* glsl */ `
+  uniform float uExtend;
+  uniform float uFade;
+  uniform float uTime;
+  varying vec2 vUv;
+
+  void main() {
+    float x = vUv.x;
+    float y = abs(vUv.y - 0.5) * 2.0;
+
+    // Smooth origin feather + razor-sharp dynamic tip extension
+    float originMask = smoothstep(0.0, 0.025, x);
+    float tipMask = 1.0 - smoothstep(max(0.01, uExtend - 0.10), max(0.02, uExtend), x);
+    float farFade = 1.0 - smoothstep(0.72, 1.0, x);
+    float axialMask = originMask * tipMask * farFade;
+
+    // High-contrast fiery anime beam: sharp white-gold needle spine + crimson thermal sheath
+    float wobble = 1.0 + 0.12 * sin(x * 26.0 - uTime * 34.0);
+    float spine = exp(-y * y * 92.0 * wobble);
+    float jacket = exp(-y * y * 24.0);
+    float aura = exp(-y * y * 7.5);
+
+    // Rapid energy shock pulses racing away from the eye
+    float wave = 0.78 + 0.22 * sin(x * 38.0 - uTime * 32.0);
+    float rings = pow(max(0.0, sin(x * 22.0 - uTime * 20.0)), 6.0) * exp(-y * y * 10.0) * 0.45;
+    float alpha = (spine * 0.62 + jacket * 0.42 * wave + aura * 0.20 + rings) * axialMask * uFade;
+
+    vec3 crimson = vec3(0.96, 0.08, 0.10);
+    vec3 orange = vec3(1.0, 0.46, 0.08);
+    vec3 whiteGold = vec3(1.0, 0.96, 0.75);
+
+    vec3 col = mix(crimson, orange, clamp(jacket * 1.15, 0.0, 1.0));
+    col = mix(col, whiteGold, clamp(spine * 1.1, 0.0, 1.0));
+
+    gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.95));
+  }
+`
+
 interface TalismanPowerEffectsProps {
   id: ZodiacId
   accent: string
@@ -106,13 +176,10 @@ export function TalismanPowerEffects({
   const ghostBMatRef = useRef<THREE.MeshBasicMaterial>(null)
   const ghostCRef = useRef<THREE.Mesh>(null)
   const ghostCMatRef = useRef<THREE.MeshBasicMaterial>(null)
-  const beamsRef = useRef<THREE.Group>(null)
-  const beamMatARef = useRef<THREE.MeshBasicMaterial>(null)
-  const beamMatBRef = useRef<THREE.MeshBasicMaterial>(null)
 
   const accentColor = useMemo(() => new THREE.Color(accent), [accent])
   const burstColor = useMemo(() => {
-    if (id === "dragon") return new THREE.Color("#fb923c")
+    if (id === "dragon" || id === "pig") return new THREE.Color("#fb923c")
     if (id === "snake") return new THREE.Color("#6ee7b7")
     if (id === "rooster") return new THREE.Color("#93c5fd")
     if (id === "horse") return new THREE.Color("#fef08a")
@@ -123,16 +190,17 @@ export function TalismanPowerEffects({
     const t = powerElapsedRef.current
     const active = isThisActive && t >= 0
 
-    // 1. Classic Show Sunburst Flash (0.0s .. 0.62s)
+    // 1. Classic Show Sunburst Flash (shorter for Pig so the optical beam reads clearly)
     if (burstMatRef.current) {
-      const p = active && t < 0.62 ? t / 0.62 : 0
+      const burstDur = id === "pig" ? 0.34 : 0.62
+      const p = active && t < burstDur ? t / burstDur : 0
       burstMatRef.current.uniforms.uProgress.value = p
     }
 
-    // 2. Radial Power Wave Ring (Ox, Dragon, Horse, Rooster, Dog, Snake)
+    // 2. Radial Power Wave Ring
     if (ringMatRef.current) {
-      const hasRing = ["ox", "dragon", "horse", "rooster", "dog", "snake"].includes(id)
-      const p = active && hasRing && t > 0.08 && t < 1.25 ? (t - 0.08) / 1.17 : 0
+      const hasRing = ["ox", "dragon", "horse", "rooster", "dog", "snake", "pig"].includes(id)
+      const p = active && hasRing && t > 0.08 && t < 1.05 ? (t - 0.08) / 0.97 : 0
       ringMatRef.current.uniforms.uProgress.value = p
     }
 
@@ -189,18 +257,6 @@ export function TalismanPowerEffects({
         gA.position.set(env * 0.14, env * 0.44, env * 0.62)
         mA.color.set("#5eead4")
         mA.opacity = env * 0.55
-      }
-    }
-
-    // 5. Pig Heat Vision Twin Beams (0.15s .. 1.15s)
-    if (beamsRef.current && beamMatARef.current && beamMatBRef.current) {
-      if (active && id === "pig" && t > 0.15 && t < 1.15) {
-        const env = Math.sin(((t - 0.15) / 1.0) * Math.PI)
-        beamsRef.current.visible = true
-        beamMatARef.current.opacity = env * 0.85
-        beamMatBRef.current.opacity = env * 0.85
-      } else {
-        beamsRef.current.visible = false
       }
     }
   })
@@ -267,17 +323,139 @@ export function TalismanPowerEffects({
       <mesh ref={ghostCRef} geometry={geometry} visible={false}>
         <meshBasicMaterial ref={ghostCMatRef} map={talismanMap} transparent opacity={0} depthWrite={false} />
       </mesh>
+    </group>
+  )
+}
 
-      {/* Pig Heat Vision Twin Laser Beams */}
-      <group ref={beamsRef} visible={false}>
-        <mesh position={[-0.14, 0.14, 0.95]} rotation={[Math.PI / 2 + 0.16, 0, 0]}>
-          <cylinderGeometry args={[0.025, 0.065, 1.8, 12]} />
-          <meshBasicMaterial ref={beamMatARef} color="#fb7185" transparent opacity={0} blending={THREE.AdditiveBlending} depthWrite={false} />
-        </mesh>
-        <mesh position={[0.14, 0.14, 0.95]} rotation={[Math.PI / 2 + 0.16, 0, 0]}>
-          <cylinderGeometry args={[0.025, 0.065, 1.8, 12]} />
-          <meshBasicMaterial ref={beamMatBRef} color="#fb7185" transparent opacity={0} blending={THREE.AdditiveBlending} depthWrite={false} />
-        </mesh>
+interface PigHeatVisionProps {
+  powerElapsedRef: { current: number }
+  isThisActive: boolean
+}
+
+const PIG_EYE_LOCAL_X = 0.054
+const PIG_EYE_LOCAL_Y = 0.147
+const PIG_EYE_LOCAL_Z = 0.196
+const BEAM_LENGTH = 3.25
+const BEAM_WIDTH = 0.28
+const BLADE_ANGLES = [0, Math.PI / 3, (2 * Math.PI) / 3] as const
+
+/**
+ * Mounted inside the spinning stone group so the glowing eye flare and
+ * tapered thermal beam stay locked directly onto the Pig's carved eye.
+ */
+export function PigHeatVision({ powerElapsedRef, isThisActive }: PigHeatVisionProps) {
+  const groupRef = useRef<THREE.Group>(null)
+  const flareMatRef = useRef<THREE.ShaderMaterial>(null)
+  const beamMatRefs = useRef<(THREE.ShaderMaterial | null)[]>([])
+
+  const flareUniforms = useMemo(
+    () => ({
+      uIntensity: { value: 0 },
+      uTime: { value: 0 },
+    }),
+    [],
+  )
+
+  const beamUniformsList = useMemo(
+    () =>
+      BLADE_ANGLES.map(() => ({
+        uExtend: { value: 0 },
+        uFade: { value: 0 },
+        uTime: { value: 0 },
+      })),
+    [],
+  )
+
+  useFrame(({ clock }) => {
+    const grp = groupRef.current
+    if (!grp) return
+
+    const t = powerElapsedRef.current
+    const active = isThisActive && t >= 0.04 && t < 2.0
+
+    grp.visible = active
+    if (!active) return
+
+    const elapsed = clock.getElapsedTime()
+
+    // Stage 1: Carved eye ignites cleanly before the beam fires
+    let flareIntensity = 0
+    if (t < 0.22) {
+      flareIntensity = (t - 0.04) / 0.18
+    } else if (t < 1.62) {
+      flareIntensity = 1.0 + Math.sin((t - 0.22) * 26.0) * 0.12
+    } else {
+      flareIntensity = Math.max(0, 1.0 - (t - 1.62) / 0.38)
+    }
+
+    if (flareMatRef.current) {
+      flareMatRef.current.uniforms.uIntensity.value = flareIntensity
+      flareMatRef.current.uniforms.uTime.value = elapsed
+    }
+
+    // Stage 2: Precision thermal beam shoots outward along the Pig's gaze (0.14s .. 1.92s)
+    let extend = 0
+    let fade = 0
+    if (t >= 0.14 && t < 1.92) {
+      extend = Math.min(1, (t - 0.14) / 0.22)
+      if (t < 0.24) {
+        fade = (t - 0.14) / 0.1
+      } else if (t < 1.54) {
+        fade = 1.0
+      } else {
+        fade = Math.max(0, 1.0 - (t - 1.54) / 0.38)
+      }
+    }
+
+    for (const mat of beamMatRefs.current) {
+      if (!mat) continue
+      mat.uniforms.uExtend.value = extend
+      mat.uniforms.uFade.value = fade
+      mat.uniforms.uTime.value = elapsed
+    }
+  })
+
+  return (
+    <group
+      ref={groupRef}
+      visible={false}
+      position={[PIG_EYE_LOCAL_X, PIG_EYE_LOCAL_Y, PIG_EYE_LOCAL_Z]}
+    >
+      {/* Blazing 4-point optical charge flare seated flush on the carved Pig eye */}
+      <mesh>
+        <planeGeometry args={[0.52, 0.52]} />
+        <shaderMaterial
+          ref={flareMatRef}
+          vertexShader={BURST_VERT}
+          fragmentShader={PIG_EYE_FLARE_FRAG}
+          uniforms={flareUniforms}
+          transparent
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* 3-blade star prism beam aimed forward & down-left along the carved Pig's line of sight */}
+      <group rotation={[0.18, -0.58, 0]}>
+        {BLADE_ANGLES.map((angle, idx) => (
+          <group key={angle} rotation={[0, 0, angle]}>
+            <mesh position={[0, 0, BEAM_LENGTH / 2]} rotation={[0, -Math.PI / 2, 0]}>
+              <planeGeometry args={[BEAM_LENGTH, BEAM_WIDTH]} />
+              <shaderMaterial
+                ref={(el) => {
+                  beamMatRefs.current[idx] = el
+                }}
+                vertexShader={BURST_VERT}
+                fragmentShader={PIG_BEAM_FRAG}
+                uniforms={beamUniformsList[idx]}
+                transparent
+                side={THREE.DoubleSide}
+                blending={THREE.AdditiveBlending}
+                depthWrite={false}
+              />
+            </mesh>
+          </group>
+        ))}
       </group>
     </group>
   )

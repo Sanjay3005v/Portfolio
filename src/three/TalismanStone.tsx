@@ -8,7 +8,7 @@ import { useVaultStore } from "../store/useVaultStore"
 import { createOctagonMedallionGeometry } from "./svgEmblem"
 import { getTalismanTextureBundle } from "./talismanTexture"
 import { getCarvedStoneTextures } from "./toonMaterials"
-import { TalismanPowerEffects } from "./TalismanPowerEffects"
+import { PigHeatVision, TalismanPowerEffects } from "./TalismanPowerEffects"
 
 const AURA_VERT = /* glsl */ `
   varying vec2 vUv;
@@ -194,6 +194,11 @@ export function TalismanStone({
           }
         } else if (spec.id === "dragon" && pt < 1.1) {
           targetEmissive += Math.sin((pt / 1.1) * Math.PI) * 0.42
+        } else if (spec.id === "pig" && pt > 0.08 && pt < 1.6) {
+          // PIG: Heat Vision — focused aim tilt & warm optical glow while firing
+          const env = Math.sin(((pt - 0.08) / 1.52) * Math.PI)
+          targetPitch -= env * 0.08
+          targetEmissive += env * 0.26
         }
       }
 
@@ -378,6 +383,9 @@ export function TalismanStone({
             />
             <Outlines thickness={0.036} color="#101218" />
           </mesh>
+          {spec.id === "pig" && (
+            <PigHeatVision powerElapsedRef={powerElapsedRef} isThisActive={isThisActive} />
+          )}
         </group>
       </Float>
     </group>

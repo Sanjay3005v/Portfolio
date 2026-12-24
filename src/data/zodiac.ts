@@ -151,7 +151,7 @@ export const PORTFOLIO_NODES: PortfolioNodeSpec[] = [
     order: 12,
     animal: "Pig",
     powerName: "Heat Vision",
-    powerDesc: "Focused twin thermal beams",
+    powerDesc: "Focused crimson optical beam",
     sectionTitle: "Contact",
     subtitle: "Email, Phone & Socials",
     accent: "#fb7185",
