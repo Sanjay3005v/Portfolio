@@ -54,6 +54,21 @@
   --color-pixel-pink: #ff6ec7;
   --color-pixel-cream: #f7f4e8;
   --color-pixel-dim: #9ca6d8;
+
+  /* Zodiac Vault & Ben 10 Omnitrix shared semantic tokens (scoped via [data-subtheme]) */
+  --color-ink-void: #070b1a;
+  --color-ink-deep: #0b1128;
+  --color-ink-panel: #101836;
+  --color-ink-elevated: #172248;
+  --color-ink-border: #27376b;
+  --color-jade: #2ec492;
+  --color-jade-bright: #5eead4;
+  --color-omni-neon: #94f728;
+  --color-cinnabar: #e04f3e;
+  --color-gold: #e2b857;
+  --color-parchment: #efe7d6;
+  --color-ink-text: #ebe7dc;
+  --color-ink-muted: #98a8cf;
 }
 
 :root {
@@ -471,6 +486,126 @@ html[data-theme="light"] .crt-vignette {
 .crt-flicker { animation: crt-flicker 0.18s infinite; }
 .pixel-bob { animation: pixel-bob 1.2s steps(2, end) infinite; }
 .blink-coin { animation: blink-coin 1.1s steps(1, end) infinite; }
+
+/* Scoped palettes & utilities for Zodiac Vault and Ben 10 Omnitrix */
+[data-subtheme="zodiac"] {
+  --font-display: "Cinzel", Georgia, serif;
+  --font-brush: "Ma Shan Zheng", "Cinzel", serif;
+  --color-ink-void: #070b1a;
+  --color-ink-deep: #0b1128;
+  --color-ink-panel: #101836;
+  --color-ink-elevated: #172248;
+  --color-ink-border: #27376b;
+  --color-jade: #2ec492;
+  --color-jade-bright: #5eead4;
+  --color-cinnabar: #e04f3e;
+  --color-gold: #e2b857;
+  --color-parchment: #efe7d6;
+  --color-ink-text: #ebe7dc;
+  --color-ink-muted: #98a8cf;
+}
+
+html[data-theme="light"] [data-subtheme="zodiac"] {
+  --color-ink-void: #f3ede0;
+  --color-ink-deep: #e8e0cf;
+  --color-ink-panel: #fcf9f2;
+  --color-ink-elevated: #efe7d6;
+  --color-ink-border: #cbbca0;
+  --color-jade: #0e8a64;
+  --color-jade-bright: #0b6e50;
+  --color-cinnabar: #c93b2b;
+  --color-gold: #9a6708;
+  --color-parchment: #182032;
+  --color-ink-text: #222a3d;
+  --color-ink-muted: #5b667e;
+}
+
+[data-subtheme="ben10"] {
+  --font-display: "Orbitron", "Space Grotesk", sans-serif;
+  --color-ink-void: #050a07;
+  --color-ink-deep: #09130d;
+  --color-ink-panel: #0d1b13;
+  --color-ink-elevated: #14281c;
+  --color-ink-border: #234730;
+  --color-jade: #4ec914;
+  --color-jade-bright: #89ed22;
+  --color-omni-neon: #94f728;
+  --color-cinnabar: #ef4444;
+  --color-gold: #a3e635;
+  --color-parchment: #f0fdf4;
+  --color-ink-text: #e2efe7;
+  --color-ink-muted: #8fb39b;
+}
+
+html[data-theme="light"] [data-subtheme="ben10"] {
+  --color-ink-void: #eaf3ed;
+  --color-ink-deep: #ddebe2;
+  --color-ink-panel: #ffffff;
+  --color-ink-elevated: #e3f0e7;
+  --color-ink-border: #9bc4aa;
+  --color-jade: #1e8f0d;
+  --color-jade-bright: #147207;
+  --color-omni-neon: #157a08;
+  --color-cinnabar: #dc2626;
+  --color-gold: #3f7808;
+  --color-parchment: #0c2214;
+  --color-ink-text: #16301f;
+  --color-ink-muted: #456952;
+}
+
+.ink-scroll-shadow {
+  box-shadow:
+    0 24px 60px -14px rgba(10, 18, 46, 0.85),
+    0 0 36px -8px rgba(46, 196, 146, 0.22);
+}
+
+html[data-theme="light"] .ink-scroll-shadow {
+  box-shadow:
+    0 20px 50px -12px rgba(45, 36, 20, 0.16),
+    0 0 32px -8px rgba(14, 138, 100, 0.14);
+}
+
+.omni-panel-shadow {
+  box-shadow:
+    0 24px 60px -14px rgba(4, 14, 8, 0.92),
+    0 0 38px -8px rgba(57, 255, 20, 0.25);
+}
+
+html[data-theme="light"] .omni-panel-shadow {
+  box-shadow:
+    0 20px 50px -12px rgba(10, 42, 22, 0.14),
+    0 0 30px -8px rgba(21, 122, 8, 0.16);
+}
+
+.omni-glow-ring {
+  box-shadow:
+    0 0 22px rgba(57, 255, 20, 0.35),
+    inset 0 0 12px rgba(57, 255, 20, 0.18);
+}
+
+html[data-theme="light"] .omni-glow-ring {
+  box-shadow:
+    0 0 18px rgba(21, 122, 8, 0.22),
+    inset 0 0 10px rgba(21, 122, 8, 0.12);
+}
+
+.ds-quote {
+  position: relative;
+  padding-left: 1.05em;
+  hanging-punctuation: first last;
+}
+
+.ds-quote::before {
+  content: "\201C";
+  position: absolute;
+  left: 0.14em;
+  top: -0.05em;
+  font-family: var(--font-display);
+  font-size: 1.35em;
+  line-height: 1;
+  color: var(--color-gold);
+  opacity: 0.85;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

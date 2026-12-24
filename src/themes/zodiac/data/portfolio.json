@@ -1,0 +1,205 @@
+{
+  "name": "Sanjay V",
+  "title": "Fullstack .NET Developer",
+  "tagline": "C# .NET by day, Java/Python/React/Angular by night — shipping AI/RAG systems with multi-LLM fallback reliability.",
+  "synopsis": "Proficient C# .NET Developer with strong grounding in Java, Python, React, and Angular. Strong analytical and problem-solving skills, supported by a consistent LeetCode practice streak, and knowledge of data structures and algorithms. Full-stack development experience across .NET, SQL Server, React, and Angular. Hands-on experience building AI/RAG systems with multi-LLM fallback reliability.",
+  "githubUsername": "sanjay3005v",
+  "leetcodeUsername": "Sanjay-V",
+  "highlights": [
+    "Proficient C# .NET Fullstack Developer with strong grounding in Java & Python",
+    "Skilled in modern JavaScript (ES6+), TypeScript, Angular 22, and React 19",
+    "Relational database design & management with SQL Server 2022, MySQL & MongoDB",
+    "Cloud deployment & services within Microsoft Azure and Google Cloud",
+    "Consistently won First Prize in the Hexaware Mavericks Hackathon (2025 & 2026)",
+    "Hands-on experience shipping AI/RAG systems with multi-LLM fallback reliability"
+  ],
+  "achievements": [
+    { "label": "LeetCode Streak", "value": "200 days" },
+    { "label": "Problems Solved", "value": "350+" },
+    { "label": "Hackathon Wins", "value": "2× 1st Place" }
+  ],
+  "trainings": [
+    "Core Java — Qspiders Training Academy",
+    "C# .NET (FSD) with React — Hexavarsity",
+    "Python Fundamentals & Generative AI — Hexavarsity"
+  ],
+  "activities": [
+    "Won 1st Prize in the Hexaware Mavericks Hackathon (2025 & 2026)",
+    "Guided peers with structured DSA roadmaps and LeetCode strategies",
+    "Competed in a 24-hour National-level Codeathon at Prathyusa Engineering College"
+  ],
+  "skillGroups": [
+    {
+      "label": "languages",
+      "title": "Languages",
+      "comment": "// things I think in",
+      "items": ["C#", "Python", "Java"]
+    },
+    {
+      "label": "database",
+      "title": "Databases",
+      "comment": "// where the state lives",
+      "items": ["SQL Server 2022", "MySQL", "MongoDB"]
+    },
+    {
+      "label": "cloud",
+      "title": "Cloud",
+      "comment": "// where it ships",
+      "items": ["Azure", "Google Cloud"]
+    },
+    {
+      "label": "api_tools",
+      "title": "APIs & Backend",
+      "comment": "// how systems talk",
+      "items": [".NET Core 10", "REST API", "Postman", "Swagger"]
+    },
+    {
+      "label": "frontend",
+      "title": "Frontend",
+      "comment": "// what people click on",
+      "items": ["Angular 22", "React 19", "TypeScript 6.0", "ES6+"]
+    },
+    {
+      "label": "ai_skills",
+      "title": "AI & LLM Systems",
+      "comment": "// the fun part",
+      "items": ["Agentic AI", "OpenAI LLM", "Claude Code", "RAG", "LangChain"]
+    },
+    {
+      "label": "soft_skills",
+      "title": "Leadership",
+      "comment": "// the human part",
+      "items": ["Leadership", "Communication", "Mentoring"]
+    }
+  ],
+  "project": {
+    "name": "Pet Insurance Quote Management System",
+    "tag": "POC",
+    "role": "Fullstack Developer",
+    "tech": [
+      ".NET 10.0",
+      "ASP.NET Core Web API",
+      "Entity Framework Core",
+      "SQLite",
+      "JWT Bearer Auth",
+      "BCrypt.Net-Next",
+      "ClosedXML",
+      "Scalar OpenAPI",
+      "Angular 22",
+      "TypeScript 6.0.2"
+    ],
+    "tools": ["VS Code", "SQLite", "Angular CLI"],
+    "github": "https://github.com/sanjay3005v",
+    "description": "An enterprise-grade ASP.NET Core Web API microservice and Angular 22 SPA for managing pet insurance quotes, pet registrations, customer profiles, dynamic actuarial risk pricing, and Excel batch import/export workflows with full lifecycle orchestration and deduplication.",
+    "diffs": [
+      {
+        "label": "Architecture & System Design",
+        "detail": "Layered Clean Architecture + Repository Pattern isolating domain entities from infrastructure, data access, and API controllers."
+      },
+      {
+        "label": "Backend Development",
+        "detail": "ASP.NET Core API controllers for Authentication, Quote Management, Batch Import/Export, and interactive Scalar OpenAPI / Swagger docs."
+      },
+      {
+        "label": "Core Business Logic & Services",
+        "detail": "AuthService (BCrypt + JWT), QuoteService (Active/Converted/Expired/Cancelled lifecycle), PremiumCalculatorService (risk pricing engine), and ClosedXML ExcelService."
+      },
+      {
+        "label": "Data Access & Database Design",
+        "detail": "GenericRepository + EF Core AppDbContext on SQLite with unique indexing across Customers, Pets, Quotes, and Coverages."
+      },
+      {
+        "label": "Frontend Development",
+        "detail": "Angular 22 SPA with live dashboard metrics, reactive form validation, dynamic premium recalculation, and batch .xlsx processing."
+      },
+      {
+        "label": "Security & Compliance",
+        "detail": "JWT Bearer auth, BCrypt hashing, AuthGuard & GuestGuard route guards, HTTP interceptors, and RFC 7807 Problem Details errors."
+      },
+      {
+        "label": "Testing & Quality Assurance",
+        "detail": "21 passing NUnit + Moq automated tests covering auth, quote workflows, premium formulas, LINQ queries, and Excel roundtrips."
+      }
+    ]
+  },
+  "sideProjects": [
+    {
+      "name": "Maverick Mindset",
+      "icon": "mindset",
+      "description": "AI-powered onboarding platform for Hexaware Mavericks — personalized learning plans, interactive quizzes, and AI-evaluated coding challenges.",
+      "tech": ["Next.js", "TypeScript", "Firebase"],
+      "github": "https://github.com/Sanjay3005v/Project-Maverick",
+      "live": "https://maverick-mindset.vercel.app"
+    },
+    {
+      "name": "Enterprise RAG Knowledge Assistant",
+      "icon": "rag",
+      "description": "Full-stack RAG document Q&A platform with RBAC, citation-grounded answers, and multi-LLM fallback reliability across Vercel, Render, and Neon.",
+      "tech": ["RAG", "RBAC", "Multi-LLM Fallback", "Postgres (Neon)"],
+      "github": "https://github.com/Sanjay3005v/enterprise-rag",
+      "live": "https://frontend-cyan-phi-20.vercel.app"
+    },
+    {
+      "name": "Maverick Bank",
+      "icon": "bank",
+      "description": "Full-stack banking application supporting accounts, transactions, loans, and role-based access — built for a 24-hour national-level codeathon.",
+      "tech": [".NET", "SQL Server", "React"],
+      "github": "https://github.com/Sanjay3005v/MaverickBank"
+    },
+    {
+      "name": "Real-time Chat",
+      "icon": "chat",
+      "description": "Instant messaging web app with dynamic avatar selection, typing indicators, message replies, emoji bar, and light/dark themes.",
+      "tech": ["Node.js", "Express", "Socket.IO"],
+      "github": "https://github.com/Sanjay3005v/Real-time-chat",
+      "live": "https://realtimechatapp.up.railway.app"
+    },
+    {
+      "name": "WishPool",
+      "icon": "gift",
+      "description": "Group-fund birthday gifting via UPI — zero-account, zero-fee web app letting friends chip in directly via UPI deep-links and QR codes.",
+      "tech": ["Next.js", "UPI Deep Links"],
+      "github": "https://github.com/Sanjay3005v/wishpool",
+      "live": "https://wishpool-wheat.vercel.app"
+    },
+    {
+      "name": "SyncCast",
+      "icon": "audio",
+      "description": "Native Android app for ultra-low latency multi-device synchronized Wi-Fi audio playback within a 5–10ms sync budget.",
+      "tech": ["Android", "Kotlin"],
+      "github": "https://github.com/Sanjay3005v/SyncCast"
+    }
+  ],
+  "experience": [
+    {
+      "company": "Hexaware Technologies Ltd.",
+      "role": "Fullstack Developer",
+      "period": "August 2026 — Present",
+      "summary": "Engineering production microservices across .NET, SQL Server, React, and Angular while shipping AI/RAG tooling alongside full-stack enterprise features."
+    }
+  ],
+  "certifications": [
+    { "name": "Anthropic Certified Claude Developer — Foundation", "year": "2026" },
+    { "name": "Oracle Fusion AI Agent Studio Certified Foundations Associate", "year": "2026" },
+    { "name": "Microsoft Azure Fundamentals (AZ-900)", "year": "2026" }
+  ],
+  "hackathons": [
+    { "name": "Hexaware Mavericks Hackathon", "result": "1st Place", "year": "2025" },
+    { "name": "Hexaware Mavericks Hackathon", "result": "1st Place", "year": "2026" }
+  ],
+  "education": {
+    "degree": "B.E. Electronics & Communication Engineering",
+    "college": "Panimalar Engineering College",
+    "university": "Anna University, Chennai",
+    "year": "2022 — 2026",
+    "cgpa": "8.6 CGPA",
+    "grades": "95% (10th) · 85% (12th)"
+  },
+  "links": {
+    "linkedin": "https://www.linkedin.com/in/sanjay-v30052005",
+    "github": "https://github.com/sanjay3005v",
+    "leetcode": "https://leetcode.com/u/Sanjay-V/",
+    "email": "sanjay3005v@gmail.com",
+    "phone": "+91 63816 22559"
+  }
+}

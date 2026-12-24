@@ -15,6 +15,8 @@ const CyberThemeApp = lazy(() => import("./themes/cyber/App"))
 const NewsThemeApp = lazy(() => import("./themes/news/App"))
 const YggdrasilThemeApp = lazy(() => import("./themes/yggdrasil/App"))
 const BlackHoleThemeApp = lazy(() => import("./themes/blackhole/App"))
+const ZodiacThemeApp = lazy(() => import("./themes/zodiac/App"))
+const Ben10ThemeApp = lazy(() => import("./themes/ben10/App"))
 
 function App() {
   const [theme, setTheme] = useState<ThemeId | null>(null)
@@ -75,6 +77,8 @@ function App() {
             {theme === "news" && <NewsThemeApp />}
             {theme === "yggdrasil" && <YggdrasilThemeApp />}
             {theme === "blackhole" && <BlackHoleThemeApp />}
+            {theme === "zodiac" && <ZodiacThemeApp />}
+            {theme === "ben10" && <Ben10ThemeApp />}
           </Suspense>
 
           <div className="fixed bottom-16 right-4 z-50 flex items-center gap-2">

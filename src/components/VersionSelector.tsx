@@ -4,7 +4,6 @@ import {
   ArrowRight,
   Atom,
   Brain,
-  ExternalLink,
   FileText,
   Gamepad2,
   GitBranch,
@@ -34,6 +33,8 @@ export type ThemeId =
   | "news"
   | "yggdrasil"
   | "blackhole"
+  | "zodiac"
+  | "ben10"
 
 type Props = {
   onSelect: (id: ThemeId) => void
@@ -57,6 +58,8 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
       "news",
       "yggdrasil",
       "blackhole",
+      "zodiac",
+      "ben10",
     ]
     onSelect(all[Math.floor(Math.random() * all.length)])
   }
@@ -487,11 +490,12 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             </div>
           </motion.button>
 
-          {/* 11. Zodiac Vault (3D Branch) */}
-          <motion.a
-            href="https://portfolio-git-zodiac-vault-sanjays-projects-e6c8423a.vercel.app"
-            target="_blank"
-            rel="noopener noreferrer"
+          {/* 11. Zodiac Vault (3D) */}
+          <motion.button
+            type="button"
+            onClick={() => onSelect("zodiac")}
+            onMouseEnter={() => setHovered("zodiac")}
+            onMouseLeave={() => setHovered(null)}
             whileHover={reduced ? undefined : { y: -4 }}
             className="group flex flex-col justify-between whitespace-normal rounded-xl border border-amber-400/40 bg-[#0d1017]/95 p-4 text-left shadow-[0_14px_30px_-10px_rgba(245,158,11,0.28)] transition hover:border-amber-400"
           >
@@ -515,15 +519,16 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             </div>
             <div className="mt-4 flex items-center justify-between pt-2.5 font-mono text-[11px] font-semibold text-amber-300 whitespace-nowrap">
               <span>OPEN VAULT</span>
-              <ExternalLink size={13} className="transition-transform group-hover:translate-x-0.5" />
+              <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
             </div>
-          </motion.a>
+          </motion.button>
 
-          {/* 12. Ben 10 Omnitrix (3D Branch) */}
-          <motion.a
-            href="https://portfolio-git-ben10-omnitrix-sanjays-projects-e6c8423a.vercel.app"
-            target="_blank"
-            rel="noopener noreferrer"
+          {/* 12. Ben 10 Omnitrix (3D) */}
+          <motion.button
+            type="button"
+            onClick={() => onSelect("ben10")}
+            onMouseEnter={() => setHovered("ben10")}
+            onMouseLeave={() => setHovered(null)}
             whileHover={reduced ? undefined : { y: -4 }}
             className="group flex flex-col justify-between whitespace-normal rounded-xl border border-[#39ff14]/40 bg-[#07110b]/95 p-4 text-left shadow-[0_14px_30px_-10px_rgba(57,255,20,0.25)] transition hover:border-[#39ff14]"
           >
@@ -546,9 +551,9 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             </div>
             <div className="mt-4 flex items-center justify-between pt-2.5 font-mono text-[11px] font-semibold text-[#39ff14] whitespace-nowrap">
               <span>DIAL OMNITRIX</span>
-              <ExternalLink size={13} className="transition-transform group-hover:translate-x-0.5" />
+              <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
             </div>
-          </motion.a>
+          </motion.button>
         </div>
       </motion.div>
     </div>

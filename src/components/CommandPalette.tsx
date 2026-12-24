@@ -170,23 +170,23 @@ export function CommandPalette({
       },
       {
         id: "theme-zodiac-vault",
-        label: "Open Zodiac Vault (3D Talismans)",
+        label: "Switch to Zodiac Vault (3D Talismans)",
         category: "Theme",
         keywords: "zodiac vault talismans jackie chan 3d",
         icon: Shield,
         action: () => {
-          window.open("https://portfolio-git-zodiac-vault-sanjays-projects-e6c8423a.vercel.app", "_blank", "noopener,noreferrer")
+          onSelectTheme("zodiac")
           onClose()
         },
       },
       {
         id: "theme-ben10-omnitrix",
-        label: "Open Ben 10 Omnitrix (3D Watch)",
+        label: "Switch to Ben 10 Omnitrix (3D Watch)",
         category: "Theme",
         keywords: "ben 10 omnitrix watch alien dial 3d",
         icon: Watch,
         action: () => {
-          window.open("https://portfolio-git-ben10-omnitrix-sanjays-projects-e6c8423a.vercel.app", "_blank", "noopener,noreferrer")
+          onSelectTheme("ben10")
           onClose()
         },
       },

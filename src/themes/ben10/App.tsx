@@ -1,0 +1,83 @@
+import { useEffect, useState } from "react"
+import { useOmnitrixStore } from "./store/useOmnitrixStore"
+import { OmnitrixScene } from "./three/OmnitrixScene"
+import { HudOverlay } from "./components/HudOverlay"
+import { AlienDataModal } from "./components/AlienDataModal"
+import { ClassicView } from "./components/ClassicView"
+import { TransformationFlash } from "./components/TransformationFlash"
+
+export function App() {
+  const classicView = useOmnitrixStore((s) => s.classicView)
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== "undefined" && window.innerWidth < 768,
+  )
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)")
+    const onChange = () => setIsMobile(mq.matches)
+    onChange()
+    mq.addEventListener("change", onChange)
+    return () => mq.removeEventListener("change", onChange)
+  }, [])
+
+  // Keyboard Omnitrix controls: Space/Enter to activate or transform, Arrows to turn dial, Esc to retract
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      const tag = (e.target as HTMLElement | null)?.tagName
+      if (tag === "INPUT" || tag === "TEXTAREA") return
+
+      const state = useOmnitrixStore.getState()
+      if (state.classicView) return
+
+      if (e.key === "ArrowRight") {
+        e.preventDefault()
+        if (state.phase === "transformed") {
+          state.switchTransformedAlien(1)
+        } else {
+          state.stepDial(1)
+        }
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault()
+        if (state.phase === "transformed") {
+          state.switchTransformedAlien(-1)
+        } else {
+          state.stepDial(-1)
+        }
+      } else if (e.key === "Enter" || e.key === " ") {
+        if (state.phase === "idle") {
+          e.preventDefault()
+          state.activateDial()
+        } else if (state.phase === "selecting") {
+          e.preventDefault()
+          state.triggerTransform()
+        }
+      } else if (e.key === "Escape") {
+        if (state.phase === "selecting" || state.phase === "transformed") {
+          e.preventDefault()
+          state.detransform(false)
+        }
+      }
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [])
+
+  return (
+    <div data-subtheme="ben10" className="relative min-h-svh bg-ink-void text-ink-text">
+      {classicView ? (
+        <ClassicView />
+      ) : (
+        <main className="relative h-svh w-full overflow-hidden bg-ink-void text-ink-text">
+          <div className="h-full w-full select-none">
+            <OmnitrixScene isMobile={isMobile} />
+          </div>
+          <HudOverlay isMobile={isMobile} />
+          <TransformationFlash />
+          <AlienDataModal />
+        </main>
+      )}
+    </div>
+  )
+}
+
+export default App

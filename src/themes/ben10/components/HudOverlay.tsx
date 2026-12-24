@@ -1,0 +1,230 @@
+import { useRef } from "react"
+import {
+  ChevronLeft,
+  ChevronRight,
+  FileText,
+  Power,
+  Volume2,
+  VolumeX,
+  X,
+  Zap,
+} from "lucide-react"
+import portfolioData from "../data/portfolio.json"
+import { OMNITRIX_ALIENS } from "../data/omnitrix"
+import { useOmnitrixStore } from "../store/useOmnitrixStore"
+import type { PortfolioData } from "../types/portfolio"
+import { AlienSilhouetteBadge, OmnitrixHourglassIcon } from "./AlienSilhouetteBadge"
+import { InkThemeToggle } from "../../../ink/InkThemeToggle"
+
+const data = portfolioData as PortfolioData
+
+/**
+ * Classic OS Omnitrix HUD Overlay:
+ * - Top: Sanjay V identity badge + SFX mute & Classic Resume View toggles
+ * - Bottom (Idle): Activate Omnitrix Dial CTA
+ * - Bottom (Selecting): Live Alien DNA Callout + Slam Dial / Transform CTA + 12-Alien Dial Strip
+ */
+export function HudOverlay({ isMobile }: { isMobile: boolean }) {
+  const phase = useOmnitrixStore((s) => s.phase)
+  const selectedIndex = useOmnitrixStore((s) => s.selectedIndex)
+  const muted = useOmnitrixStore((s) => s.muted)
+
+  const activateDial = useOmnitrixStore((s) => s.activateDial)
+  const stepDial = useOmnitrixStore((s) => s.stepDial)
+  const selectAlienInDial = useOmnitrixStore((s) => s.selectAlienInDial)
+  const triggerTransform = useOmnitrixStore((s) => s.triggerTransform)
+  const detransform = useOmnitrixStore((s) => s.detransform)
+  const toggleMuted = useOmnitrixStore((s) => s.toggleMuted)
+  const setClassicView = useOmnitrixStore((s) => s.setClassicView)
+
+  const touchStartX = useRef<number | null>(null)
+  const currentAlien = OMNITRIX_ALIENS[selectedIndex] ?? OMNITRIX_ALIENS[0]
+
+  return (
+    <>
+      {/* Top Floating Bar */}
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-2 p-2.5 sm:p-4">
+        <div className="pointer-events-auto flex min-w-0 items-center gap-2.5 rounded-full border border-ink-border bg-ink-panel/90 px-3 py-1.5 backdrop-blur-md sm:gap-3 sm:px-4">
+          <OmnitrixHourglassIcon className="h-6 w-6 shrink-0" />
+          <div className="min-w-0">
+            <h1
+              className="truncate text-xs font-bold tracking-wider text-parchment sm:text-sm"
+              style={{ fontFamily: "var(--font-display)" }}
+            >
+              {data.name}
+            </h1>
+            <p className="truncate font-mono text-[9px] text-jade-bright sm:text-[10px]">
+              {data.title} · OMNITRIX OS
+            </p>
+          </div>
+        </div>
+
+        <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={toggleMuted}
+            title={muted ? "Unmute Omnitrix SFX" : "Mute Omnitrix SFX"}
+            aria-label={muted ? "Unmute Omnitrix SFX" : "Mute Omnitrix SFX"}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink-border bg-ink-panel/90 font-mono text-xs text-ink-text backdrop-blur-md transition hover:border-omni-neon hover:text-omni-neon"
+          >
+            {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+          </button>
+
+          <InkThemeToggle className="h-9 w-9 rounded-full border border-ink-border bg-ink-panel/90 text-ink-text backdrop-blur-md hover:border-omni-neon hover:text-omni-neon" />
+
+          <button
+            type="button"
+            onClick={() => setClassicView(true)}
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-jade/55 bg-jade/15 px-3 font-mono text-[11px] font-semibold text-jade-bright backdrop-blur-md transition hover:bg-jade/25 sm:px-3.5 sm:text-xs"
+          >
+            <FileText size={14} />
+            <span className="hidden min-[380px]:inline">Classic View</span>
+          </button>
+        </div>
+      </header>
+
+      {/* Bottom Interactive Omnitrix Deck (Idle & Selecting) */}
+      {phase !== "transformed" && phase !== "transforming" && (
+        <div
+          onTouchStart={(e) => {
+            touchStartX.current = e.touches[0].clientX
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartX.current === null) return
+            const dx = e.changedTouches[0].clientX - touchStartX.current
+            touchStartX.current = null
+            if (Math.abs(dx) > 36) stepDial(dx < 0 ? 1 : -1)
+          }}
+          className="pointer-events-none fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 flex flex-col items-center gap-2.5 px-3"
+        >
+          {phase === "idle" ? (
+            <div className="pointer-events-auto flex flex-col items-center gap-2">
+              <button
+                type="button"
+                onClick={activateDial}
+                className="omni-glow-ring inline-flex items-center gap-2.5 rounded-full border border-omni-neon/80 bg-ink-panel/92 px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-omni-neon backdrop-blur-md transition hover:scale-[1.03] hover:bg-jade/20 active:scale-95 sm:px-6 sm:py-3 sm:text-sm"
+              >
+                <Power size={16} />
+                <span>Activate Omnitrix Dial</span>
+              </button>
+              <p className="text-center font-mono text-[10px] text-ink-muted/90">
+                Click the watch face, side button, or press Space to pop up the DNA dial (12 transformations)
+              </p>
+            </div>
+          ) : (
+            <>
+              {/* Active Silhouette Readout + Slam Dial Action */}
+              <div className="pointer-events-auto flex w-full max-w-md flex-wrap items-center justify-between gap-2 rounded-2xl border border-omni-neon/45 bg-ink-panel/92 px-3 py-2 backdrop-blur-md sm:max-w-xl sm:px-4">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <AlienSilhouetteBadge alien={currentAlien} size="md" active />
+                  <div className="min-w-0">
+                    <p className="truncate font-mono text-[10px] font-bold uppercase tracking-widest text-omni-neon">
+                      DNA #{currentAlien.code} · {currentAlien.alienName} ({currentAlien.species})
+                    </p>
+                    <p className="truncate text-xs font-bold text-parchment sm:text-sm">
+                      {currentAlien.sectionTitle}{" "}
+                      <span className="font-mono text-[11px] font-normal text-ink-muted">
+                        — {currentAlien.subtitle}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => stepDial(-1)}
+                    aria-label="Previous alien"
+                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-ink-border bg-ink-deep text-parchment transition hover:border-omni-neon hover:text-omni-neon"
+                  >
+                    <ChevronLeft size={16} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => triggerTransform()}
+                    className="omni-glow-ring inline-flex h-9 items-center gap-1.5 rounded-xl border border-omni-neon bg-jade/25 px-3.5 font-mono text-xs font-bold uppercase tracking-wider text-parchment transition hover:bg-omni-neon hover:text-ink-void active:scale-95"
+                  >
+                    <Zap size={14} />
+                    <span>Transform</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => stepDial(1)}
+                    aria-label="Next alien"
+                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-ink-border bg-ink-deep text-parchment transition hover:border-omni-neon hover:text-omni-neon"
+                  >
+                    <ChevronRight size={16} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => detransform(false)}
+                    aria-label="Close dial"
+                    title="Retract dial (Esc)"
+                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-ink-border bg-ink-deep text-ink-muted transition hover:border-cinnabar hover:text-cinnabar"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+              </div>
+
+              {/* 12-Alien DNA Selector Strip */}
+              {!isMobile ? (
+                <div className="pointer-events-auto flex max-w-5xl flex-wrap items-center justify-center gap-1 rounded-2xl border border-ink-border bg-ink-panel/90 px-2.5 py-1.5 backdrop-blur-md">
+                  {OMNITRIX_ALIENS.map((alien, idx) => {
+                    const isSelected = idx === selectedIndex
+                    return (
+                      <button
+                        key={alien.id}
+                        type="button"
+                        onClick={() => selectAlienInDial(alien.id)}
+                        title={`${alien.alienName} — ${alien.sectionTitle}`}
+                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] transition ${
+                          isSelected
+                            ? "border border-omni-neon/70 bg-jade/25 font-bold text-parchment shadow-[0_0_10px_rgba(57,255,20,0.25)]"
+                            : "text-ink-muted hover:bg-ink-elevated hover:text-parchment"
+                        }`}
+                      >
+                        <AlienSilhouetteBadge alien={alien} size="sm" active={isSelected} />
+                        <span>{alien.sectionTitle}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              ) : (
+                <div className="pointer-events-auto flex w-full max-w-md items-center gap-1.5 overflow-x-auto rounded-2xl border border-ink-border bg-ink-panel/90 px-2.5 py-1.5 backdrop-blur-md">
+                  {OMNITRIX_ALIENS.map((alien, idx) => {
+                    const isSelected = idx === selectedIndex
+                    return (
+                      <button
+                        key={alien.id}
+                        type="button"
+                        onClick={() => selectAlienInDial(alien.id)}
+                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] transition ${
+                          isSelected
+                            ? "border border-omni-neon/70 bg-jade/25 font-bold text-parchment"
+                            : "text-ink-muted"
+                        }`}
+                      >
+                        <AlienSilhouetteBadge alien={alien} size="sm" active={isSelected} />
+                        <span>{alien.alienName}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+
+              <p className="font-mono text-[10px] text-ink-muted/85">
+                {isMobile
+                  ? "Swipe dial to rotate · Tap watch core or Transform to lock DNA"
+                  : "Drag dial or scroll to twist bezel · Click watch core (or Transform / Enter) to slam down"}
+              </p>
+            </>
+          )}
+        </div>
+      )}
+    </>
+  )
+}
