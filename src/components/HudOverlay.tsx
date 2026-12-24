@@ -3,7 +3,6 @@ import {
   ChevronLeft,
   ChevronRight,
   FileText,
-  Info,
   Power,
   Volume2,
   VolumeX,
@@ -20,7 +19,7 @@ const data = portfolioData as PortfolioData
 
 /**
  * Classic OS Omnitrix HUD Overlay:
- * - Top: Sanjay V identity badge + SFX mute, Credits, Classic Resume View toggles
+ * - Top: Sanjay V identity badge + SFX mute & Classic Resume View toggles
  * - Bottom (Idle): Activate Omnitrix Dial CTA
  * - Bottom (Selecting): Live Alien DNA Callout + Slam Dial / Transform CTA + 12-Alien Dial Strip
  */
@@ -36,7 +35,6 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
   const detransform = useOmnitrixStore((s) => s.detransform)
   const toggleMuted = useOmnitrixStore((s) => s.toggleMuted)
   const setClassicView = useOmnitrixStore((s) => s.setClassicView)
-  const setCreditsOpen = useOmnitrixStore((s) => s.setCreditsOpen)
 
   const touchStartX = useRef<number | null>(null)
   const currentAlien = OMNITRIX_ALIENS[selectedIndex] ?? OMNITRIX_ALIENS[0]
@@ -69,16 +67,6 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
             className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink-border bg-ink-panel/90 font-mono text-xs text-ink-text backdrop-blur-md transition hover:border-omni-neon hover:text-omni-neon"
           >
             {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setCreditsOpen(true)}
-            title="Attribution & Credits"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink-border bg-ink-panel/90 font-mono text-xs text-ink-text backdrop-blur-md transition hover:border-gold hover:text-gold sm:w-auto sm:gap-1.5 sm:px-3"
-          >
-            <Info size={14} />
-            <span className="hidden sm:inline">Credits</span>
           </button>
 
           <button

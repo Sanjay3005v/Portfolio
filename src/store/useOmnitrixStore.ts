@@ -16,7 +16,6 @@ interface OmnitrixStoreState {
   dialSnapSeq: number
   muted: boolean
   classicView: boolean
-  creditsOpen: boolean
 
   activateDial: () => void
   stepDial: (delta: number) => void
@@ -27,7 +26,6 @@ interface OmnitrixStoreState {
   detransform: (returnToSelecting?: boolean) => void
   toggleMuted: () => void
   setClassicView: (val: boolean) => void
-  setCreditsOpen: (val: boolean) => void
 }
 
 let transformTimer: ReturnType<typeof setTimeout> | null = null
@@ -46,7 +44,6 @@ export const useOmnitrixStore = create<OmnitrixStoreState>((set, get) => ({
   dialSnapSeq: 0,
   muted: false,
   classicView: false,
-  creditsOpen: false,
 
   activateDial: () => {
     const { phase, muted } = get()
@@ -203,5 +200,4 @@ export const useOmnitrixStore = create<OmnitrixStoreState>((set, get) => ({
 
   toggleMuted: () => set((s) => ({ muted: !s.muted })),
   setClassicView: (val) => set({ classicView: val }),
-  setCreditsOpen: (val) => set({ creditsOpen: val }),
 }))

@@ -3,7 +3,6 @@ import { useOmnitrixStore } from "./store/useOmnitrixStore"
 import { OmnitrixScene } from "./three/OmnitrixScene"
 import { HudOverlay } from "./components/HudOverlay"
 import { AlienDataModal } from "./components/AlienDataModal"
-import { CreditsModal } from "./components/CreditsModal"
 import { ClassicView } from "./components/ClassicView"
 import { TransformationFlash } from "./components/TransformationFlash"
 
@@ -28,7 +27,7 @@ export function App() {
       if (tag === "INPUT" || tag === "TEXTAREA") return
 
       const state = useOmnitrixStore.getState()
-      if (state.classicView || state.creditsOpen) return
+      if (state.classicView) return
 
       if (e.key === "ArrowRight") {
         e.preventDefault()
@@ -75,7 +74,6 @@ export function App() {
       <HudOverlay isMobile={isMobile} />
       <TransformationFlash />
       <AlienDataModal />
-      <CreditsModal />
     </main>
   )
 }
