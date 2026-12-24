@@ -23,13 +23,13 @@ export function StationHexawarePanel({ onClose }: { onClose: () => void }) {
               className="rounded-xl border border-cyan/35 bg-hud-inset/85 p-4"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-base font-bold text-white">{exp.company}</h4>
+                <h4 className="text-base font-bold text-ds-text">{exp.company}</h4>
                 <span className="rounded border border-teal/35 bg-teal/15 px-2 py-0.5 font-mono text-[11px] text-teal">
                   {exp.period}
                 </span>
               </div>
               <p className="mt-1 font-mono text-xs text-cyan">{exp.role}</p>
-              <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
+              <p className="mt-2.5 text-xs leading-relaxed text-ds-text-dim">
                 {exp.summary}
               </p>
             </div>
@@ -44,10 +44,10 @@ export function StationHexawarePanel({ onClose }: { onClose: () => void }) {
         </h3>
         <div className="mt-2.5 rounded-xl border border-hud-border bg-hud-inset/80 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h4 className="text-sm font-bold text-white">{education.college}</h4>
+            <h4 className="text-sm font-bold text-ds-text">{education.college}</h4>
             <span className="font-mono text-[11px] text-amber">{education.year}</span>
           </div>
-          <p className="mt-1 text-xs text-slate-300">{education.degree}</p>
+          <p className="mt-1 text-xs text-ds-text-dim">{education.degree}</p>
           <p className="mt-0.5 font-mono text-[11px] text-text-dim">
             {education.university}
           </p>
@@ -55,7 +55,7 @@ export function StationHexawarePanel({ onClose }: { onClose: () => void }) {
             <span className="rounded border border-emerald/35 bg-emerald/15 px-2.5 py-1 font-mono text-xs font-semibold text-emerald">
               {education.cgpa}
             </span>
-            <span className="rounded border border-hud-border bg-hud-panel px-2.5 py-1 font-mono text-xs text-slate-300">
+            <span className="rounded border border-hud-border bg-hud-panel px-2.5 py-1 font-mono text-xs text-ds-text-dim">
               {education.grades}
             </span>
           </div>
@@ -71,7 +71,7 @@ export function StationHexawarePanel({ onClose }: { onClose: () => void }) {
           {trainings.map((t) => (
             <li
               key={t}
-              className="rounded-lg border border-hud-border/75 bg-hud-inset/60 px-3 py-2 text-xs text-slate-300"
+              className="rounded-lg border border-hud-border/75 bg-hud-inset/60 px-3 py-2 text-xs text-ds-text-dim"
             >
               {t}
             </li>
@@ -88,7 +88,7 @@ export function StationHexawarePanel({ onClose }: { onClose: () => void }) {
           {activities.map((act) => (
             <li
               key={act}
-              className="rounded-lg border border-hud-border/75 bg-hud-inset/60 px-3 py-2 text-xs leading-relaxed text-slate-300"
+              className="rounded-lg border border-hud-border/75 bg-hud-inset/60 px-3 py-2 text-xs leading-relaxed text-ds-text-dim"
             >
               {act}
             </li>
