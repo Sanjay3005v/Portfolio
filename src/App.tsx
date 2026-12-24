@@ -16,6 +16,7 @@ import { StationHexawarePanel } from "./components/panels/StationHexawarePanel"
 import { TrophyBeltPanel } from "./components/panels/TrophyBeltPanel"
 import { CommsArrayPanel } from "./components/panels/CommsArrayPanel"
 import { SignalBeaconPanel } from "./components/panels/SignalBeaconPanel"
+import { InkCanvasHost, InkThemeToggle } from "./ink/InkThemeToggle"
 
 const PANELS: Record<SectorId, React.ComponentType<{ onClose: () => void }>> = {
   home: HomeBasePanel,
@@ -49,7 +50,8 @@ export function App() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-space-void text-text">
+    <div className="relative flex min-h-screen flex-col bg-space-void text-ds-text">
+      <InkCanvasHost defaultTheme="dark" storageKey="sanjay-ink-space" />
       <StarfieldBackground />
       <WarpOverlay active={konamiWarp || manualWarp} />
 
@@ -68,7 +70,7 @@ export function App() {
               <p className="font-mono text-[10px] tracking-widest text-cyan">
                 USS SANJAY-V // NAV-CONSOLE
               </p>
-              <p className="text-xs font-semibold text-white">
+              <p className="text-xs font-semibold text-ds-text">
                 {activeNode.sector}: {activeNode.name}
               </p>
             </div>
@@ -88,8 +90,8 @@ export function App() {
                   onClick={() => handleSelect(node.id)}
                   className={`shrink-0 rounded-md border px-2.5 py-1 font-mono text-[11px] transition ${
                     isActive
-                      ? "border-cyan bg-cyan/15 text-white shadow-[0_0_12px_rgba(56,189,248,0.25)]"
-                      : "border-hud-border/80 bg-hud-inset/70 text-text-dim hover:border-cyan/45 hover:text-slate-200"
+                      ? "border-cyan bg-cyan/15 text-ds-text shadow-[0_0_12px_rgba(56,189,248,0.25)]"
+                      : "border-hud-border/80 bg-hud-inset/70 text-ds-text-dim hover:border-cyan/45 hover:text-ds-text"
                   }`}
                 >
                   {node.name}
@@ -98,9 +100,12 @@ export function App() {
             })}
           </nav>
 
-          <div className="hidden items-center gap-2 font-mono text-[11px] text-emerald xl:flex">
-            <Rocket size={13} />
-            <span>SYSTEMS NOMINAL</span>
+          <div className="flex items-center gap-2.5">
+            <div className="hidden items-center gap-2 font-mono text-[11px] text-emerald xl:flex">
+              <Rocket size={13} />
+              <span>SYSTEMS NOMINAL</span>
+            </div>
+            <InkThemeToggle className="h-8 w-8 rounded-lg border border-hud-border bg-hud-inset/80 text-ds-text hover:border-cyan hover:text-cyan" />
           </div>
         </div>
       </header>

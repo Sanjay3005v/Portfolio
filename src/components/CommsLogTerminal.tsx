@@ -141,7 +141,7 @@ export function CommsLogTerminal({ navigate, onWarp }: Props) {
                       <span className="text-cyan">$</span> {entry.cmd}
                     </p>
                   )}
-                  <p className="leading-relaxed text-slate-300">{entry.out}</p>
+                  <p className="leading-relaxed text-ds-text-dim">{entry.out}</p>
                 </div>
               ))}
             </div>
@@ -156,7 +156,7 @@ export function CommsLogTerminal({ navigate, onWarp }: Props) {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Type 'help', 'dock mission', 'warp'..."
-                className="w-full bg-transparent font-mono text-xs text-white placeholder:text-text-dim/60 focus:outline-none"
+                className="w-full bg-transparent font-mono text-xs text-ds-text placeholder:text-text-dim/60 focus:outline-none"
               />
             </form>
           </motion.div>
