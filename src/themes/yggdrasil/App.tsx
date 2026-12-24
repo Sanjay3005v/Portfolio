@@ -3,6 +3,8 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import {
   Award,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Code2,
   Copy,
   ExternalLink,
@@ -79,7 +81,14 @@ export function App() {
   const [copied, setCopied] = useState<string | null>(null)
 
   const active = realms.find((r) => r.id === activeId) ?? null
+  const activeIdx = active ? realms.findIndex((r) => r.id === active.id) : 0
   const orbTarget = active ?? realms.find((r) => r.id === "midgard") ?? realms[0]
+  const sheetTouchY = useRef<number | null>(null)
+
+  function stepRealm(delta: number) {
+    const next = realms[(activeIdx + delta + realms.length) % realms.length]
+    if (next) setActiveId(next.id)
+  }
 
   useEffect(() => {
     const onResize = () => setFitMode(pickFitMode())
@@ -204,24 +213,24 @@ export function App() {
       />
 
       {/* Minimal Top HUD Bar (Fullscreen Overlay) */}
-      <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-4 py-3">
-        <div className="flex items-center gap-2.5 rounded-full border border-emerald-400/35 bg-[var(--ygg-panel)] px-3.5 py-1.5 backdrop-blur-md">
-          <Sparkles size={15} className="text-emerald-500" />
-          <span className="font-mono text-xs font-semibold text-[var(--ygg-ink)]">
+      <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-2 px-3 py-2.5 pr-14 sm:px-4 sm:py-3 md:pr-4">
+        <div className="flex min-w-0 items-center gap-2 rounded-full border border-emerald-400/35 bg-[var(--ygg-panel)] px-3 py-1.5 backdrop-blur-md sm:gap-2.5 sm:px-3.5">
+          <Sparkles size={15} className="shrink-0 text-emerald-500" />
+          <span className="truncate font-mono text-xs font-semibold text-[var(--ygg-ink)]">
             {profile.name}
           </span>
-          <span className="hidden font-mono text-[10px] text-emerald-500 sm:inline">
+          <span className="hidden font-mono text-[10px] text-emerald-500 lg:inline">
             // YGGDRASIL WORLD TREE
           </span>
         </div>
 
-        <nav className="hidden items-center gap-1 rounded-full border border-emerald-400/25 bg-[var(--ygg-panel)] px-2 py-1 backdrop-blur-md md:flex">
+        <nav className="hidden max-w-[68vw] items-center gap-1 overflow-x-auto rounded-full border border-emerald-400/25 bg-[var(--ygg-panel)] px-2 py-1 backdrop-blur-md md:flex">
           {realms.map((r) => (
             <button
               key={r.id}
               type="button"
               onClick={() => setActiveId(r.id)}
-              className={`rounded-full px-2.5 py-1 font-mono text-[10px] transition ${
+              className={`shrink-0 rounded-full px-2.5 py-1 font-mono text-[10px] transition ${
                 activeId === r.id
                   ? "bg-emerald-500/20 font-semibold text-emerald-600 dark:text-emerald-200 shadow-[0_0_10px_rgba(52,211,153,0.3)]"
                   : "text-[var(--ygg-muted)] hover:text-emerald-500"
@@ -269,6 +278,8 @@ export function App() {
               aria-label={`Open ${realm.name} — ${realm.subtitle}`}
               className="cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-emerald-300"
             >
+              {/* Generous invisible hit area for touchscreens */}
+              <circle r={30} fill="transparent" />
               <circle
                 r={isAct ? 26 : 18}
                 fill={realm.color}
@@ -331,43 +342,91 @@ export function App() {
       </svg>
 
       {!active && (
-        <div className={`pointer-events-none fixed bottom-4 left-4 z-20 rounded-full border px-3.5 py-1.5 font-mono text-[11px] backdrop-blur-md ${isLight ? "border-emerald-600/35 bg-[var(--ygg-panel)] text-emerald-800" : "border-emerald-400/30 bg-black/70 text-emerald-200"}`}>
-          Click any realm on Yggdrasil to inspect
-        </div>
+        <>
+          <div className={`pointer-events-none fixed bottom-4 left-4 z-20 hidden rounded-full border px-3.5 py-1.5 font-mono text-[11px] backdrop-blur-md md:block ${isLight ? "border-emerald-600/35 bg-[var(--ygg-panel)] text-emerald-800" : "border-emerald-400/30 bg-black/70 text-emerald-200"}`}>
+            Click any realm on Yggdrasil to inspect
+          </div>
+
+          {/* Mobile / Tablet Quick Realm Dock */}
+          <nav
+            aria-label="Realms"
+            className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-emerald-400/30 bg-[var(--ygg-panel)] px-2.5 py-2 backdrop-blur-md md:hidden"
+          >
+            {realms.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => setActiveId(r.id)}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/25 bg-[var(--ygg-inset)] px-2.5 py-1.5 font-mono text-[11px] font-medium text-[var(--ygg-ink)] transition active:scale-95"
+              >
+                <span
+                  className="h-2 w-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: r.color }}
+                />
+                <span>{r.name}</span>
+              </button>
+            ))}
+          </nav>
+        </>
       )}
 
-      {/* Side-Top Pop-up Content Drawer when a Realm Node is Clicked */}
+      {/* Responsive Realm Drawer: Bottom Sheet on Mobile, Side Drawer on Tablet & Desktop */}
       <AnimatePresence>
         {active && (
-          <motion.aside
-            key={active.id}
-            initial={reduced ? { opacity: 0 } : { opacity: 0, y: -18, x: 18, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, x: 0, scale: 1 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -14, x: 14, scale: 0.96 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="ds-fade-group fixed right-4 top-14 z-30 flex max-h-[calc(100svh-5.5rem)] w-[min(92vw,520px)] flex-col overflow-hidden rounded-2xl border border-emerald-400/40 bg-[var(--ygg-panel)] shadow-[var(--ds-shadow-emerald)] backdrop-blur-xl"
+          <motion.div
+            key="ygg-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setActiveId(null)}
+            className="fixed inset-0 z-30 bg-black/35 backdrop-blur-[1px] md:bg-transparent md:backdrop-blur-none"
           >
-            <div className="flex items-center justify-between bg-[var(--ygg-inset)] px-4 py-3">
-              <div>
-                <p
-                  className="font-mono text-[10px] uppercase tracking-widest"
-                  style={{ color: active.color }}
-                >
-                  REALM // {active.tier}
-                </p>
-                <h2 className="text-base font-bold text-[var(--ygg-ink)]">
-                  {active.name} — {active.subtitle}
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setActiveId(null)}
-                aria-label="Close panel"
-                className="flex h-7 w-7 items-center justify-center rounded-lg border border-ds-border bg-[var(--ygg-inset)] text-[var(--ygg-muted)] transition hover:border-emerald-400 hover:text-emerald-400"
+            <motion.aside
+              key={active.id}
+              onClick={(e) => e.stopPropagation()}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.98 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="ds-fade-group fixed inset-x-0 bottom-0 z-30 flex max-h-[76svh] flex-col overflow-hidden rounded-t-3xl border border-emerald-400/40 bg-[var(--ygg-panel)] shadow-[var(--ds-shadow-emerald)] backdrop-blur-xl md:inset-x-auto md:bottom-auto md:right-4 md:top-16 md:max-h-[calc(100svh-5.8rem)] md:w-[min(48vw,520px)] md:rounded-2xl"
+            >
+              <div
+                onTouchStart={(e) => {
+                  sheetTouchY.current = e.touches[0].clientY
+                }}
+                onTouchEnd={(e) => {
+                  if (sheetTouchY.current === null) return
+                  const dy = e.changedTouches[0].clientY - sheetTouchY.current
+                  sheetTouchY.current = null
+                  if (dy > 48) setActiveId(null)
+                }}
+                className="flex flex-col bg-[var(--ygg-inset)]"
               >
-                <X size={14} />
-              </button>
-            </div>
+                <div className="flex justify-center pt-2 md:hidden">
+                  <span className="h-1 w-10 rounded-full bg-[var(--ygg-muted)]/40" />
+                </div>
+                <div className="flex items-center justify-between px-4 py-3">
+                  <div className="min-w-0 pr-2">
+                    <p
+                      className="truncate font-mono text-[10px] uppercase tracking-widest"
+                      style={{ color: active.color }}
+                    >
+                      REALM // {active.tier}
+                    </p>
+                    <h2 className="truncate text-base font-bold text-[var(--ygg-ink)]">
+                      {active.name} — {active.subtitle}
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveId(null)}
+                    aria-label="Close panel"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ds-border bg-[var(--ygg-inset)] text-[var(--ygg-muted)] transition hover:border-emerald-400 hover:text-emerald-400"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              </div>
 
             <div className="flex-1 overflow-y-auto p-4 sm:p-5">
               {active.id === "midgard" && (
@@ -528,7 +587,27 @@ export function App() {
                 </div>
               )}
             </div>
+            <footer className="flex items-center justify-between border-t border-ds-border/40 bg-[var(--ygg-inset)] px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+              <button
+                type="button"
+                onClick={() => stepRealm(-1)}
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-mono text-xs text-[var(--ygg-muted)] transition hover:text-emerald-400"
+              >
+                <ChevronLeft size={14} /> Prev
+              </button>
+              <span className="font-mono text-[10px] text-[var(--ygg-muted)]">
+                {activeIdx + 1} / {realms.length}
+              </span>
+              <button
+                type="button"
+                onClick={() => stepRealm(1)}
+                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-mono text-xs text-[var(--ygg-muted)] transition hover:text-emerald-400"
+              >
+                Next <ChevronRight size={14} />
+              </button>
+            </footer>
           </motion.aside>
+          </motion.div>
         )}
       </AnimatePresence>
     </div>
