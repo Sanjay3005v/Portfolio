@@ -23,11 +23,11 @@ export function MissionLogPanel({ onClose }: { onClose: () => void }) {
         </span>
       </div>
 
-      <h1 className="mt-2.5 text-xl font-bold tracking-tight text-white sm:text-2xl">
+      <h1 className="mt-2.5 text-xl font-bold tracking-tight text-ds-text sm:text-2xl">
         {project.name}
       </h1>
 
-      <p className="mt-3 text-sm leading-relaxed text-slate-300">
+      <p className="mt-3 text-sm leading-relaxed text-ds-text-dim">
         {project.description}
       </p>
 
@@ -78,7 +78,7 @@ export function MissionLogPanel({ onClose }: { onClose: () => void }) {
                     <span className="font-mono text-[11px] text-teal">
                       LOG-{String(idx + 1).padStart(2, "0")}
                     </span>
-                    <span className="text-xs font-semibold text-white sm:text-sm">
+                    <span className="text-xs font-semibold text-ds-text sm:text-sm">
                       {entry.label}
                     </span>
                   </div>
@@ -98,7 +98,7 @@ export function MissionLogPanel({ onClose }: { onClose: () => void }) {
                       transition={{ duration: 0.2 }}
                       className="overflow-hidden"
                     >
-                      <div className="border-t border-hud-border/70 px-3.5 py-3 text-xs leading-relaxed text-slate-300">
+                      <div className="border-t border-hud-border/70 px-3.5 py-3 text-xs leading-relaxed text-ds-text-dim">
                         {entry.detail}
                       </div>
                     </motion.div>

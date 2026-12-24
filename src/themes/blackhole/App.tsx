@@ -20,6 +20,7 @@ import { sideProjects } from "../../data/sideProjects"
 import { experience, education, certifications, hackathons } from "../../data/experience"
 import { ArchitectureDiagram } from "../../components/ArchitectureDiagram"
 import { ThemeBoot } from "../../components/ThemeBoot"
+import { getTheme, useInkTheme } from "../../ink/theme"
 import { GitHubIcon, LinkedInIcon } from "../git/components/icons"
 
 type ElectronId =
@@ -162,8 +163,10 @@ function GargantuaCanvas({ paused }: { paused: boolean }) {
     let raf = 0
     let lastDraw = performance.now()
     let avgFrameMs = 16.7
+    let lastLight = getTheme() === "light"
     function draw() {
       if (!ctx) return
+      const isLight = getTheme() === "light"
       const now = performance.now()
       const frameMs = Math.min(41.6, Math.max(4, now - lastDraw))
       lastDraw = now
@@ -177,7 +180,12 @@ function GargantuaCanvas({ paused }: { paused: boolean }) {
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.globalCompositeOperation = "source-over"
-      ctx.fillStyle = "rgba(2, 3, 8, 0.34)"
+      if (isLight !== lastLight) {
+        lastLight = isLight
+        ctx.fillStyle = isLight ? "#f6f2e8" : "#020308"
+      } else {
+        ctx.fillStyle = isLight ? "rgba(246, 242, 232, 0.36)" : "rgba(2, 3, 8, 0.34)"
+      }
       ctx.fillRect(0, 0, w, h)
 
       const cx = w / 2
@@ -188,7 +196,7 @@ function GargantuaCanvas({ paused }: { paused: boolean }) {
       const isReduced = reducedRef.current
       const particleStride = avgFrameMs > 30 ? 2 : 1
 
-      // 1. Deep-space infalling starfield (smooth anti-aliased circles)
+      // 1. Deep-space infalling starfield
       for (const s of stars) {
         if (!isReduced && !isPaused) {
           s.angle += s.speed * stepScale * (220 / Math.max(120, s.radius))
@@ -197,24 +205,23 @@ function GargantuaCanvas({ paused }: { paused: boolean }) {
         }
         const x = cx + Math.cos(s.angle) * s.radius
         const y = cy + Math.sin(s.angle) * s.radius * 0.65
-        ctx.fillStyle = s.color
-        ctx.globalAlpha = Math.min(0.85, Math.max(0.18, (s.radius - 75) / 300))
+        ctx.fillStyle = isLight ? "#475569" : s.color
+        ctx.globalAlpha = Math.min(isLight ? 0.45 : 0.85, Math.max(0.14, (s.radius - 75) / 300))
         ctx.beginPath()
         ctx.arc(x, y, s.size, 0, Math.PI * 2)
         ctx.fill()
       }
 
-      // 2. Gravitational lensing glow & Gargantua plasma disk (additive)
-      ctx.globalCompositeOperation = "lighter"
+      // 2. Gravitational lensing glow & Gargantua plasma disk
+      ctx.globalCompositeOperation = isLight ? "source-over" : "lighter"
       ctx.lineCap = "round"
       const diskScale = Math.max(0.7, scale)
 
-      // Outer gravitational lensing Einstein halo
       const haloGrad = ctx.createRadialGradient(cx, cy, 42 * diskScale, cx, cy, 172 * diskScale)
       haloGrad.addColorStop(0, "rgba(0,0,0,0)")
-      haloGrad.addColorStop(0.28, "rgba(254, 240, 138, 0.48)")
-      haloGrad.addColorStop(0.45, "rgba(251, 146, 60, 0.28)")
-      haloGrad.addColorStop(0.72, "rgba(56, 189, 248, 0.09)")
+      haloGrad.addColorStop(0.28, isLight ? "rgba(217, 119, 6, 0.28)" : "rgba(254, 240, 138, 0.48)")
+      haloGrad.addColorStop(0.45, isLight ? "rgba(194, 65, 12, 0.16)" : "rgba(251, 146, 60, 0.28)")
+      haloGrad.addColorStop(0.72, isLight ? "rgba(3, 105, 161, 0.08)" : "rgba(56, 189, 248, 0.09)")
       haloGrad.addColorStop(1, "rgba(0,0,0,0)")
       ctx.globalAlpha = 1
       ctx.fillStyle = haloGrad
@@ -222,7 +229,6 @@ function GargantuaCanvas({ paused }: { paused: boolean }) {
       ctx.arc(cx, cy, 172 * diskScale, 0, Math.PI * 2)
       ctx.fill()
 
-      // Plasma accretion disk + relativistic Doppler boost & gravitational lens arc
       for (let i = 0; i < plasma.length; i += particleStride) {
         const p = plasma[i]
         if (!isReduced && !isPaused) {
@@ -238,8 +244,8 @@ function GargantuaCanvas({ paused }: { paused: boolean }) {
         const py = cy + ry + lensLift
         const dopplerBoost = 0.72 + 0.35 * Math.max(0, -Math.cos(p.angle))
 
-        ctx.strokeStyle = p.color
-        ctx.globalAlpha = Math.min(1, p.alpha * dopplerBoost)
+        ctx.strokeStyle = isLight && p.color === "#fef9c3" ? "#d97706" : p.color
+        ctx.globalAlpha = Math.min(1, p.alpha * dopplerBoost * (isLight ? 0.85 : 1))
         ctx.lineWidth = 1.6 * diskScale
         ctx.beginPath()
         ctx.moveTo(px, py)
@@ -247,16 +253,16 @@ function GargantuaCanvas({ paused }: { paused: boolean }) {
         ctx.stroke()
       }
 
-      // 3. Pitch-black Event Horizon Core Shadow
+      // 3. Event Horizon Core Shadow
       ctx.globalCompositeOperation = "source-over"
       ctx.globalAlpha = 1
-      ctx.fillStyle = "#000000"
+      ctx.fillStyle = isLight ? "#0f111a" : "#000000"
       ctx.beginPath()
       ctx.arc(cx, cy, 50 * diskScale, 0, Math.PI * 2)
       ctx.fill()
 
       // Razor-sharp photon ring
-      ctx.strokeStyle = "#fef08a"
+      ctx.strokeStyle = isLight ? "#ea580c" : "#fef08a"
       ctx.lineWidth = 1.8 * diskScale
       ctx.globalAlpha = 0.88
       ctx.beginPath()
@@ -288,6 +294,7 @@ function GargantuaCanvas({ paused }: { paused: boolean }) {
 
 export function App() {
   const reduced = useReducedMotion()
+  const isLight = useInkTheme() === "light"
   const [booted, setBooted] = useState(false)
   const [activeId, setActiveId] = useState<ElectronId | null>(null)
   const [paused, setPaused] = useState(false)
@@ -337,7 +344,7 @@ export function App() {
   }
 
   return (
-    <div className="relative h-svh w-full overflow-hidden bg-[#020308] text-slate-100">
+    <div className="relative h-svh w-full overflow-hidden bg-[var(--bh-bg)] text-[var(--bh-ink)]">
       <AnimatePresence>
         {!booted && <ThemeBoot variant="blackhole" onDone={() => setBooted(true)} />}
       </AnimatePresence>
@@ -347,12 +354,12 @@ export function App() {
 
       {/* Minimal Top HUD Bar */}
       <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-4 py-3">
-        <div className="flex items-center gap-2.5 rounded-full border border-orange-400/35 bg-black/65 px-3.5 py-1.5 backdrop-blur-md">
-          <Atom size={16} className="text-orange-400" />
-          <span className="font-mono text-xs font-semibold text-white">
+        <div className="flex items-center gap-2.5 rounded-full border border-orange-400/35 bg-[var(--bh-panel)] px-3.5 py-1.5 backdrop-blur-md">
+          <Atom size={16} className="text-orange-500" />
+          <span className="font-mono text-xs font-semibold text-[var(--bh-ink)]">
             {profile.name}
           </span>
-          <span className="hidden font-mono text-[10px] text-orange-300 sm:inline">
+          <span className="hidden font-mono text-[10px] text-orange-400 sm:inline">
             // SINGULARITY ATOM
           </span>
         </div>
@@ -360,7 +367,7 @@ export function App() {
         <button
           type="button"
           onClick={() => setPaused((p) => !p)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-black/70 px-3 py-1.5 font-mono text-[11px] text-slate-200 backdrop-blur-md transition hover:border-orange-400 hover:text-orange-300"
+          className="inline-flex items-center gap-1.5 rounded-full border border-ds-border bg-[var(--bh-panel)] px-3 py-1.5 font-mono text-[11px] text-[var(--bh-ink)] backdrop-blur-md transition hover:border-orange-400 hover:text-orange-400"
         >
           {paused ? <Play size={12} /> : <Pause size={12} />}
           <span>{paused ? "Resume Orbit" : "Pause Orbit"}</span>
@@ -495,7 +502,7 @@ export function App() {
       </svg>
 
       {!activeSpec && (
-        <div className="pointer-events-none fixed bottom-4 left-4 z-20 rounded-full border border-orange-400/30 bg-black/70 px-3.5 py-1.5 font-mono text-[11px] text-orange-200 backdrop-blur-md">
+        <div className={`pointer-events-none fixed bottom-4 left-4 z-20 rounded-full border px-3.5 py-1.5 font-mono text-[11px] backdrop-blur-md ${isLight ? "border-orange-600/35 bg-[var(--bh-panel)] text-orange-700" : "border-orange-400/30 bg-black/70 text-orange-200"}`}>
           Hover to pause orbit · Click any revolving electron to inspect
         </div>
       )}
@@ -509,9 +516,9 @@ export function App() {
             animate={{ opacity: 1, y: 0, x: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: -14, x: 14, scale: 0.96 }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="ds-fade-group fixed right-4 top-14 z-30 flex max-h-[calc(100svh-5.5rem)] w-[min(92vw,520px)] flex-col overflow-hidden rounded-2xl border border-orange-400/40 bg-[#060812]/92 shadow-[0_18px_50px_-10px_rgba(251,146,60,0.28)] backdrop-blur-xl"
+            className="ds-fade-group fixed right-4 top-14 z-30 flex max-h-[calc(100svh-5.5rem)] w-[min(92vw,520px)] flex-col overflow-hidden rounded-2xl border border-orange-400/40 bg-[var(--bh-panel)] shadow-[var(--ds-shadow-orange)] backdrop-blur-xl"
           >
-            <div className="flex items-center justify-between bg-black/55 px-4 py-3">
+            <div className="flex items-center justify-between bg-[var(--bh-inset)] px-4 py-3">
               <div>
                 <p
                   className="font-mono text-[10px] uppercase tracking-widest"
@@ -519,13 +526,13 @@ export function App() {
                 >
                   ORBITAL SHELL {activeSpec.shell + 1} // {activeSpec.sub}
                 </p>
-                <h2 className="text-base font-bold text-white">{activeSpec.label}</h2>
+                <h2 className="text-base font-bold text-[var(--bh-ink)]">{activeSpec.label}</h2>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveId(null)}
                 aria-label="Close panel"
-                className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-slate-300 transition hover:border-orange-400 hover:text-orange-300"
+                className="flex h-7 w-7 items-center justify-center rounded-lg border border-ds-border bg-[var(--bh-inset)] text-[var(--bh-muted)] transition hover:border-orange-400 hover:text-orange-300"
               >
                 <X size={14} />
               </button>
@@ -536,15 +543,15 @@ export function App() {
                 <div className="space-y-3">
                   <h3 className="text-lg font-bold text-sky-300">{profile.name}</h3>
                   <p className="font-mono text-xs text-orange-300">{profile.title}</p>
-                  <blockquote className="ds-quote rounded-xl bg-black/50 p-3 font-mono text-xs text-amber-200">
+                  <blockquote className="ds-quote rounded-xl bg-[var(--bh-inset)] p-3 font-mono text-xs text-amber-200">
                     <mark className="ds-highlight bg-orange-400/18 text-amber-200">
                       {profile.tagline}
                     </mark>
                   </blockquote>
-                  <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">{profile.synopsis}</p>
+                  <p className="text-xs leading-relaxed text-[var(--bh-muted)] sm:text-sm">{profile.synopsis}</p>
                   <ul className="space-y-1.5 pt-1">
                     {highlights.map((h) => (
-                      <li key={h} className="rounded-lg border border-slate-800 bg-black/40 px-3 py-1.5 text-xs text-slate-300">
+                      <li key={h} className="rounded-lg border border-ds-border/60 bg-[var(--bh-inset)] px-3 py-1.5 text-xs text-[var(--bh-muted)]">
                         {h}
                       </li>
                     ))}
@@ -555,13 +562,13 @@ export function App() {
               {activeSpec.id === "skills" && (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {skillGroups.map((g) => (
-                    <div key={g.label} className="rounded-xl border border-slate-800 bg-black/50 p-3">
+                    <div key={g.label} className="rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3">
                       <p className="font-mono text-xs font-semibold uppercase text-violet-300">
                         {g.label.replace("_", " ")}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {g.items.map((i) => (
-                          <span key={i} className="rounded bg-slate-900 px-2 py-0.5 font-mono text-[11px] text-slate-200">
+                          <span key={i} className="rounded bg-[var(--bh-inset)] px-2 py-0.5 font-mono text-[11px] text-[var(--bh-ink)]">
                             {i}
                           </span>
                         ))}
@@ -574,13 +581,13 @@ export function App() {
               {activeSpec.id === "flagship" && (
                 <div className="space-y-4">
                   <h3 className="text-base font-bold text-orange-300">{project.name}</h3>
-                  <p className="text-xs leading-relaxed text-slate-300">{project.description}</p>
+                  <p className="text-xs leading-relaxed text-[var(--bh-muted)]">{project.description}</p>
                   <ArchitectureDiagram variant="blackhole" />
                   <div className="space-y-2">
                     {project.diffs.map((d) => (
-                      <div key={d.label} className="rounded-xl border border-slate-800 bg-black/50 p-3">
+                      <div key={d.label} className="rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3">
                         <p className="font-mono text-xs font-semibold text-orange-300">{d.label}</p>
-                        <p className="mt-1 text-xs text-slate-300">{d.detail}</p>
+                        <p className="mt-1 text-xs text-[var(--bh-muted)]">{d.detail}</p>
                       </div>
                     ))}
                   </div>
@@ -590,9 +597,9 @@ export function App() {
               {activeSpec.id === "builds" && (
                 <div className="space-y-3">
                   {sideProjects.map((p) => (
-                    <div key={p.name} className="rounded-xl border border-slate-800 bg-black/50 p-3.5">
+                    <div key={p.name} className="rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3.5">
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-sm font-bold text-white">{p.name}</h3>
+                        <h3 className="text-sm font-bold text-[var(--bh-ink)]">{p.name}</h3>
                         <div className="flex gap-2">
                           <a href={p.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-amber-300">
                             <GitHubIcon size={12} /> Code
@@ -604,7 +611,7 @@ export function App() {
                           )}
                         </div>
                       </div>
-                      <p className="mt-1.5 text-xs text-slate-300">{p.description}</p>
+                      <p className="mt-1.5 text-xs text-[var(--bh-muted)]">{p.description}</p>
                     </div>
                   ))}
                 </div>
@@ -613,19 +620,19 @@ export function App() {
               {activeSpec.id === "career" && (
                 <div className="space-y-3">
                   {experience.map((e) => (
-                    <div key={e.company} className="rounded-xl border border-slate-800 bg-black/50 p-3.5">
-                      <p className="text-sm font-bold text-white">{e.company}</p>
+                    <div key={e.company} className="rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3.5">
+                      <p className="text-sm font-bold text-[var(--bh-ink)]">{e.company}</p>
                       <p className="font-mono text-xs text-emerald-300">{e.role} · {e.period}</p>
-                      <p className="mt-1.5 text-xs text-slate-300">{e.summary}</p>
+                      <p className="mt-1.5 text-xs text-[var(--bh-muted)]">{e.summary}</p>
                     </div>
                   ))}
-                  <div className="rounded-xl border border-slate-800 bg-black/50 p-3.5">
-                    <p className="text-sm font-bold text-white">{education.college}</p>
-                    <p className="text-xs text-slate-300">{education.degree}</p>
+                  <div className="rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3.5">
+                    <p className="text-sm font-bold text-[var(--bh-ink)]">{education.college}</p>
+                    <p className="text-xs text-[var(--bh-muted)]">{education.degree}</p>
                     <p className="mt-1 font-mono text-xs text-emerald-300">{education.cgpa} · {education.grades}</p>
                   </div>
                   {trainings.concat(activities).map((t) => (
-                    <p key={t} className="rounded-lg border border-slate-800 bg-black/40 px-3 py-1.5 text-xs text-slate-300">
+                    <p key={t} className="rounded-lg border border-ds-border/60 bg-[var(--bh-inset)] px-3 py-1.5 text-xs text-[var(--bh-muted)]">
                       {t}
                     </p>
                   ))}
@@ -641,8 +648,8 @@ export function App() {
                     </div>
                   ))}
                   {certifications.map((c) => (
-                    <div key={c.name} className="flex justify-between rounded-xl border border-slate-800 bg-black/50 p-3">
-                      <span className="flex items-center gap-2 text-xs text-slate-200">
+                    <div key={c.name} className="flex justify-between rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3">
+                      <span className="flex items-center gap-2 text-xs text-[var(--bh-ink)]">
                         <Award size={14} className="text-pink-400" /> {c.name}
                       </span>
                       <span className="font-mono text-xs text-sky-300">{c.year}</span>
@@ -655,27 +662,27 @@ export function App() {
                 <div className="space-y-3">
                   <div className="grid grid-cols-3 gap-2">
                     {achievements.map((a) => (
-                      <div key={a.label} className="rounded-xl border border-slate-800 bg-black/50 p-2.5 text-center">
+                      <div key={a.label} className="rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-2.5 text-center">
                         <p className="font-mono text-sm font-bold text-orange-300">{a.value}</p>
-                        <p className="font-mono text-[10px] text-slate-400">{a.label}</p>
+                        <p className="font-mono text-[10px] text-[var(--bh-muted)]">{a.label}</p>
                       </div>
                     ))}
                   </div>
-                  <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=dark&bg_color=050711&hide_border=true&text_color=e2e8f0&icon_color=fb923c&title_color=38bdf8`} alt="GitHub stats" className="w-full rounded-xl border border-slate-800" />
-                  <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full rounded-xl border border-slate-800" />
+                  <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=dark&bg_color=050711&hide_border=true&text_color=e2e8f0&icon_color=fb923c&title_color=38bdf8`} alt="GitHub stats" className="w-full rounded-xl border border-ds-border/60" />
+                  <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full rounded-xl border border-ds-border/60" />
                 </div>
               )}
 
               {activeSpec.id === "contact" && (
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-black/50 p-3">
+                  <div className="flex items-center justify-between rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3">
                     <span className="flex items-center gap-2 font-mono text-xs"><Mail size={14} className="text-orange-300" /> {profile.links.email}</span>
                     <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex items-center gap-1 rounded border border-orange-400/40 px-2.5 py-1 font-mono text-[10px]">
                       {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
                       {copied === "email" ? "Copied" : "Copy"}
                     </button>
                   </div>
-                  <div className="flex items-center justify-between rounded-xl border border-slate-800 bg-black/50 p-3">
+                  <div className="flex items-center justify-between rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3">
                     <span className="flex items-center gap-2 font-mono text-xs"><Phone size={14} className="text-sky-300" /> {profile.links.phone}</span>
                     <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex items-center gap-1 rounded border border-sky-400/40 px-2.5 py-1 font-mono text-[10px]">
                       {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
@@ -683,9 +690,9 @@ export function App() {
                     </button>
                   </div>
                   <div className="grid grid-cols-3 gap-2">
-                    <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-black/50 p-2.5 font-mono text-xs hover:border-orange-400"><GitHubIcon size={14} /> GitHub</a>
-                    <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-black/50 p-2.5 font-mono text-xs hover:border-orange-400"><LinkedInIcon size={14} /> LinkedIn</a>
-                    <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-black/50 p-2.5 font-mono text-xs hover:border-sky-400"><Code2 size={14} /> LeetCode</a>
+                    <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-2.5 font-mono text-xs hover:border-orange-400"><GitHubIcon size={14} /> GitHub</a>
+                    <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-2.5 font-mono text-xs hover:border-orange-400"><LinkedInIcon size={14} /> LinkedIn</a>
+                    <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-2.5 font-mono text-xs hover:border-sky-400"><Code2 size={14} /> LeetCode</a>
                   </div>
                 </div>
               )}

@@ -3,6 +3,7 @@ import { Layers, Search } from "lucide-react"
 import { VersionSelector, type ThemeId } from "./components/VersionSelector"
 import { CommandPalette } from "./components/CommandPalette"
 import { ResumeModal } from "./components/ResumeModal"
+import { InkCanvasHost, InkThemeToggle } from "./ink/InkThemeToggle"
 
 const GitThemeApp = lazy(() => import("./themes/git/App"))
 const SpaceThemeApp = lazy(() => import("./themes/space/App"))
@@ -41,6 +42,7 @@ function App() {
 
   return (
     <div className="relative min-h-svh">
+      <InkCanvasHost defaultTheme="dark" storageKey="sanjay-ink-main" />
       <CommandPalette
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
@@ -76,6 +78,7 @@ function App() {
           </Suspense>
 
           <div className="fixed bottom-16 right-4 z-50 flex items-center gap-2">
+            <InkThemeToggle className="h-8 w-8 rounded-full border border-ds-border bg-ds-surface/92 text-ds-text shadow-[var(--ds-shadow-surface)] backdrop-blur hover:border-cyan hover:text-cyan" />
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}

@@ -168,29 +168,29 @@ export function App() {
   }
 
   return (
-    <div className="min-h-svh bg-[#f3f1ea] text-slate-900">
+    <div className="min-h-svh bg-[var(--metro-bg)] text-[var(--metro-ink)]">
       <AnimatePresence>
         {!booted && <ThemeBoot variant="metro" onDone={() => setBooted(true)} />}
       </AnimatePresence>
       {/* Swiss/Tokyo Metro Header + Live Departure LED Ticker */}
-      <header className="border-b-2 border-slate-900 bg-white px-4 py-3 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.22)]">
+      <header className="border-b-2 border-[var(--metro-border)] bg-[var(--metro-card)] px-4 py-3 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.22)]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-900 text-white">
               <TrainFront size={20} />
             </div>
             <div>
-              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-slate-500">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[var(--metro-muted)]">
                 SANJAY METRO TRANSIT AUTHORITY
               </p>
-              <h1 className="text-base font-bold tracking-tight text-slate-950">
+              <h1 className="text-base font-bold tracking-tight text-[var(--metro-ink)]">
                 {profile.name} — Career Transit Map
               </h1>
             </div>
           </div>
 
           {/* LED Departure Board */}
-          <div className="flex items-center gap-3 rounded-lg border-2 border-slate-900 bg-slate-950 px-3.5 py-1.5 font-mono text-xs text-amber-400">
+          <div className="flex items-center gap-3 rounded-lg border-2 border-[var(--metro-border)] bg-slate-950 px-3.5 py-1.5 font-mono text-xs text-amber-400">
             <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
             <span>
               ARRIVING: [{active.code}] {active.name.toUpperCase()} — ON TIME
@@ -201,9 +201,9 @@ export function App() {
 
       {/* Full-Width Architectural Transit Map */}
       <main className="mx-auto max-w-6xl space-y-5 p-4 sm:p-6">
-        <div className="rounded-2xl border-2 border-slate-900 bg-white p-3 shadow-[6px_6px_0_#0f172a]">
+        <div className="rounded-2xl border-2 border-[var(--metro-border)] bg-[var(--metro-card)] p-3 shadow-[6px_6px_0_#0f172a]">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 px-2">
-            <span className="font-mono text-[11px] font-bold uppercase text-slate-600">
+            <span className="font-mono text-[11px] font-bold uppercase text-[var(--metro-muted)]">
               Click or drag stations to rearrange map
             </span>
             <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] font-semibold">
@@ -211,7 +211,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={resetNodes}
-                  className="rounded border border-slate-900 bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-900 hover:bg-slate-200"
+                  className="rounded border border-[var(--metro-border)] bg-[var(--metro-inset)] px-2 py-0.5 text-[10px] font-bold text-[var(--metro-ink)] hover:bg-slate-200"
                 >
                   Reset Map
                 </button>
@@ -317,9 +317,9 @@ export function App() {
             animate={{ opacity: 1, y: 0 }}
             exit={reduced ? undefined : { opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
-            className="rounded-2xl border-2 border-slate-900 bg-white p-5 shadow-[6px_6px_0_#0f172a] sm:p-6"
+            className="rounded-2xl border-2 border-[var(--metro-border)] bg-[var(--metro-card)] p-5 shadow-[6px_6px_0_#0f172a] sm:p-6"
           >
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-200 pb-3">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--metro-border)]/30 pb-3">
               <div className="flex items-center gap-3">
                 <span
                   className="rounded-lg px-2.5 py-1 font-mono text-xs font-bold text-white"
@@ -328,10 +328,10 @@ export function App() {
                   {active.code}
                 </span>
                 <div>
-                  <p className="font-mono text-[10px] font-bold uppercase text-slate-500">
+                  <p className="font-mono text-[10px] font-bold uppercase text-[var(--metro-muted)]">
                     {active.line}
                   </p>
-                  <h2 className="text-xl font-bold text-slate-950">{active.name}</h2>
+                  <h2 className="text-xl font-bold text-[var(--metro-ink)]">{active.name}</h2>
                 </div>
               </div>
               <span className="rounded-full bg-emerald-100 px-3 py-1 font-mono text-xs font-bold text-emerald-800">
@@ -341,15 +341,15 @@ export function App() {
 
             {activeId === "central" && (
               <div className="space-y-3">
-                <blockquote className="ds-quote rounded-lg bg-slate-100/85 p-3 font-mono text-xs font-medium text-slate-800">
-                  <mark className="ds-highlight bg-sky-500/15 text-slate-900">
+                <blockquote className="ds-quote rounded-lg bg-[var(--metro-inset)]/85 p-3 font-mono text-xs font-medium text-[var(--metro-ink)]">
+                  <mark className="ds-highlight bg-sky-500/15 text-[var(--metro-ink)]">
                     {profile.tagline}
                   </mark>
                 </blockquote>
-                <p className="text-sm leading-relaxed text-slate-700">{profile.synopsis}</p>
+                <p className="text-sm leading-relaxed text-[var(--metro-muted)]">{profile.synopsis}</p>
                 <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {highlights.map((h) => (
-                    <li key={h} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                    <li key={h} className="rounded-lg border border-[var(--metro-border)]/30 bg-[var(--metro-inset)] px-3 py-2 text-xs text-[var(--metro-muted)]">
                       {h}
                     </li>
                   ))}
@@ -360,13 +360,13 @@ export function App() {
             {activeId === "skills" && (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {skillGroups.map((g) => (
-                  <div key={g.label} className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                  <div key={g.label} className="rounded-xl border border-[var(--metro-border)]/30 bg-[var(--metro-inset)] p-3.5">
                     <p className="font-mono text-xs font-bold uppercase text-[#7c3aed]">
                       {g.label.replace("_", " ")}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {g.items.map((i) => (
-                        <span key={i} className="rounded border border-slate-300 bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-slate-800">
+                        <span key={i} className="rounded border border-slate-300 bg-[var(--metro-card)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--metro-ink)]">
                           {i}
                         </span>
                       ))}
@@ -378,14 +378,14 @@ export function App() {
 
             {activeId === "flagship" && (
               <div className="space-y-4">
-                <h3 className="text-lg font-bold text-slate-950">{project.name}</h3>
-                <p className="text-sm leading-relaxed text-slate-700">{project.description}</p>
+                <h3 className="text-lg font-bold text-[var(--metro-ink)]">{project.name}</h3>
+                <p className="text-sm leading-relaxed text-[var(--metro-muted)]">{project.description}</p>
                 <ArchitectureDiagram variant="metro" />
                 <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
                   {project.diffs.map((d) => (
-                    <div key={d.label} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <div key={d.label} className="rounded-xl border border-[var(--metro-border)]/30 bg-[var(--metro-inset)] p-3">
                       <p className="text-xs font-bold text-[#0066cc]">{d.label}</p>
-                      <p className="mt-1 text-xs text-slate-700">{d.detail}</p>
+                      <p className="mt-1 text-xs text-[var(--metro-muted)]">{d.detail}</p>
                     </div>
                   ))}
                 </div>
@@ -395,9 +395,9 @@ export function App() {
             {activeId === "builds" && (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {sideProjects.map((p) => (
-                  <div key={p.name} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <div key={p.name} className="rounded-xl border border-[var(--metro-border)]/30 bg-[var(--metro-inset)] p-4">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-bold text-slate-950">{p.name}</h3>
+                      <h3 className="text-sm font-bold text-[var(--metro-ink)]">{p.name}</h3>
                       <div className="flex gap-2">
                         <a href={p.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#0066cc]">
                           <GitHubIcon size={12} /> Code
@@ -409,7 +409,7 @@ export function App() {
                         )}
                       </div>
                     </div>
-                    <p className="mt-1.5 text-xs text-slate-700">{p.description}</p>
+                    <p className="mt-1.5 text-xs text-[var(--metro-muted)]">{p.description}</p>
                   </div>
                 ))}
               </div>
@@ -418,20 +418,20 @@ export function App() {
             {activeId === "hexaware" && (
               <div className="space-y-3">
                 {experience.map((e) => (
-                  <div key={e.company} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                    <p className="text-base font-bold text-slate-950">{e.company}</p>
+                  <div key={e.company} className="rounded-xl border border-[var(--metro-border)]/30 bg-[var(--metro-inset)] p-4">
+                    <p className="text-base font-bold text-[var(--metro-ink)]">{e.company}</p>
                     <p className="font-mono text-xs font-semibold text-[#0066cc]">{e.role} · {e.period}</p>
-                    <p className="mt-2 text-xs text-slate-700">{e.summary}</p>
+                    <p className="mt-2 text-xs text-[var(--metro-muted)]">{e.summary}</p>
                   </div>
                 ))}
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                  <p className="text-sm font-bold text-slate-950">{education.college}</p>
-                  <p className="text-xs text-slate-700">{education.degree}</p>
+                <div className="rounded-xl border border-[var(--metro-border)]/30 bg-[var(--metro-inset)] p-4">
+                  <p className="text-sm font-bold text-[var(--metro-ink)]">{education.college}</p>
+                  <p className="text-xs text-[var(--metro-muted)]">{education.degree}</p>
                   <p className="mt-1 font-mono text-xs font-semibold text-emerald-700">{education.cgpa} · {education.grades}</p>
                 </div>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {trainings.concat(activities).map((t) => (
-                    <p key={t} className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">{t}</p>
+                    <p key={t} className="rounded-lg border border-[var(--metro-border)]/30 bg-[var(--metro-inset)] px-3 py-2 text-xs text-[var(--metro-muted)]">{t}</p>
                   ))}
                 </div>
               </div>
@@ -441,13 +441,13 @@ export function App() {
               <div className="space-y-3">
                 {hackathons.map((h) => (
                   <div key={`${h.name}-${h.year}`} className="flex justify-between rounded-xl border border-amber-300 bg-amber-50 p-3.5">
-                    <span className="text-xs font-bold text-slate-950">{h.name} — {h.result}</span>
+                    <span className="text-xs font-bold text-[var(--metro-ink)]">{h.name} — {h.result}</span>
                     <span className="font-mono text-xs font-bold text-amber-800">{h.year}</span>
                   </div>
                 ))}
                 {certifications.map((c) => (
-                  <div key={c.name} className="flex justify-between rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-                    <span className="flex items-center gap-2 text-xs font-semibold text-slate-800"><Award size={14} className="text-[#d97706]" /> {c.name}</span>
+                  <div key={c.name} className="flex justify-between rounded-xl border border-[var(--metro-border)]/30 bg-[var(--metro-inset)] p-3.5">
+                    <span className="flex items-center gap-2 text-xs font-semibold text-[var(--metro-ink)]"><Award size={14} className="text-[#d97706]" /> {c.name}</span>
                     <span className="font-mono text-xs font-bold text-[#0066cc]">{c.year}</span>
                   </div>
                 ))}
@@ -458,39 +458,39 @@ export function App() {
               <div className="space-y-3">
                 <div className="grid grid-cols-3 gap-2">
                   {achievements.map((a) => (
-                    <div key={a.label} className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center">
+                    <div key={a.label} className="rounded-xl border border-[var(--metro-border)]/30 bg-[var(--metro-inset)] p-3 text-center">
                       <p className="font-mono text-base font-bold text-[#0d9488]">{a.value}</p>
-                      <p className="font-mono text-[10px] text-slate-600">{a.label}</p>
+                      <p className="font-mono text-[10px] text-[var(--metro-muted)]">{a.label}</p>
                     </div>
                   ))}
                 </div>
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                  <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=default&hide_border=true`} alt="GitHub stats" className="w-full rounded-xl border border-slate-200" />
-                  <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=light&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full rounded-xl border border-slate-200" />
+                  <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=default&hide_border=true`} alt="GitHub stats" className="w-full rounded-xl border border-[var(--metro-border)]/30" />
+                  <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=light&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full rounded-xl border border-[var(--metro-border)]/30" />
                 </div>
               </div>
             )}
 
             {activeId === "terminal" && (
               <div className="space-y-3">
-                <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                <div className="flex items-center justify-between rounded-xl border border-[var(--metro-border)]/30 bg-[var(--metro-inset)] p-3.5">
                   <span className="flex items-center gap-2 font-mono text-xs font-semibold"><Mail size={14} className="text-[#0066cc]" /> {profile.links.email}</span>
-                  <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 font-mono text-[11px] font-semibold">
+                  <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex items-center gap-1 rounded border border-slate-300 bg-[var(--metro-card)] px-2.5 py-1 font-mono text-[11px] font-semibold">
                     {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
                     {copied === "email" ? "Copied" : "Copy"}
                   </button>
                 </div>
-                <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                <div className="flex items-center justify-between rounded-xl border border-[var(--metro-border)]/30 bg-[var(--metro-inset)] p-3.5">
                   <span className="flex items-center gap-2 font-mono text-xs font-semibold"><Phone size={14} className="text-[#0d9488]" /> {profile.links.phone}</span>
-                  <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex items-center gap-1 rounded border border-slate-300 bg-white px-2.5 py-1 font-mono text-[11px] font-semibold">
+                  <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex items-center gap-1 rounded border border-slate-300 bg-[var(--metro-card)] px-2.5 py-1 font-mono text-[11px] font-semibold">
                     {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
                     {copied === "phone" ? "Copied" : "Copy"}
                   </button>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
-                  <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 p-3 font-mono text-xs font-bold hover:border-slate-900"><GitHubIcon size={14} /> GitHub</a>
-                  <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 p-3 font-mono text-xs font-bold hover:border-slate-900"><LinkedInIcon size={14} /> LinkedIn</a>
-                  <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-slate-50 p-3 font-mono text-xs font-bold hover:border-slate-900"><Code2 size={14} /> LeetCode</a>
+                  <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-[var(--metro-inset)] p-3 font-mono text-xs font-bold hover:border-[var(--metro-border)]"><GitHubIcon size={14} /> GitHub</a>
+                  <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-[var(--metro-inset)] p-3 font-mono text-xs font-bold hover:border-[var(--metro-border)]"><LinkedInIcon size={14} /> LinkedIn</a>
+                  <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-[var(--metro-inset)] p-3 font-mono text-xs font-bold hover:border-[var(--metro-border)]"><Code2 size={14} /> LeetCode</a>
                 </div>
               </div>
             )}
