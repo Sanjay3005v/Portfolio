@@ -75,19 +75,19 @@ function EditorialStoryBox({
         onDrop(id)
       }}
       onDragEnd={onDragEnd}
-      className={`${spanClass} border bg-[#faf6ed] p-4 transition ${
+      className={`${spanClass} border bg-[var(--news-paper)] p-4 transition ${
         isOver
-          ? "border-2 border-dashed border-[#991b1b] bg-[#f6ebd8]"
+          ? "border-2 border-dashed border-[#991b1b] bg-[var(--news-card)]"
           : isDragging
             ? "border-[#991b1b] opacity-60"
-            : "border-[#1c1917]/30"
+            : "border-[var(--news-border)]/30"
       }`}
     >
-      <div className="mb-2 flex cursor-grab items-center justify-between border-b border-[#1c1917]/15 pb-1 font-mono text-[10px] uppercase text-[#57534e] active:cursor-grabbing">
+      <div className="mb-2 flex cursor-grab items-center justify-between border-b border-[var(--news-border)]/15 pb-1 font-mono text-[10px] uppercase text-[var(--news-muted)] active:cursor-grabbing">
         <span className="flex items-center gap-1">
           <GripVertical size={12} /> Drag story anywhere
         </span>
-        {isOver && <span className="font-bold text-[#991b1b]">DROP HERE</span>}
+        {isOver && <span className="font-bold text-[var(--news-accent)]">DROP HERE</span>}
       </div>
       {children}
     </div>
@@ -169,38 +169,38 @@ export function App() {
   }
 
   return (
-    <div className="min-h-svh bg-[#f6f1e7] px-3 py-6 text-[#1c1917] sm:px-6">
+    <div className="min-h-svh bg-[var(--news-bg)] px-3 py-6 text-[var(--news-ink)] sm:px-6">
       <div
-        className="mx-auto max-w-6xl border-2 border-[#1c1917] bg-[#faf6ed] p-5 shadow-[var(--ds-shadow-ink)] sm:p-8"
+        className="mx-auto max-w-6xl border-2 border-[var(--news-border)] bg-[var(--news-paper)] p-5 shadow-[var(--ds-shadow-ink)] sm:p-8"
         style={{ perspective: "2000px" }}
       >
         {/* Masthead with Today's Date */}
-        <header className="border-b-2 border-[#1c1917] pb-4 text-center">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 font-mono text-[10px] uppercase tracking-widest text-[#57534e]">
+        <header className="border-b-2 border-[var(--news-border)] pb-4 text-center">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 font-mono text-[10px] uppercase tracking-widest text-[var(--news-muted)]">
             <span>{todayStr}</span>
-            <span className="flex items-center gap-1.5 font-bold text-[#991b1b]">
+            <span className="flex items-center gap-1.5 font-bold text-[var(--news-accent)]">
               <Newspaper size={12} /> SPECIAL ENGINEERING EDITION
             </span>
             <span>VOL. XXVI · PAGE {pageIdx + 1} OF {pages.length}</span>
           </div>
 
           <h1
-            className="mt-4 text-4xl font-black tracking-tight text-[#1c1917] sm:text-6xl"
+            className="mt-4 text-4xl font-black tracking-tight text-[var(--news-ink)] sm:text-6xl"
             style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
           >
             THE SANJAY TIMES
           </h1>
-          <p className="mt-2 font-mono text-xs uppercase tracking-widest text-[#57534e]">
+          <p className="mt-2 font-mono text-xs uppercase tracking-widest text-[var(--news-muted)]">
             {profile.name} — {profile.title} · Drag stories horizontally or vertically to rearrange
           </p>
 
           {/* Draggable Page Tabs + Prev / Next Turn Controls */}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#1c1917]/30 pt-3">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--news-border)]/30 pt-3">
             <button
               type="button"
               disabled={pageIdx === 0}
               onClick={() => goTo(pageIdx - 1)}
-              className="inline-flex items-center gap-1 border border-[#1c1917] bg-white px-2.5 py-1 font-mono text-[11px] font-bold disabled:opacity-35 hover:bg-[#1c1917] hover:text-white"
+              className="inline-flex items-center gap-1 border border-[var(--news-border)] bg-[var(--news-card)] px-2.5 py-1 font-mono text-[11px] font-bold disabled:opacity-35 hover:bg-[#1c1917] hover:text-white"
             >
               <ChevronLeft size={13} /> Prev Page
             </button>
@@ -219,7 +219,7 @@ export function App() {
                   className={`inline-flex cursor-grab items-center gap-1 border px-2.5 py-1 font-mono text-[10px] font-bold transition active:cursor-grabbing ${
                     pageIdx === idx
                       ? "border-[#991b1b] bg-[#991b1b] text-white"
-                      : "border-[#1c1917]/40 bg-white text-[#1c1917] hover:border-[#1c1917]"
+                      : "border-[var(--news-border)]/40 bg-[var(--news-card)] text-[var(--news-ink)] hover:border-[var(--news-border)]"
                   }`}
                 >
                   <GripVertical size={10} className="opacity-60" />
@@ -234,7 +234,7 @@ export function App() {
               type="button"
               disabled={pageIdx === pages.length - 1}
               onClick={() => goTo(pageIdx + 1)}
-              className="inline-flex items-center gap-1 border border-[#1c1917] bg-white px-2.5 py-1 font-mono text-[11px] font-bold disabled:opacity-35 hover:bg-[#1c1917] hover:text-white"
+              className="inline-flex items-center gap-1 border border-[var(--news-border)] bg-[var(--news-card)] px-2.5 py-1 font-mono text-[11px] font-bold disabled:opacity-35 hover:bg-[#1c1917] hover:text-white"
             >
               Next Page <ChevronRight size={13} />
             </button>
@@ -282,7 +282,7 @@ export function App() {
                 transformOrigin: "center center",
                 backfaceVisibility: "hidden",
               }}
-              className="ds-fade-group relative bg-[#faf6ed]"
+              className="ds-fade-group relative bg-[var(--news-paper)]"
             >
               {/* PAGE 1: FRONT PAGE (Asymmetric Multi-Column 2D Editorial Grid) */}
               {currentPage.id === "front" && (
@@ -306,38 +306,38 @@ export function App() {
                               FRONT PAGE FEATURE · {project.tag}
                             </span>
                             <h2
-                              className="text-2xl font-extrabold leading-tight text-[#1c1917] sm:text-3xl"
+                              className="text-2xl font-extrabold leading-tight text-[var(--news-ink)] sm:text-3xl"
                               style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
                             >
                               {project.name}
                             </h2>
-                            <p className="font-mono text-xs text-[#57534e]">
+                            <p className="font-mono text-xs text-[var(--news-muted)]">
                               By {profile.name}, {project.role} · Stack: {project.tech.slice(0, 6).join(", ")}
                             </p>
-                            <p className="text-sm leading-relaxed text-[#292524]">
+                            <p className="text-sm leading-relaxed text-[var(--news-ink)]">
                               {project.description}
                             </p>
 
                             <ArchitectureDiagram variant="news" />
 
                             <div className="space-y-2 pt-2">
-                              <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#991b1b]">
+                              <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--news-accent)]">
                                 Engineering Dispatches
                               </p>
                               {project.diffs.map((d, i) => {
                                 const isOpen = openIdx === i
                                 return (
-                                  <div key={d.label} className="border border-[#1c1917]/40 bg-white">
+                                  <div key={d.label} className="border border-[var(--news-border)]/40 bg-[var(--news-card)]">
                                     <button
                                       type="button"
                                       onClick={() => setOpenIdx(isOpen ? null : i)}
-                                      className="flex w-full items-center justify-between px-3 py-2 text-left text-xs font-bold text-[#1c1917]"
+                                      className="flex w-full items-center justify-between px-3 py-2 text-left text-xs font-bold text-[var(--news-ink)]"
                                     >
                                       <span>{d.label}</span>
                                       <span className="font-mono text-xs">{isOpen ? "−" : "+"}</span>
                                     </button>
                                     {isOpen && (
-                                      <div className="border-t border-[#1c1917]/20 px-3 py-2 text-xs leading-relaxed text-[#44403c]">
+                                      <div className="border-t border-[var(--news-border)]/20 px-3 py-2 text-xs leading-relaxed text-[var(--news-muted)]">
                                         {d.detail}
                                       </div>
                                     )}
@@ -349,19 +349,19 @@ export function App() {
                         )}
 
                         {sec === "editor" && (
-                          <aside className="border border-[#1c1917] bg-white p-4">
+                          <aside className="border border-[var(--news-border)] bg-[var(--news-card)] p-4">
                             <h3
-                              className="border-b border-[#1c1917] pb-1.5 text-xl font-bold"
+                              className="border-b border-[var(--news-border)] pb-1.5 text-xl font-bold"
                               style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
                             >
                               Editor's Profile
                             </h3>
-                            <p className="mt-2.5 text-xs leading-relaxed text-[#44403c]">
+                            <p className="mt-2.5 text-xs leading-relaxed text-[var(--news-muted)]">
                               {profile.synopsis}
                             </p>
-                            <ul className="mt-3 space-y-1.5 border-t border-[#1c1917]/20 pt-2.5">
+                            <ul className="mt-3 space-y-1.5 border-t border-[var(--news-border)]/20 pt-2.5">
                               {highlights.slice(0, 6).map((h) => (
-                                <li key={h} className="text-xs text-[#292524]">
+                                <li key={h} className="text-xs text-[var(--news-ink)]">
                                   • {h}
                                 </li>
                               ))}
@@ -370,18 +370,18 @@ export function App() {
                         )}
 
                         {sec === "quickstats" && (
-                          <div className="border border-[#1c1917] bg-white p-4">
+                          <div className="border border-[var(--news-border)] bg-[var(--news-card)] p-4">
                             <h3
-                              className="border-b border-[#1c1917] pb-1.5 text-lg font-bold"
+                              className="border-b border-[var(--news-border)] pb-1.5 text-lg font-bold"
                               style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
                             >
                               At A Glance
                             </h3>
                             <div className="mt-3 grid grid-cols-3 gap-2">
                               {achievements.map((a) => (
-                                <div key={a.label} className="border border-[#1c1917]/40 bg-[#faf6ed] p-2 text-center">
-                                  <p className="font-mono text-sm font-bold text-[#991b1b]">{a.value}</p>
-                                  <p className="font-mono text-[9px] uppercase text-[#57534e]">{a.label}</p>
+                                <div key={a.label} className="border border-[var(--news-border)]/40 bg-[var(--news-paper)] p-2 text-center">
+                                  <p className="font-mono text-sm font-bold text-[var(--news-accent)]">{a.value}</p>
+                                  <p className="font-mono text-[9px] uppercase text-[var(--news-muted)]">{a.label}</p>
                                 </div>
                               ))}
                             </div>
@@ -397,7 +397,7 @@ export function App() {
               {currentPage.id === "wire" && (
                 <div>
                   <h2
-                    className="mb-4 border-b-2 border-[#1c1917] pb-2 text-2xl font-extrabold uppercase"
+                    className="mb-4 border-b-2 border-[var(--news-border)] pb-2 text-2xl font-extrabold uppercase"
                     style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
                   >
                     The Build Wire — Drag Stories Across Columns &amp; Rows
@@ -416,33 +416,33 @@ export function App() {
                           {...dragProps}
                           onDrop={handleDropWire}
                         >
-                          <div className="flex items-center justify-between gap-2 border-b border-[#1c1917]/20 pb-1.5">
-                            <span className="font-mono text-[10px] font-bold uppercase text-[#991b1b]">
+                          <div className="flex items-center justify-between gap-2 border-b border-[var(--news-border)]/20 pb-1.5">
+                            <span className="font-mono text-[10px] font-bold uppercase text-[var(--news-accent)]">
                               DISPATCH #{idx + 1}
                             </span>
                             <div className="flex gap-3 font-mono text-[11px] font-bold">
-                              <a href={p.github} target="_blank" rel="noreferrer" className="text-[#991b1b] underline">
+                              <a href={p.github} target="_blank" rel="noreferrer" className="text-[var(--news-accent)] underline">
                                 GitHub
                               </a>
                               {p.live && (
-                                <a href={p.live} target="_blank" rel="noreferrer" className="text-[#1c1917] underline">
+                                <a href={p.live} target="_blank" rel="noreferrer" className="text-[var(--news-ink)] underline">
                                   Live Demo
                                 </a>
                               )}
                             </div>
                           </div>
                           <h3
-                            className="mt-2.5 text-lg font-bold text-[#1c1917]"
+                            className="mt-2.5 text-lg font-bold text-[var(--news-ink)]"
                             style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
                           >
                             {p.name}
                           </h3>
-                          <p className="mt-1.5 text-xs leading-relaxed text-[#44403c]">
+                          <p className="mt-1.5 text-xs leading-relaxed text-[var(--news-muted)]">
                             {p.description}
                           </p>
-                          <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[#1c1917]/15 pt-2.5">
+                          <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[var(--news-border)]/15 pt-2.5">
                             {p.tech.map((t) => (
-                              <span key={t} className="border border-[#1c1917]/30 bg-white px-2 py-0.5 font-mono text-[10px]">
+                              <span key={t} className="border border-[var(--news-border)]/30 bg-[var(--news-card)] px-2 py-0.5 font-mono text-[10px]">
                                 {t}
                               </span>
                             ))}
@@ -472,28 +472,28 @@ export function App() {
                       >
                         {sec === "industry" && (
                           <div className="space-y-3">
-                            <h2 className="border-b-2 border-[#1c1917] pb-1 text-xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
+                            <h2 className="border-b-2 border-[var(--news-border)] pb-1 text-xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
                               Industry Appointments
                             </h2>
                             {experience.map((e) => (
-                              <div key={e.company} className="border border-[#1c1917] bg-white p-4">
+                              <div key={e.company} className="border border-[var(--news-border)] bg-[var(--news-card)] p-4">
                                 <p className="text-lg font-bold">{e.company}</p>
-                                <p className="font-mono text-xs font-bold text-[#991b1b]">{e.role} · {e.period}</p>
-                                <p className="mt-2 text-xs leading-relaxed text-[#44403c]">{e.summary}</p>
+                                <p className="font-mono text-xs font-bold text-[var(--news-accent)]">{e.role} · {e.period}</p>
+                                <p className="mt-2 text-xs leading-relaxed text-[var(--news-muted)]">{e.summary}</p>
                               </div>
                             ))}
                           </div>
                         )}
                         {sec === "academy" && (
                           <div className="space-y-3">
-                            <h2 className="border-b-2 border-[#1c1917] pb-1 text-xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
+                            <h2 className="border-b-2 border-[var(--news-border)] pb-1 text-xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
                               Academic Gazette
                             </h2>
-                            <div className="border border-[#1c1917] bg-white p-4">
+                            <div className="border border-[var(--news-border)] bg-[var(--news-card)] p-4">
                               <p className="text-base font-bold">{education.college}</p>
-                              <p className="mt-1 text-xs text-[#44403c]">{education.degree}</p>
-                              <p className="mt-0.5 font-mono text-xs text-[#57534e]">{education.university} · {education.year}</p>
-                              <p className="mt-3 inline-block border border-[#1c1917] bg-[#f6f1e7] px-3 py-1 font-mono text-xs font-bold text-[#991b1b]">
+                              <p className="mt-1 text-xs text-[var(--news-muted)]">{education.degree}</p>
+                              <p className="mt-0.5 font-mono text-xs text-[var(--news-muted)]">{education.university} · {education.year}</p>
+                              <p className="mt-3 inline-block border border-[var(--news-border)] bg-[var(--news-bg)] px-3 py-1 font-mono text-xs font-bold text-[var(--news-accent)]">
                                 {education.cgpa} · {education.grades}
                               </p>
                             </div>
@@ -501,24 +501,24 @@ export function App() {
                         )}
                         {sec === "trainings" && (
                           <div className="space-y-2">
-                            <h3 className="border-b border-[#1c1917] pb-1 text-lg font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
+                            <h3 className="border-b border-[var(--news-border)] pb-1 text-lg font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
                               Specialized Trainings
                             </h3>
-                            <ul className="space-y-1.5 text-xs text-[#292524]">
+                            <ul className="space-y-1.5 text-xs text-[var(--news-ink)]">
                               {trainings.map((t) => (
-                                <li key={t} className="border border-[#1c1917]/25 bg-white p-2.5">{t}</li>
+                                <li key={t} className="border border-[var(--news-border)]/25 bg-[var(--news-card)] p-2.5">{t}</li>
                               ))}
                             </ul>
                           </div>
                         )}
                         {sec === "activities" && (
                           <div className="space-y-2">
-                            <h3 className="border-b border-[#1c1917] pb-1 text-lg font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
+                            <h3 className="border-b border-[var(--news-border)] pb-1 text-lg font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
                               Field Activities
                             </h3>
-                            <ul className="space-y-1.5 text-xs text-[#292524]">
+                            <ul className="space-y-1.5 text-xs text-[var(--news-ink)]">
                               {activities.map((a) => (
-                                <li key={a} className="border border-[#1c1917]/25 bg-white p-2.5">{a}</li>
+                                <li key={a} className="border border-[var(--news-border)]/25 bg-[var(--news-card)] p-2.5">{a}</li>
                               ))}
                             </ul>
                           </div>
@@ -549,14 +549,14 @@ export function App() {
                       >
                         {sec === "boxscores" && (
                           <div className="space-y-3">
-                            <h2 className="border-b-2 border-[#1c1917] pb-1 text-xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
+                            <h2 className="border-b-2 border-[var(--news-border)] pb-1 text-xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
                               Box Scores
                             </h2>
                             <div className="grid grid-cols-1 gap-2">
                               {achievements.map((a) => (
-                                <div key={a.label} className="flex items-center justify-between border border-[#1c1917] bg-white px-3 py-2">
-                                  <span className="font-mono text-[10px] uppercase text-[#57534e]">{a.label}</span>
-                                  <span className="font-mono text-sm font-bold text-[#991b1b]">{a.value}</span>
+                                <div key={a.label} className="flex items-center justify-between border border-[var(--news-border)] bg-[var(--news-card)] px-3 py-2">
+                                  <span className="font-mono text-[10px] uppercase text-[var(--news-muted)]">{a.label}</span>
+                                  <span className="font-mono text-sm font-bold text-[var(--news-accent)]">{a.value}</span>
                                 </div>
                               ))}
                             </div>
@@ -564,26 +564,26 @@ export function App() {
                         )}
                         {sec === "hackathons" && (
                           <div className="space-y-2.5">
-                            <h2 className="border-b-2 border-[#1c1917] pb-1 text-xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
+                            <h2 className="border-b-2 border-[var(--news-border)] pb-1 text-xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
                               Hackathon Honors
                             </h2>
                             {hackathons.map((h) => (
-                              <div key={`${h.name}-${h.year}`} className="flex justify-between border border-[#1c1917] bg-white px-3 py-2.5 text-xs font-bold">
+                              <div key={`${h.name}-${h.year}`} className="flex justify-between border border-[var(--news-border)] bg-[var(--news-card)] px-3 py-2.5 text-xs font-bold">
                                 <span>{h.name} — {h.result}</span>
-                                <span className="font-mono text-[#991b1b]">{h.year}</span>
+                                <span className="font-mono text-[var(--news-accent)]">{h.year}</span>
                               </div>
                             ))}
                           </div>
                         )}
                         {sec === "certs" && (
                           <div className="space-y-2">
-                            <h2 className="border-b-2 border-[#1c1917] pb-1 text-xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
+                            <h2 className="border-b-2 border-[var(--news-border)] pb-1 text-xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
                               Certified Clearances
                             </h2>
                             {certifications.map((c) => (
-                              <div key={c.name} className="flex items-center justify-between border border-[#1c1917]/40 bg-white px-3 py-2 text-xs">
+                              <div key={c.name} className="flex items-center justify-between border border-[var(--news-border)]/40 bg-[var(--news-card)] px-3 py-2 text-xs">
                                 <span className="flex items-center gap-2 font-medium">
-                                  <Award size={13} className="text-[#991b1b]" /> {c.name}
+                                  <Award size={13} className="text-[var(--news-accent)]" /> {c.name}
                                 </span>
                                 <span className="font-mono text-xs font-bold">{c.year}</span>
                               </div>
@@ -592,16 +592,16 @@ export function App() {
                         )}
                         {sec === "classifieds" && (
                           <div className="space-y-3">
-                            <h2 className="border-b-2 border-[#1c1917] pb-1 text-xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
+                            <h2 className="border-b-2 border-[var(--news-border)] pb-1 text-xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
                               Tech Classifieds
                             </h2>
                             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                               {skillGroups.map((g) => (
-                                <div key={g.label} className="border border-[#1c1917] bg-white p-2.5">
-                                  <p className="font-mono text-[10px] font-bold uppercase text-[#991b1b]">
+                                <div key={g.label} className="border border-[var(--news-border)] bg-[var(--news-card)] p-2.5">
+                                  <p className="font-mono text-[10px] font-bold uppercase text-[var(--news-accent)]">
                                     {g.label.replace("_", " ")}
                                   </p>
-                                  <p className="mt-1 font-mono text-xs font-semibold text-[#1c1917]">
+                                  <p className="mt-1 font-mono text-xs font-semibold text-[var(--news-ink)]">
                                     {g.items.join(" · ")}
                                   </p>
                                 </div>
@@ -628,51 +628,51 @@ export function App() {
                     >
                       {sec === "contact" ? (
                         <div className="space-y-3">
-                          <h2 className="border-b-2 border-[#1c1917] pb-1.5 text-2xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
+                          <h2 className="border-b-2 border-[var(--news-border)] pb-1.5 text-2xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
                             Letters to the Editor // Contact
                           </h2>
-                          <p className="text-xs leading-relaxed text-[#44403c]">
+                          <p className="text-xs leading-relaxed text-[var(--news-muted)]">
                             Available for Fullstack .NET, React, Angular, and AI/RAG engineering opportunities.
                           </p>
-                          <div className="flex items-center justify-between border border-[#1c1917] bg-white px-4 py-3">
+                          <div className="flex items-center justify-between border border-[var(--news-border)] bg-[var(--news-card)] px-4 py-3">
                             <span className="flex items-center gap-2 font-mono text-xs font-semibold">
                               <Mail size={14} /> {profile.links.email}
                             </span>
-                            <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex items-center gap-1 border border-[#1c1917] px-2.5 py-1 font-mono text-[10px] font-bold">
+                            <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex items-center gap-1 border border-[var(--news-border)] px-2.5 py-1 font-mono text-[10px] font-bold">
                               {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
                               {copied === "email" ? "Copied" : "Copy"}
                             </button>
                           </div>
-                          <div className="flex items-center justify-between border border-[#1c1917] bg-white px-4 py-3">
+                          <div className="flex items-center justify-between border border-[var(--news-border)] bg-[var(--news-card)] px-4 py-3">
                             <span className="flex items-center gap-2 font-mono text-xs font-semibold">
                               <Phone size={14} /> {profile.links.phone}
                             </span>
-                            <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex items-center gap-1 border border-[#1c1917] px-2.5 py-1 font-mono text-[10px] font-bold">
+                            <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex items-center gap-1 border border-[var(--news-border)] px-2.5 py-1 font-mono text-[10px] font-bold">
                               {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
                               {copied === "phone" ? "Copied" : "Copy"}
                             </button>
                           </div>
                           <div className="grid grid-cols-3 gap-2 pt-1">
-                            <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[#1c1917] bg-white px-3 py-2.5 font-mono text-xs font-bold hover:bg-[#1c1917] hover:text-white">
+                            <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[var(--news-border)] bg-[var(--news-card)] px-3 py-2.5 font-mono text-xs font-bold hover:bg-[#1c1917] hover:text-white">
                               <GitHubIcon size={14} /> GitHub
                             </a>
-                            <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[#1c1917] bg-white px-3 py-2.5 font-mono text-xs font-bold hover:bg-[#1c1917] hover:text-white">
+                            <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[var(--news-border)] bg-[var(--news-card)] px-3 py-2.5 font-mono text-xs font-bold hover:bg-[#1c1917] hover:text-white">
                               <LinkedInIcon size={14} /> LinkedIn
                             </a>
-                            <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[#1c1917] bg-white px-3 py-2.5 font-mono text-xs font-bold hover:bg-[#1c1917] hover:text-white">
+                            <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[var(--news-border)] bg-[var(--news-card)] px-3 py-2.5 font-mono text-xs font-bold hover:bg-[#1c1917] hover:text-white">
                               <Code2 size={14} /> LeetCode
                             </a>
                           </div>
                         </div>
                       ) : (
                         <div className="space-y-3">
-                          <h2 className="border-b-2 border-[#1c1917] pb-1.5 text-2xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
+                          <h2 className="border-b-2 border-[var(--news-border)] pb-1.5 text-2xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
                             Live Wire Telemetry
                           </h2>
-                          <a href={profile.links.github} target="_blank" rel="noreferrer" className="block border border-[#1c1917] bg-white p-1.5">
+                          <a href={profile.links.github} target="_blank" rel="noreferrer" className="block border border-[var(--news-border)] bg-[var(--news-card)] p-1.5">
                             <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=default&hide_border=true`} alt="GitHub stats" className="w-full" />
                           </a>
-                          <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="block border border-[#1c1917] bg-white p-1.5">
+                          <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="block border border-[var(--news-border)] bg-[var(--news-card)] p-1.5">
                             <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=light&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full" />
                           </a>
                         </div>
@@ -685,12 +685,12 @@ export function App() {
           </AnimatePresence>
 
           {/* Bottom Dog-Ear Page-Turn Corners */}
-          <div className="mt-6 flex items-center justify-between border-t border-[#1c1917]/25 pt-3">
+          <div className="mt-6 flex items-center justify-between border-t border-[var(--news-border)]/25 pt-3">
             {pageIdx > 0 ? (
               <button
                 type="button"
                 onClick={() => goTo(pageIdx - 1)}
-                className="inline-flex items-center gap-1.5 border border-[#1c1917] bg-[#f6f1e7] px-3 py-1.5 font-mono text-[11px] font-bold text-[#1c1917] transition hover:bg-[#1c1917] hover:text-white"
+                className="inline-flex items-center gap-1.5 border border-[var(--news-border)] bg-[var(--news-bg)] px-3 py-1.5 font-mono text-[11px] font-bold text-[var(--news-ink)] transition hover:bg-[#1c1917] hover:text-white"
               >
                 <ChevronLeft size={13} /> Flip Back ({pages[pageIdx - 1].label})
               </button>
@@ -702,7 +702,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => goTo(pageIdx + 1)}
-                className="inline-flex items-center gap-1.5 border border-[#1c1917] bg-[#f6f1e7] px-3 py-1.5 font-mono text-[11px] font-bold text-[#1c1917] shadow-[-3px_-3px_0_rgba(28,25,23,0.18)] transition hover:bg-[#991b1b] hover:text-white"
+                className="inline-flex items-center gap-1.5 border border-[var(--news-border)] bg-[var(--news-bg)] px-3 py-1.5 font-mono text-[11px] font-bold text-[var(--news-ink)] shadow-[-3px_-3px_0_rgba(28,25,23,0.18)] transition hover:bg-[#991b1b] hover:text-white"
               >
                 Turn to {pages[pageIdx + 1].label} <ChevronRight size={13} />
               </button>

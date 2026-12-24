@@ -15,7 +15,7 @@ export function HomeBasePanel({ onClose }: { onClose: () => void }) {
           <span className="h-2 w-2 rounded-full bg-emerald animate-pulse" />
           STATUS: ACTIVE MISSION
         </div>
-        <h1 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+        <h1 className="mt-3 text-2xl font-bold tracking-tight text-ds-text sm:text-3xl">
           {profile.name}
         </h1>
         <p className="mt-1 font-mono text-sm text-teal">{profile.title}</p>
@@ -26,7 +26,7 @@ export function HomeBasePanel({ onClose }: { onClose: () => void }) {
         </blockquote>
       </div>
 
-      <p className="mt-4 text-sm leading-relaxed text-slate-300">
+      <p className="mt-4 text-sm leading-relaxed text-ds-text-dim">
         {profile.synopsis}
       </p>
 
@@ -52,7 +52,7 @@ export function HomeBasePanel({ onClose }: { onClose: () => void }) {
           {highlights.map((item) => (
             <li
               key={item}
-              className="flex items-start gap-2.5 rounded-md border border-hud-border/60 bg-hud-inset/50 px-3 py-2 text-xs leading-relaxed text-slate-300"
+              className="flex items-start gap-2.5 rounded-md border border-hud-border/60 bg-hud-inset/50 px-3 py-2 text-xs leading-relaxed text-ds-text-dim"
             >
               <Terminal size={13} className="mt-0.5 shrink-0 text-cyan" />
               <span>{item}</span>
