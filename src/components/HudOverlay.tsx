@@ -1,4 +1,4 @@
-import { FileText, Info, Sparkles, Volume2, VolumeX } from "lucide-react"
+import { FileText, Sparkles, Volume2, VolumeX } from "lucide-react"
 import portfolioData from "../data/portfolio.json"
 import { INFINITY_STONES, getStoneSpec } from "../data/gauntlet"
 import { useGauntletStore } from "../store/useGauntletStore"
@@ -30,7 +30,7 @@ function StoneGemIcon({
 
 /**
  * Infinity Gauntlet HUD Overlay:
- * - Top: Sanjay V identity badge + Stone progress + SFX mute, Credits, Classic Resume View
+ * - Top: Sanjay V identity badge + Stone progress + SFX mute & Classic Resume View
  * - Bottom: Clean gradient scrim + hovered stone callout + 6-Stone Selector Dock + "The Snap" trigger
  */
 export function HudOverlay({ isMobile }: { isMobile: boolean }) {
@@ -43,7 +43,6 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
   const triggerSnap = useGauntletStore((s) => s.triggerSnap)
   const toggleMuted = useGauntletStore((s) => s.toggleMuted)
   const setClassicView = useGauntletStore((s) => s.setClassicView)
-  const setCreditsOpen = useGauntletStore((s) => s.setCreditsOpen)
 
   const hoveredStone = hoveredStoneId ? getStoneSpec(hoveredStoneId) : null
 
@@ -75,16 +74,6 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
             className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink-border bg-ink-panel/90 font-mono text-xs text-ink-text backdrop-blur-md transition hover:border-gold hover:text-gold"
           >
             {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setCreditsOpen(true)}
-            title="Attribution & Credits"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink-border bg-ink-panel/90 font-mono text-xs text-ink-text backdrop-blur-md transition hover:border-gold hover:text-gold sm:w-auto sm:gap-1.5 sm:px-3"
-          >
-            <Info size={14} />
-            <span className="hidden sm:inline">Credits</span>
           </button>
 
           <button

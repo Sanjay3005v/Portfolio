@@ -21,7 +21,6 @@ interface GauntletStoreState {
   snapNoticeOpen: boolean
   muted: boolean
   classicView: boolean
-  creditsOpen: boolean
 
   setHoveredStone: (id: StoneId | null) => void
   selectStone: (id: StoneId) => void
@@ -32,7 +31,6 @@ interface GauntletStoreState {
   dismissSnapNotice: () => void
   toggleMuted: () => void
   setClassicView: (val: boolean) => void
-  setCreditsOpen: (val: boolean) => void
 }
 
 const snapTimers: ReturnType<typeof setTimeout>[] = []
@@ -55,7 +53,6 @@ export const useGauntletStore = create<GauntletStoreState>((set, get) => ({
   snapNoticeOpen: false,
   muted: false,
   classicView: false,
-  creditsOpen: false,
 
   setHoveredStone: (id) => {
     const prev = get().hoveredStoneId
@@ -170,5 +167,4 @@ export const useGauntletStore = create<GauntletStoreState>((set, get) => ({
   dismissSnapNotice: () => set({ snapNoticeOpen: false }),
   toggleMuted: () => set((s) => ({ muted: !s.muted })),
   setClassicView: (val) => set({ classicView: val }),
-  setCreditsOpen: (val) => set({ creditsOpen: val }),
 }))

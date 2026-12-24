@@ -4,7 +4,6 @@ import { useGauntletStore } from "./store/useGauntletStore"
 import { GauntletScene } from "./three/GauntletScene"
 import { HudOverlay } from "./components/HudOverlay"
 import { StoneModal } from "./components/StoneModal"
-import { CreditsModal } from "./components/CreditsModal"
 import { ClassicView } from "./components/ClassicView"
 import { SnapFlashOverlay } from "./components/SnapFlashOverlay"
 
@@ -29,7 +28,7 @@ export function App() {
       if (tag === "INPUT" || tag === "TEXTAREA") return
 
       const state = useGauntletStore.getState()
-      if (state.classicView || state.creditsOpen) return
+      if (state.classicView) return
 
       if (e.key === "ArrowRight") {
         e.preventDefault()
@@ -65,7 +64,6 @@ export function App() {
       <HudOverlay isMobile={isMobile} />
       <SnapFlashOverlay />
       <StoneModal />
-      <CreditsModal />
     </main>
   )
 }
