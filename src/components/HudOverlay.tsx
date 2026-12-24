@@ -1,6 +1,6 @@
 import { useRef } from "react"
 import { AnimatePresence, motion } from "framer-motion"
-import { ChevronLeft, ChevronRight, FileText, Info, Volume2, VolumeX } from "lucide-react"
+import { ChevronLeft, ChevronRight, FileText, Volume2, VolumeX } from "lucide-react"
 import portfolioData from "../data/portfolio.json"
 import { PORTFOLIO_NODES, getPortfolioNode } from "../data/zodiac"
 import { useVaultStore } from "../store/useVaultStore"
@@ -10,7 +10,7 @@ const data = portfolioData as PortfolioData
 
 /**
  * Clean Minimal Portfolio HUD:
- * - Top: Sanjay V identity badge + Attribution & Classic Resume View toggles
+ * - Top: Sanjay V identity badge + SFX mute & Classic Resume View toggles
  * - Bottom: Accessible keyboard bar / mobile swipeable navigator across all 12 sections
  */
 export function HudOverlay({ isMobile }: { isMobile: boolean }) {
@@ -23,7 +23,6 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
   const openSection = useVaultStore((s) => s.openSection)
   const toggleMuted = useVaultStore((s) => s.toggleMuted)
   const setClassicView = useVaultStore((s) => s.setClassicView)
-  const setCreditsOpen = useVaultStore((s) => s.setCreditsOpen)
 
   const touchStartX = useRef<number | null>(null)
   const focusedSpec = PORTFOLIO_NODES[focusedIndex]
@@ -57,16 +56,6 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
             className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink-border bg-ink-panel/88 font-mono text-xs text-ink-text backdrop-blur-md transition hover:border-gold hover:text-gold"
           >
             {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setCreditsOpen(true)}
-            title="Asset attribution"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink-border bg-ink-panel/88 font-mono text-xs text-ink-text backdrop-blur-md transition hover:border-gold hover:text-gold sm:w-auto sm:gap-1.5 sm:px-3"
-          >
-            <Info size={14} />
-            <span className="hidden sm:inline">Credits</span>
           </button>
 
           <button

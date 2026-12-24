@@ -4,7 +4,6 @@ import { useVaultStore } from "./store/useVaultStore"
 import { ZodiacScene } from "./three/ZodiacScene"
 import { HudOverlay } from "./components/HudOverlay"
 import { ScrollModal } from "./components/ScrollModal"
-import { CreditsModal } from "./components/CreditsModal"
 import { ClassicView } from "./components/ClassicView"
 
 export function App() {
@@ -28,7 +27,7 @@ export function App() {
       if (tag === "INPUT" || tag === "TEXTAREA") return
 
       const state = useVaultStore.getState()
-      if (state.classicView || state.creditsOpen || state.activeId) return
+      if (state.classicView || state.activeId) return
 
       if (e.key === "ArrowRight") {
         e.preventDefault()
@@ -57,7 +56,6 @@ export function App() {
       </div>
       <HudOverlay isMobile={isMobile} />
       <ScrollModal />
-      <CreditsModal />
     </main>
   )
 }

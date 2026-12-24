@@ -15,7 +15,6 @@ interface PortfolioStoreState {
   powerSeq: number
   muted: boolean
   classicView: boolean
-  creditsOpen: boolean
 
   setHoveredId: (id: ZodiacId | null) => void
   setFocusedIndex: (idx: number) => void
@@ -25,7 +24,6 @@ interface PortfolioStoreState {
   closeSection: () => void
   toggleMuted: () => void
   setClassicView: (val: boolean) => void
-  setCreditsOpen: (val: boolean) => void
 }
 
 export const useVaultStore = create<PortfolioStoreState>((set, get) => ({
@@ -36,7 +34,6 @@ export const useVaultStore = create<PortfolioStoreState>((set, get) => ({
   powerSeq: 0,
   muted: false,
   classicView: false,
-  creditsOpen: false,
 
   setHoveredId: (id) => {
     const prev = get().hoveredId
@@ -91,5 +88,4 @@ export const useVaultStore = create<PortfolioStoreState>((set, get) => ({
 
   toggleMuted: () => set((s) => ({ muted: !s.muted })),
   setClassicView: (val) => set({ classicView: val }),
-  setCreditsOpen: (val) => set({ creditsOpen: val }),
 }))
