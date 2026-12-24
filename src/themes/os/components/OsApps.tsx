@@ -36,18 +36,18 @@ export function AboutApp() {
           <User size={22} />
         </div>
         <div>
-          <h1 className="text-xl font-bold text-white">{profile.name}</h1>
+          <h1 className="text-xl font-bold text-ds-text">{profile.name}</h1>
           <p className="font-mono text-xs text-teal-400">{profile.title}</p>
         </div>
       </div>
 
-      <blockquote className="ds-quote rounded-lg bg-slate-950/70 p-3 font-mono text-xs leading-relaxed text-amber-300">
+      <blockquote className="ds-quote rounded-lg bg-ds-inset/70 p-3 font-mono text-xs leading-relaxed text-amber-300">
         <mark className="ds-highlight bg-amber-300/14 text-amber-200">
           {profile.tagline}
         </mark>
       </blockquote>
 
-      <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
+      <p className="text-xs leading-relaxed text-ds-text-dim sm:text-sm">
         {profile.synopsis}
       </p>
 
@@ -55,10 +55,10 @@ export function AboutApp() {
         {achievements.map((a) => (
           <div
             key={a.label}
-            className="rounded-lg border border-slate-800 bg-slate-950/80 p-2.5 text-center"
+            className="rounded-lg border border-ds-border bg-ds-inset/80 p-2.5 text-center"
           >
             <p className="font-mono text-sm font-bold text-sky-400">{a.value}</p>
-            <p className="mt-0.5 font-mono text-[10px] text-slate-400">{a.label}</p>
+            <p className="mt-0.5 font-mono text-[10px] text-ds-text-dim">{a.label}</p>
           </div>
         ))}
       </div>
@@ -71,7 +71,7 @@ export function AboutApp() {
           {highlights.map((h) => (
             <li
               key={h}
-              className="rounded-md border border-slate-800/80 bg-slate-950/50 px-3 py-1.5 text-xs text-slate-300"
+              className="rounded-md border border-ds-border/80 bg-ds-inset/50 px-3 py-1.5 text-xs text-ds-text-dim"
             >
               {h}
             </li>
@@ -88,19 +88,19 @@ export function SkillsApp() {
       {skillGroups.map((g) => (
         <div
           key={g.label}
-          className="rounded-lg border border-slate-800 bg-slate-950/75 p-3"
+          className="rounded-lg border border-ds-border bg-ds-inset/75 p-3"
         >
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-mono text-xs font-semibold uppercase text-violet-400">
               {g.label.replace("_", " ")}
             </h3>
-            <span className="font-mono text-[10px] text-slate-500">{g.comment}</span>
+            <span className="font-mono text-[10px] text-ds-text-dim">{g.comment}</span>
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {g.items.map((item) => (
               <span
                 key={item}
-                className="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 font-mono text-[11px] text-slate-200"
+                className="rounded border border-ds-border bg-ds-surface px-2 py-0.5 font-mono text-[11px] text-ds-text"
               >
                 {item}
               </span>
@@ -124,8 +124,8 @@ export function FlagshipApp() {
           </span>
           <span className="font-mono text-xs text-amber-300">{project.role}</span>
         </div>
-        <h2 className="mt-2 text-lg font-bold text-white">{project.name}</h2>
-        <p className="mt-2 text-xs leading-relaxed text-slate-300">
+        <h2 className="mt-2 text-lg font-bold text-ds-text">{project.name}</h2>
+        <p className="mt-2 text-xs leading-relaxed text-ds-text-dim">
           {project.description}
         </p>
       </div>
@@ -149,7 +149,7 @@ export function FlagshipApp() {
           return (
             <div
               key={d.label}
-              className="rounded-lg border border-slate-800 bg-slate-950/80"
+              className="rounded-lg border border-ds-border bg-ds-inset/80"
             >
               <button
                 type="button"
@@ -163,7 +163,7 @@ export function FlagshipApp() {
                 {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
               </button>
               {isOpen && (
-                <div className="border-t border-slate-800 px-3 py-2.5 text-xs leading-relaxed text-slate-300">
+                <div className="border-t border-ds-border px-3 py-2.5 text-xs leading-relaxed text-ds-text-dim">
                   {d.detail}
                 </div>
               )}
@@ -181,21 +181,21 @@ export function ProjectsApp() {
       {sideProjects.map((p) => (
         <div
           key={p.name}
-          className="flex flex-col justify-between rounded-lg border border-slate-800 bg-slate-950/80 p-3.5"
+          className="flex flex-col justify-between rounded-lg border border-ds-border bg-ds-inset/80 p-3.5"
         >
           <div>
             <div className="flex items-center gap-2">
               <FolderOpen size={14} className="text-amber-400" />
-              <h3 className="text-sm font-semibold text-white">{p.name}</h3>
+              <h3 className="text-sm font-semibold text-ds-text">{p.name}</h3>
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-slate-300">
+            <p className="mt-2 text-xs leading-relaxed text-ds-text-dim">
               {p.description}
             </p>
             <div className="mt-2.5 flex flex-wrap gap-1">
               {p.tech.map((t) => (
                 <span
                   key={t}
-                  className="rounded bg-slate-900 px-1.5 py-0.5 font-mono text-[10px] text-sky-300"
+                  className="rounded bg-ds-surface px-1.5 py-0.5 font-mono text-[10px] text-sky-300"
                 >
                   {t}
                 </span>
@@ -203,12 +203,12 @@ export function ProjectsApp() {
             </div>
           </div>
 
-          <div className="mt-3 flex items-center gap-2 border-t border-slate-800 pt-2.5">
+          <div className="mt-3 flex items-center gap-2 border-t border-ds-border pt-2.5">
             <a
               href={p.github}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-[11px] text-slate-200 hover:border-sky-400 hover:text-sky-400"
+              className="inline-flex items-center gap-1 rounded border border-ds-border bg-ds-surface px-2 py-1 font-mono text-[11px] text-ds-text hover:border-sky-400 hover:text-sky-400"
             >
               <GitHubIcon size={12} /> GitHub
             </a>
@@ -239,14 +239,14 @@ export function CareerApp() {
         {experience.map((e) => (
           <div
             key={e.company}
-            className="mt-2 rounded-lg border border-slate-800 bg-slate-950/80 p-3.5"
+            className="mt-2 rounded-lg border border-ds-border bg-ds-inset/80 p-3.5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm font-bold text-white">{e.company}</p>
+              <p className="text-sm font-bold text-ds-text">{e.company}</p>
               <span className="font-mono text-[11px] text-teal-400">{e.period}</span>
             </div>
             <p className="font-mono text-xs text-sky-300">{e.role}</p>
-            <p className="mt-2 text-xs leading-relaxed text-slate-300">{e.summary}</p>
+            <p className="mt-2 text-xs leading-relaxed text-ds-text-dim">{e.summary}</p>
           </div>
         ))}
       </div>
@@ -255,18 +255,18 @@ export function CareerApp() {
         <h3 className="flex items-center gap-1.5 font-mono text-xs font-semibold text-violet-400">
           <GraduationCap size={13} /> Education
         </h3>
-        <div className="mt-2 rounded-lg border border-slate-800 bg-slate-950/80 p-3.5">
+        <div className="mt-2 rounded-lg border border-ds-border bg-ds-inset/80 p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm font-bold text-white">{education.college}</p>
+            <p className="text-sm font-bold text-ds-text">{education.college}</p>
             <span className="font-mono text-[11px] text-amber-300">{education.year}</span>
           </div>
-          <p className="mt-1 text-xs text-slate-300">{education.degree}</p>
-          <p className="font-mono text-[11px] text-slate-400">{education.university}</p>
+          <p className="mt-1 text-xs text-ds-text-dim">{education.degree}</p>
+          <p className="font-mono text-[11px] text-ds-text-dim">{education.university}</p>
           <div className="mt-2.5 flex flex-wrap gap-2">
             <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-xs text-emerald-300">
               {education.cgpa}
             </span>
-            <span className="rounded bg-slate-900 px-2 py-0.5 font-mono text-xs text-slate-300">
+            <span className="rounded bg-ds-surface px-2 py-0.5 font-mono text-xs text-ds-text-dim">
               {education.grades}
             </span>
           </div>
@@ -279,7 +279,7 @@ export function CareerApp() {
           {trainings.map((t) => (
             <li
               key={t}
-              className="rounded border border-slate-800 bg-slate-950/60 px-3 py-1.5 text-xs text-slate-300"
+              className="rounded border border-ds-border bg-slate-950/60 px-3 py-1.5 text-xs text-ds-text-dim"
             >
               {t}
             </li>
@@ -293,7 +293,7 @@ export function CareerApp() {
           {activities.map((a) => (
             <li
               key={a}
-              className="rounded border border-slate-800 bg-slate-950/60 px-3 py-1.5 text-xs text-slate-300"
+              className="rounded border border-ds-border bg-slate-950/60 px-3 py-1.5 text-xs text-ds-text-dim"
             >
               {a}
             </li>
@@ -318,7 +318,7 @@ export function AwardsApp() {
               className="flex items-center justify-between rounded-lg border border-amber-400/30 bg-amber-400/10 p-3"
             >
               <div>
-                <p className="text-sm font-semibold text-white">{h.name}</p>
+                <p className="text-sm font-semibold text-ds-text">{h.name}</p>
                 <p className="font-mono text-xs text-amber-300">{h.result}</p>
               </div>
               <span className="font-mono text-xs font-bold text-amber-300">{h.year}</span>
@@ -335,9 +335,9 @@ export function AwardsApp() {
           {certifications.map((c) => (
             <div
               key={c.name}
-              className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/80 p-3"
+              className="flex items-center justify-between gap-2 rounded-lg border border-ds-border bg-ds-inset/80 p-3"
             >
-              <p className="text-xs font-medium text-slate-200">{c.name}</p>
+              <p className="text-xs font-medium text-ds-text">{c.name}</p>
               <span className="shrink-0 font-mono text-[11px] text-sky-400">{c.year}</span>
             </div>
           ))}
@@ -358,7 +358,7 @@ export function MonitorApp() {
         href={profile.links.github}
         target="_blank"
         rel="noreferrer"
-        className="block overflow-hidden rounded-lg border border-slate-800 bg-slate-950 transition hover:border-emerald-400"
+        className="block overflow-hidden rounded-lg border border-ds-border bg-slate-950 transition hover:border-emerald-400"
       >
         <img
           loading="lazy"
@@ -372,7 +372,7 @@ export function MonitorApp() {
         href={profile.links.leetcode}
         target="_blank"
         rel="noreferrer"
-        className="block overflow-hidden rounded-lg border border-slate-800 bg-slate-950 transition hover:border-sky-400"
+        className="block overflow-hidden rounded-lg border border-ds-border bg-slate-950 transition hover:border-sky-400"
       >
         <img
           loading="lazy"
@@ -396,10 +396,10 @@ export function ContactApp() {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/80 p-3">
+      <div className="flex items-center justify-between rounded-lg border border-ds-border bg-ds-inset/80 p-3">
         <a
           href={`mailto:${profile.links.email}`}
-          className="flex min-w-0 items-center gap-2 font-mono text-xs text-slate-200 hover:text-sky-400"
+          className="flex min-w-0 items-center gap-2 font-mono text-xs text-ds-text hover:text-sky-400"
         >
           <Mail size={15} className="shrink-0 text-sky-400" />
           <span className="truncate">{profile.links.email}</span>
@@ -407,17 +407,17 @@ export function ContactApp() {
         <button
           type="button"
           onClick={() => copy("email", profile.links.email)}
-          className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-[10px] text-slate-300"
+          className="inline-flex items-center gap-1 rounded border border-ds-border bg-ds-surface px-2 py-1 font-mono text-[10px] text-ds-text-dim"
         >
           {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
           {copied === "email" ? "Copied" : "Copy"}
         </button>
       </div>
 
-      <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/80 p-3">
+      <div className="flex items-center justify-between rounded-lg border border-ds-border bg-ds-inset/80 p-3">
         <a
           href={`tel:${profile.links.phone.replace(/\s+/g, "")}`}
-          className="flex min-w-0 items-center gap-2 font-mono text-xs text-slate-200 hover:text-teal-400"
+          className="flex min-w-0 items-center gap-2 font-mono text-xs text-ds-text hover:text-teal-400"
         >
           <Phone size={15} className="shrink-0 text-teal-400" />
           <span className="truncate">{profile.links.phone}</span>
@@ -425,7 +425,7 @@ export function ContactApp() {
         <button
           type="button"
           onClick={() => copy("phone", profile.links.phone)}
-          className="inline-flex items-center gap-1 rounded border border-slate-700 bg-slate-900 px-2 py-1 font-mono text-[10px] text-slate-300"
+          className="inline-flex items-center gap-1 rounded border border-ds-border bg-ds-surface px-2 py-1 font-mono text-[10px] text-ds-text-dim"
         >
           {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
           {copied === "phone" ? "Copied" : "Copy"}
@@ -437,7 +437,7 @@ export function ContactApp() {
           href={profile.links.github}
           target="_blank"
           rel="noreferrer"
-          className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-800 bg-slate-950 p-2.5 font-mono text-xs text-slate-200 hover:border-sky-400 hover:text-sky-400"
+          className="flex items-center justify-center gap-1.5 rounded-lg border border-ds-border bg-slate-950 p-2.5 font-mono text-xs text-ds-text hover:border-sky-400 hover:text-sky-400"
         >
           <GitHubIcon size={14} /> GitHub
         </a>
@@ -445,7 +445,7 @@ export function ContactApp() {
           href={profile.links.linkedin}
           target="_blank"
           rel="noreferrer"
-          className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-800 bg-slate-950 p-2.5 font-mono text-xs text-slate-200 hover:border-sky-400 hover:text-sky-400"
+          className="flex items-center justify-center gap-1.5 rounded-lg border border-ds-border bg-slate-950 p-2.5 font-mono text-xs text-ds-text hover:border-sky-400 hover:text-sky-400"
         >
           <LinkedInIcon size={14} /> LinkedIn
         </a>
@@ -453,7 +453,7 @@ export function ContactApp() {
           href={profile.links.leetcode}
           target="_blank"
           rel="noreferrer"
-          className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-800 bg-slate-950 p-2.5 font-mono text-xs text-slate-200 hover:border-amber-400 hover:text-amber-400"
+          className="flex items-center justify-center gap-1.5 rounded-lg border border-ds-border bg-slate-950 p-2.5 font-mono text-xs text-ds-text hover:border-amber-400 hover:text-amber-400"
         >
           <Code2 size={14} /> LeetCode
         </a>
@@ -528,20 +528,20 @@ export function TerminalApp({ onOpenApp }: { onOpenApp: (id: OsAppId) => void })
 
   return (
     <div className="flex h-full flex-col font-mono text-xs">
-      <div className="flex-1 space-y-1.5 overflow-y-auto rounded-lg border border-slate-800 bg-slate-950 p-3 text-slate-300">
+      <div className="flex-1 space-y-1.5 overflow-y-auto rounded-lg border border-ds-border bg-slate-950 p-3 text-ds-text-dim">
         {lines.map((l, i) => (
           <p key={i} className={l.startsWith("$") ? "text-emerald-400" : ""}>
             {l}
           </p>
         ))}
       </div>
-      <form onSubmit={submit} className="mt-2 flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-950 px-3 py-2">
+      <form onSubmit={submit} className="mt-2 flex items-center gap-2 rounded-lg border border-ds-border bg-slate-950 px-3 py-2">
         <Terminal size={13} className="text-emerald-400" />
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="open flagship | neofetch | ls"
-          className="min-w-0 flex-1 rounded bg-transparent px-1 text-white placeholder:text-slate-400"
+          className="min-w-0 flex-1 rounded bg-transparent px-1 text-ds-text placeholder:text-ds-text-dim"
         />
       </form>
     </div>
