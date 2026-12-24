@@ -123,7 +123,7 @@ export function YggdrasilMeshCanvas({
       return Math.min(4, Math.max(1, (window.devicePixelRatio || 1) * zoomScale))
     }
 
-    const gl = canvas.getContext("webgl", { alpha: false, antialias: true })
+    const gl = canvas.getContext("webgl", { alpha: false, antialias: true, preserveDrawingBuffer: true })
     if (!gl) {
       const ctx2d = canvas.getContext("2d")
       if (!ctx2d) return

@@ -93,7 +93,7 @@ export function OsWindow({
           if (!maximized) dragControls.start(e)
         }}
         onDoubleClick={onToggleMaximize}
-        className="flex cursor-grab touch-none select-none items-center justify-between border-b border-slate-800 bg-slate-950/90 px-3.5 py-2.5 active:cursor-grabbing"
+        className="flex cursor-grab touch-none select-none items-center justify-between border-b border-ds-border bg-ds-inset/90 px-3.5 py-2.5 active:cursor-grabbing"
       >
         <div className="flex items-center gap-2">
           <button
@@ -135,7 +135,7 @@ export function OsWindow({
           </button>
         </div>
 
-        <div className="flex items-center gap-1.5 font-mono text-xs font-medium text-slate-200">
+        <div className="flex items-center gap-1.5 font-mono text-xs font-medium text-ds-text">
           <span style={{ color: app.accent }}>{icon}</span>
           <span>{app.title}</span>
         </div>

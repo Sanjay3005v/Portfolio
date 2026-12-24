@@ -19,7 +19,7 @@ export function TrophyBeltPanel({ onClose }: { onClose: () => void }) {
             className="badge-shine relative overflow-hidden rounded-xl border border-amber/40 bg-hud-inset/85 p-3.5 text-center"
           >
             <Sparkles size={14} className="mx-auto mb-1 text-amber" />
-            <p className="font-mono text-lg font-bold text-white">{a.value}</p>
+            <p className="font-mono text-lg font-bold text-ds-text">{a.value}</p>
             <p className="font-mono text-[11px] text-text-dim">{a.label}</p>
           </div>
         ))}
@@ -41,7 +41,7 @@ export function TrophyBeltPanel({ onClose }: { onClose: () => void }) {
               }}
             >
               <div>
-                <p className="text-sm font-semibold text-white">{h.name}</p>
+                <p className="text-sm font-semibold text-ds-text">{h.name}</p>
                 <p className="font-mono text-[11px] text-amber">{h.result}</p>
               </div>
               <span className="rounded-md border border-amber/40 bg-amber/15 px-2.5 py-1 font-mono text-xs font-bold text-amber">

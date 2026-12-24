@@ -54,7 +54,7 @@ export function OutpostsPanel({ onClose }: { onClose: () => void }) {
                     <span className="font-mono text-[10px] text-amber/85">
                       OUTPOST-0{idx + 1}
                     </span>
-                    <h3 className="text-sm font-semibold text-white">
+                    <h3 className="text-sm font-semibold text-ds-text">
                       {proj.name}
                     </h3>
                   </div>
@@ -65,7 +65,7 @@ export function OutpostsPanel({ onClose }: { onClose: () => void }) {
                     href={proj.github}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 rounded border border-hud-border bg-hud-panel px-2 py-1 font-mono text-[11px] text-slate-300 transition hover:border-cyan hover:text-cyan"
+                    className="inline-flex items-center gap-1 rounded border border-hud-border bg-hud-panel px-2 py-1 font-mono text-[11px] text-ds-text-dim transition hover:border-cyan hover:text-cyan"
                   >
                     <GitHubIcon size={12} /> Code
                   </a>
@@ -82,7 +82,7 @@ export function OutpostsPanel({ onClose }: { onClose: () => void }) {
                 </div>
               </div>
 
-              <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
+              <p className="mt-2.5 text-xs leading-relaxed text-ds-text-dim">
                 {proj.description}
               </p>
 
