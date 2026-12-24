@@ -20,24 +20,28 @@ function makeBlankCanvas(size: number, fill: string): HTMLCanvasElement {
 }
 
 /**
- * Generates synchronized albedo (`map`) and subtle carved relief (`bumpMap`) textures
- * from each cel-shaded octagonal talisman plate without any neon emissive bloom.
+ * Generates synchronized high-res (2048px) albedo (`map`) and subtle carved relief (`bumpMap`)
+ * textures from each cel-shaded octagonal talisman plate with crisp anisotropic filtering.
  */
 export function getTalismanTextureBundle(imageUrl: string): TalismanTextureBundle {
   const cached = bundleCache.get(imageUrl)
   if (cached) return cached
 
-  const size = 1024
+  const size = 2048
   const mapCanvas = makeBlankCanvas(size, "#b8bcc2")
   const bumpCanvas = makeBlankCanvas(size, "#969696")
 
   const map = new THREE.CanvasTexture(mapCanvas)
   map.colorSpace = THREE.SRGBColorSpace
-  map.anisotropy = 8
+  map.anisotropy = 16
+  map.minFilter = THREE.LinearMipmapLinearFilter
+  map.magFilter = THREE.LinearFilter
   map.needsUpdate = true
 
   const bumpMap = new THREE.CanvasTexture(bumpCanvas)
-  bumpMap.anisotropy = 4
+  bumpMap.anisotropy = 8
+  bumpMap.minFilter = THREE.LinearMipmapLinearFilter
+  bumpMap.magFilter = THREE.LinearFilter
   bumpMap.needsUpdate = true
 
   const bundle: TalismanTextureBundle = { map, bumpMap }
@@ -50,6 +54,8 @@ export function getTalismanTextureBundle(imageUrl: string): TalismanTextureBundl
     const bumpCtx = bumpCanvas.getContext("2d")
     if (!mapCtx || !bumpCtx) return
 
+    mapCtx.imageSmoothingEnabled = true
+    mapCtx.imageSmoothingQuality = "high"
     mapCtx.drawImage(img, 0, 0, size, size)
     const src = mapCtx.getImageData(0, 0, size, size)
     const d = src.data

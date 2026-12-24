@@ -30,7 +30,7 @@ export const PORTFOLIO_NODES: PortfolioNodeSpec[] = [
     sectionTitle: "About Me",
     subtitle: "Profile & Highlights",
     accent: "#64748b",
-    imageUrl: "/images/talismans/rat.jpg",
+    imageUrl: "/images/talismans/rat.png",
   },
   {
     id: "ox",
@@ -39,7 +39,7 @@ export const PORTFOLIO_NODES: PortfolioNodeSpec[] = [
     sectionTitle: "Backend & Cloud",
     subtitle: "Languages, DB & APIs",
     accent: "#3b82f6",
-    imageUrl: "/images/talismans/ox.jpg",
+    imageUrl: "/images/talismans/ox.png",
   },
   {
     id: "tiger",
@@ -48,7 +48,7 @@ export const PORTFOLIO_NODES: PortfolioNodeSpec[] = [
     sectionTitle: "Frontend & AI",
     subtitle: "React, Angular & LLMs",
     accent: "#e2e8f0",
-    imageUrl: "/images/talismans/tiger.jpg",
+    imageUrl: "/images/talismans/tiger.png",
   },
   {
     id: "rabbit",
@@ -57,7 +57,7 @@ export const PORTFOLIO_NODES: PortfolioNodeSpec[] = [
     sectionTitle: "Flagship Project",
     subtitle: "Pet Insurance System",
     accent: "#a855f7",
-    imageUrl: "/images/talismans/rabbit.jpg",
+    imageUrl: "/images/talismans/rabbit.png",
   },
   {
     id: "dragon",
@@ -66,7 +66,7 @@ export const PORTFOLIO_NODES: PortfolioNodeSpec[] = [
     sectionTitle: "System Architecture",
     subtitle: "Clean Layers & Testing",
     accent: "#ef4444",
-    imageUrl: "/images/talismans/dragon.jpg",
+    imageUrl: "/images/talismans/dragon.png",
   },
   {
     id: "snake",
@@ -75,7 +75,7 @@ export const PORTFOLIO_NODES: PortfolioNodeSpec[] = [
     sectionTitle: "AI & Enterprise",
     subtitle: "Maverick Mindset & RAG",
     accent: "#22c55e",
-    imageUrl: "/images/talismans/snake.jpg",
+    imageUrl: "/images/talismans/snake.png",
   },
   {
     id: "horse",
@@ -84,7 +84,7 @@ export const PORTFOLIO_NODES: PortfolioNodeSpec[] = [
     sectionTitle: "Fullstack Builds",
     subtitle: "Bank, Chat, WishPool, SyncCast",
     accent: "#818cf8",
-    imageUrl: "/images/talismans/horse.jpg",
+    imageUrl: "/images/talismans/horse.png",
   },
   {
     id: "goat",
@@ -93,7 +93,7 @@ export const PORTFOLIO_NODES: PortfolioNodeSpec[] = [
     sectionTitle: "Experience",
     subtitle: "Hexaware & Trainings",
     accent: "#4ade80",
-    imageUrl: "/images/talismans/goat.jpg",
+    imageUrl: "/images/talismans/goat.png",
   },
   {
     id: "monkey",
@@ -102,7 +102,7 @@ export const PORTFOLIO_NODES: PortfolioNodeSpec[] = [
     sectionTitle: "Education",
     subtitle: "Anna University · CGPA",
     accent: "#a16207",
-    imageUrl: "/images/talismans/monkey.jpg",
+    imageUrl: "/images/talismans/monkey.png",
   },
   {
     id: "rooster",
@@ -111,7 +111,7 @@ export const PORTFOLIO_NODES: PortfolioNodeSpec[] = [
     sectionTitle: "Awards & DSA",
     subtitle: "Hackathon Golds & Streak",
     accent: "#dc2626",
-    imageUrl: "/images/talismans/rooster.jpg",
+    imageUrl: "/images/talismans/rooster.png",
   },
   {
     id: "dog",
@@ -120,7 +120,7 @@ export const PORTFOLIO_NODES: PortfolioNodeSpec[] = [
     sectionTitle: "Certs & Stats",
     subtitle: "Certifications & GitHub",
     accent: "#eab308",
-    imageUrl: "/images/talismans/dog.jpg",
+    imageUrl: "/images/talismans/dog.png",
   },
   {
     id: "pig",
@@ -129,7 +129,7 @@ export const PORTFOLIO_NODES: PortfolioNodeSpec[] = [
     sectionTitle: "Contact",
     subtitle: "Email, Phone & Socials",
     accent: "#fb7185",
-    imageUrl: "/images/talismans/pig.jpg",
+    imageUrl: "/images/talismans/pig.png",
   },
 ]
 
