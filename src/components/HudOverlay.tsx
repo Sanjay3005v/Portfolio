@@ -64,10 +64,11 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
           <button
             type="button"
             onClick={() => setClassicView(true)}
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-jade/55 bg-jade/15 px-3 font-mono text-[11px] font-semibold text-jade-bright backdrop-blur-md transition hover:bg-jade/25 sm:px-3.5 sm:text-xs"
+            title="Classic Resume View"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-jade/55 bg-jade/15 px-2.5 font-mono text-[11px] font-semibold text-jade-bright backdrop-blur-md transition hover:bg-jade/25 sm:px-3.5 sm:text-xs"
           >
             <FileText size={14} />
-            <span>Classic View</span>
+            <span className="hidden min-[380px]:inline">Classic View</span>
           </button>
         </div>
       </header>
@@ -84,14 +85,14 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
             touchStartX.current = null
             if (Math.abs(dx) > 36) stepFocus(dx < 0 ? 1 : -1)
           }}
-          className="pointer-events-none fixed inset-x-0 bottom-3 z-20 flex flex-col items-center gap-2 px-3"
+          className="pointer-events-none fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 flex flex-col items-center gap-2 px-3"
         >
           {isMobile ? (
             <>
               <p className="font-mono text-[10px] text-ink-muted/90">
                 Swipe screen to spin · Tap stone or card to open
               </p>
-              <div className="pointer-events-auto flex w-full max-w-sm items-center justify-between gap-2 rounded-2xl border border-gold/40 bg-ink-panel/92 px-3 py-2 backdrop-blur-md">
+              <div className="pointer-events-auto flex w-full max-w-md items-center justify-between gap-2 rounded-2xl border border-gold/40 bg-ink-panel/92 px-3 py-2 backdrop-blur-md">
               <button
                 type="button"
                 onClick={() => stepFocus(-1)}

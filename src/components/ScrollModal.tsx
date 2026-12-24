@@ -89,7 +89,7 @@ export function ScrollModal() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={closeSection}
-          className="fixed inset-0 z-30 flex items-end justify-center bg-ink-void/45 backdrop-blur-[2px] md:items-center md:justify-end md:p-6 md:pr-10"
+          className="fixed inset-0 z-30 flex items-end justify-center bg-ink-void/45 backdrop-blur-[2px] lg:items-center lg:justify-end lg:p-6 lg:pr-10"
         >
           <motion.section
             role="dialog"
@@ -99,7 +99,7 @@ export function ScrollModal() {
             animate={reduced ? { opacity: 1 } : { opacity: 1, x: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, x: 24, scale: 0.98 }}
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="ink-scroll-shadow relative flex max-h-[64svh] w-full flex-col overflow-hidden rounded-t-3xl border border-gold/45 bg-ink-panel/95 md:max-h-[calc(100svh-5rem)] md:w-[min(52vw,540px)] md:rounded-2xl"
+            className="ink-scroll-shadow relative flex max-h-[64svh] w-full flex-col overflow-hidden rounded-t-3xl border border-gold/45 bg-ink-panel/95 lg:max-h-[calc(100svh-5rem)] lg:w-[min(50vw,540px)] lg:rounded-2xl"
           >
             {/* Subtle top accent bar matching the active talisman */}
             <div
@@ -121,7 +121,7 @@ export function ScrollModal() {
               }}
               className="flex flex-col border-b border-ink-border/70 bg-ink-deep/90"
             >
-              <div className="flex justify-center pt-2 md:hidden">
+              <div className="flex justify-center pt-2 lg:hidden">
                 <span className="h-1 w-10 rounded-full bg-ink-muted/40" />
               </div>
               <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-3.5">
@@ -653,7 +653,7 @@ export function ScrollModal() {
             </div>
 
             {/* Footer Prev / Next Switcher */}
-            <div className="flex items-center justify-between border-t border-ink-border/70 bg-ink-deep/90 px-4 py-2.5 font-mono text-xs">
+            <div className="flex items-center justify-between border-t border-ink-border/70 bg-ink-deep/90 px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] font-mono text-xs">
               <button
                 type="button"
                 onClick={() => stepModal(-1)}

@@ -105,16 +105,17 @@ export function TalismanStone({
     const aspect = size.width / Math.max(size.height, 1)
     const isPortrait = aspect < 0.78
     const isTablet = aspect >= 0.78 && aspect < 1.15
+    const useBottomSheetLayout = size.width < 1024
 
     let targetOpacity = 1.0
     let targetEmissive = isThisActive ? 0.1 : isHovered ? 0.08 : isFocused ? 0.03 : 0
 
     if (isThisActive) {
-      let tx = isMobile || isPortrait ? 0 : isTablet ? -1.3 : -1.92
-      let ty = isMobile || isPortrait ? 2.1 : 0.58
-      let tz = isMobile || isPortrait ? 6.0 : 5.0
+      let tx = useBottomSheetLayout ? 0 : isTablet ? -1.45 : -1.92
+      let ty = useBottomSheetLayout ? (isPortrait ? 2.1 : 1.55) : 0.58
+      let tz = useBottomSheetLayout ? (isPortrait ? 6.0 : 5.4) : 5.0
 
-      const baseScale = isPortrait ? 0.92 : isTablet ? 1.02 : 1.24
+      const baseScale = isPortrait ? 0.92 : isTablet ? 1.04 : 1.24
       let sx = baseScale
       let sy = baseScale
       let sz = baseScale
