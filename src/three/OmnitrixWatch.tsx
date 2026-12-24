@@ -127,27 +127,28 @@ export function OmnitrixWatch({
     const smooth = reduced ? 1 : 1 - Math.exp(-10 * dt)
     const fastSmooth = reduced ? 1 : 1 - Math.exp(-19 * dt)
     const aspect = size.width / Math.max(size.height, 1)
-    const isPortrait = aspect < 0.78
-    const isTablet = aspect >= 0.78 && aspect < 1.15
+    const isPortrait = aspect < 0.85
+    const useBottomSheetLayout = size.width < 1024
+    const isCompactDesktop = aspect < 1.35
 
     // 1. Watch stage position & scale
     if (phase === "transformed") {
-      const tx = isMobile || isPortrait ? 0 : isTablet ? -1.45 : -2.15
-      const ty = isMobile || isPortrait ? 1.85 : 0.14
-      const tz = isMobile || isPortrait ? 0.5 : 0.65
+      const tx = useBottomSheetLayout ? 0 : isCompactDesktop ? -1.55 : -2.15
+      const ty = useBottomSheetLayout ? (isPortrait ? 1.75 : 1.35) : 0.14
+      const tz = useBottomSheetLayout ? (isPortrait ? 0.5 : 0.45) : 0.65
       root.position.x = THREE.MathUtils.lerp(root.position.x, tx, smooth)
       root.position.y = THREE.MathUtils.lerp(root.position.y, ty, smooth)
       root.position.z = THREE.MathUtils.lerp(root.position.z, tz, smooth)
 
-      const sTarget = isPortrait ? 0.72 : isTablet ? 0.84 : 0.96
+      const sTarget = useBottomSheetLayout ? (isPortrait ? 0.72 : 0.68) : isCompactDesktop ? 0.84 : 0.96
       root.scale.setScalar(THREE.MathUtils.lerp(root.scale.x, sTarget, smooth))
     } else {
-      const ty = isPortrait ? 0.45 : 0.12
+      const ty = isPortrait ? 0.45 : isMobile ? 0.2 : 0.12
       root.position.x = THREE.MathUtils.lerp(root.position.x, 0, smooth)
       root.position.y = THREE.MathUtils.lerp(root.position.y, ty, smooth)
       root.position.z = THREE.MathUtils.lerp(root.position.z, 0, smooth)
 
-      const baseScale = isPortrait ? 0.84 : isTablet ? 0.98 : 1.12
+      const baseScale = isPortrait ? 0.84 : useBottomSheetLayout ? 0.92 : 1.12
       const sTarget = phase === "transforming" ? baseScale * 1.06 : baseScale
       root.scale.setScalar(THREE.MathUtils.lerp(root.scale.x, sTarget, smooth))
     }
@@ -156,7 +157,7 @@ export function OmnitrixWatch({
     const px = reduced || phase === "transformed" ? 0 : pointer.x * 0.14
     const py = reduced || phase === "transformed" ? 0 : pointer.y * 0.1
     const basePitch = phase === "transformed" ? 0.76 : 0.64
-    const baseYaw = phase === "transformed" ? (isPortrait ? 0 : 0.24) : -0.18
+    const baseYaw = phase === "transformed" ? (useBottomSheetLayout ? 0 : 0.24) : -0.18
     root.rotation.x = THREE.MathUtils.lerp(
       root.rotation.x,
       basePitch + tiltRef.current.x - py,

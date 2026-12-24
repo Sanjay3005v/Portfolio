@@ -78,7 +78,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
             className="inline-flex h-9 items-center gap-1.5 rounded-full border border-jade/55 bg-jade/15 px-3 font-mono text-[11px] font-semibold text-jade-bright backdrop-blur-md transition hover:bg-jade/25 sm:px-3.5 sm:text-xs"
           >
             <FileText size={14} />
-            <span>Classic View</span>
+            <span className="hidden min-[380px]:inline">Classic View</span>
           </button>
         </div>
       </header>
@@ -95,7 +95,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
             touchStartX.current = null
             if (Math.abs(dx) > 36) stepDial(dx < 0 ? 1 : -1)
           }}
-          className="pointer-events-none fixed inset-x-0 bottom-3 z-20 flex flex-col items-center gap-2.5 px-3"
+          className="pointer-events-none fixed inset-x-0 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 flex flex-col items-center gap-2.5 px-3"
         >
           {phase === "idle" ? (
             <div className="pointer-events-auto flex flex-col items-center gap-2">
@@ -114,7 +114,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
           ) : (
             <>
               {/* Active Silhouette Readout + Slam Dial Action */}
-              <div className="pointer-events-auto flex w-full max-w-xl flex-wrap items-center justify-between gap-2 rounded-2xl border border-omni-neon/45 bg-ink-panel/92 px-3 py-2 backdrop-blur-md sm:px-4">
+              <div className="pointer-events-auto flex w-full max-w-md flex-wrap items-center justify-between gap-2 rounded-2xl border border-omni-neon/45 bg-ink-panel/92 px-3 py-2 backdrop-blur-md sm:max-w-xl sm:px-4">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <AlienSilhouetteBadge alien={currentAlien} size="md" active />
                   <div className="min-w-0">
