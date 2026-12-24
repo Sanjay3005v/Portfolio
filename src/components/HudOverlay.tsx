@@ -160,7 +160,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
                     </span>
                     <span className="mx-2 text-ink-muted">·</span>
                     <span className="font-mono text-[11px] text-jade-bright">
-                      {previewSpec.subtitle}
+                      {previewSpec.animal} ({previewSpec.powerName})
                     </span>
                   </motion.div>
                 </AnimatePresence>

@@ -8,6 +8,7 @@ import { useVaultStore } from "../store/useVaultStore"
 import { createOctagonMedallionGeometry } from "./svgEmblem"
 import { getTalismanTextureBundle } from "./talismanTexture"
 import { getCarvedStoneTextures } from "./toonMaterials"
+import { TalismanPowerEffects } from "./TalismanPowerEffects"
 
 const AURA_VERT = /* glsl */ `
   varying vec2 vUv;
@@ -34,6 +35,7 @@ interface TalismanStoneProps {
   isMobile: boolean
   orbitAngleRef: MutableRefObject<number>
   dragMovedRef: MutableRefObject<boolean>
+  seismicShakeRef: MutableRefObject<number>
 }
 
 export function TalismanStone({
@@ -42,21 +44,27 @@ export function TalismanStone({
   isMobile,
   orbitAngleRef,
   dragMovedRef,
+  seismicShakeRef,
 }: TalismanStoneProps) {
   const { size } = useThree()
   const reduced = useReducedMotion()
   const rootRef = useRef<THREE.Group>(null)
   const stoneSpinRef = useRef<THREE.Group>(null)
+  const medallionMeshRef = useRef<THREE.Mesh>(null)
   const faceMatRef = useRef<THREE.MeshStandardMaterial>(null)
   const rimMatRef = useRef<THREE.MeshStandardMaterial>(null)
   const auraMatRef = useRef<THREE.ShaderMaterial>(null)
-  const flourishSpinRef = useRef(0)
+
+  const powerElapsedRef = useRef(-1)
+  const lastPowerSeq = useRef(0)
 
   const activeId = useVaultStore((s) => s.activeId)
   const hoveredId = useVaultStore((s) => s.hoveredId)
   const focusedIndex = useVaultStore((s) => s.focusedIndex)
+  const powerSeq = useVaultStore((s) => s.powerSeq)
   const setHoveredId = useVaultStore((s) => s.setHoveredId)
   const openSection = useVaultStore((s) => s.openSection)
+  const triggerActivePower = useVaultStore((s) => s.triggerActivePower)
 
   const isThisActive = activeId === spec.id
   const isOtherActive = Boolean(activeId && activeId !== spec.id)
@@ -69,46 +77,134 @@ export function TalismanStone({
   const talismanTex = useMemo(() => getTalismanTextureBundle(spec.imageUrl), [spec.imageUrl])
   const accentColor = useMemo(() => new THREE.Color(spec.accent), [spec.accent])
 
-  // Trigger a dignified 360-degree showcase turn on opening a medallion
+  // Start canonical power animation timer whenever this medallion becomes active or re-triggered
   useEffect(() => {
-    if (isThisActive && !reduced) {
-      flourishSpinRef.current = Math.PI * 2
+    if (isThisActive && powerSeq !== lastPowerSeq.current) {
+      lastPowerSeq.current = powerSeq
+      powerElapsedRef.current = 0
+      if (spec.id === "ox" && !reduced) {
+        seismicShakeRef.current = 1.0
+      }
     } else if (!isThisActive) {
-      flourishSpinRef.current = 0
+      powerElapsedRef.current = -1
     }
-  }, [isThisActive, reduced])
+  }, [isThisActive, powerSeq, spec.id, reduced, seismicShakeRef])
 
   useFrame(({ pointer, clock }, dt) => {
     const grp = rootRef.current
     const spin = stoneSpinRef.current
     if (!grp || !spin) return
 
+    if (isThisActive && powerElapsedRef.current >= 0) {
+      powerElapsedRef.current += dt
+    }
+
+    const pt = powerElapsedRef.current
     const smooth = reduced ? 1 : 1 - Math.exp(-8.5 * dt)
+    const fastSmooth = reduced ? 1 : 1 - Math.exp(-18 * dt)
     const aspect = size.width / Math.max(size.height, 1)
     const isPortrait = aspect < 0.78
     const isTablet = aspect >= 0.78 && aspect < 1.15
 
+    let targetOpacity = 1.0
+    let targetEmissive = isThisActive ? 0.1 : isHovered ? 0.08 : isFocused ? 0.03 : 0
+
     if (isThisActive) {
-      const tx = isMobile || isPortrait ? 0 : isTablet ? -1.3 : -1.92
-      const ty = isMobile || isPortrait ? 2.1 : 0.58
-      const tz = isMobile || isPortrait ? 6.0 : 5.0
+      let tx = isMobile || isPortrait ? 0 : isTablet ? -1.3 : -1.92
+      let ty = isMobile || isPortrait ? 2.1 : 0.58
+      let tz = isMobile || isPortrait ? 6.0 : 5.0
 
-      grp.position.x = THREE.MathUtils.lerp(grp.position.x, tx, smooth)
-      grp.position.y = THREE.MathUtils.lerp(grp.position.y, ty, smooth)
-      grp.position.z = THREE.MathUtils.lerp(grp.position.z, tz, smooth)
+      const baseScale = isPortrait ? 0.92 : isTablet ? 1.02 : 1.24
+      let sx = baseScale
+      let sy = baseScale
+      let sz = baseScale
 
-      const sTarget = isPortrait ? 0.92 : isTablet ? 1.02 : 1.24
-      grp.scale.setScalar(THREE.MathUtils.lerp(grp.scale.x, sTarget, smooth))
+      let targetYaw = isMobile ? 0 : 0.16 + pointer.x * 0.12
+      let targetPitch = -0.08 - pointer.y * 0.1
+      let posSpeed = smooth
 
-      // Ease flourishSpinRef smoothly down to 0 so the stone lands face-forward
-      flourishSpinRef.current = THREE.MathUtils.lerp(
-        flourishSpinRef.current,
-        0,
-        1 - Math.exp(-5.5 * dt),
-      )
+      if (!reduced && pt >= 0) {
+        // Brief iconic activation bright pulse (0.0s .. 0.45s)
+        if (pt < 0.45) {
+          targetEmissive += Math.sin((pt / 0.45) * Math.PI) * 0.45
+        }
 
-      const targetYaw = (isMobile ? 0 : 0.16 + pointer.x * 0.12) + flourishSpinRef.current
-      const targetPitch = -0.08 - pointer.y * 0.1
+        // Per-talisman canonical power motion
+        if (spec.id === "snake") {
+          // SNAKE: Power of Invisibility — activation flash -> fades unseen into thin air -> shimmers back
+          if (pt >= 0.18 && pt < 0.75) {
+            const p = (pt - 0.18) / 0.57
+            targetOpacity = 1.0 - p * 0.96
+          } else if (pt >= 0.75 && pt < 2.35) {
+            targetOpacity = 0.04 + Math.sin((pt - 0.75) * 8.0) * 0.015
+          } else if (pt >= 2.35 && pt < 3.05) {
+            const p = (pt - 2.35) / 0.7
+            targetOpacity = 0.04 + p * 0.96
+          }
+        } else if (spec.id === "tiger") {
+          // TIGER: Balance — dim center slightly while Yin & Yang split left/right
+          if (pt > 0.12 && pt < 1.75) {
+            const env = Math.sin(((pt - 0.12) / 1.63) * Math.PI)
+            targetOpacity = 1.0 - env * 0.72
+          }
+        } else if (spec.id === "rabbit") {
+          // RABBIT: Super Speed — snaps instantly to target
+          posSpeed = fastSmooth
+        } else if (spec.id === "rooster") {
+          // ROOSTER: Levitation — floats weightlessly upward
+          if (pt < 2.6) {
+            const env = Math.sin((pt / 2.6) * Math.PI)
+            ty += env * 0.36
+            targetPitch -= env * 0.1
+          }
+        } else if (spec.id === "rat") {
+          // RAT: Animation — springs to life with playful living bounce
+          if (pt > 0.15 && pt < 1.8) {
+            const env = 1 - (pt - 0.15) / 1.65
+            const hop = Math.abs(Math.sin((pt - 0.15) * 9.5)) * env
+            ty += hop * 0.18
+            sx = baseScale * (1 + hop * 0.06)
+            sy = baseScale * (1 - hop * 0.05)
+            targetYaw += Math.sin((pt - 0.15) * 8.0) * 0.16 * env
+          }
+        } else if (spec.id === "monkey") {
+          // MONKEY: Shapeshifting — quick spin-morph squish inside smoke puff
+          if (pt > 0.1 && pt < 1.05) {
+            const p = (pt - 0.1) / 0.95
+            targetYaw += (1 - Math.pow(1 - p, 3)) * Math.PI * 2
+            const sq = Math.sin(p * Math.PI)
+            sx = baseScale * (1 + sq * 0.14)
+            sy = baseScale * (1 - sq * 0.12)
+          }
+        } else if (spec.id === "ox") {
+          // OX: Super Strength — heavy punch-forward impact
+          if (pt > 0.08 && pt < 0.55) {
+            const punch = Math.sin(((pt - 0.08) / 0.47) * Math.PI)
+            tz += punch * 0.45
+          }
+        } else if (spec.id === "horse") {
+          // HORSE: Healing — warm serene luminous wash
+          if (pt < 1.4) {
+            targetEmissive += Math.sin((pt / 1.4) * Math.PI) * 0.38
+          }
+        } else if (spec.id === "dog") {
+          // DOG: Immortality — warm golden resilience glint
+          if (pt < 1.4) {
+            targetEmissive += Math.sin((pt / 1.4) * Math.PI) * 0.32
+          }
+        } else if (spec.id === "dragon" && pt < 1.1) {
+          targetEmissive += Math.sin((pt / 1.1) * Math.PI) * 0.42
+        }
+      }
+
+      grp.position.x = THREE.MathUtils.lerp(grp.position.x, tx, posSpeed)
+      grp.position.y = THREE.MathUtils.lerp(grp.position.y, ty, posSpeed)
+      grp.position.z = THREE.MathUtils.lerp(grp.position.z, tz, posSpeed)
+
+      grp.scale.x = THREE.MathUtils.lerp(grp.scale.x, sx, smooth)
+      grp.scale.y = THREE.MathUtils.lerp(grp.scale.y, sy, smooth)
+      grp.scale.z = THREE.MathUtils.lerp(grp.scale.z, sz, smooth)
+
       spin.rotation.y = THREE.MathUtils.lerp(spin.rotation.y, targetYaw, smooth)
       spin.rotation.x = THREE.MathUtils.lerp(spin.rotation.x, targetPitch, smooth)
     } else {
@@ -147,12 +243,14 @@ export function TalismanStone({
     }
 
     if (faceMatRef.current) {
-      const targetGlow = isThisActive ? 0.11 : isHovered ? 0.08 : isFocused ? 0.03 : 0
       faceMatRef.current.emissiveIntensity = THREE.MathUtils.lerp(
         faceMatRef.current.emissiveIntensity,
-        targetGlow,
+        targetEmissive,
         smooth,
       )
+      const nextOp = THREE.MathUtils.lerp(faceMatRef.current.opacity, targetOpacity, smooth * 1.35)
+      faceMatRef.current.opacity = nextOp
+      faceMatRef.current.depthWrite = nextOp > 0.85
     }
     if (rimMatRef.current) {
       const rimColorTarget = highlighted ? 0.08 : 0
@@ -161,9 +259,28 @@ export function TalismanStone({
         rimColorTarget,
         smooth,
       )
+      const nextRimOp = THREE.MathUtils.lerp(rimMatRef.current.opacity, targetOpacity, smooth * 1.35)
+      rimMatRef.current.opacity = nextRimOp
+      rimMatRef.current.depthWrite = nextRimOp > 0.85
+    }
+    if (medallionMeshRef.current) {
+      const meshOp = faceMatRef.current ? faceMatRef.current.opacity : targetOpacity
+      for (const child of medallionMeshRef.current.children) {
+        child.visible = meshOp > 0.28
+        const cm = (child as THREE.Mesh).material as THREE.ShaderMaterial | THREE.Material | undefined
+        if (cm && "uniforms" in cm && cm.uniforms?.uOpacity) {
+          cm.uniforms.uOpacity.value = meshOp
+        }
+      }
     }
     if (auraMatRef.current) {
-      const auraTarget = isThisActive ? 0.3 : isHovered ? 0.26 : isFocused ? 0.16 : 0
+      const auraTarget = isThisActive
+        ? targetOpacity * 0.3
+        : isHovered
+          ? 0.26
+          : isFocused
+            ? 0.16
+            : 0
       auraMatRef.current.uniforms.uOpacity.value = THREE.MathUtils.lerp(
         auraMatRef.current.uniforms.uOpacity.value,
         auraTarget,
@@ -197,12 +314,24 @@ export function TalismanStone({
           />
         </mesh>
 
+        {/* Canonical Talisman Power VFX + Iconic Activation Starburst */}
+        <TalismanPowerEffects
+          id={spec.id}
+          accent={spec.accent}
+          geometry={medallionGeo}
+          talismanMap={talismanTex.map}
+          powerElapsedRef={powerElapsedRef}
+          isThisActive={isThisActive}
+        />
+
         <group
           ref={stoneSpinRef}
           onPointerOver={(e) => {
             e.stopPropagation()
             if (!activeId) {
               setHoveredId(spec.id)
+              document.body.style.cursor = "pointer"
+            } else if (isThisActive) {
               document.body.style.cursor = "pointer"
             }
           }}
@@ -214,16 +343,21 @@ export function TalismanStone({
             e.stopPropagation()
             if (dragMovedRef.current) return
             document.body.style.cursor = "auto"
-            openSection(spec.id)
+            if (isThisActive) {
+              triggerActivePower()
+            } else {
+              openSection(spec.id)
+            }
           }}
         >
-          <mesh geometry={medallionGeo} castShadow receiveShadow>
+          <mesh ref={medallionMeshRef} geometry={medallionGeo} castShadow receiveShadow>
             <meshStandardMaterial
               ref={faceMatRef}
               attach="material-0"
               map={talismanTex.map}
               bumpMap={talismanTex.bumpMap}
               bumpScale={0.038}
+              transparent={spec.id === "snake" || spec.id === "tiger"}
               emissive="#ffffff"
               emissiveIntensity={0}
               roughness={0.72}
@@ -236,6 +370,7 @@ export function TalismanStone({
               map={stoneTex.map}
               bumpMap={stoneTex.bumpMap}
               bumpScale={0.028}
+              transparent={spec.id === "snake" || spec.id === "tiger"}
               emissive="#ffffff"
               emissiveIntensity={0}
               roughness={0.68}

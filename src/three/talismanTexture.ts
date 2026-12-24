@@ -20,16 +20,18 @@ function makeBlankCanvas(size: number, fill: string): HTMLCanvasElement {
 }
 
 /**
- * Generates synchronized high-res (2048px) albedo (`map`) and subtle carved relief (`bumpMap`)
- * textures from each cel-shaded octagonal talisman plate with crisp anisotropic filtering.
+ * Generates synchronized 2048px albedo (`map`) and fast 512px carved relief (`bumpMap`)
+ * CanvasTextures with fixed allocation sizes and 16x anisotropy.
  */
 export function getTalismanTextureBundle(imageUrl: string): TalismanTextureBundle {
   const cached = bundleCache.get(imageUrl)
   if (cached) return cached
 
-  const size = 2048
-  const mapCanvas = makeBlankCanvas(size, "#b8bcc2")
-  const bumpCanvas = makeBlankCanvas(size, "#969696")
+  const mapSize = 2048
+  const bumpSize = 512
+
+  const mapCanvas = makeBlankCanvas(mapSize, "#b8bcc2")
+  const bumpCanvas = makeBlankCanvas(bumpSize, "#969696")
 
   const map = new THREE.CanvasTexture(mapCanvas)
   map.colorSpace = THREE.SRGBColorSpace
@@ -56,29 +58,29 @@ export function getTalismanTextureBundle(imageUrl: string): TalismanTextureBundl
 
     mapCtx.imageSmoothingEnabled = true
     mapCtx.imageSmoothingQuality = "high"
-    mapCtx.drawImage(img, 0, 0, size, size)
-    const src = mapCtx.getImageData(0, 0, size, size)
-    const d = src.data
+    mapCtx.drawImage(img, 0, 0, mapSize, mapSize)
+    map.needsUpdate = true
 
-    const bumpData = bumpCtx.createImageData(size, size)
+    // Fast 512px bump derivation (~16x fewer pixels than 2048px)
+    bumpCtx.drawImage(img, 0, 0, bumpSize, bumpSize)
+    const d = bumpCtx.getImageData(0, 0, bumpSize, bumpSize).data
+    const bumpData = bumpCtx.createImageData(bumpSize, bumpSize)
     const bOut = bumpData.data
-    const half = size * 0.5
+    const half = bumpSize * 0.5
 
-    for (let y = 0; y < size; y++) {
+    for (let y = 0; y < bumpSize; y++) {
       const dy = Math.abs(y - half) / half
-      for (let x = 0; x < size; x++) {
+      for (let x = 0; x < bumpSize; x++) {
         const dx = Math.abs(x - half) / half
         const octDist = Math.max(dx, dy, (dx + dy) * 0.7071)
 
-        const idx = (y * size + x) * 4
+        const idx = (y * bumpSize + x) * 4
         const r = d[idx]
         const g = d[idx + 1]
         const b = d[idx + 2]
-
         const lum = 0.299 * r + 0.587 * g + 0.114 * b
         const sat = Math.max(r, g, b) - Math.min(r, g, b)
 
-        // Carve dark ink borders/grooves cleanly inward; leave smooth cel face flat/embossed
         let heightVal = 152
         if (lum < 88 && sat < 24) {
           heightVal = 40
@@ -94,7 +96,6 @@ export function getTalismanTextureBundle(imageUrl: string): TalismanTextureBundl
     }
 
     bumpCtx.putImageData(bumpData, 0, 0)
-    map.needsUpdate = true
     bumpMap.needsUpdate = true
   }
   img.src = imageUrl

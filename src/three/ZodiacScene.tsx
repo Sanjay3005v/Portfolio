@@ -7,7 +7,13 @@ import { useVaultStore } from "../store/useVaultStore"
 import { TempleEnvironment } from "./TempleEnvironment"
 import { TalismanStone } from "./TalismanStone"
 
-function CameraRig({ tiltRef }: { tiltRef: MutableRefObject<number> }) {
+function CameraRig({
+  tiltRef,
+  seismicShakeRef,
+}: {
+  tiltRef: MutableRefObject<number>
+  seismicShakeRef: MutableRefObject<number>
+}) {
   const { size } = useThree()
   const reduced = useReducedMotion()
   const activeId = useVaultStore((s) => s.activeId)
@@ -16,14 +22,25 @@ function CameraRig({ tiltRef }: { tiltRef: MutableRefObject<number> }) {
   const isNarrow = aspect < 0.75
   const baseZ = isNarrow ? 14.0 : aspect < 1.05 ? 12.2 : 10.7
 
-  useFrame(({ camera, pointer }, dt) => {
+  useFrame(({ camera, pointer, clock }, dt) => {
     const pointerX = reduced || activeId ? 0 : pointer.x * 0.35
     const pointerY = reduced || activeId ? 0 : pointer.y * 0.2
     const targetY = THREE.MathUtils.clamp(1.45 + tiltRef.current + pointerY, 0.45, 2.7)
 
+    let shakeX = 0
+    let shakeY = 0
+    if (seismicShakeRef.current > 0.01 && !reduced) {
+      const t = clock.getElapsedTime() * 48
+      shakeX = Math.sin(t) * seismicShakeRef.current * 0.09
+      shakeY = Math.cos(t * 1.3) * seismicShakeRef.current * 0.09
+      seismicShakeRef.current *= Math.exp(-7.5 * dt)
+    } else {
+      seismicShakeRef.current = 0
+    }
+
     const lerpRate = 1 - Math.exp(-6 * dt)
-    camera.position.x = THREE.MathUtils.lerp(camera.position.x, pointerX, lerpRate)
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, lerpRate)
+    camera.position.x = THREE.MathUtils.lerp(camera.position.x, pointerX, lerpRate) + shakeX
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, lerpRate) + shakeY
     camera.position.z = THREE.MathUtils.lerp(camera.position.z, baseZ, lerpRate)
     camera.lookAt(0, isNarrow ? 0.12 : 0.05, 0)
   })
@@ -38,6 +55,7 @@ function CircularOrbitRing({
   isDraggingRef,
   dragMovedRef,
   snapTargetRef,
+  seismicShakeRef,
 }: {
   isMobile: boolean
   orbitAngleRef: MutableRefObject<number>
@@ -45,6 +63,7 @@ function CircularOrbitRing({
   isDraggingRef: MutableRefObject<boolean>
   dragMovedRef: MutableRefObject<boolean>
   snapTargetRef: MutableRefObject<number | null>
+  seismicShakeRef: MutableRefObject<number>
 }) {
   const reduced = useReducedMotion()
   const lastSnapSeq = useRef(0)
@@ -112,6 +131,7 @@ function CircularOrbitRing({
           isMobile={isMobile}
           orbitAngleRef={orbitAngleRef}
           dragMovedRef={dragMovedRef}
+          seismicShakeRef={seismicShakeRef}
         />
       ))}
     </group>
@@ -125,6 +145,7 @@ export function ZodiacScene({ isMobile }: { isMobile: boolean }) {
   const isDraggingRef = useRef(false)
   const dragMovedRef = useRef(false)
   const snapTargetRef = useRef<number | null>(0)
+  const seismicShakeRef = useRef(0)
 
   const pointerTracker = useRef({
     active: false,
@@ -236,10 +257,11 @@ export function ZodiacScene({ isMobile }: { isMobile: boolean }) {
             isDraggingRef={isDraggingRef}
             dragMovedRef={dragMovedRef}
             snapTargetRef={snapTargetRef}
+            seismicShakeRef={seismicShakeRef}
           />
         </Suspense>
 
-        <CameraRig tiltRef={tiltRef} />
+        <CameraRig tiltRef={tiltRef} seismicShakeRef={seismicShakeRef} />
       </Canvas>
     </div>
   )

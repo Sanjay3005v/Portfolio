@@ -12,6 +12,7 @@ interface PortfolioStoreState {
   hoveredId: ZodiacId | null
   focusedIndex: number
   snapSeq: number
+  powerSeq: number
   muted: boolean
   classicView: boolean
   creditsOpen: boolean
@@ -20,6 +21,7 @@ interface PortfolioStoreState {
   setFocusedIndex: (idx: number) => void
   stepFocus: (delta: number) => void
   openSection: (id: ZodiacId) => void
+  triggerActivePower: () => void
   closeSection: () => void
   toggleMuted: () => void
   setClassicView: (val: boolean) => void
@@ -31,6 +33,7 @@ export const useVaultStore = create<PortfolioStoreState>((set, get) => ({
   hoveredId: null,
   focusedIndex: 0,
   snapSeq: 0,
+  powerSeq: 0,
   muted: false,
   classicView: false,
   creditsOpen: false,
@@ -70,7 +73,14 @@ export const useVaultStore = create<PortfolioStoreState>((set, get) => ({
       hoveredId: null,
       focusedIndex: idx >= 0 ? idx : s.focusedIndex,
       snapSeq: s.snapSeq + 1,
+      powerSeq: s.powerSeq + 1,
     }))
+  },
+
+  triggerActivePower: () => {
+    if (!get().activeId) return
+    if (!get().muted) playStoneOpen()
+    set((s) => ({ powerSeq: s.powerSeq + 1 }))
   },
 
   closeSection: () => {

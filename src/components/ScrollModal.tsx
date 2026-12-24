@@ -31,6 +31,7 @@ export function ScrollModal() {
   const reduced = useReducedMotion()
   const activeId = useVaultStore((s) => s.activeId)
   const openSection = useVaultStore((s) => s.openSection)
+  const triggerActivePower = useVaultStore((s) => s.triggerActivePower)
   const closeSection = useVaultStore((s) => s.closeSection)
 
   const [copied, setCopied] = useState(false)
@@ -136,7 +137,7 @@ export function ScrollModal() {
                 />
                 <div className="min-w-0">
                   <p className="truncate font-mono text-[10px] font-bold uppercase tracking-widest text-jade-bright">
-                    {spec.subtitle}
+                    {spec.animal} · Power of {spec.powerName}
                   </p>
                   <h2
                     className="truncate text-base font-bold text-parchment sm:text-lg"
@@ -147,14 +148,25 @@ export function ScrollModal() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={closeSection}
-                aria-label="Close section"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-border bg-ink-elevated text-ink-muted transition hover:border-gold hover:text-gold"
-              >
-                <X size={15} />
-              </button>
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={triggerActivePower}
+                  title={`Activate ${spec.animal} Power (${spec.powerName})`}
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-gold/40 bg-ink-elevated px-2.5 font-mono text-[10px] font-semibold text-gold transition hover:border-gold hover:bg-gold/15"
+                >
+                  <Sparkles size={12} />
+                  <span className="hidden sm:inline">{spec.powerName}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={closeSection}
+                  aria-label="Close section"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-border bg-ink-elevated text-ink-muted transition hover:border-gold hover:text-gold"
+                >
+                  <X size={15} />
+                </button>
+              </div>
               </div>
             </div>
 
