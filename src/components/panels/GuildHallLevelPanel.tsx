@@ -26,7 +26,7 @@ export function GuildHallLevelPanel({ onClose }: { onClose: () => void }) {
               </span>
             </div>
             <p className="mt-1 font-mono text-xs text-pixel-gold">{exp.role}</p>
-            <p className="mt-2 text-xs leading-relaxed text-slate-200">
+            <p className="mt-2 text-xs leading-relaxed text-pixel-cream">
               {exp.summary}
             </p>
           </div>
@@ -42,7 +42,7 @@ export function GuildHallLevelPanel({ onClose }: { onClose: () => void }) {
           <h4 className="text-sm font-bold text-pixel-cream">{education.college}</h4>
           <span className="font-mono text-xs text-pixel-gold">{education.year}</span>
         </div>
-        <p className="mt-1 text-xs text-slate-200">{education.degree}</p>
+        <p className="mt-1 text-xs text-pixel-cream">{education.degree}</p>
         <p className="mt-0.5 font-mono text-[11px] text-pixel-dim">
           {education.university}
         </p>
@@ -64,7 +64,7 @@ export function GuildHallLevelPanel({ onClose }: { onClose: () => void }) {
         {trainings.map((t) => (
           <li
             key={t}
-            className="border-2 border-arcade-border bg-arcade-inset/80 px-3 py-2 text-xs text-slate-200"
+            className="border-2 border-arcade-border bg-arcade-inset/80 px-3 py-2 text-xs text-pixel-cream"
           >
             {t}
           </li>
@@ -79,7 +79,7 @@ export function GuildHallLevelPanel({ onClose }: { onClose: () => void }) {
         {activities.map((a) => (
           <li
             key={a}
-            className="border-2 border-arcade-border bg-arcade-inset/80 px-3 py-2 text-xs leading-relaxed text-slate-200"
+            className="border-2 border-arcade-border bg-arcade-inset/80 px-3 py-2 text-xs leading-relaxed text-pixel-cream"
           >
             {a}
           </li>

@@ -15,6 +15,7 @@ import { GuildHallLevelPanel } from "./components/panels/GuildHallLevelPanel"
 import { TrophyRoomLevelPanel } from "./components/panels/TrophyRoomLevelPanel"
 import { HighScoreLevelPanel } from "./components/panels/HighScoreLevelPanel"
 import { ContinueLevelPanel } from "./components/panels/ContinueLevelPanel"
+import { InkCanvasHost, InkThemeToggle } from "./ink/InkThemeToggle"
 
 const LEVEL_PANELS: Record<LevelId, React.ComponentType<{ onClose: () => void }>> = {
   start: StartLevelPanel,
@@ -50,6 +51,7 @@ export function App() {
 
   return (
     <div className="relative flex min-h-screen flex-col bg-arcade-bg text-pixel-cream">
+      <InkCanvasHost defaultTheme="dark" storageKey="sanjay-ink-arcade" />
       <ArcadeBackground crtEnabled={crtEnabled} />
       <SecretLevelOverlay active={secretUnlocked} />
 
@@ -98,19 +100,22 @@ export function App() {
             })}
           </nav>
 
-          {/* CRT Toggle */}
-          <button
-            type="button"
-            onClick={() => setCrtEnabled((v) => !v)}
-            className={`pixel-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 font-pixel text-[8px] transition ${
-              crtEnabled
-                ? "border-pixel-green bg-pixel-green/15 text-pixel-green"
-                : "bg-arcade-inset text-pixel-dim"
-            }`}
-          >
-            <Monitor size={12} />
-            <span>CRT {crtEnabled ? "ON" : "OFF"}</span>
-          </button>
+          {/* CRT & Ink Theme Controls */}
+          <div className="flex items-center gap-2">
+            <InkThemeToggle className="pixel-btn h-8 w-8 bg-arcade-inset text-pixel-cream hover:border-pixel-gold hover:text-pixel-gold" />
+            <button
+              type="button"
+              onClick={() => setCrtEnabled((v) => !v)}
+              className={`pixel-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 font-pixel text-[8px] transition ${
+                crtEnabled
+                  ? "border-pixel-green bg-pixel-green/15 text-pixel-green"
+                  : "bg-arcade-inset text-pixel-dim"
+              }`}
+            >
+              <Monitor size={12} />
+              <span>CRT {crtEnabled ? "ON" : "OFF"}</span>
+            </button>
+          </div>
         </div>
       </header>
 

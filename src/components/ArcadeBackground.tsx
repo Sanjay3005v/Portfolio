@@ -1,5 +1,6 @@
 import { useMemo } from "react"
 import { motion, useReducedMotion } from "framer-motion"
+import { useInkTheme } from "../ink/theme"
 
 function seeded(seed: number) {
   const x = Math.sin(seed * 7919 + 104729) * 233280
@@ -8,6 +9,7 @@ function seeded(seed: number) {
 
 export function ArcadeBackground({ crtEnabled }: { crtEnabled: boolean }) {
   const reduced = useReducedMotion()
+  const isLight = useInkTheme() === "light"
 
   const stars = useMemo(
     () =>
@@ -18,10 +20,10 @@ export function ArcadeBackground({ crtEnabled }: { crtEnabled: boolean }) {
         size: i % 5 === 0 ? 4 : 2,
         color:
           i % 7 === 0
-            ? "#ffd541"
+            ? "var(--color-pixel-gold)"
             : i % 5 === 0
-              ? "#2ee6d6"
-              : "#f7f4e8",
+              ? "var(--color-pixel-cyan)"
+              : "var(--color-pixel-cream)",
         delay: seeded(i + 301) * 3,
       })),
     [],
@@ -61,8 +63,9 @@ export function ArcadeBackground({ crtEnabled }: { crtEnabled: boolean }) {
       <div
         className="absolute inset-x-0 bottom-0 h-28 opacity-35"
         style={{
-          background:
-            "repeating-linear-gradient(90deg, #151938 0px, #151938 40px, #1b2048 40px, #1b2048 80px)",
+          background: isLight
+            ? "repeating-linear-gradient(90deg, #d8d0be 0px, #d8d0be 40px, #c9bfa9 40px, #c9bfa9 80px)"
+            : "repeating-linear-gradient(90deg, #151938 0px, #151938 40px, #1b2048 40px, #1b2048 80px)",
           clipPath:
             "polygon(0% 100%, 0% 45%, 8% 45%, 8% 20%, 16% 20%, 16% 55%, 28% 55%, 28% 12%, 38% 12%, 38% 48%, 52% 48%, 52% 24%, 64% 24%, 64% 52%, 78% 52%, 78% 16%, 90% 16%, 90% 42%, 100% 42%, 100% 100%)",
         }}

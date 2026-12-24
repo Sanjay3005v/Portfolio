@@ -114,7 +114,7 @@ export function WorldMap({ activeId, visited, onSelect }: Props) {
                 y1={lvl.y}
                 x2={next.x}
                 y2={next.y}
-                stroke={unlocked ? "#ffd541" : "#3a4485"}
+                stroke={unlocked ? "var(--color-pixel-gold)" : "var(--color-arcade-border)"}
                 strokeWidth={unlocked ? 6 : 4}
                 strokeDasharray="10 10"
                 opacity={unlocked ? 0.9 : 0.55}
@@ -131,7 +131,7 @@ export function WorldMap({ activeId, visited, onSelect }: Props) {
             y={d.y - 4}
             width={8}
             height={8}
-            fill="#f7f4e8"
+            fill="var(--color-pixel-cream)"
             opacity={(idx + 1) / dust.length * 0.65}
           />
         ))}
@@ -230,8 +230,8 @@ function LevelNode({
         y={-size / 2}
         width={size}
         height={size}
-        fill={isVisited ? level.color : "#1b2048"}
-        stroke={isActive ? "#ffffff" : isVisited ? "#f7f4e8" : "#3a4485"}
+        fill={isVisited ? level.color : "var(--color-arcade-panel)"}
+        stroke={isActive ? "var(--color-pixel-gold)" : isVisited ? "var(--color-pixel-cream)" : "var(--color-arcade-border)"}
         strokeWidth="3"
         opacity={isVisited || isActive ? 1 : 0.65}
       />
@@ -242,7 +242,7 @@ function LevelNode({
         y={-size / 4}
         width={size / 2}
         height={size / 2}
-        fill="#0d0f24"
+        fill="var(--color-arcade-inset)"
         opacity="0.45"
       />
 
@@ -250,7 +250,7 @@ function LevelNode({
       <g transform={`translate(0, ${size / 2 + 18})`}>
         <text
           textAnchor="middle"
-          fill={isActive ? "#ffd541" : isVisited ? "#f7f4e8" : "#9aa3d1"}
+          fill={isActive ? "var(--color-pixel-gold)" : isVisited ? "var(--color-pixel-cream)" : "var(--color-pixel-dim)"}
           fontSize="9.5"
           className="font-pixel"
         >
@@ -259,7 +259,7 @@ function LevelNode({
         <text
           y="14"
           textAnchor="middle"
-          fill={isActive ? "#ffffff" : "#9aa3d1"}
+          fill={isActive ? "var(--color-pixel-gold)" : "var(--color-pixel-dim)"}
           fontSize="8.5"
           className="font-pixel"
         >

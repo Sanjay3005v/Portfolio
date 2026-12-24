@@ -79,7 +79,7 @@ export function SideQuestsLevelPanel({ onClose }: { onClose: () => void }) {
                 </div>
               </div>
 
-              <p className="mt-2.5 text-xs leading-relaxed text-slate-200">
+              <p className="mt-2.5 text-xs leading-relaxed text-pixel-cream">
                 {proj.description}
               </p>
 

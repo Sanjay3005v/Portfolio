@@ -50,7 +50,7 @@ export function StartLevelPanel({ onClose }: { onClose: () => void }) {
         ))}
       </div>
 
-      <p className="mt-4 text-xs leading-relaxed text-slate-200 sm:text-sm">
+      <p className="mt-4 text-xs leading-relaxed text-pixel-cream sm:text-sm">
         {profile.synopsis}
       </p>
 
@@ -76,7 +76,7 @@ export function StartLevelPanel({ onClose }: { onClose: () => void }) {
           {highlights.map((item) => (
             <li
               key={item}
-              className="flex items-start gap-2 border-2 border-arcade-border/80 bg-arcade-inset/75 px-3 py-2 text-xs leading-relaxed text-slate-200"
+              className="flex items-start gap-2 border-2 border-arcade-border/80 bg-arcade-inset/75 px-3 py-2 text-xs leading-relaxed text-pixel-cream"
             >
               <Heart size={12} className="mt-0.5 shrink-0 text-pixel-red" />
               <span>{item}</span>
