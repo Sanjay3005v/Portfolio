@@ -1,6 +1,6 @@
 # Sanjay V — Interactive Multi-Theme Portfolio (`main`)
 
-Connector hub hosting **ten interactive portfolio experiences** built from the same resume, project, and live stats data using React, TypeScript, Vite, Tailwind CSS, Framer Motion, and Lucide icons.
+Connector hub hosting **twelve interactive portfolio experiences** built from the same resume, project, and live stats data using React, TypeScript, Vite, Tailwind CSS, Framer Motion, Three.js, and Lucide icons.
 
 ## Live Vercel Deployments (Per Branch)
 
@@ -33,6 +33,8 @@ Connector hub hosting **ten interactive portfolio experiences** built from the s
 8. **The Sanjay Times (Newspaper)** (`src/themes/news/`) — Classic broadsheet newspaper editorial layout with center-fold 3D page turns and 2D drag-and-drop stories.
 9. **Yggdrasil — Cosmic World Tree** (`src/themes/yggdrasil/`) — Photorealistic MCU/Loki-inspired cosmic World Tree connecting the Realms with Bifrost orb travel.
 10. **Black Hole Atom** (`src/themes/blackhole/`) — Immersive fullscreen singularity with swirling gravitational starfield, revolving atomic electron nodes, and a top-side HUD pop-up drawer.
+11. **Zodiac Vault** (`zodiac-vault` branch) — Interactive 3D Jackie Chan Adventures talisman vault with zodiac powers and scroll drawers.
+12. **Ben 10 Omnitrix** (`ben10-omnitrix` branch) — Interactive 3D Classic OS Omnitrix watch with rotating alien dial and DNA transformation data slates.
 
 ## Interactive Features
 

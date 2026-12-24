@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Atom,
   Brain,
+  ExternalLink,
   FileText,
   Gamepad2,
   GitBranch,
@@ -11,9 +12,11 @@ import {
   Newspaper,
   Rocket,
   Search,
+  Shield,
   Shuffle,
   Sparkles,
   TrainFront,
+  Watch,
   Zap,
 } from "lucide-react"
 import { profile } from "../data/profile"
@@ -110,7 +113,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
           </h1>
           <p className="mx-auto mt-2.5 max-w-xl text-sm text-ds-text-dim">
             <mark className="ds-highlight bg-cyan/18 text-cyan font-medium">
-              Ten interactive worlds
+              Twelve interactive worlds
             </mark>
             , one portfolio. Reloading always brings you back here.
           </p>
@@ -483,6 +486,69 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
               <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
             </div>
           </motion.button>
+
+          {/* 11. Zodiac Vault (3D Branch) */}
+          <motion.a
+            href="https://portfolio-git-zodiac-vault-sanjays-projects-e6c8423a.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            whileHover={reduced ? undefined : { y: -4 }}
+            className="group flex flex-col justify-between whitespace-normal rounded-xl border border-amber-400/40 bg-[#0d1017]/95 p-4 text-left shadow-[0_14px_30px_-10px_rgba(245,158,11,0.28)] transition hover:border-amber-400"
+          >
+            <div>
+              <div className="mb-3 h-16 overflow-hidden rounded border border-amber-400/25 bg-[#07090e] p-1">
+                <svg viewBox="0 0 180 48" className="h-full w-full">
+                  <polygon points="90,5 110,16 110,32 90,43 70,32 70,16" fill="#1b1f2a" stroke="#f59e0b" strokeWidth="1.8" />
+                  <circle cx="90" cy="24" r="9" fill="#0f172a" stroke="#fbbf24" strokeWidth="1.2" />
+                  <circle cx="90" cy="24" r="3" fill="#f59e0b" />
+                  <text x="16" y="27" fill="#fbbf24" fontSize="7" fontFamily="monospace">XII</text>
+                  <text x="132" y="27" fill="#94a3b8" fontSize="7" fontFamily="monospace">3D VAULT</text>
+                </svg>
+              </div>
+              <div className="flex items-center gap-2 text-amber-400">
+                <Shield size={15} />
+                <h2 className="text-sm font-bold text-amber-50">Zodiac Vault</h2>
+              </div>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-ds-text-dim">
+                3D Jackie Chan Adventures talismans vault with interactive powers &amp; scrolls.
+              </p>
+            </div>
+            <div className="mt-4 flex items-center justify-between pt-2.5 font-mono text-[11px] font-semibold text-amber-300 whitespace-nowrap">
+              <span>OPEN VAULT</span>
+              <ExternalLink size={13} className="transition-transform group-hover:translate-x-0.5" />
+            </div>
+          </motion.a>
+
+          {/* 12. Ben 10 Omnitrix (3D Branch) */}
+          <motion.a
+            href="https://portfolio-git-ben10-omnitrix-sanjays-projects-e6c8423a.vercel.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            whileHover={reduced ? undefined : { y: -4 }}
+            className="group flex flex-col justify-between whitespace-normal rounded-xl border border-[#39ff14]/40 bg-[#07110b]/95 p-4 text-left shadow-[0_14px_30px_-10px_rgba(57,255,20,0.25)] transition hover:border-[#39ff14]"
+          >
+            <div>
+              <div className="mb-3 h-16 overflow-hidden rounded border border-[#39ff14]/25 bg-[#040a06] p-1">
+                <svg viewBox="0 0 180 48" className="h-full w-full">
+                  <circle cx="90" cy="24" r="17" fill="#111827" stroke="#39ff14" strokeWidth="2" />
+                  <polygon points="80,12 100,12 90,24 100,36 80,36 90,24" fill="#39ff14" opacity="0.9" />
+                  <text x="14" y="27" fill="#39ff14" fontSize="7" fontFamily="monospace">OS 10</text>
+                  <text x="128" y="27" fill="#86efac" fontSize="7" fontFamily="monospace">3D DIAL</text>
+                </svg>
+              </div>
+              <div className="flex items-center gap-2 text-[#39ff14]">
+                <Watch size={15} />
+                <h2 className="text-sm font-bold text-emerald-50">Ben 10 Omnitrix</h2>
+              </div>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-ds-text-dim">
+                3D Classic Omnitrix watch with twisting alien dial &amp; DNA transformation slates.
+              </p>
+            </div>
+            <div className="mt-4 flex items-center justify-between pt-2.5 font-mono text-[11px] font-semibold text-[#39ff14] whitespace-nowrap">
+              <span>DIAL OMNITRIX</span>
+              <ExternalLink size={13} className="transition-transform group-hover:translate-x-0.5" />
+            </div>
+          </motion.a>
         </div>
       </motion.div>
     </div>
