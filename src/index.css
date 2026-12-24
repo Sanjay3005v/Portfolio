@@ -21,6 +21,22 @@
   --color-ink-muted: #98a8cf;
 }
 
+html[data-theme="light"] {
+  color-scheme: light;
+  --color-ink-void: #f3ede0;
+  --color-ink-deep: #e8e0cf;
+  --color-ink-panel: #fcf9f2;
+  --color-ink-elevated: #efe7d6;
+  --color-ink-border: #cbbca0;
+  --color-jade: #0e8a64;
+  --color-jade-bright: #0b6e50;
+  --color-cinnabar: #c93b2b;
+  --color-gold: #9a6708;
+  --color-parchment: #182032;
+  --color-ink-text: #222a3d;
+  --color-ink-muted: #5b667e;
+}
+
 @layer base {
   html,
   body,
@@ -63,6 +79,12 @@
     0 0 36px -8px rgba(46, 196, 146, 0.22);
 }
 
+html[data-theme="light"] .ink-scroll-shadow {
+  box-shadow:
+    0 20px 50px -12px rgba(45, 36, 20, 0.16),
+    0 0 32px -8px rgba(14, 138, 100, 0.14);
+}
+
 .brush-stroke-wipe {
   background: radial-gradient(
     ellipse at center,
@@ -70,6 +92,16 @@
     rgba(11, 17, 40, 0.82) 38%,
     rgba(46, 196, 146, 0.24) 68%,
     rgba(7, 11, 26, 0) 100%
+  );
+}
+
+html[data-theme="light"] .brush-stroke-wipe {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(243, 237, 224, 0.96) 0%,
+    rgba(232, 224, 207, 0.82) 38%,
+    rgba(14, 138, 100, 0.18) 68%,
+    rgba(243, 237, 224, 0) 100%
   );
 }
 

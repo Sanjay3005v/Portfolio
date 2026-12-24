@@ -5,6 +5,7 @@ import { ZodiacScene } from "./three/ZodiacScene"
 import { HudOverlay } from "./components/HudOverlay"
 import { ScrollModal } from "./components/ScrollModal"
 import { ClassicView } from "./components/ClassicView"
+import { InkCanvasHost } from "./ink/InkThemeToggle"
 
 export function App() {
   const classicView = useVaultStore((s) => s.classicView)
@@ -45,18 +46,21 @@ export function App() {
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [])
 
-  if (classicView) {
-    return <ClassicView />
-  }
-
   return (
-    <main className="relative h-svh w-full overflow-hidden bg-ink-void text-ink-text">
-      <div className="h-full w-full select-none">
-        <ZodiacScene isMobile={isMobile} />
-      </div>
-      <HudOverlay isMobile={isMobile} />
-      <ScrollModal />
-    </main>
+    <>
+      <InkCanvasHost defaultTheme="dark" storageKey="sanjay-ink-zodiac" />
+      {classicView ? (
+        <ClassicView />
+      ) : (
+        <main className="relative h-svh w-full overflow-hidden bg-ink-void text-ink-text">
+          <div className="h-full w-full select-none">
+            <ZodiacScene isMobile={isMobile} />
+          </div>
+          <HudOverlay isMobile={isMobile} />
+          <ScrollModal />
+        </main>
+      )}
+    </>
   )
 }
 

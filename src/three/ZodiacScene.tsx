@@ -4,6 +4,7 @@ import { useReducedMotion } from "framer-motion"
 import * as THREE from "three"
 import { PORTFOLIO_NODES } from "../data/zodiac"
 import { useVaultStore } from "../store/useVaultStore"
+import { useInkTheme } from "../ink/theme"
 import { TempleEnvironment } from "./TempleEnvironment"
 import { TalismanStone } from "./TalismanStone"
 
@@ -139,6 +140,7 @@ function CircularOrbitRing({
 }
 
 export function ZodiacScene({ isMobile }: { isMobile: boolean }) {
+  const isLight = useInkTheme() === "light"
   const orbitAngleRef = useRef(-0.42)
   const velocityRef = useRef(0)
   const tiltRef = useRef(0)
@@ -237,16 +239,16 @@ export function ZodiacScene({ isMobile }: { isMobile: boolean }) {
       <Canvas
         dpr={isMobile ? [1, 1.5] : [1, 2]}
         camera={{ position: [0, 1.45, isMobile ? 14.0 : 10.7], fov: 44 }}
-        gl={{ antialias: true, powerPreference: "high-performance" }}
+        gl={{ antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance" }}
         className="h-full w-full"
       >
-        <fog attach="fog" args={["#0b101d", 16, 36]} />
+        <fog attach="fog" args={[isLight ? "#ece5d5" : "#0b101d", 16, 36]} />
 
-        {/* Crisp Studio Lighting on simple dark slate backdrop */}
-        <ambientLight intensity={1.05} color="#dce4f7" />
-        <directionalLight position={[5, 8, 9]} intensity={1.4} color="#fff9ef" />
-        <directionalLight position={[-6, 4, 5]} intensity={0.75} color="#b6cdf7" />
-        <directionalLight position={[0, 3, -7]} intensity={0.55} color="#8ba6db" />
+        {/* Crisp Studio Lighting adapted for midnight vault and sunlit parchment temple */}
+        <ambientLight intensity={isLight ? 1.25 : 1.05} color={isLight ? "#fffaf0" : "#dce4f7"} />
+        <directionalLight position={[5, 8, 9]} intensity={isLight ? 1.45 : 1.4} color="#fff9ef" />
+        <directionalLight position={[-6, 4, 5]} intensity={isLight ? 0.65 : 0.75} color={isLight ? "#f4dfc0" : "#b6cdf7"} />
+        <directionalLight position={[0, 3, -7]} intensity={0.55} color={isLight ? "#d6c5a3" : "#8ba6db"} />
 
         <Suspense fallback={null}>
           <TempleEnvironment />

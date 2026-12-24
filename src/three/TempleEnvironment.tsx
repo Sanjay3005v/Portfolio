@@ -2,6 +2,7 @@ import { useMemo, useRef } from "react"
 import { useFrame } from "@react-three/fiber"
 import { useReducedMotion } from "framer-motion"
 import * as THREE from "three"
+import { useInkTheme } from "../ink/theme"
 
 const SKY_VERT = /* glsl */ `
   varying vec3 vWorldPos;
@@ -13,15 +14,23 @@ const SKY_VERT = /* glsl */ `
 `
 
 const SKY_FRAG = /* glsl */ `
+  uniform float uIsLight;
   varying vec3 vWorldPos;
   void main() {
     float h = clamp((normalize(vWorldPos).y + 0.25) * 0.85, 0.0, 1.0);
-    vec3 low = vec3(0.055, 0.078, 0.135);
-    vec3 mid = vec3(0.036, 0.052, 0.098);
-    vec3 top = vec3(0.018, 0.025, 0.052);
-    vec3 col = mix(low, mid, smoothstep(0.0, 0.45, h));
-    col = mix(col, top, smoothstep(0.45, 1.0, h));
-    gl_FragColor = vec4(col, 1.0);
+    vec3 darkLow = vec3(0.055, 0.078, 0.135);
+    vec3 darkMid = vec3(0.036, 0.052, 0.098);
+    vec3 darkTop = vec3(0.018, 0.025, 0.052);
+    vec3 darkCol = mix(darkLow, darkMid, smoothstep(0.0, 0.45, h));
+    darkCol = mix(darkCol, darkTop, smoothstep(0.45, 1.0, h));
+
+    vec3 lightLow = vec3(0.955, 0.930, 0.875);
+    vec3 lightMid = vec3(0.915, 0.880, 0.805);
+    vec3 lightTop = vec3(0.865, 0.820, 0.735);
+    vec3 lightCol = mix(lightLow, lightMid, smoothstep(0.0, 0.45, h));
+    lightCol = mix(lightCol, lightTop, smoothstep(0.45, 1.0, h));
+
+    gl_FragColor = vec4(mix(darkCol, lightCol, uIsLight), 1.0);
   }
 `
 
@@ -35,22 +44,23 @@ const FLOOR_VERT = /* glsl */ `
 
 const FLOOR_FRAG = /* glsl */ `
   uniform float uTime;
+  uniform float uIsLight;
   varying vec2 vUv;
   void main() {
     vec2 p = (vUv - 0.5) * 2.0;
     float d = length(p);
     float a = atan(p.y, p.x);
 
-    float shadowAlpha = (1.0 - smoothstep(0.1, 1.0, d)) * 0.55;
+    float shadowAlpha = (1.0 - smoothstep(0.1, 1.0, d)) * mix(0.55, 0.18, uIsLight);
 
     // Subtle engraved zodiac compass rings on the courtyard floor
     float ring1 = smoothstep(0.008, 0.0, abs(d - 0.42));
     float ring2 = smoothstep(0.006, 0.0, abs(d - 0.68));
     float ticks = smoothstep(0.95, 0.995, cos(a * 12.0 + uTime * 0.04)) * smoothstep(0.022, 0.0, abs(d - 0.55));
-    float lineAlpha = (ring1 * 0.14 + ring2 * 0.1 + ticks * 0.16) * (1.0 - smoothstep(0.45, 0.95, d));
+    float lineAlpha = (ring1 * 0.16 + ring2 * 0.12 + ticks * 0.18) * (1.0 - smoothstep(0.45, 0.95, d));
 
-    vec3 baseCol = vec3(0.015, 0.02, 0.04);
-    vec3 goldCol = vec3(0.88, 0.72, 0.34);
+    vec3 baseCol = mix(vec3(0.015, 0.02, 0.04), vec3(0.76, 0.70, 0.58), uIsLight);
+    vec3 goldCol = mix(vec3(0.88, 0.72, 0.34), vec3(0.58, 0.40, 0.10), uIsLight);
     vec3 finalCol = mix(baseCol, goldCol, clamp(lineAlpha * 2.4, 0.0, 1.0));
     gl_FragColor = vec4(finalCol, clamp(shadowAlpha + lineAlpha, 0.0, 0.7));
   }
@@ -79,8 +89,13 @@ function makeSoftDustTexture(): THREE.CanvasTexture {
  */
 export function TempleEnvironment() {
   const reduced = useReducedMotion()
+  const isLight = useInkTheme() === "light"
+  const skyMatRef = useRef<THREE.ShaderMaterial>(null)
   const floorMatRef = useRef<THREE.ShaderMaterial>(null)
   const dustRef = useRef<THREE.Points>(null)
+
+  const skyUniforms = useMemo(() => ({ uIsLight: { value: 0 } }), [])
+  const floorUniforms = useMemo(() => ({ uTime: { value: 0 }, uIsLight: { value: 0 } }), [])
 
   const { dustGeo, dustTex } = useMemo(() => {
     const count = 36
@@ -98,8 +113,15 @@ export function TempleEnvironment() {
   }, [])
 
   useFrame(({ clock }, dt) => {
-    if (floorMatRef.current && !reduced) {
-      floorMatRef.current.uniforms.uTime.value = clock.getElapsedTime()
+    const lightFlag = isLight ? 1 : 0
+    if (skyMatRef.current) {
+      skyMatRef.current.uniforms.uIsLight.value = lightFlag
+    }
+    if (floorMatRef.current) {
+      if (!reduced) {
+        floorMatRef.current.uniforms.uTime.value = clock.getElapsedTime()
+      }
+      floorMatRef.current.uniforms.uIsLight.value = lightFlag
     }
     if (dustRef.current && !reduced) {
       dustRef.current.rotation.y += dt * 0.035
@@ -111,8 +133,10 @@ export function TempleEnvironment() {
       <mesh scale={48}>
         <sphereGeometry args={[1, 24, 16]} />
         <shaderMaterial
+          ref={skyMatRef}
           vertexShader={SKY_VERT}
           fragmentShader={SKY_FRAG}
+          uniforms={skyUniforms}
           side={THREE.BackSide}
           depthWrite={false}
         />
@@ -124,7 +148,7 @@ export function TempleEnvironment() {
           ref={floorMatRef}
           vertexShader={FLOOR_VERT}
           fragmentShader={FLOOR_FRAG}
-          uniforms={{ uTime: { value: 0 } }}
+          uniforms={floorUniforms}
           transparent
           depthWrite={false}
         />
@@ -133,11 +157,11 @@ export function TempleEnvironment() {
       <points ref={dustRef} geometry={dustGeo}>
         <pointsMaterial
           map={dustTex}
-          color="#f3deb0"
+          color={isLight ? "#a67414" : "#f3deb0"}
           size={0.11}
           transparent
-          opacity={0.32}
-          blending={THREE.AdditiveBlending}
+          opacity={isLight ? 0.16 : 0.32}
+          blending={isLight ? THREE.NormalBlending : THREE.AdditiveBlending}
           depthWrite={false}
           sizeAttenuation
         />
