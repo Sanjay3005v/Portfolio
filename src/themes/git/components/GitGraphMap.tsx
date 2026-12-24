@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from "react"
 import { animate, motion, useMotionValue } from "framer-motion"
+import { useSvgNodeDrag } from "../../../hooks/useSvgDrag"
 import { graphHeight, graphNodes, graphWidth, nodeIndex, type NodeId } from "../data/graph"
 
 function edgePath(a: { x: number; y: number }, b: { x: number; y: number }) {
@@ -16,26 +17,51 @@ export function GitGraphMap({
   activeId: NodeId
   onSelect: (id: NodeId) => void
 }) {
-  const cx = useMotionValue(graphNodes[0].x)
-  const cy = useMotionValue(graphNodes[0].y)
+  const svgRef = useRef<SVGSVGElement | null>(null)
+  const {
+    nodes,
+    dirty,
+    onNodePointerDown,
+    onSvgPointerMove,
+    onSvgPointerUp,
+    resetNodes,
+  } = useSvgNodeDrag(graphNodes, svgRef, {
+    minX: 25,
+    maxX: graphWidth - 25,
+    minY: 25,
+    maxY: graphHeight - 35,
+  })
+
+  const cx = useMotionValue(nodes[0].x)
+  const cy = useMotionValue(nodes[0].y)
   const prevIndex = useRef(0)
+  const nodesRef = useRef(nodes)
+  useEffect(() => {
+    nodesRef.current = nodes
+  }, [nodes])
 
   const edges = useMemo(
     () =>
-      graphNodes.slice(1).map((n, i) => ({
-        from: graphNodes[i],
+      nodes.slice(1).map((n, i) => ({
+        from: nodes[i],
         to: n,
-        d: edgePath(graphNodes[i], n),
+        d: edgePath(nodes[i], n),
       })),
-    [],
+    [nodes],
   )
 
   useEffect(() => {
     const targetIndex = nodeIndex[activeId]
     const from = prevIndex.current
+    const latest = nodesRef.current
+    if (from === targetIndex) {
+      cx.set(latest[targetIndex].x)
+      cy.set(latest[targetIndex].y)
+      return
+    }
     const lo = Math.min(from, targetIndex)
     const hi = Math.max(from, targetIndex)
-    const waypoints = graphNodes.slice(lo, hi + 1)
+    const waypoints = latest.slice(lo, hi + 1)
     const ordered = from <= targetIndex ? waypoints : [...waypoints].reverse()
     const xs = ordered.map((n) => n.x)
     const ys = ordered.map((n) => n.y)
@@ -50,13 +76,25 @@ export function GitGraphMap({
       }
     }
     prevIndex.current = targetIndex
-  }, [activeId, cx, cy])
+  }, [activeId, cx, cy, nodes])
 
   return (
     <div className="relative mx-auto w-full max-w-[420px] select-none px-6 py-10">
+      {dirty && (
+        <button
+          type="button"
+          onClick={resetNodes}
+          className="absolute right-2 top-2 z-10 rounded border border-border bg-bg-elevated px-2 py-0.5 font-mono text-[10px] text-accent-teal hover:border-accent-teal"
+        >
+          reset graph
+        </button>
+      )}
       <svg
+        ref={svgRef}
+        onPointerMove={onSvgPointerMove}
+        onPointerUp={() => onSvgPointerUp((id) => onSelect(id as NodeId))}
         viewBox={`0 0 ${graphWidth} ${graphHeight}`}
-        className="h-auto w-full overflow-visible"
+        className="h-auto w-full touch-none overflow-visible"
         aria-hidden
       >
         <defs>
@@ -82,12 +120,16 @@ export function GitGraphMap({
           />
         ))}
 
-        {graphNodes.map((n) => {
+        {nodes.map((n) => {
           const r = SIZE_R[n.size]
           const isActive = n.id === activeId
           const color = n.branch === "main" ? "var(--color-accent-blue)" : "var(--color-accent-teal)"
           return (
-            <g key={n.id}>
+            <g
+              key={n.id}
+              onPointerDown={(e) => onNodePointerDown(n.id, e)}
+              className="cursor-grab active:cursor-grabbing"
+            >
               {isActive && (
                 <motion.circle
                   cx={n.x}
@@ -107,8 +149,6 @@ export function GitGraphMap({
                 cy={n.y}
                 r={r + 10}
                 fill="transparent"
-                className="cursor-pointer"
-                onClick={() => onSelect(n.id)}
               />
               <circle
                 cx={n.x}

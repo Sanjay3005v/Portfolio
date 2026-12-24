@@ -41,7 +41,7 @@ export const WORLD_LEVELS: WorldLevel[] = [
   {
     id: "boss",
     worldCode: "2-BOSS",
-    name: "PET INSURE",
+    name: "PET INSURANCE",
     subtitle: "Flagship Boss",
     x: 380,
     y: 390,

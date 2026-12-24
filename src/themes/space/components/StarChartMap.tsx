@@ -414,7 +414,7 @@ function StarNodeItem({
       <g transform={`translate(0, ${node.radius + 22})`}>
         <text
           textAnchor="middle"
-          fill={isActive ? "#ffffff" : "#e2e8f0"}
+          fill="var(--color-ds-text)"
           fontSize="12.5"
           fontWeight={isActive ? "700" : "600"}
           className="font-sans tracking-tight"
@@ -424,7 +424,7 @@ function StarNodeItem({
         <text
           y="14"
           textAnchor="middle"
-          fill={isActive ? node.color : "#94a3b8"}
+          fill={isActive ? node.color : "var(--color-ds-text-dim)"}
           fontSize="9.5"
           className="font-mono tracking-wider"
         >
