@@ -181,7 +181,7 @@ export function App() {
   }
 
   return (
-    <div className="relative min-h-svh overflow-hidden bg-[#05010d] text-slate-100">
+    <div className="relative min-h-svh overflow-hidden bg-[var(--cyber-bg)] text-[var(--cyber-ink)]">
       <AnimatePresence>
         {!booted && <ThemeBoot variant="cyber" onDone={() => setBooted(true)} />}
       </AnimatePresence>
@@ -195,7 +195,7 @@ export function App() {
       />
 
       {/* Top TRON / Cyberpunk Header with Spinning Identity Disc */}
-      <header className="relative z-20 border-b-2 border-[#00f0ff] bg-[#090216]/90 px-4 py-2.5 backdrop-blur-md">
+      <header className="relative z-20 border-b-2 border-[#00f0ff] bg-[var(--cyber-header)] px-4 py-2.5 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="relative flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#00f0ff] bg-black text-[#00f0ff] shadow-[0_0_16px_rgba(0,240,255,0.55)]">
@@ -220,7 +220,7 @@ export function App() {
                 className={`border px-2.5 py-1 font-bold transition ${
                   activeId === n.id
                     ? "border-[#fcee0a] bg-[#fcee0a] text-black shadow-[0_0_12px_rgba(252,238,10,0.55)]"
-                    : "border-[#00f0ff]/35 bg-black/60 text-[#00f0ff] hover:border-[#ff007f] hover:text-[#ff007f]"
+                    : "border-[#00f0ff]/35 bg-[var(--cyber-inset)] text-[#00f0ff] hover:border-[#ff007f] hover:text-[#ff007f]"
                 }`}
               >
                 {n.label}
@@ -233,7 +233,7 @@ export function App() {
       {/* Main Split: TRON Light Cycle Grid + Identity Disc Data Shard */}
       <main className="relative z-10 mx-auto grid max-w-[1440px] grid-cols-1 gap-4 p-4 lg:grid-cols-[1.15fr_1fr]">
         {/* Light Cycle Arena Map */}
-        <div className="relative overflow-hidden border-2 border-[#00f0ff]/55 bg-[#04010a]/92 p-2 shadow-[0_0_35px_rgba(0,240,255,0.14)]">
+        <div className="relative overflow-hidden border-2 border-[#00f0ff]/55 bg-[var(--cyber-panel)] p-2 shadow-[0_0_35px_rgba(0,240,255,0.14)]">
           <div className="pointer-events-none absolute left-3 top-2.5 font-mono text-[10px] text-[#00f0ff]/80">
             CLICK OR DRAG GRID NODES TO REARRANGE
           </div>
@@ -358,7 +358,7 @@ export function App() {
             exit={reduced ? undefined : { opacity: 0, x: -10 }}
             transition={{ duration: 0.2 }}
             style={{ clipPath: "polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%)" }}
-            className="ds-fade-group max-h-[78svh] overflow-y-auto border-2 border-[#ff007f]/65 bg-[#0b021a]/95 p-5 shadow-[0_14px_38px_-10px_rgba(255,0,127,0.28)]"
+            className="ds-fade-group max-h-[78svh] overflow-y-auto border-2 border-[#ff007f]/65 bg-[var(--cyber-panel)] p-5 shadow-[0_14px_38px_-10px_rgba(255,0,127,0.28)]"
           >
             <div className="mb-4 flex items-center justify-between pb-2">
               <div>
@@ -377,10 +377,10 @@ export function App() {
                     {profile.tagline}
                   </mark>
                 </blockquote>
-                <p className="text-xs leading-relaxed text-slate-200 sm:text-sm">{profile.synopsis}</p>
+                <p className="text-xs leading-relaxed text-[var(--cyber-ink)] sm:text-sm">{profile.synopsis}</p>
                 <div className="space-y-1.5 pt-2">
                   {highlights.map((h) => (
-                    <p key={h} className="border-l-2 border-[#00f0ff] bg-black/45 px-3 py-1.5 text-xs text-slate-200">
+                    <p key={h} className="border-l-2 border-[#00f0ff] bg-[var(--cyber-inset)] px-3 py-1.5 text-xs text-[var(--cyber-ink)]">
                       {h}
                     </p>
                   ))}
@@ -391,13 +391,13 @@ export function App() {
             {activeId === "skills" && (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {skillGroups.map((g) => (
-                  <div key={g.label} className="border border-[#00f0ff]/35 bg-black/50 p-3">
+                  <div key={g.label} className="border border-[#00f0ff]/35 bg-[var(--cyber-inset)] p-3">
                     <p className="font-mono text-xs font-bold uppercase text-[#fcee0a]">
                       {g.label.replace("_", " ")}
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {g.items.map((i) => (
-                        <span key={i} className="border border-[#ff007f]/40 bg-[#140529] px-2 py-0.5 font-mono text-[11px] text-[#00f0ff]">
+                        <span key={i} className="border border-[#ff007f]/40 bg-[var(--cyber-inset)] px-2 py-0.5 font-mono text-[11px] text-[#00f0ff]">
                           {i}
                         </span>
                       ))}
@@ -409,14 +409,14 @@ export function App() {
 
             {activeId === "flagship" && (
               <div className="space-y-4">
-                <h3 className="font-mono text-base font-bold text-white">{project.name}</h3>
-                <p className="text-xs leading-relaxed text-slate-200">{project.description}</p>
+                <h3 className="font-mono text-base font-bold text-[var(--cyber-ink)]">{project.name}</h3>
+                <p className="text-xs leading-relaxed text-[var(--cyber-ink)]">{project.description}</p>
                 <ArchitectureDiagram variant="cyber" />
                 <div className="space-y-2">
                   {project.diffs.map((d) => (
-                    <div key={d.label} className="border border-[#00f0ff]/30 bg-black/45 p-3">
+                    <div key={d.label} className="border border-[#00f0ff]/30 bg-[var(--cyber-inset)] p-3">
                       <p className="font-mono text-xs font-bold text-[#fcee0a]">{d.label}</p>
-                      <p className="mt-1 text-xs text-slate-200">{d.detail}</p>
+                      <p className="mt-1 text-xs text-[var(--cyber-ink)]">{d.detail}</p>
                     </div>
                   ))}
                 </div>
@@ -426,9 +426,9 @@ export function App() {
             {activeId === "outposts" && (
               <div className="space-y-3">
                 {sideProjects.map((p) => (
-                  <div key={p.name} className="border border-[#ff007f]/40 bg-black/50 p-3.5">
+                  <div key={p.name} className="border border-[#ff007f]/40 bg-[var(--cyber-inset)] p-3.5">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-mono text-sm font-bold text-white">{p.name}</h3>
+                      <h3 className="font-mono text-sm font-bold text-[var(--cyber-ink)]">{p.name}</h3>
                       <div className="flex gap-2">
                         <a href={p.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-[#fcee0a]">
                           <GitHubIcon size={12} /> Code
@@ -440,7 +440,7 @@ export function App() {
                         )}
                       </div>
                     </div>
-                    <p className="mt-1.5 text-xs text-slate-200">{p.description}</p>
+                    <p className="mt-1.5 text-xs text-[var(--cyber-ink)]">{p.description}</p>
                   </div>
                 ))}
               </div>
@@ -449,19 +449,19 @@ export function App() {
             {activeId === "hexaware" && (
               <div className="space-y-3">
                 {experience.map((e) => (
-                  <div key={e.company} className="border border-[#00f0ff]/40 bg-black/50 p-3.5">
-                    <p className="text-sm font-bold text-white">{e.company}</p>
+                  <div key={e.company} className="border border-[#00f0ff]/40 bg-[var(--cyber-inset)] p-3.5">
+                    <p className="text-sm font-bold text-[var(--cyber-ink)]">{e.company}</p>
                     <p className="font-mono text-xs text-[#ff007f]">{e.role} · {e.period}</p>
-                    <p className="mt-1.5 text-xs text-slate-200">{e.summary}</p>
+                    <p className="mt-1.5 text-xs text-[var(--cyber-ink)]">{e.summary}</p>
                   </div>
                 ))}
-                <div className="border border-[#fcee0a]/40 bg-black/50 p-3.5">
-                  <p className="text-sm font-bold text-white">{education.college}</p>
-                  <p className="text-xs text-slate-200">{education.degree}</p>
+                <div className="border border-[#fcee0a]/40 bg-[var(--cyber-inset)] p-3.5">
+                  <p className="text-sm font-bold text-[var(--cyber-ink)]">{education.college}</p>
+                  <p className="text-xs text-[var(--cyber-ink)]">{education.degree}</p>
                   <p className="mt-1 font-mono text-xs text-[#fcee0a]">{education.cgpa} · {education.grades}</p>
                 </div>
                 {trainings.concat(activities).map((t) => (
-                  <p key={t} className="border-l-2 border-[#ff007f] bg-black/40 px-3 py-1.5 text-xs text-slate-200">
+                  <p key={t} className="border-l-2 border-[#ff007f] bg-black/40 px-3 py-1.5 text-xs text-[var(--cyber-ink)]">
                     {t}
                   </p>
                 ))}
@@ -479,8 +479,8 @@ export function App() {
                   </div>
                 ))}
                 {certifications.map((c) => (
-                  <div key={c.name} className="flex justify-between border border-[#00f0ff]/35 bg-black/50 p-3">
-                    <span className="flex items-center gap-2 text-xs text-slate-200">
+                  <div key={c.name} className="flex justify-between border border-[#00f0ff]/35 bg-[var(--cyber-inset)] p-3">
+                    <span className="flex items-center gap-2 text-xs text-[var(--cyber-ink)]">
                       <Award size={13} className="text-[#00f0ff]" /> {c.name}
                     </span>
                     <span className="font-mono text-xs text-[#ff007f]">{c.year}</span>
@@ -493,7 +493,7 @@ export function App() {
               <div className="space-y-3">
                 <div className="grid grid-cols-3 gap-2">
                   {achievements.map((a) => (
-                    <div key={a.label} className="border border-[#00f0ff]/40 bg-black/50 p-2.5 text-center">
+                    <div key={a.label} className="border border-[#00f0ff]/40 bg-[var(--cyber-inset)] p-2.5 text-center">
                       <p className="font-mono text-sm font-bold text-[#00f0ff]">{a.value}</p>
                       <p className="font-mono text-[10px] text-slate-400">{a.label}</p>
                     </div>
@@ -506,14 +506,14 @@ export function App() {
 
             {activeId === "comms" && (
               <div className="space-y-3">
-                <div className="flex items-center justify-between border border-[#00f0ff]/40 bg-black/50 p-3">
+                <div className="flex items-center justify-between border border-[#00f0ff]/40 bg-[var(--cyber-inset)] p-3">
                   <span className="flex items-center gap-2 font-mono text-xs"><Mail size={14} className="text-[#00f0ff]" /> {profile.links.email}</span>
                   <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex items-center gap-1 bg-[#fcee0a] px-2.5 py-1 font-mono text-[10px] font-bold text-black">
                     {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
                     {copied === "email" ? "COPIED" : "COPY"}
                   </button>
                 </div>
-                <div className="flex items-center justify-between border border-[#ff007f]/40 bg-black/50 p-3">
+                <div className="flex items-center justify-between border border-[#ff007f]/40 bg-[var(--cyber-inset)] p-3">
                   <span className="flex items-center gap-2 font-mono text-xs"><Phone size={14} className="text-[#ff007f]" /> {profile.links.phone}</span>
                   <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex items-center gap-1 bg-[#00f0ff] px-2.5 py-1 font-mono text-[10px] font-bold text-black">
                     {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
@@ -521,9 +521,9 @@ export function App() {
                   </button>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
-                  <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[#00f0ff]/40 bg-black/50 p-2.5 font-mono text-xs text-[#00f0ff] hover:bg-[#00f0ff]/15"><GitHubIcon size={14} /> GitHub</a>
-                  <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[#ff007f]/40 bg-black/50 p-2.5 font-mono text-xs text-[#ff007f] hover:bg-[#ff007f]/15"><LinkedInIcon size={14} /> LinkedIn</a>
-                  <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[#fcee0a]/40 bg-black/50 p-2.5 font-mono text-xs text-[#fcee0a] hover:bg-[#fcee0a]/15"><Code2 size={14} /> LeetCode</a>
+                  <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[#00f0ff]/40 bg-[var(--cyber-inset)] p-2.5 font-mono text-xs text-[#00f0ff] hover:bg-[#00f0ff]/15"><GitHubIcon size={14} /> GitHub</a>
+                  <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[#ff007f]/40 bg-[var(--cyber-inset)] p-2.5 font-mono text-xs text-[#ff007f] hover:bg-[#ff007f]/15"><LinkedInIcon size={14} /> LinkedIn</a>
+                  <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[#fcee0a]/40 bg-[var(--cyber-inset)] p-2.5 font-mono text-xs text-[#fcee0a] hover:bg-[#fcee0a]/15"><Code2 size={14} /> LeetCode</a>
                 </div>
               </div>
             )}

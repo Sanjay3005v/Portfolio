@@ -18,6 +18,7 @@ import {
 } from "lucide-react"
 import { profile } from "../data/profile"
 import { ResumeModal } from "./ResumeModal"
+import { InkThemeToggle } from "../ink/InkThemeToggle"
 
 export type ThemeId =
   | "git"
@@ -104,7 +105,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
           <p className="inline-block rounded-full border border-ds-border bg-ds-surface/85 px-3.5 py-1 font-mono text-xs uppercase tracking-widest text-cyan backdrop-blur">
             {profile.name} // {profile.title}
           </p>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-white drop-shadow sm:text-4xl">
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-ds-text drop-shadow sm:text-4xl">
             Choose Your Portfolio Version
           </h1>
           <p className="mx-auto mt-2.5 max-w-xl text-sm text-ds-text-dim">
@@ -132,10 +133,11 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             <button
               type="button"
               onClick={onOpenPalette}
-              className="inline-flex items-center gap-1.5 rounded-full border border-ds-border bg-ds-surface/90 px-3.5 py-1.5 font-mono text-xs text-ds-text-dim shadow-[var(--ds-shadow-surface)] backdrop-blur transition hover:border-violet-400 hover:text-violet-300"
+              className="inline-flex items-center gap-1.5 rounded-full border border-ds-border bg-ds-surface/90 px-3.5 py-1.5 font-mono text-xs text-ds-text-dim shadow-[var(--ds-shadow-surface)] backdrop-blur transition hover:border-violet-400 hover:text-violet-400"
             >
               <Search size={13} /> Command Palette (Ctrl+K)
             </button>
+            <InkThemeToggle className="h-9 w-9 rounded-full border border-ds-border bg-ds-surface/90 text-ds-text shadow-[var(--ds-shadow-surface)] backdrop-blur hover:border-cyan hover:text-cyan" />
           </div>
         </div>
 
@@ -195,7 +197,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
               </div>
               <div className="flex items-center gap-2 text-cyan">
                 <Rocket size={15} />
-                <h2 className="text-sm font-bold text-white">Space Mission</h2>
+                <h2 className="text-sm font-bold text-ds-text">Space Mission</h2>
               </div>
               <p className="mt-1.5 text-[11px] leading-relaxed text-ds-text-dim">
                 Star-chart navigation console with probe trails & Autopilot Tour.
@@ -266,7 +268,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
               </div>
               <div className="flex items-center gap-2 text-violet-400">
                 <Monitor size={15} />
-                <h2 className="text-sm font-bold text-white">SanjayOS Desktop</h2>
+                <h2 className="text-sm font-bold text-ds-text">SanjayOS Desktop</h2>
               </div>
               <p className="mt-1.5 text-[11px] leading-relaxed text-ds-text-dim">
                 Draggable app windows, dock, Activity Monitor & zsh terminal.
@@ -285,7 +287,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             onMouseEnter={() => setHovered("neural")}
             onMouseLeave={() => setHovered(null)}
             whileHover={reduced ? undefined : { y: -4 }}
-            className="group flex flex-col justify-between whitespace-normal rounded-xl border border-violet-500/40 bg-[#0b0e20]/95 p-4 text-left shadow-[var(--ds-shadow-violet)] transition hover:border-violet-400"
+            className="group flex flex-col justify-between whitespace-normal rounded-xl border border-violet-500/40 bg-[var(--neural-panel)] p-4 text-left shadow-[var(--ds-shadow-violet)] transition hover:border-violet-400"
           >
             <div>
               <div className="mb-3 h-16 overflow-hidden rounded border border-ds-border bg-[#060916] p-1">
@@ -299,9 +301,9 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
                   <circle cx="150" cy="24" r="5" fill="#fbbf24" />
                 </svg>
               </div>
-              <div className="flex items-center gap-2 text-violet-300">
+              <div className="flex items-center gap-2 text-violet-400">
                 <Brain size={15} />
-                <h2 className="text-sm font-bold text-white">AI Neural / RAG</h2>
+                <h2 className="text-sm font-bold text-[var(--neural-ink)]">AI Neural / RAG</h2>
               </div>
               <p className="mt-1.5 text-[11px] leading-relaxed text-ds-text-dim">
                 Knowledge graph with interactive "Ask Sanjay-RAG" Q&A.
@@ -334,7 +336,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
               </div>
               <div className="flex items-center gap-2 text-sky-400">
                 <TrainFront size={15} />
-                <h2 className="text-sm font-bold text-white">Career Metro</h2>
+                <h2 className="text-sm font-bold text-ds-text">Career Metro</h2>
               </div>
               <p className="mt-1.5 text-[11px] leading-relaxed text-ds-text-dim">
                 Subway transit map with color-coded lines & gliding train.
@@ -353,7 +355,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             onMouseEnter={() => setHovered("cyber")}
             onMouseLeave={() => setHovered(null)}
             whileHover={reduced ? undefined : { y: -4 }}
-            className="group flex flex-col justify-between whitespace-normal border border-fuchsia-500/45 bg-[#100622]/95 p-4 text-left shadow-[0_14px_34px_-12px_rgba(217,70,239,0.45)] transition hover:border-cyan-400"
+            className="group flex flex-col justify-between whitespace-normal border border-fuchsia-500/45 bg-[var(--cyber-panel)] p-4 text-left shadow-[0_14px_34px_-12px_rgba(217,70,239,0.45)] transition hover:border-cyan-400"
           >
             <div>
               <div
@@ -368,7 +370,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
               </div>
               <div className="flex items-center gap-2 text-fuchsia-400">
                 <Zap size={15} />
-                <h2 className="font-mono text-sm font-bold text-cyan-300">Cyberpunk HUD</h2>
+                <h2 className="font-mono text-sm font-bold text-[var(--cyber-ink)]">Cyberpunk HUD</h2>
               </div>
               <p className="mt-1.5 text-[11px] leading-relaxed text-ds-text-dim">
                 TRON Light Cycle arena & Netrunner data-shard breach filter.
@@ -425,7 +427,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             onMouseEnter={() => setHovered("yggdrasil")}
             onMouseLeave={() => setHovered(null)}
             whileHover={reduced ? undefined : { y: -4 }}
-            className="group flex flex-col justify-between whitespace-normal rounded-xl border border-emerald-400/40 bg-[#051210]/95 p-4 text-left shadow-[var(--ds-shadow-emerald)] transition hover:border-emerald-400"
+            className="group flex flex-col justify-between whitespace-normal rounded-xl border border-emerald-400/40 bg-[var(--ygg-panel)] p-4 text-left shadow-[var(--ds-shadow-emerald)] transition hover:border-emerald-400"
           >
             <div>
               <div className="relative mb-3 h-16 overflow-hidden rounded border border-emerald-400/25 bg-[#020a09]">
@@ -435,9 +437,9 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
                   className="h-full w-full object-cover opacity-90 transition-transform duration-300 group-hover:scale-105"
                 />
               </div>
-              <div className="flex items-center gap-2 text-amber-300">
+              <div className="flex items-center gap-2 text-emerald-500">
                 <Sparkles size={15} />
-                <h2 className="text-sm font-bold text-white">Yggdrasil Tree</h2>
+                <h2 className="text-sm font-bold text-[var(--ygg-ink)]">Yggdrasil Tree</h2>
               </div>
               <p className="mt-1.5 text-[11px] leading-relaxed text-ds-text-dim">
                 Fullscreen MCU cosmic World Tree with Bifrost orb &amp; Nine Realms.
@@ -456,7 +458,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             onMouseEnter={() => setHovered("blackhole")}
             onMouseLeave={() => setHovered(null)}
             whileHover={reduced ? undefined : { y: -4 }}
-            className="group flex flex-col justify-between whitespace-normal rounded-xl border border-orange-400/40 bg-[#04050b]/95 p-4 text-left shadow-[var(--ds-shadow-orange)] transition hover:border-orange-400"
+            className="group flex flex-col justify-between whitespace-normal rounded-xl border border-orange-400/40 bg-[var(--bh-panel)] p-4 text-left shadow-[var(--ds-shadow-orange)] transition hover:border-orange-400"
           >
             <div>
               <div className="mb-3 h-16 overflow-hidden rounded border border-orange-400/25 bg-[#020308] p-1">
@@ -470,7 +472,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
               </div>
               <div className="flex items-center gap-2 text-orange-400">
                 <Atom size={15} />
-                <h2 className="text-sm font-bold text-white">Black Hole Atom</h2>
+                <h2 className="text-sm font-bold text-[var(--bh-ink)]">Black Hole Atom</h2>
               </div>
               <p className="mt-1.5 text-[11px] leading-relaxed text-ds-text-dim">
                 Fullscreen singularity with revolving electron nodes &amp; top-side HUD.

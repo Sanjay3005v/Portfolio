@@ -82,7 +82,7 @@ export function App() {
               <p className="font-mono text-[10px] tracking-widest text-cyan">
                 USS SANJAY-V // NAV-CONSOLE
               </p>
-              <p className="text-xs font-semibold text-white">
+              <p className="text-xs font-semibold text-ds-text">
                 {activeNode.sector}: {activeNode.name}
               </p>
             </div>
@@ -102,8 +102,8 @@ export function App() {
                   onClick={() => handleSelect(node.id)}
                   className={`shrink-0 rounded-md border px-2.5 py-1 font-mono text-[11px] transition ${
                     isActive
-                      ? "border-cyan bg-cyan/15 text-white shadow-[0_0_12px_rgba(56,189,248,0.25)]"
-                      : "border-hud-border/80 bg-hud-inset/70 text-text-dim hover:border-cyan/45 hover:text-slate-200"
+                      ? "border-cyan bg-cyan/15 text-ds-text shadow-[0_0_12px_rgba(56,189,248,0.25)]"
+                      : "border-hud-border/80 bg-hud-inset/70 text-text-dim hover:border-cyan/45 hover:text-ds-text"
                   }`}
                 >
                   {node.name}

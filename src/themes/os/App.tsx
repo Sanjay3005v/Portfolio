@@ -127,12 +127,12 @@ export function App() {
       <header className="relative z-30 flex items-center justify-between bg-ds-surface/85 px-4 py-1.5 font-mono text-xs backdrop-blur-md">
         <div className="flex items-center gap-4">
           <span className="font-bold text-sky-400">SanjayOS</span>
-          <span className="hidden text-slate-400 sm:inline">
+          <span className="hidden text-ds-text-dim sm:inline">
             {activeWin ? getAppMeta(activeWin.id).title : "Desktop"}
           </span>
         </div>
 
-        <div className="flex items-center gap-3 text-slate-300">
+        <div className="flex items-center gap-3 text-ds-text-dim">
           <span className="hidden items-center gap-1 text-[11px] text-emerald-400 sm:inline-flex">
             <Wifi size={12} /> Connected
           </span>
@@ -157,12 +157,12 @@ export function App() {
                 className="group flex w-20 cursor-grab flex-col items-center gap-1 rounded-lg p-2 text-center transition hover:bg-white/10 active:cursor-grabbing"
               >
                 <div
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-700/80 bg-slate-900/85 shadow-md transition group-hover:scale-105"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-ds-border/80 bg-ds-surface/85 shadow-md transition group-hover:scale-105"
                   style={{ color: app.accent }}
                 >
                   <Icon size={20} />
                 </div>
-                <span className="w-full truncate font-mono text-[10px] text-slate-200 drop-shadow">
+                <span className="w-full truncate font-mono text-[10px] text-ds-text drop-shadow">
                   {app.title}
                 </span>
               </motion.button>
@@ -217,7 +217,7 @@ export function App() {
                 type="button"
                 onClick={() => openOrFocus(app.id)}
                 title={app.title}
-                className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-700/60 bg-slate-950/90 transition hover:-translate-y-1.5 hover:border-slate-500"
+                className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-ds-border/60 bg-ds-inset/90 transition hover:-translate-y-1.5 hover:border-slate-500"
                 style={{ color: app.accent }}
               >
                 <Icon size={18} />
