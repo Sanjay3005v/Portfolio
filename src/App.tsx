@@ -5,6 +5,7 @@ import { HudOverlay } from "./components/HudOverlay"
 import { AlienDataModal } from "./components/AlienDataModal"
 import { ClassicView } from "./components/ClassicView"
 import { TransformationFlash } from "./components/TransformationFlash"
+import { InkCanvasHost } from "./ink/InkThemeToggle"
 
 export function App() {
   const classicView = useOmnitrixStore((s) => s.classicView)
@@ -62,19 +63,22 @@ export function App() {
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [])
 
-  if (classicView) {
-    return <ClassicView />
-  }
-
   return (
-    <main className="relative h-svh w-full overflow-hidden bg-ink-void text-ink-text">
-      <div className="h-full w-full select-none">
-        <OmnitrixScene isMobile={isMobile} />
-      </div>
-      <HudOverlay isMobile={isMobile} />
-      <TransformationFlash />
-      <AlienDataModal />
-    </main>
+    <>
+      <InkCanvasHost defaultTheme="dark" storageKey="sanjay-ink-omnitrix" />
+      {classicView ? (
+        <ClassicView />
+      ) : (
+        <main className="relative h-svh w-full overflow-hidden bg-ink-void text-ink-text">
+          <div className="h-full w-full select-none">
+            <OmnitrixScene isMobile={isMobile} />
+          </div>
+          <HudOverlay isMobile={isMobile} />
+          <TransformationFlash />
+          <AlienDataModal />
+        </main>
+      )}
+    </>
   )
 }
 

@@ -14,6 +14,7 @@ import { OMNITRIX_ALIENS } from "../data/omnitrix"
 import { useOmnitrixStore } from "../store/useOmnitrixStore"
 import type { PortfolioData } from "../types/portfolio"
 import { AlienSilhouetteBadge, OmnitrixHourglassIcon } from "./AlienSilhouetteBadge"
+import { InkThemeToggle } from "../ink/InkThemeToggle"
 
 const data = portfolioData as PortfolioData
 
@@ -68,6 +69,8 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
           >
             {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
           </button>
+
+          <InkThemeToggle className="h-9 w-9 rounded-full border border-ink-border bg-ink-panel/90 text-ink-text backdrop-blur-md hover:border-omni-neon hover:text-omni-neon" />
 
           <button
             type="button"

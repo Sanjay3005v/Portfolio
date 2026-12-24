@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { useReducedMotion } from "framer-motion"
 import * as THREE from "three"
 import { useOmnitrixStore } from "../store/useOmnitrixStore"
+import { useInkTheme } from "../ink/theme"
 import { OmnitrixStage } from "./OmnitrixStage"
 import { OmnitrixWatch } from "./OmnitrixWatch"
 
@@ -41,6 +42,7 @@ function CameraRig({ tiltRef }: { tiltRef: MutableRefObject<{ x: number; y: numb
  * - Scroll wheel steps/rotates the selection bezel
  */
 export function OmnitrixScene({ isMobile }: { isMobile: boolean }) {
+  const isLight = useInkTheme() === "light"
   const dialAngleRef = useRef(0)
   const dialVelocityRef = useRef(0)
   const isDraggingRef = useRef(false)
@@ -158,15 +160,15 @@ export function OmnitrixScene({ isMobile }: { isMobile: boolean }) {
       <Canvas
         dpr={isMobile ? [1, 1.5] : [1, 2]}
         camera={{ position: [0, 1.15, isMobile ? 7.8 : 6.1], fov: 42 }}
-        gl={{ antialias: true, powerPreference: "high-performance" }}
+        gl={{ antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance" }}
         className="h-full w-full"
       >
-        <fog attach="fog" args={["#06120b", 12, 32]} />
+        <fog attach="fog" args={[isLight ? "#e1efe6" : "#06120b", 12, 32]} />
 
-        {/* Crisp Tech Studio Lighting with subtle Omnitrix green rim */}
-        <ambientLight intensity={1.1} color="#dcfce7" />
+        {/* Crisp Tech Studio Lighting adapted for Galvan Night Matrix & Cleanroom Daylight */}
+        <ambientLight intensity={isLight ? 1.3 : 1.1} color={isLight ? "#f4fff7" : "#dcfce7"} />
         <directionalLight position={[4, 7, 7]} intensity={1.6} color="#f8fafc" />
-        <directionalLight position={[-5, 3, 4]} intensity={0.9} color="#86efac" />
+        <directionalLight position={[-5, 3, 4]} intensity={isLight ? 0.75 : 0.9} color="#86efac" />
         <directionalLight position={[0, 4, -6]} intensity={0.75} color="#4ade80" />
 
         <Suspense fallback={null}>
