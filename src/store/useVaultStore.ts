@@ -1,11 +1,18 @@
 import { create } from "zustand"
 import { PORTFOLIO_NODES, type ZodiacId } from "../data/zodiac"
+import {
+  playStoneClose,
+  playStoneHover,
+  playStoneOpen,
+  playStoneStep,
+} from "../audio/vaultSfx"
 
 interface PortfolioStoreState {
   activeId: ZodiacId | null
   hoveredId: ZodiacId | null
   focusedIndex: number
   snapSeq: number
+  muted: boolean
   classicView: boolean
   creditsOpen: boolean
 
@@ -14,6 +21,7 @@ interface PortfolioStoreState {
   stepFocus: (delta: number) => void
   openSection: (id: ZodiacId) => void
   closeSection: () => void
+  toggleMuted: () => void
   setClassicView: (val: boolean) => void
   setCreditsOpen: (val: boolean) => void
 }
@@ -23,10 +31,18 @@ export const useVaultStore = create<PortfolioStoreState>((set, get) => ({
   hoveredId: null,
   focusedIndex: 0,
   snapSeq: 0,
+  muted: false,
   classicView: false,
   creditsOpen: false,
 
-  setHoveredId: (id) => set({ hoveredId: id }),
+  setHoveredId: (id) => {
+    const prev = get().hoveredId
+    if (prev === id) return
+    if (id && !get().muted && !get().activeId) {
+      playStoneHover()
+    }
+    set({ hoveredId: id })
+  },
 
   setFocusedIndex: (idx) => {
     const len = PORTFOLIO_NODES.length
@@ -39,6 +55,7 @@ export const useVaultStore = create<PortfolioStoreState>((set, get) => ({
   stepFocus: (delta) => {
     const len = PORTFOLIO_NODES.length
     const next = (((get().focusedIndex + delta) % len) + len) % len
+    if (!get().muted) playStoneStep()
     set((s) => ({
       focusedIndex: next,
       snapSeq: s.snapSeq + 1,
@@ -47,6 +64,7 @@ export const useVaultStore = create<PortfolioStoreState>((set, get) => ({
 
   openSection: (id) => {
     const idx = PORTFOLIO_NODES.findIndex((n) => n.id === id)
+    if (!get().muted) playStoneOpen()
     set((s) => ({
       activeId: id,
       hoveredId: null,
@@ -55,7 +73,13 @@ export const useVaultStore = create<PortfolioStoreState>((set, get) => ({
     }))
   },
 
-  closeSection: () => set({ activeId: null }),
+  closeSection: () => {
+    if (!get().activeId) return
+    if (!get().muted) playStoneClose()
+    set({ activeId: null })
+  },
+
+  toggleMuted: () => set((s) => ({ muted: !s.muted })),
   setClassicView: (val) => set({ classicView: val }),
   setCreditsOpen: (val) => set({ creditsOpen: val }),
 }))

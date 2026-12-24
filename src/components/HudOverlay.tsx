@@ -1,5 +1,6 @@
 import { useRef } from "react"
-import { ChevronLeft, ChevronRight, FileText, Info } from "lucide-react"
+import { AnimatePresence, motion } from "framer-motion"
+import { ChevronLeft, ChevronRight, FileText, Info, Volume2, VolumeX } from "lucide-react"
 import portfolioData from "../data/portfolio.json"
 import { PORTFOLIO_NODES, getPortfolioNode } from "../data/zodiac"
 import { useVaultStore } from "../store/useVaultStore"
@@ -16,9 +17,11 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
   const activeId = useVaultStore((s) => s.activeId)
   const hoveredId = useVaultStore((s) => s.hoveredId)
   const focusedIndex = useVaultStore((s) => s.focusedIndex)
+  const muted = useVaultStore((s) => s.muted)
 
   const stepFocus = useVaultStore((s) => s.stepFocus)
   const openSection = useVaultStore((s) => s.openSection)
+  const toggleMuted = useVaultStore((s) => s.toggleMuted)
   const setClassicView = useVaultStore((s) => s.setClassicView)
   const setCreditsOpen = useVaultStore((s) => s.setCreditsOpen)
 
@@ -46,6 +49,16 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
         </div>
 
         <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={toggleMuted}
+            title={muted ? "Unmute sound effects" : "Mute sound effects"}
+            aria-label={muted ? "Unmute sound effects" : "Mute sound effects"}
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink-border bg-ink-panel/88 font-mono text-xs text-ink-text backdrop-blur-md transition hover:border-gold hover:text-gold"
+          >
+            {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+          </button>
+
           <button
             type="button"
             onClick={() => setCreditsOpen(true)}
@@ -132,12 +145,25 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
             </>
           ) : (
             <>
-              <div className="pointer-events-none rounded-full border border-gold/40 bg-ink-void/90 px-4 py-1 text-center backdrop-blur-md">
-                <span className="text-xs font-bold text-parchment">{previewSpec.sectionTitle}</span>
-                <span className="mx-2 text-ink-muted">·</span>
-                <span className="font-mono text-[11px] text-jade-bright">
-                  {previewSpec.subtitle}
-                </span>
+              <div className="pointer-events-none h-7 overflow-hidden">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={previewSpec.id}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.16, ease: "easeOut" }}
+                    className="rounded-full border border-gold/40 bg-ink-void/90 px-4 py-1 text-center backdrop-blur-md"
+                  >
+                    <span className="text-xs font-bold text-parchment">
+                      {previewSpec.sectionTitle}
+                    </span>
+                    <span className="mx-2 text-ink-muted">·</span>
+                    <span className="font-mono text-[11px] text-jade-bright">
+                      {previewSpec.subtitle}
+                    </span>
+                  </motion.div>
+                </AnimatePresence>
               </div>
               <div className="pointer-events-auto flex max-w-5xl flex-wrap items-center justify-center gap-1 rounded-2xl border border-ink-border bg-ink-panel/88 px-2.5 py-1.5 backdrop-blur-md">
                 {PORTFOLIO_NODES.map((node, idx) => {

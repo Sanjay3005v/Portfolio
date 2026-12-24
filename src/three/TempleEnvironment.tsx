@@ -1,3 +1,6 @@
+import { useMemo, useRef } from "react"
+import { useFrame } from "@react-three/fiber"
+import { useReducedMotion } from "framer-motion"
 import * as THREE from "three"
 
 const SKY_VERT = /* glsl */ `
@@ -31,19 +34,78 @@ const FLOOR_VERT = /* glsl */ `
 `
 
 const FLOOR_FRAG = /* glsl */ `
+  uniform float uTime;
   varying vec2 vUv;
   void main() {
-    float d = length(vUv - vec2(0.5)) * 2.0;
-    float alpha = (1.0 - smoothstep(0.1, 1.0, d)) * 0.55;
-    gl_FragColor = vec4(0.015, 0.02, 0.04, alpha);
+    vec2 p = (vUv - 0.5) * 2.0;
+    float d = length(p);
+    float a = atan(p.y, p.x);
+
+    float shadowAlpha = (1.0 - smoothstep(0.1, 1.0, d)) * 0.55;
+
+    // Subtle engraved zodiac compass rings on the courtyard floor
+    float ring1 = smoothstep(0.008, 0.0, abs(d - 0.42));
+    float ring2 = smoothstep(0.006, 0.0, abs(d - 0.68));
+    float ticks = smoothstep(0.95, 0.995, cos(a * 12.0 + uTime * 0.04)) * smoothstep(0.022, 0.0, abs(d - 0.55));
+    float lineAlpha = (ring1 * 0.14 + ring2 * 0.1 + ticks * 0.16) * (1.0 - smoothstep(0.45, 0.95, d));
+
+    vec3 baseCol = vec3(0.015, 0.02, 0.04);
+    vec3 goldCol = vec3(0.88, 0.72, 0.34);
+    vec3 finalCol = mix(baseCol, goldCol, clamp(lineAlpha * 2.4, 0.0, 1.0));
+    gl_FragColor = vec4(finalCol, clamp(shadowAlpha + lineAlpha, 0.0, 0.7));
   }
 `
 
+function makeSoftDustTexture(): THREE.CanvasTexture {
+  const size = 64
+  const c = size / 2
+  const canvas = document.createElement("canvas")
+  canvas.width = canvas.height = size
+  const ctx = canvas.getContext("2d")!
+  const g = ctx.createRadialGradient(c, c, 0, c, c, c)
+  g.addColorStop(0, "rgba(245, 228, 185, 0.9)")
+  g.addColorStop(0.4, "rgba(226, 184, 87, 0.35)")
+  g.addColorStop(1, "rgba(226, 184, 87, 0)")
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, size, size)
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
 /**
- * Clean Minimal Dark Studio Stage — deep slate sky gradient + soft ambient ground vignette
- * so the 12 orbiting stone medallions stay front and center with zero visual clutter.
+ * Clean Minimal Dark Studio Stage — deep slate sky gradient, subtle engraved floor compass,
+ * and gentle warm dust motes so the 12 orbiting stone medallions stay front and center.
  */
 export function TempleEnvironment() {
+  const reduced = useReducedMotion()
+  const floorMatRef = useRef<THREE.ShaderMaterial>(null)
+  const dustRef = useRef<THREE.Points>(null)
+
+  const { dustGeo, dustTex } = useMemo(() => {
+    const count = 36
+    const pos = new Float32Array(count * 3)
+    for (let i = 0; i < count; i++) {
+      const ang = (i * 2.39996) % (Math.PI * 2)
+      const rad = 2.6 + ((i * 53) % 100) * 0.045
+      pos[i * 3] = Math.cos(ang) * rad
+      pos[i * 3 + 1] = -1.6 + ((i * 37) % 100) * 0.042
+      pos[i * 3 + 2] = Math.sin(ang) * rad - 0.5
+    }
+    const geo = new THREE.BufferGeometry()
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3))
+    return { dustGeo: geo, dustTex: makeSoftDustTexture() }
+  }, [])
+
+  useFrame(({ clock }, dt) => {
+    if (floorMatRef.current && !reduced) {
+      floorMatRef.current.uniforms.uTime.value = clock.getElapsedTime()
+    }
+    if (dustRef.current && !reduced) {
+      dustRef.current.rotation.y += dt * 0.035
+    }
+  })
+
   return (
     <group>
       <mesh scale={48}>
@@ -59,12 +121,27 @@ export function TempleEnvironment() {
       <mesh position={[0, -2.55, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[18, 18]} />
         <shaderMaterial
+          ref={floorMatRef}
           vertexShader={FLOOR_VERT}
           fragmentShader={FLOOR_FRAG}
+          uniforms={{ uTime: { value: 0 } }}
           transparent
           depthWrite={false}
         />
       </mesh>
+
+      <points ref={dustRef} geometry={dustGeo}>
+        <pointsMaterial
+          map={dustTex}
+          color="#f3deb0"
+          size={0.11}
+          transparent
+          opacity={0.32}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          sizeAttenuation
+        />
+      </points>
     </group>
   )
 }

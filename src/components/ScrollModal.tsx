@@ -100,6 +100,13 @@ export function ScrollModal() {
             transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
             className="ink-scroll-shadow relative flex max-h-[64svh] w-full flex-col overflow-hidden rounded-t-3xl border border-gold/45 bg-ink-panel/95 md:max-h-[calc(100svh-5rem)] md:w-[min(52vw,540px)] md:rounded-2xl"
           >
+            {/* Subtle top accent bar matching the active talisman */}
+            <div
+              className="h-[2px] w-full shrink-0"
+              style={{
+                background: `linear-gradient(90deg, transparent, ${spec.accent}, transparent)`,
+              }}
+            />
             {/* Mobile drag-down dismiss handle */}
             <div
               onTouchStart={(e) => {
@@ -152,7 +159,16 @@ export function ScrollModal() {
             </div>
 
             {/* Body */}
-            <div className="flex-1 space-y-4 overflow-y-auto overscroll-contain touch-pan-y p-4 text-xs sm:p-5 sm:text-sm">
+            <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y p-4 text-xs sm:p-5 sm:text-sm">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={spec.id}
+                  initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                  animate={reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                  exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18, ease: "easeOut" }}
+                  className="space-y-4"
+                >
               {/* 1. RAT — About Me */}
               {spec.id === "rat" && (
                 <div className="space-y-4">
@@ -620,6 +636,8 @@ export function ScrollModal() {
                   </form>
                 </div>
               )}
+                </motion.div>
+              </AnimatePresence>
             </div>
 
             {/* Footer Prev / Next Switcher */}

@@ -119,12 +119,12 @@ function CircularOrbitRing({
 }
 
 export function ZodiacScene({ isMobile }: { isMobile: boolean }) {
-  const orbitAngleRef = useRef(0)
+  const orbitAngleRef = useRef(-0.42)
   const velocityRef = useRef(0)
   const tiltRef = useRef(0)
   const isDraggingRef = useRef(false)
   const dragMovedRef = useRef(false)
-  const snapTargetRef = useRef<number | null>(null)
+  const snapTargetRef = useRef<number | null>(0)
 
   const pointerTracker = useRef({
     active: false,
