@@ -2,6 +2,7 @@ import { Award, Box, ExternalLink, GraduationCap, Mail, Phone, Trophy } from "lu
 import portfolioData from "../data/portfolio.json"
 import type { PortfolioData } from "../types/portfolio"
 import { useGauntletStore } from "../store/useGauntletStore"
+import { InkThemeToggle } from "../ink/InkThemeToggle"
 
 const data = portfolioData as PortfolioData
 
@@ -20,13 +21,16 @@ export function ClassicView() {
             <p className="font-mono text-sm text-gold">{data.title}</p>
             <p className="mt-1.5 font-mono text-xs text-ink-muted">{data.tagline}</p>
           </div>
-          <button
-            type="button"
-            onClick={() => setClassicView(false)}
-            className="inline-flex items-center gap-2 rounded-full border border-gold/60 bg-gold/15 px-4 py-2 font-mono text-xs font-semibold text-gold hover:bg-gold/25"
-          >
-            <Box size={14} /> Return to Gauntlet 3D
-          </button>
+          <div className="flex items-center gap-2">
+            <InkThemeToggle className="h-9 w-9 rounded-full border border-ink-border bg-ink-deep text-ink-text hover:border-gold hover:text-gold" />
+            <button
+              type="button"
+              onClick={() => setClassicView(false)}
+              className="inline-flex items-center gap-2 rounded-full border border-gold/60 bg-gold/15 px-4 py-2 font-mono text-xs font-semibold text-gold hover:bg-gold/25"
+            >
+              <Box size={14} /> Return to Gauntlet 3D
+            </button>
+          </div>
         </header>
 
         <section className="rounded-2xl border border-ink-border/60 bg-ink-panel p-6">

@@ -2,6 +2,7 @@ import { FileText, Sparkles, Volume2, VolumeX } from "lucide-react"
 import portfolioData from "../data/portfolio.json"
 import { INFINITY_STONES, getStoneSpec } from "../data/gauntlet"
 import { useGauntletStore } from "../store/useGauntletStore"
+import { InkThemeToggle } from "../ink/InkThemeToggle"
 import type { PortfolioData } from "../types/portfolio"
 
 const data = portfolioData as PortfolioData
@@ -75,6 +76,8 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
           >
             {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
           </button>
+
+          <InkThemeToggle className="h-9 w-9 rounded-full border border-ink-border bg-ink-panel/90 text-ink-text backdrop-blur-md hover:border-gold hover:text-gold" />
 
           <button
             type="button"

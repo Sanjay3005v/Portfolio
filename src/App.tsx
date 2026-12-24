@@ -6,6 +6,7 @@ import { HudOverlay } from "./components/HudOverlay"
 import { StoneModal } from "./components/StoneModal"
 import { ClassicView } from "./components/ClassicView"
 import { SnapFlashOverlay } from "./components/SnapFlashOverlay"
+import { InkCanvasHost } from "./ink/InkThemeToggle"
 
 export function App() {
   const classicView = useGauntletStore((s) => s.classicView)
@@ -52,19 +53,22 @@ export function App() {
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [])
 
-  if (classicView) {
-    return <ClassicView />
-  }
-
   return (
-    <main className="relative h-svh w-full overflow-hidden bg-ink-void text-ink-text">
-      <div className="h-full w-full select-none">
-        <GauntletScene isMobile={isMobile} />
-      </div>
-      <HudOverlay isMobile={isMobile} />
-      <SnapFlashOverlay />
-      <StoneModal />
-    </main>
+    <>
+      <InkCanvasHost defaultTheme="dark" storageKey="sanjay-ink-gauntlet" />
+      {classicView ? (
+        <ClassicView />
+      ) : (
+        <main className="relative h-svh w-full overflow-hidden bg-ink-void text-ink-text">
+          <div className="h-full w-full select-none">
+            <GauntletScene isMobile={isMobile} />
+          </div>
+          <HudOverlay isMobile={isMobile} />
+          <SnapFlashOverlay />
+          <StoneModal />
+        </main>
+      )}
+    </>
   )
 }
 

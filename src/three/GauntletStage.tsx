@@ -4,6 +4,7 @@ import { useReducedMotion } from "framer-motion"
 import * as THREE from "three"
 import { INFINITY_STONES } from "../data/gauntlet"
 import { useGauntletStore } from "../store/useGauntletStore"
+import { useInkTheme } from "../ink/theme"
 import { getEmberParticleTexture } from "./gauntletTextures"
 
 const SKY_VERT = /* glsl */ `
@@ -18,6 +19,7 @@ const SKY_VERT = /* glsl */ `
 const SKY_FRAG = /* glsl */ `
   uniform float uTime;
   uniform float uPulse;
+  uniform float uIsLight;
   varying vec3 vWorldPos;
 
   vec3 hash33(vec3 p) {
@@ -67,7 +69,16 @@ const SKY_FRAG = /* glsl */ `
     // Subtle golden pulse during Snap impact
     col += vec3(0.24, 0.18, 0.05) * uPulse;
 
-    gl_FragColor = vec4(col, 1.0);
+    vec3 lHorizon = vec3(0.955, 0.922, 0.855);
+    vec3 lMid = vec3(0.925, 0.885, 0.805);
+    vec3 lZenith = vec3(0.885, 0.840, 0.745);
+    vec3 lightCol = mix(lHorizon, lMid, smoothstep(0.0, 0.48, h));
+    lightCol = mix(lightCol, lZenith, smoothstep(0.48, 1.0, h));
+    lightCol += vec3(0.04, 0.025, 0.0) * nebula * 0.65;
+    lightCol -= vec3(0.25, 0.22, 0.18) * s1 * 0.18;
+    lightCol += vec3(0.18, 0.12, 0.02) * uPulse;
+
+    gl_FragColor = vec4(mix(col, lightCol, uIsLight), 1.0);
   }
 `
 
@@ -83,6 +94,7 @@ const FLOOR_FRAG = /* glsl */ `
   uniform float uTime;
   uniform vec3 uAccent;
   uniform float uSnapBoost;
+  uniform float uIsLight;
   varying vec2 vUv;
   void main() {
     vec2 p = (vUv - 0.5) * 2.0;
@@ -97,7 +109,8 @@ const FLOOR_FRAG = /* glsl */ `
     float wave = 0.5 + 0.5 * sin(r * 18.0 - uTime * 2.6);
 
     float alpha = (ring1 * 0.4 + ring2 * 0.26 + ring3 * 0.16 + ticks * 0.32 + wave * 0.06) * fade * (1.0 + uSnapBoost);
-    gl_FragColor = vec4(uAccent, clamp(alpha, 0.0, 0.68));
+    vec3 ringCol = mix(uAccent, uAccent * 0.55, uIsLight);
+    gl_FragColor = vec4(ringCol, clamp(alpha * mix(1.0, 0.72, uIsLight), 0.0, 0.68));
   }
 `
 
@@ -106,6 +119,7 @@ const FLOOR_FRAG = /* glsl */ `
  */
 export function GauntletStage() {
   const reduced = useReducedMotion()
+  const isLight = useInkTheme() === "light"
   const skyMatRef = useRef<THREE.ShaderMaterial>(null)
   const floorMatRef = useRef<THREE.ShaderMaterial>(null)
   const dustRef = useRef<THREE.Points>(null)
@@ -118,6 +132,11 @@ export function GauntletStage() {
   const snapPhase = useGauntletStore((s) => s.snapPhase)
 
   const targetColor = useMemo(() => new THREE.Color("#facc15"), [])
+  const skyUniforms = useMemo(() => ({ uTime: { value: 0 }, uPulse: { value: 0 }, uIsLight: { value: 0 } }), [])
+  const floorUniforms = useMemo(
+    () => ({ uTime: { value: 0 }, uAccent: { value: new THREE.Color("#facc15") }, uSnapBoost: { value: 0 }, uIsLight: { value: 0 } }),
+    [],
+  )
 
   const { dustGeo, burstGeo } = useMemo(() => {
     const count = 110
@@ -156,6 +175,7 @@ export function GauntletStage() {
 
     const smooth = 1 - Math.exp(-6 * dt)
     const isImpact = snapPhase === "impact"
+    const lightFlag = isLight ? 1 : 0
 
     if (skyMatRef.current) {
       if (!reduced) skyMatRef.current.uniforms.uTime.value = t
@@ -164,6 +184,7 @@ export function GauntletStage() {
         isImpact ? 1.0 : snapPhase === "cock" ? 0.35 : 0.0,
         smooth,
       )
+      skyMatRef.current.uniforms.uIsLight.value = lightFlag
     }
 
     if (floorMatRef.current) {
@@ -174,6 +195,7 @@ export function GauntletStage() {
         isImpact ? 1.1 : 0.0,
         smooth,
       )
+      floorMatRef.current.uniforms.uIsLight.value = lightFlag
     }
 
     if (dustRef.current && !reduced) {
@@ -203,10 +225,7 @@ export function GauntletStage() {
           ref={skyMatRef}
           vertexShader={SKY_VERT}
           fragmentShader={SKY_FRAG}
-          uniforms={{
-            uTime: { value: 0 },
-            uPulse: { value: 0 },
-          }}
+          uniforms={skyUniforms}
           side={THREE.BackSide}
           depthWrite={false}
         />
@@ -218,11 +237,7 @@ export function GauntletStage() {
           ref={floorMatRef}
           vertexShader={FLOOR_VERT}
           fragmentShader={FLOOR_FRAG}
-          uniforms={{
-            uTime: { value: 0 },
-            uAccent: { value: new THREE.Color("#facc15") },
-            uSnapBoost: { value: 0 },
-          }}
+          uniforms={floorUniforms}
           transparent
           depthWrite={false}
         />
@@ -231,11 +246,11 @@ export function GauntletStage() {
       <points ref={dustRef} geometry={dustGeo}>
         <pointsMaterial
           map={emberTex}
-          color="#fde68a"
+          color={isLight ? "#b45309" : "#fde68a"}
           size={0.14}
           transparent
-          opacity={0.55}
-          blending={THREE.AdditiveBlending}
+          opacity={isLight ? 0.25 : 0.55}
+          blending={isLight ? THREE.NormalBlending : THREE.AdditiveBlending}
           depthWrite={false}
           sizeAttenuation
         />

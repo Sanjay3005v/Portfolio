@@ -4,6 +4,7 @@ import { Environment, Lightformer } from "@react-three/drei"
 import { useReducedMotion } from "framer-motion"
 import * as THREE from "three"
 import { useGauntletStore } from "../store/useGauntletStore"
+import { useInkTheme } from "../ink/theme"
 import { GauntletStage } from "./GauntletStage"
 import { InfinityGauntlet } from "./InfinityGauntlet"
 
@@ -86,6 +87,7 @@ function CameraRig() {
  * - Drag anywhere to orbit & inspect the Gauntlet 360°
  */
 export function GauntletScene({ isMobile }: { isMobile: boolean }) {
+  const isLight = useInkTheme() === "light"
   const orbitRef = useRef({ yaw: 0, pitch: 0 })
   const dragMovedRef = useRef(false)
 
@@ -171,18 +173,19 @@ export function GauntletScene({ isMobile }: { isMobile: boolean }) {
         camera={{ position: [0, 0.32, isMobile ? 8.4 : 6.4], fov: 42 }}
         gl={{
           antialias: true,
+          preserveDrawingBuffer: true,
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.08,
           powerPreference: "high-performance",
         }}
         className="h-full w-full"
       >
-        <fog attach="fog" args={["#0b0615", 14, 36]} />
+        <fog attach="fog" args={[isLight ? "#efe7d6" : "#0b0615", 14, 36]} />
 
         <StudioEnvironmentRig />
-        <hemisphereLight args={["#f3e8ff", "#2e1a05", 0.55]} />
+        <hemisphereLight args={[isLight ? "#fffbeb" : "#f3e8ff", isLight ? "#c29b61" : "#2e1a05", isLight ? 0.85 : 0.55]} />
         <directionalLight position={[5, 8, 8]} intensity={1.85} color="#fff5d6" />
-        <directionalLight position={[-6, 4, 5]} intensity={1.0} color="#c084fc" />
+        <directionalLight position={[-6, 4, 5]} intensity={isLight ? 0.75 : 1.0} color={isLight ? "#fbbf24" : "#c084fc"} />
         <directionalLight position={[0, -4, 6]} intensity={0.7} color="#d97706" />
         <directionalLight position={[0, 5, -7]} intensity={0.9} color="#818cf8" />
 
