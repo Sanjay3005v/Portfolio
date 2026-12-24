@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { motion, useReducedMotion } from "framer-motion"
+import { useInkTheme } from "../../../ink/theme"
 
 type Star = {
   id: number
@@ -19,6 +20,7 @@ function seeded(seed: number) {
 
 export function StarfieldBackground() {
   const reduced = useReducedMotion()
+  const isLight = useInkTheme() === "light"
   const [pointer, setPointer] = useState({ x: 0, y: 0 })
   const [shootingKey, setShootingKey] = useState(0)
 
@@ -102,7 +104,7 @@ export function StarfieldBackground() {
             {layerStars(layer).map((star) => (
               <span
                 key={star.id}
-                className="absolute rounded-full bg-slate-100"
+                className={`absolute rounded-full ${isLight ? "bg-cyan/45" : "bg-slate-100"}`}
                 style={{
                   left: `${star.x}%`,
                   top: `${star.y}%`,
@@ -135,8 +137,9 @@ export function StarfieldBackground() {
       <div
         className="absolute inset-0 opacity-30"
         style={{
-          backgroundImage:
-            "radial-gradient(circle at center, rgba(5,9,21,0) 40%, rgba(5,9,21,0.35) 68%, rgba(5,9,21,0.82) 100%)",
+          backgroundImage: isLight
+            ? "radial-gradient(circle at center, rgba(238,244,252,0) 45%, rgba(184,205,232,0.55) 100%)"
+            : "radial-gradient(circle at center, rgba(5,9,21,0) 40%, rgba(5,9,21,0.35) 68%, rgba(5,9,21,0.82) 100%)",
         }}
       />
     </div>

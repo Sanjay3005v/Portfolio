@@ -56,7 +56,7 @@ export function SkillsNebulaPanel({ onClose }: { onClose: () => void }) {
             <span className="font-mono text-[10px] uppercase tracking-wider text-violet">
               {activeGroup.label.replace("_", " ")}
             </span>
-            <span className="mt-1 font-mono text-[11px] font-semibold text-white">
+            <span className="mt-1 font-mono text-[11px] font-semibold text-ds-text">
               {activeGroup.items.length} modules
             </span>
           </div>
@@ -132,7 +132,7 @@ export function SkillsNebulaPanel({ onClose }: { onClose: () => void }) {
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="flex items-center gap-2 font-mono text-xs font-semibold uppercase text-white">
+                <span className="flex items-center gap-2 font-mono text-xs font-semibold uppercase text-ds-text">
                   <span style={{ color }}>
                     <Icon size={14} />
                   </span>
@@ -146,7 +146,7 @@ export function SkillsNebulaPanel({ onClose }: { onClose: () => void }) {
                 {group.items.map((item) => (
                   <span
                     key={item}
-                    className="rounded bg-hud-panel px-2 py-0.5 font-mono text-[11px] text-slate-300"
+                    className="rounded bg-hud-panel px-2 py-0.5 font-mono text-[11px] text-ds-text-dim"
                   >
                     {item}
                   </span>

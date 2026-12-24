@@ -142,7 +142,7 @@ export function App() {
   const getTopic = (id: NodeKey) => VECTOR_TOPICS.find((t) => t.id === id) ?? VECTOR_TOPICS[0]
 
   return (
-    <div className="relative min-h-svh bg-[#070412] text-slate-100">
+    <div className="relative min-h-svh bg-[var(--neural-bg)] text-[var(--neural-ink)]">
       <AnimatePresence>
         {!booted && <ThemeBoot variant="neural" onDone={() => setBooted(true)} />}
       </AnimatePresence>
@@ -156,7 +156,7 @@ export function App() {
 
       <div className="relative z-10 mx-auto grid max-w-[1400px] grid-cols-1 gap-5 p-4 lg:grid-cols-[270px_1fr]">
         {/* Left AI Vector Index Sidebar */}
-        <aside className="flex flex-col gap-3 rounded-2xl border border-purple-500/25 bg-[#0c061d]/90 p-4 shadow-[var(--ds-shadow-violet)] backdrop-blur-xl">
+        <aside className="flex flex-col gap-3 rounded-2xl border border-purple-500/25 bg-[var(--neural-panel)] p-4 shadow-[var(--ds-shadow-violet)] backdrop-blur-xl">
           <div className="flex items-center gap-2.5 pb-2">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-500/20 text-purple-300">
               <Brain size={18} />
@@ -165,11 +165,11 @@ export function App() {
               <p className="font-mono text-[10px] uppercase tracking-widest text-purple-300">
                 SANJAY-RAG
               </p>
-              <p className="text-xs font-bold text-white">Vector Knowledge</p>
+              <p className="text-xs font-bold text-[var(--neural-ink)]">Vector Knowledge</p>
             </div>
           </div>
 
-          <p className="font-mono text-[10px] uppercase tracking-wider text-slate-400">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--neural-muted)]">
             Indexed Embeddings ({topics.length}) · Drag to reorder
           </p>
 
@@ -189,10 +189,10 @@ export function App() {
                   onClick={() => setSelected(t.id)}
                   className={`flex cursor-grab items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition active:cursor-grabbing ${
                     isAct
-                      ? "border-purple-400 bg-purple-500/20 text-white"
+                      ? "border-purple-400 bg-purple-500/20 text-[var(--neural-ink)]"
                       : isCited
                         ? "border-purple-500/40 bg-purple-950/40 text-purple-200"
-                        : "border-transparent bg-black/25 text-slate-400 hover:bg-purple-950/30 hover:text-slate-200"
+                        : "border-transparent bg-[var(--neural-inset)] text-[var(--neural-muted)] hover:bg-purple-950/30 hover:text-[var(--neural-ink)]"
                   }`}
                 >
                   <span className="flex items-center gap-2 text-xs font-medium">
@@ -213,18 +213,18 @@ export function App() {
         {/* Main Copilot Workspace */}
         <div className="flex flex-col gap-4">
           {/* Prompt Input Bar */}
-          <div className="rounded-2xl border border-purple-500/30 bg-[#0c061d]/90 p-4 backdrop-blur-xl">
+          <div className="rounded-2xl border border-purple-500/30 bg-[var(--neural-panel)] p-4 backdrop-blur-xl">
             <form onSubmit={handleSubmit} className="flex items-center gap-2.5">
               <Search size={16} className="shrink-0 text-purple-300" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Ask Sanjay-RAG anything about his .NET, AI/RAG, or career..."
-                className="min-w-0 flex-1 rounded bg-transparent px-1.5 py-0.5 font-mono text-xs text-white placeholder:text-slate-400 sm:text-sm"
+                className="min-w-0 flex-1 rounded bg-transparent px-1.5 py-0.5 font-mono text-xs text-[var(--neural-ink)] placeholder:text-[var(--neural-muted)] sm:text-sm"
               />
               <button
                 type="submit"
-                className="shrink-0 rounded-xl bg-purple-500 px-4 py-2 font-mono text-xs font-semibold text-white transition hover:bg-purple-400"
+                className="shrink-0 rounded-xl bg-purple-500 px-4 py-2 font-mono text-xs font-semibold text-[var(--neural-ink)] transition hover:bg-purple-400"
               >
                 Ask AI
               </button>
@@ -248,7 +248,7 @@ export function App() {
           </div>
 
           {/* Streaming Answer Bubble */}
-          <div className="rounded-2xl border border-purple-500/35 bg-[#110828]/90 p-5">
+          <div className="rounded-2xl border border-purple-500/35 bg-[var(--neural-panel)] p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="flex items-center gap-1.5 font-mono text-xs font-semibold text-purple-300">
                 <Sparkles size={14} /> Query: "{ragResult.prompt}"
@@ -257,14 +257,14 @@ export function App() {
                 COSINE {ragResult.score}
               </span>
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-slate-200 sm:text-sm">
+            <p className="mt-3 text-xs leading-relaxed text-[var(--neural-ink)] sm:text-sm">
               {displayStream}
               {displayStream.length < ragResult.answer.length && (
                 <span className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse bg-purple-400" />
               )}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              <span className="font-mono text-[10px] text-slate-400">Citations:</span>
+              <span className="font-mono text-[10px] text-[var(--neural-muted)]">Citations:</span>
               {ragResult.cited.map((id) => (
                 <button
                   key={id}
@@ -286,7 +286,7 @@ export function App() {
               animate={{ opacity: 1, y: 0 }}
               exit={reduced ? undefined : { opacity: 0, y: -6 }}
               transition={{ duration: 0.18 }}
-              className="ds-fade-group rounded-2xl border border-purple-500/25 bg-[#0c061d]/90 p-5 shadow-[var(--ds-shadow-violet)]"
+              className="ds-fade-group rounded-2xl border border-purple-500/25 bg-[var(--neural-panel)] p-5 shadow-[var(--ds-shadow-violet)]"
             >
               <p className="mb-3 font-mono text-[10px] uppercase tracking-widest text-purple-300">
                 SOURCE DOCUMENT // {getTopic(selected).label}
@@ -294,17 +294,17 @@ export function App() {
 
               {selected === "bio" && (
                 <div className="space-y-3">
-                  <h2 className="text-xl font-bold text-white">{profile.name}</h2>
+                  <h2 className="text-xl font-bold text-[var(--neural-ink)]">{profile.name}</h2>
                   <p className="font-mono text-xs text-sky-400">{profile.title}</p>
-                  <blockquote className="ds-quote rounded-xl bg-black/40 p-3 font-mono text-xs text-purple-200">
+                  <blockquote className="ds-quote rounded-xl bg-[var(--neural-inset)] p-3 font-mono text-xs text-purple-200">
                     <mark className="ds-highlight bg-purple-500/25 text-purple-100">
                       {profile.tagline}
                     </mark>
                   </blockquote>
-                  <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">{profile.synopsis}</p>
+                  <p className="text-xs leading-relaxed text-[var(--neural-muted)] sm:text-sm">{profile.synopsis}</p>
                   <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                     {highlights.map((h) => (
-                      <li key={h} className="rounded-lg border border-purple-500/20 bg-black/35 px-3 py-1.5 text-xs text-slate-300">
+                      <li key={h} className="rounded-lg border border-purple-500/20 bg-[var(--neural-inset)] px-3 py-1.5 text-xs text-[var(--neural-muted)]">
                         {h}
                       </li>
                     ))}
@@ -315,13 +315,13 @@ export function App() {
               {selected === "skills" && (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {skillGroups.map((g) => (
-                    <div key={g.label} className="rounded-xl border border-purple-500/25 bg-black/35 p-3">
+                    <div key={g.label} className="rounded-xl border border-purple-500/25 bg-[var(--neural-inset)] p-3">
                       <h3 className="font-mono text-xs font-semibold uppercase text-purple-300">
                         {g.label.replace("_", " ")}
                       </h3>
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {g.items.map((i) => (
-                          <span key={i} className="rounded-md bg-purple-950/60 px-2 py-0.5 font-mono text-[11px] text-slate-200">
+                          <span key={i} className="rounded-md bg-purple-950/60 px-2 py-0.5 font-mono text-[11px] text-[var(--neural-ink)]">
                             {i}
                           </span>
                         ))}
@@ -333,16 +333,16 @@ export function App() {
 
               {selected === "flagship" && (
                 <div className="space-y-4">
-                  <h2 className="text-lg font-bold text-white">{project.name}</h2>
-                  <p className="text-xs leading-relaxed text-slate-300">{project.description}</p>
+                  <h2 className="text-lg font-bold text-[var(--neural-ink)]">{project.name}</h2>
+                  <p className="text-xs leading-relaxed text-[var(--neural-muted)]">{project.description}</p>
                   <ArchitectureDiagram variant="neural" />
                   <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                     {project.diffs.map((d) => (
-                      <div key={d.label} className="rounded-xl border border-purple-500/20 bg-black/35 p-3">
+                      <div key={d.label} className="rounded-xl border border-purple-500/20 bg-[var(--neural-inset)] p-3">
                         <p className="flex items-center gap-1.5 text-xs font-semibold text-teal-300">
                           <Rocket size={12} /> {d.label}
                         </p>
-                        <p className="mt-1 text-xs text-slate-300">{d.detail}</p>
+                        <p className="mt-1 text-xs text-[var(--neural-muted)]">{d.detail}</p>
                       </div>
                     ))}
                   </div>
@@ -352,9 +352,9 @@ export function App() {
               {selected === "projects" && (
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {sideProjects.map((p) => (
-                    <div key={p.name} className="rounded-xl border border-purple-500/25 bg-black/35 p-3.5">
+                    <div key={p.name} className="rounded-xl border border-purple-500/25 bg-[var(--neural-inset)] p-3.5">
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-sm font-bold text-white">{p.name}</h3>
+                        <h3 className="text-sm font-bold text-[var(--neural-ink)]">{p.name}</h3>
                         <div className="flex gap-2">
                           <a href={p.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-sky-400">
                             <GitHubIcon size={12} /> Code
@@ -366,7 +366,7 @@ export function App() {
                           )}
                         </div>
                       </div>
-                      <p className="mt-1.5 text-xs text-slate-300">{p.description}</p>
+                      <p className="mt-1.5 text-xs text-[var(--neural-muted)]">{p.description}</p>
                     </div>
                   ))}
                 </div>
@@ -375,22 +375,22 @@ export function App() {
               {selected === "career" && (
                 <div className="space-y-3">
                   {experience.map((e) => (
-                    <div key={e.company} className="rounded-xl border border-purple-500/25 bg-black/35 p-3.5">
-                      <p className="flex items-center gap-1.5 text-sm font-bold text-white">
+                    <div key={e.company} className="rounded-xl border border-purple-500/25 bg-[var(--neural-inset)] p-3.5">
+                      <p className="flex items-center gap-1.5 text-sm font-bold text-[var(--neural-ink)]">
                         <Briefcase size={14} className="text-sky-400" /> {e.company}
                       </p>
                       <p className="font-mono text-xs text-teal-300">{e.role} · {e.period}</p>
-                      <p className="mt-1.5 text-xs text-slate-300">{e.summary}</p>
+                      <p className="mt-1.5 text-xs text-[var(--neural-muted)]">{e.summary}</p>
                     </div>
                   ))}
-                  <div className="rounded-xl border border-purple-500/25 bg-black/35 p-3.5">
-                    <p className="text-sm font-bold text-white">{education.college}</p>
-                    <p className="text-xs text-slate-300">{education.degree}</p>
+                  <div className="rounded-xl border border-purple-500/25 bg-[var(--neural-inset)] p-3.5">
+                    <p className="text-sm font-bold text-[var(--neural-ink)]">{education.college}</p>
+                    <p className="text-xs text-[var(--neural-muted)]">{education.degree}</p>
                     <p className="mt-1 font-mono text-xs text-emerald-300">{education.cgpa} · {education.grades}</p>
                   </div>
                   <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                     {trainings.concat(activities).map((t) => (
-                      <p key={t} className="rounded-lg border border-purple-500/20 bg-black/30 px-3 py-1.5 text-xs text-slate-300">
+                      <p key={t} className="rounded-lg border border-purple-500/20 bg-[var(--neural-inset)] px-3 py-1.5 text-xs text-[var(--neural-muted)]">
                         {t}
                       </p>
                     ))}
@@ -402,13 +402,13 @@ export function App() {
                 <div className="space-y-2.5">
                   {hackathons.map((h) => (
                     <div key={`${h.name}-${h.year}`} className="flex items-center justify-between rounded-xl border border-amber-400/35 bg-amber-400/10 p-3">
-                      <span className="text-xs font-semibold text-white">{h.name} — {h.result}</span>
+                      <span className="text-xs font-semibold text-[var(--neural-ink)]">{h.name} — {h.result}</span>
                       <span className="font-mono text-xs text-amber-300">{h.year}</span>
                     </div>
                   ))}
                   {certifications.map((c) => (
-                    <div key={c.name} className="flex items-center justify-between rounded-xl border border-purple-500/25 bg-black/35 p-3">
-                      <span className="flex items-center gap-2 text-xs text-slate-200">
+                    <div key={c.name} className="flex items-center justify-between rounded-xl border border-purple-500/25 bg-[var(--neural-inset)] p-3">
+                      <span className="flex items-center gap-2 text-xs text-[var(--neural-ink)]">
                         <Award size={14} className="text-pink-400" /> {c.name}
                       </span>
                       <span className="font-mono text-[11px] text-sky-400">{c.year}</span>
@@ -421,9 +421,9 @@ export function App() {
                 <div className="space-y-3">
                   <div className="grid grid-cols-3 gap-2">
                     {achievements.map((a) => (
-                      <div key={a.label} className="rounded-xl border border-purple-500/25 bg-black/40 p-2.5 text-center">
+                      <div key={a.label} className="rounded-xl border border-purple-500/25 bg-[var(--neural-inset)] p-2.5 text-center">
                         <p className="font-mono text-sm font-bold text-emerald-400">{a.value}</p>
-                        <p className="font-mono text-[10px] text-slate-400">{a.label}</p>
+                        <p className="font-mono text-[10px] text-[var(--neural-muted)]">{a.label}</p>
                       </div>
                     ))}
                   </div>
@@ -436,8 +436,8 @@ export function App() {
 
               {selected === "contact" && (
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between rounded-xl border border-purple-500/25 bg-black/40 p-3">
-                    <span className="flex items-center gap-2 font-mono text-xs text-slate-200">
+                  <div className="flex items-center justify-between rounded-xl border border-purple-500/25 bg-[var(--neural-inset)] p-3">
+                    <span className="flex items-center gap-2 font-mono text-xs text-[var(--neural-ink)]">
                       <Mail size={14} className="text-sky-400" /> {profile.links.email}
                     </span>
                     <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex items-center gap-1 rounded border border-purple-400/40 px-2 py-1 font-mono text-[10px]">
@@ -445,8 +445,8 @@ export function App() {
                       {copied === "email" ? "Copied" : "Copy"}
                     </button>
                   </div>
-                  <div className="flex items-center justify-between rounded-xl border border-purple-500/25 bg-black/40 p-3">
-                    <span className="flex items-center gap-2 font-mono text-xs text-slate-200">
+                  <div className="flex items-center justify-between rounded-xl border border-purple-500/25 bg-[var(--neural-inset)] p-3">
+                    <span className="flex items-center gap-2 font-mono text-xs text-[var(--neural-ink)]">
                       <Phone size={14} className="text-teal-400" /> {profile.links.phone}
                     </span>
                     <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex items-center gap-1 rounded border border-purple-400/40 px-2 py-1 font-mono text-[10px]">
@@ -455,13 +455,13 @@ export function App() {
                     </button>
                   </div>
                   <div className="grid grid-cols-3 gap-2">
-                    <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-purple-500/25 bg-black/40 p-2.5 font-mono text-xs hover:border-purple-400">
+                    <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-purple-500/25 bg-[var(--neural-inset)] p-2.5 font-mono text-xs hover:border-purple-400">
                       <GitHubIcon size={14} /> GitHub
                     </a>
-                    <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-purple-500/25 bg-black/40 p-2.5 font-mono text-xs hover:border-purple-400">
+                    <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-purple-500/25 bg-[var(--neural-inset)] p-2.5 font-mono text-xs hover:border-purple-400">
                       <LinkedInIcon size={14} /> LinkedIn
                     </a>
-                    <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-purple-500/25 bg-black/40 p-2.5 font-mono text-xs hover:border-amber-400">
+                    <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-purple-500/25 bg-[var(--neural-inset)] p-2.5 font-mono text-xs hover:border-amber-400">
                       <Code2 size={14} /> LeetCode
                     </a>
                   </div>

@@ -32,7 +32,7 @@ export function ContinueLevelPanel({ onClose }: { onClose: () => void }) {
         <p className="blink-coin mt-2 font-pixel text-[10px] text-pixel-gold">
           INSERT COIN TO START A PROJECT
         </p>
-        <p className="mt-3 text-xs leading-relaxed text-slate-200">
+        <p className="mt-3 text-xs leading-relaxed text-pixel-cream">
           Ready for Fullstack .NET, React/Angular, and AI/RAG engineering
           quests. Choose a channel below to continue!
         </p>

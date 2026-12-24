@@ -52,7 +52,7 @@ export function BossLevelPanel({ onClose }: { onClose: () => void }) {
       </h1>
       <p className="mt-1 font-mono text-xs text-pixel-cyan">Role: {project.role}</p>
 
-      <p className="mt-3 text-xs leading-relaxed text-slate-200 sm:text-sm">
+      <p className="mt-3 text-xs leading-relaxed text-pixel-cream sm:text-sm">
         {project.description}
       </p>
 
@@ -116,7 +116,7 @@ export function BossLevelPanel({ onClose }: { onClose: () => void }) {
               </button>
 
               {isOpen && (
-                <div className="border-t-2 border-arcade-border px-3 py-2.5 text-xs leading-relaxed text-slate-200">
+                <div className="border-t-2 border-arcade-border px-3 py-2.5 text-xs leading-relaxed text-pixel-cream">
                   {entry.detail}
                 </div>
               )}

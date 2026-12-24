@@ -289,8 +289,8 @@ function LevelNode({
         y={-size / 2}
         width={size}
         height={size}
-        fill={isVisited ? level.color : "#1b2048"}
-        stroke={isActive ? "#ffffff" : isVisited ? "#f7f4e8" : "#3a4485"}
+        fill={isVisited ? level.color : "var(--color-arcade-panel)"}
+        stroke={isActive ? "var(--color-pixel-gold)" : isVisited ? "var(--color-pixel-cream)" : "var(--color-arcade-border)"}
         strokeWidth="3"
         opacity={isVisited || isActive ? 1 : 0.65}
       />
@@ -301,7 +301,7 @@ function LevelNode({
         y={-size / 4}
         width={size / 2}
         height={size / 2}
-        fill="#0d0f24"
+        fill="var(--color-arcade-inset)"
         opacity="0.45"
       />
 
@@ -309,7 +309,7 @@ function LevelNode({
       <g transform={`translate(0, ${size / 2 + 18})`}>
         <text
           textAnchor="middle"
-          fill={isActive ? "#ffd541" : isVisited ? "#f7f4e8" : "#9aa3d1"}
+          fill={isActive ? "var(--color-pixel-gold)" : isVisited ? "var(--color-pixel-cream)" : "var(--color-pixel-dim)"}
           fontSize="9.5"
           className="font-pixel"
         >
@@ -318,7 +318,7 @@ function LevelNode({
         <text
           y="14"
           textAnchor="middle"
-          fill={isActive ? "#ffffff" : "#9aa3d1"}
+          fill={isActive ? "var(--color-pixel-gold)" : "var(--color-pixel-dim)"}
           fontSize="8.5"
           className="font-pixel"
         >
