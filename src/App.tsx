@@ -9,6 +9,7 @@ import { InkCanvasHost } from "./ink/InkThemeToggle"
 
 export function App() {
   const classicView = useOmnitrixStore((s) => s.classicView)
+  const phase = useOmnitrixStore((s) => s.phase)
   const [isMobile, setIsMobile] = useState(
     () => typeof window !== "undefined" && window.innerWidth < 768,
   )
@@ -70,7 +71,17 @@ export function App() {
         <ClassicView />
       ) : (
         <main className="relative h-svh w-full overflow-hidden bg-ink-void text-ink-text">
-          <div className="h-full w-full select-none">
+          {phase === "transformed" && (
+            <video
+              src="/video/ben10-transform-bg.mp4"
+              autoPlay
+              loop
+              muted
+              playsInline
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-28 mix-blend-screen"
+            />
+          )}
+          <div className="relative h-full w-full select-none">
             <OmnitrixScene isMobile={isMobile} />
           </div>
           <HudOverlay isMobile={isMobile} />
