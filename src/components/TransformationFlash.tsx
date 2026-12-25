@@ -19,25 +19,14 @@ export function TransformationFlash() {
           animate={reduced ? { opacity: 0.5 } : { opacity: [0, 1, 0.96, 0.18] }}
           exit={{ opacity: 0 }}
           transition={{ duration: reduced ? 0.16 : 0.95, ease: "easeOut" }}
-          className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center overflow-hidden bg-[#041206]"
+          className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center overflow-hidden"
         >
-          {!reduced && (
-            <video
-              src="/video/ben10-transform-bg.mp4"
-              autoPlay
-              loop
-              muted
-              playsInline
-              className="absolute inset-0 h-full w-full scale-105 object-cover opacity-95"
-            />
-          )}
-
           {/* Blinding radial green DNA flash */}
           <div
             className="absolute inset-0"
             style={{
               background:
-                "radial-gradient(circle at center, rgba(235,255,220,0.85) 0%, rgba(74,255,28,0.48) 38%, rgba(16,130,24,0.22) 72%, rgba(4,12,6,0.5) 100%)",
+                "radial-gradient(circle at center, rgba(235,255,220,0.88) 0%, rgba(74,255,28,0.52) 38%, rgba(16,130,24,0.22) 72%, rgba(4,12,6,0.35) 100%)",
             }}
           />
 

@@ -304,7 +304,7 @@ export function OmnitrixWatch({
         floatingRange={[-0.05, 0.05]}
       >
         {/* === CHUNKY FACETED GAUNTLET CUFF (Reference Images 4, 5, 6) === */}
-        <group position={[0, -1.28, 0]}>
+        <group position={[0, -1.42, 0]}>
           {/* Main 12-faceted dark charcoal wrist gauntlet */}
           <mesh rotation={[0, 0, Math.PI / 2]} castShadow receiveShadow>
             <cylinderGeometry args={[1.64, 1.64, 2.38, 12, 1, true, -Math.PI * 0.8, Math.PI * 1.6]} />
@@ -423,7 +423,7 @@ export function OmnitrixWatch({
           </mesh>
 
           {/* Rotating Black & Silver Bezel + 4 Glowing Green Pips (Images 4, 5, 6) */}
-          <group ref={bezelRef} position={[0, 0.34, 0]}>
+          <group ref={bezelRef} position={[0, 0.36, 0]}>
             {/* Thick Matte-Black Outer Bezel Torus */}
             <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
               <torusGeometry args={[1.21, 0.165, 18, 48]} />
@@ -488,7 +488,7 @@ export function OmnitrixWatch({
             }}
             onClick={handleWatchFaceClick}
           >
-            <mesh position={[0, 0.365, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <mesh position={[0, 0.39, 0]} rotation={[-Math.PI / 2, 0, 0]}>
               <circleGeometry args={[1.01, 48]} />
               <meshStandardMaterial
                 ref={faceMatRef}
