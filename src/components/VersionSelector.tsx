@@ -497,27 +497,27 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             onMouseEnter={() => setHovered("zodiac")}
             onMouseLeave={() => setHovered(null)}
             whileHover={reduced ? undefined : { y: -4 }}
-            className="group flex flex-col justify-between whitespace-normal rounded-xl border border-amber-400/40 bg-[#0d1017]/95 p-4 text-left shadow-[0_14px_30px_-10px_rgba(245,158,11,0.28)] transition hover:border-amber-400"
+            className="group flex flex-col justify-between whitespace-normal rounded-xl border border-amber-500/40 bg-[var(--zodiac-panel)] p-4 text-left shadow-[0_14px_30px_-10px_rgba(245,158,11,0.28)] transition hover:border-amber-500"
           >
             <div>
-              <div className="mb-3 h-16 overflow-hidden rounded border border-amber-400/25 bg-[#07090e] p-1">
+              <div className="mb-3 h-16 overflow-hidden rounded border border-amber-500/25 bg-[var(--zodiac-preview)] p-1">
                 <svg viewBox="0 0 180 48" className="h-full w-full">
                   <polygon points="90,5 110,16 110,32 90,43 70,32 70,16" fill="#1b1f2a" stroke="#f59e0b" strokeWidth="1.8" />
                   <circle cx="90" cy="24" r="9" fill="#0f172a" stroke="#fbbf24" strokeWidth="1.2" />
                   <circle cx="90" cy="24" r="3" fill="#f59e0b" />
-                  <text x="16" y="27" fill="#fbbf24" fontSize="7" fontFamily="monospace">XII</text>
-                  <text x="132" y="27" fill="#94a3b8" fontSize="7" fontFamily="monospace">3D VAULT</text>
+                  <text x="16" y="27" fill="var(--zodiac-accent)" fontSize="7" fontFamily="monospace">XII</text>
+                  <text x="132" y="27" fill="var(--color-ds-text-dim)" fontSize="7" fontFamily="monospace">3D VAULT</text>
                 </svg>
               </div>
-              <div className="flex items-center gap-2 text-amber-400">
+              <div className="flex items-center gap-2 text-[var(--zodiac-accent)]">
                 <Shield size={15} />
-                <h2 className="text-sm font-bold text-amber-50">Zodiac Vault</h2>
+                <h2 className="text-sm font-bold text-[var(--zodiac-ink)]">Zodiac Vault</h2>
               </div>
               <p className="mt-1.5 text-[11px] leading-relaxed text-ds-text-dim">
                 3D Jackie Chan Adventures talismans vault with interactive powers &amp; scrolls.
               </p>
             </div>
-            <div className="mt-4 flex items-center justify-between pt-2.5 font-mono text-[11px] font-semibold text-amber-300 whitespace-nowrap">
+            <div className="mt-4 flex items-center justify-between pt-2.5 font-mono text-[11px] font-semibold text-[var(--zodiac-accent)] whitespace-nowrap">
               <span>OPEN VAULT</span>
               <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
             </div>
@@ -530,26 +530,26 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             onMouseEnter={() => setHovered("ben10")}
             onMouseLeave={() => setHovered(null)}
             whileHover={reduced ? undefined : { y: -4 }}
-            className="group flex flex-col justify-between whitespace-normal rounded-xl border border-[#39ff14]/40 bg-[#07110b]/95 p-4 text-left shadow-[0_14px_30px_-10px_rgba(57,255,20,0.25)] transition hover:border-[#39ff14]"
+            className="group flex flex-col justify-between whitespace-normal rounded-xl border border-emerald-500/45 bg-[var(--ben10-panel)] p-4 text-left shadow-[0_14px_30px_-10px_rgba(34,197,94,0.25)] transition hover:border-emerald-500"
           >
             <div>
-              <div className="mb-3 h-16 overflow-hidden rounded border border-[#39ff14]/25 bg-[#040a06] p-1">
+              <div className="mb-3 h-16 overflow-hidden rounded border border-emerald-500/25 bg-[var(--ben10-preview)] p-1">
                 <svg viewBox="0 0 180 48" className="h-full w-full">
                   <circle cx="90" cy="24" r="17" fill="#111827" stroke="#39ff14" strokeWidth="2" />
                   <polygon points="80,12 100,12 90,24 100,36 80,36 90,24" fill="#39ff14" opacity="0.9" />
-                  <text x="14" y="27" fill="#39ff14" fontSize="7" fontFamily="monospace">OS 10</text>
-                  <text x="128" y="27" fill="#86efac" fontSize="7" fontFamily="monospace">3D DIAL</text>
+                  <text x="14" y="27" fill="var(--ben10-accent)" fontSize="7" fontFamily="monospace">OS 10</text>
+                  <text x="128" y="27" fill="var(--color-ds-text-dim)" fontSize="7" fontFamily="monospace">3D DIAL</text>
                 </svg>
               </div>
-              <div className="flex items-center gap-2 text-[#39ff14]">
+              <div className="flex items-center gap-2 text-[var(--ben10-accent)]">
                 <Watch size={15} />
-                <h2 className="text-sm font-bold text-emerald-50">Ben 10 Omnitrix</h2>
+                <h2 className="text-sm font-bold text-[var(--ben10-ink)]">Ben 10 Omnitrix</h2>
               </div>
               <p className="mt-1.5 text-[11px] leading-relaxed text-ds-text-dim">
                 3D Classic Omnitrix watch with twisting alien dial &amp; DNA transformation slates.
               </p>
             </div>
-            <div className="mt-4 flex items-center justify-between pt-2.5 font-mono text-[11px] font-semibold text-[#39ff14] whitespace-nowrap">
+            <div className="mt-4 flex items-center justify-between pt-2.5 font-mono text-[11px] font-semibold text-[var(--ben10-accent)] whitespace-nowrap">
               <span>DIAL OMNITRIX</span>
               <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
             </div>

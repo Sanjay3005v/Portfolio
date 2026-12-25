@@ -120,6 +120,16 @@
   --bh-inset: rgba(0, 0, 0, 0.48);
   --bh-ink: #f1f5f9;
   --bh-muted: #cbd5e1;
+
+  --zodiac-panel: rgba(13, 16, 23, 0.95);
+  --zodiac-preview: #07090e;
+  --zodiac-ink: #fef3c7;
+  --zodiac-accent: #fbbf24;
+
+  --ben10-panel: rgba(7, 17, 11, 0.95);
+  --ben10-preview: #040a06;
+  --ben10-ink: #ecfdf5;
+  --ben10-accent: #39ff14;
 }
 
 html[data-theme="light"] {
@@ -215,6 +225,16 @@ html[data-theme="light"] {
   --bh-inset: rgba(240, 234, 220, 0.86);
   --bh-ink: #161822;
   --bh-muted: #474d61;
+
+  --zodiac-panel: rgba(252, 249, 242, 0.96);
+  --zodiac-preview: #efe7d6;
+  --zodiac-ink: #182032;
+  --zodiac-accent: #b45309;
+
+  --ben10-panel: rgba(255, 255, 255, 0.96);
+  --ben10-preview: #e3f0e7;
+  --ben10-ink: #0c2214;
+  --ben10-accent: #15803d;
 
   --ds-focus-ring: #0969da;
   --ds-shadow-surface: 0 18px 40px -14px rgba(17, 25, 54, 0.14);

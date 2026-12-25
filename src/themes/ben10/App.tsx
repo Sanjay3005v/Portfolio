@@ -87,13 +87,7 @@ export function App() {
             loop
             muted
             playsInline
-            className={`pointer-events-none absolute inset-0 h-full w-full object-cover mix-blend-screen transition-opacity duration-500 ${
-              phase === "transformed"
-                ? "opacity-36"
-                : phase === "selecting"
-                  ? "opacity-30"
-                  : "opacity-24"
-            }`}
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-80"
           />
           <div className="relative h-full w-full select-none">
             <OmnitrixScene isMobile={isMobile} />

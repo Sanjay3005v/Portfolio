@@ -31,7 +31,7 @@ const SKY_FRAG = /* glsl */ `
     vec3 lightCol = mix(lightLow, lightMid, smoothstep(0.0, 0.45, h));
     lightCol = mix(lightCol, lightTop, smoothstep(0.45, 1.0, h));
 
-    gl_FragColor = vec4(mix(darkCol, lightCol, uIsLight), 1.0);
+    gl_FragColor = vec4(mix(darkCol, lightCol, uIsLight), mix(0.26, 0.54, uIsLight));
   }
 `
 
@@ -110,6 +110,7 @@ export function OmnitrixStage() {
           fragmentShader={SKY_FRAG}
           uniforms={skyUniforms}
           side={THREE.BackSide}
+          transparent
           depthWrite={false}
         />
       </mesh>
