@@ -5,36 +5,6 @@ import * as THREE from "three"
 import { useOmnitrixStore } from "../store/useOmnitrixStore"
 import { useInkTheme } from "../../../ink/theme"
 
-const SKY_VERT = /* glsl */ `
-  varying vec3 vWorldPos;
-  void main() {
-    vec4 wp = modelMatrix * vec4(position, 1.0);
-    vWorldPos = wp.xyz;
-    gl_Position = projectionMatrix * viewMatrix * wp;
-  }
-`
-
-const SKY_FRAG = /* glsl */ `
-  uniform float uIsLight;
-  varying vec3 vWorldPos;
-  void main() {
-    float h = clamp((normalize(vWorldPos).y + 0.35) * 0.75, 0.0, 1.0);
-    vec3 darkLow = vec3(0.025, 0.068, 0.042);
-    vec3 darkMid = vec3(0.014, 0.032, 0.026);
-    vec3 darkTop = vec3(0.008, 0.014, 0.016);
-    vec3 darkCol = mix(darkLow, darkMid, smoothstep(0.0, 0.45, h));
-    darkCol = mix(darkCol, darkTop, smoothstep(0.45, 1.0, h));
-
-    vec3 lightLow = vec3(0.915, 0.960, 0.930);
-    vec3 lightMid = vec3(0.855, 0.920, 0.880);
-    vec3 lightTop = vec3(0.790, 0.875, 0.825);
-    vec3 lightCol = mix(lightLow, lightMid, smoothstep(0.0, 0.45, h));
-    lightCol = mix(lightCol, lightTop, smoothstep(0.45, 1.0, h));
-
-    gl_FragColor = vec4(mix(darkCol, lightCol, uIsLight), mix(0.26, 0.54, uIsLight));
-  }
-`
-
 const GRID_VERT = /* glsl */ `
   varying vec2 vUv;
   void main() {
@@ -72,10 +42,8 @@ export function OmnitrixStage() {
   const reduced = useReducedMotion()
   const phase = useOmnitrixStore((s) => s.phase)
   const isLight = useInkTheme() === "light"
-  const skyMatRef = useRef<THREE.ShaderMaterial>(null)
   const matRef = useRef<THREE.ShaderMaterial>(null)
 
-  const skyUniforms = useMemo(() => ({ uIsLight: { value: 0 } }), [])
   const gridUniforms = useMemo(
     () => ({ uTime: { value: 0 }, uIntensity: { value: 0.75 }, uIsLight: { value: 0 } }),
     [],
@@ -83,9 +51,6 @@ export function OmnitrixStage() {
 
   useFrame(({ clock }, dt) => {
     const lightFlag = isLight ? 1 : 0
-    if (skyMatRef.current) {
-      skyMatRef.current.uniforms.uIsLight.value = lightFlag
-    }
     if (!matRef.current) return
     if (!reduced) {
       matRef.current.uniforms.uTime.value = clock.getElapsedTime()
@@ -102,19 +67,6 @@ export function OmnitrixStage() {
 
   return (
     <group>
-      <mesh scale={48}>
-        <sphereGeometry args={[1, 24, 16]} />
-        <shaderMaterial
-          ref={skyMatRef}
-          vertexShader={SKY_VERT}
-          fragmentShader={SKY_FRAG}
-          uniforms={skyUniforms}
-          side={THREE.BackSide}
-          transparent
-          depthWrite={false}
-        />
-      </mesh>
-
       <mesh position={[0, -2.35, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[18, 18]} />
         <shaderMaterial

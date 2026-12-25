@@ -77,18 +77,20 @@ export function App() {
 
   return (
     <div data-subtheme="ben10" className="relative min-h-svh bg-ink-void text-ink-text">
+      <video
+        src="/video/ben10-transform-bg.mp4"
+        autoPlay
+        loop
+        muted
+        playsInline
+        className="pointer-events-none fixed inset-0 z-0 h-full w-full object-cover opacity-100"
+      />
       {classicView ? (
-        <ClassicView />
+        <div className="relative z-10">
+          <ClassicView />
+        </div>
       ) : (
-        <main className="relative h-svh w-full overflow-hidden bg-ink-void text-ink-text">
-          <video
-            src="/video/ben10-transform-bg.mp4"
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-80"
-          />
+        <main className="relative z-10 h-svh w-full overflow-hidden bg-transparent text-ink-text">
           <div className="relative h-full w-full select-none">
             <OmnitrixScene isMobile={isMobile} />
           </div>
