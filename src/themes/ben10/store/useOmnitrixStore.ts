@@ -162,7 +162,7 @@ export const useOmnitrixStore = create<OmnitrixStoreState>((set, get) => ({
           activeId: spec.id,
         })
       },
-      prefersReduced ? 140 : 560,
+      prefersReduced ? 140 : 740,
     )
   },
 
