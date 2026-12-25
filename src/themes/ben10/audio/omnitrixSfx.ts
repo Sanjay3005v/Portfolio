@@ -48,3 +48,40 @@ export function playTransform(): void {
 export function playTimeout(): void {
   playClip("/audio/omnitrix-timeout.ogg", 0.45)
 }
+
+let dialHumAudio: HTMLAudioElement | null = null
+
+/**
+ * Starts the continuous Omnitrix active core hum while the dial is popped up.
+ */
+export function startDialHum(): void {
+  if (typeof window === "undefined") return
+  try {
+    if (!dialHumAudio) {
+      dialHumAudio = new Audio("/audio/omnitrix-hum.ogg")
+      dialHumAudio.loop = true
+      dialHumAudio.preload = "auto"
+    }
+    dialHumAudio.volume = 0.24
+    if (dialHumAudio.paused) {
+      void dialHumAudio.play().catch(() => {
+        // Ignore autoplay restrictions before user gesture
+      })
+    }
+  } catch {
+    // Ignore audio errors
+  }
+}
+
+/**
+ * Stops the continuous Omnitrix active core hum when the dial retracts or transforms.
+ */
+export function stopDialHum(): void {
+  if (!dialHumAudio) return
+  try {
+    dialHumAudio.pause()
+    dialHumAudio.currentTime = 0
+  } catch {
+    // Ignore audio errors
+  }
+}

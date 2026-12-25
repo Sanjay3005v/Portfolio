@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { startDialHum, stopDialHum } from "./audio/omnitrixSfx"
 import { useOmnitrixStore } from "./store/useOmnitrixStore"
 import { OmnitrixScene } from "./three/OmnitrixScene"
 import { HudOverlay } from "./components/HudOverlay"
@@ -9,6 +10,7 @@ import { TransformationFlash } from "./components/TransformationFlash"
 export function App() {
   const classicView = useOmnitrixStore((s) => s.classicView)
   const phase = useOmnitrixStore((s) => s.phase)
+  const muted = useOmnitrixStore((s) => s.muted)
   const [isMobile, setIsMobile] = useState(
     () => typeof window !== "undefined" && window.innerWidth < 768,
   )
@@ -63,22 +65,36 @@ export function App() {
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [])
 
+  // Keep continuous Omnitrix core hum playing the whole time the dial is popped up
+  useEffect(() => {
+    if (phase === "selecting" && !muted && !classicView) {
+      startDialHum()
+    } else {
+      stopDialHum()
+    }
+    return () => stopDialHum()
+  }, [phase, muted, classicView])
+
   return (
     <div data-subtheme="ben10" className="relative min-h-svh bg-ink-void text-ink-text">
       {classicView ? (
         <ClassicView />
       ) : (
         <main className="relative h-svh w-full overflow-hidden bg-ink-void text-ink-text">
-          {phase === "transformed" && (
-            <video
-              src="/video/ben10-transform-bg.mp4"
-              autoPlay
-              loop
-              muted
-              playsInline
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-28 mix-blend-screen"
-            />
-          )}
+          <video
+            src="/video/ben10-transform-bg.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+            className={`pointer-events-none absolute inset-0 h-full w-full object-cover mix-blend-screen transition-opacity duration-500 ${
+              phase === "transformed"
+                ? "opacity-36"
+                : phase === "selecting"
+                  ? "opacity-30"
+                  : "opacity-24"
+            }`}
+          />
           <div className="relative h-full w-full select-none">
             <OmnitrixScene isMobile={isMobile} />
           </div>
