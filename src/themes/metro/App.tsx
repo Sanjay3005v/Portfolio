@@ -102,7 +102,33 @@ export function App() {
     stationsRef.current = stations
   }, [stations])
   const [train, setTrain] = useState<{ x: number; y: number; angle: number } | null>(null)
+  const [queuedIds, setQueuedIds] = useState<StationId[]>([])
   const prevIdRef = useRef<StationId>("central")
+  const isTravelingRef = useRef(false)
+  const queueRef = useRef<StationId[]>([])
+
+  function navigateToStation(nextId: StationId) {
+    if (reduced) {
+      queueRef.current = []
+      setQueuedIds([])
+      setActiveId(nextId)
+      return
+    }
+    if (isTravelingRef.current) {
+      const lastTarget =
+        queueRef.current.length > 0
+          ? queueRef.current[queueRef.current.length - 1]
+          : activeId
+      if (nextId !== lastTarget) {
+        queueRef.current.push(nextId)
+        setQueuedIds([...queueRef.current])
+      }
+      return
+    }
+    if (nextId !== activeId) {
+      setActiveId(nextId)
+    }
+  }
 
   useEffect(() => {
     const prevId = prevIdRef.current
@@ -110,6 +136,7 @@ export function App() {
     prevIdRef.current = activeId
     if (reduced) return
 
+    isTravelingRef.current = true
     const latest = stationsRef.current
     const getLatest = (id: StationId) => latest.find((s) => s.id === id) ?? latest[0]
     const routeIds = findRailPath(prevId, activeId)
@@ -151,12 +178,23 @@ export function App() {
         setTrain({ x, y, angle })
         rafId = requestAnimationFrame(tick)
       } else {
+        isTravelingRef.current = false
         setTrain(null)
+        const nextStop = queueRef.current.shift()
+        if (nextStop) {
+          setQueuedIds([...queueRef.current])
+          if (nextStop !== activeId) {
+            setActiveId(nextStop)
+          }
+        }
       }
     }
 
     rafId = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(rafId)
+    return () => {
+      cancelAnimationFrame(rafId)
+      isTravelingRef.current = false
+    }
   }, [activeId, reduced])
 
   const displayTrain = !reduced && train ? train : { x: active.x, y: active.y, angle: 0 }
@@ -193,7 +231,10 @@ export function App() {
           <div className="flex items-center gap-3 rounded-lg border-2 border-[var(--metro-border)] bg-slate-950 px-3.5 py-1.5 font-mono text-xs text-amber-400">
             <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
             <span>
-              ARRIVING: [{active.code}] {active.name.toUpperCase()} — ON TIME
+              ARRIVING: [{active.code}] {active.name.toUpperCase()} —{" "}
+              {queuedIds.length > 0
+                ? `NEXT: [${getSt(queuedIds[0]).code}]`
+                : "ON TIME"}
             </span>
           </div>
         </div>
@@ -234,7 +275,7 @@ export function App() {
           <svg
             ref={svgRef}
             onPointerMove={onSvgPointerMove}
-            onPointerUp={() => onSvgPointerUp((id) => setActiveId(id as StationId))}
+            onPointerUp={() => onSvgPointerUp((id) => navigateToStation(id as StationId))}
             viewBox="0 0 900 390"
             className="h-[250px] w-full touch-none select-none sm:h-[310px]"
           >
@@ -255,6 +296,7 @@ export function App() {
             {/* Stations */}
             {stations.map((s) => {
               const isAct = s.id === activeId
+              const isQueued = queuedIds.includes(s.id)
               return (
                 <g
                   key={s.id}
@@ -262,6 +304,15 @@ export function App() {
                   onPointerDown={(e) => onNodePointerDown(s.id, e)}
                   className="cursor-grab active:cursor-grabbing"
                 >
+                  {isQueued && !isAct && (
+                    <circle
+                      r={18}
+                      fill="none"
+                      stroke="#fbbf24"
+                      strokeWidth="2.5"
+                      strokeDasharray="4 3"
+                    />
+                  )}
                   {!reduced && isAct && (
                     <motion.circle
                       r={24}
