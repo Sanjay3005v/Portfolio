@@ -1,6 +1,6 @@
 import { useRef } from "react"
 import { AnimatePresence, motion } from "framer-motion"
-import { ChevronLeft, ChevronRight, FileText, Volume2, VolumeX } from "lucide-react"
+import { ChevronLeft, ChevronRight, FileText, Sparkles, Volume2, VolumeX } from "lucide-react"
 import portfolioData from "../data/portfolio.json"
 import { PORTFOLIO_NODES, getPortfolioNode } from "../data/zodiac"
 import { useVaultStore } from "../store/useVaultStore"
@@ -18,10 +18,12 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
   const activeId = useVaultStore((s) => s.activeId)
   const hoveredId = useVaultStore((s) => s.hoveredId)
   const focusedIndex = useVaultStore((s) => s.focusedIndex)
+  const alignAll = useVaultStore((s) => s.alignAll)
   const muted = useVaultStore((s) => s.muted)
 
   const stepFocus = useVaultStore((s) => s.stepFocus)
   const openSection = useVaultStore((s) => s.openSection)
+  const toggleAlignAll = useVaultStore((s) => s.toggleAlignAll)
   const toggleMuted = useVaultStore((s) => s.toggleMuted)
   const setClassicView = useVaultStore((s) => s.setClassicView)
 
@@ -49,6 +51,22 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
         </div>
 
         <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
+          {!activeId && (
+            <button
+              type="button"
+              onClick={toggleAlignAll}
+              title="Align all 12 Zodiac Talismans"
+              className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-2.5 font-mono text-[11px] font-semibold backdrop-blur-md transition sm:px-3 ${
+                alignAll
+                  ? "border-gold bg-gold/25 text-gold shadow-[0_0_16px_rgba(226,184,87,0.4)]"
+                  : "border-ink-border bg-ink-panel/88 text-ink-text hover:border-gold hover:text-gold"
+              }`}
+            >
+              <Sparkles size={13} />
+              <span className="hidden sm:inline">{alignAll ? "Aligned XII" : "Align XII"}</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={toggleMuted}

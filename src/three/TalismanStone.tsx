@@ -62,6 +62,7 @@ export function TalismanStone({
   const hoveredId = useVaultStore((s) => s.hoveredId)
   const focusedIndex = useVaultStore((s) => s.focusedIndex)
   const powerSeq = useVaultStore((s) => s.powerSeq)
+  const alignAll = useVaultStore((s) => s.alignAll)
   const setHoveredId = useVaultStore((s) => s.setHoveredId)
   const openSection = useVaultStore((s) => s.openSection)
   const triggerActivePower = useVaultStore((s) => s.triggerActivePower)
@@ -70,7 +71,7 @@ export function TalismanStone({
   const isOtherActive = Boolean(activeId && activeId !== spec.id)
   const isHovered = hoveredId === spec.id && !activeId
   const isFocused = focusedIndex === index && !activeId
-  const highlighted = isThisActive || isHovered || isFocused
+  const highlighted = isThisActive || isHovered || isFocused || (alignAll && !activeId)
 
   const medallionGeo = useMemo(() => createOctagonMedallionGeometry(), [])
   const stoneTex = useMemo(() => getCarvedStoneTextures(), [])
@@ -108,7 +109,15 @@ export function TalismanStone({
     const useBottomSheetLayout = size.width < 1024
 
     let targetOpacity = 1.0
-    let targetEmissive = isThisActive ? 0.1 : isHovered ? 0.08 : isFocused ? 0.03 : 0
+    let targetEmissive = isThisActive
+      ? 0.1
+      : alignAll && !activeId
+        ? 0.24 + (reduced ? 0 : Math.sin(clock.getElapsedTime() * 3.2 + index * 0.52) * 0.08)
+        : isHovered
+          ? 0.08
+          : isFocused
+            ? 0.03
+            : 0
 
     if (isThisActive) {
       let tx = useBottomSheetLayout ? 0 : isTablet ? -1.45 : -1.92
