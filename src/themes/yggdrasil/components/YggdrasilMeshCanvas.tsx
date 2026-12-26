@@ -94,12 +94,12 @@ export function YggdrasilMeshCanvas({
 }: {
   anchors: BranchAnchor[]
   src: string
-  fitMode?: "slice" | "meet"
+  fitMode?: "slice" | "meet" | "focus"
 }) {
   const reduced = useReducedMotion()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const anchorsRef = useRef(anchors)
-  const fitModeRef = useRef(fitMode)
+  const fitModeRef = useRef<"slice" | "meet" | "focus">(fitMode)
   const reducedRef = useRef(Boolean(reduced))
 
   useEffect(() => {
@@ -141,12 +141,20 @@ export function YggdrasilMeshCanvas({
         ctx2d.imageSmoothingEnabled = true
         ctx2d.imageSmoothingQuality = "high"
         const mode = fitModeRef.current
-        const scale = mode === "slice" ? Math.max(cw / WIDTH, ch / HEIGHT) : Math.min(cw / WIDTH, ch / HEIGHT)
+        const vbX = mode === "focus" ? 165 : 0
+        const vbW = mode === "focus" ? 630 : WIDTH
+        const scale = mode === "slice" ? Math.max(cw / vbW, ch / HEIGHT) : Math.min(cw / vbW, ch / HEIGHT)
         const dw = WIDTH * scale
         const dh = HEIGHT * scale
         ctx2d.fillStyle = "#020a09"
         ctx2d.fillRect(0, 0, cw, ch)
-        ctx2d.drawImage(fallback, (cw - dw) / 2, (ch - dh) / 2, dw, dh)
+        ctx2d.drawImage(
+          fallback,
+          (cw - vbW * scale) / 2 - vbX * scale,
+          (ch - dh) / 2,
+          dw,
+          dh,
+        )
       }
       fallback.onload = paint2d
       window.addEventListener("resize", paint2d)
@@ -266,11 +274,13 @@ export function YggdrasilMeshCanvas({
         const timeSec = (now - startMs) / 1000
         const currentAnchors = anchorsRef.current
         const mode = fitModeRef.current
+        const vbX = mode === "focus" ? 165 : 0
+        const vbW = mode === "focus" ? 630 : WIDTH
         const scale =
           mode === "slice"
-            ? Math.max(cw / WIDTH, ch / HEIGHT)
-            : Math.min(cw / WIDTH, ch / HEIGHT)
-        const offX = (cw - WIDTH * scale) / 2
+            ? Math.max(cw / vbW, ch / HEIGHT)
+            : Math.min(cw / vbW, ch / HEIGHT)
+        const offX = (cw - vbW * scale) / 2 - vbX * scale
         const offY = (ch - HEIGHT * scale) / 2
 
         let k = 0
