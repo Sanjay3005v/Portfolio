@@ -65,6 +65,7 @@ export function OmnitrixWatch({
   const shockwaveMatRef = useRef<THREE.MeshBasicMaterial>(null)
   const circuitMatRef = useRef<THREE.MeshStandardMaterial>(null)
   const faceMatRef = useRef<THREE.MeshStandardMaterial>(null)
+  const holoGroupRef = useRef<THREE.Group>(null)
 
   const lastSnapSeq = useRef(0)
   const lastDialIdx = useRef(0)
@@ -74,6 +75,7 @@ export function OmnitrixWatch({
   const phase = useOmnitrixStore((s) => s.phase)
   const selectedIndex = useOmnitrixStore((s) => s.selectedIndex)
   const dialSnapSeq = useOmnitrixStore((s) => s.dialSnapSeq)
+  const recharging = useOmnitrixStore((s) => s.recharging)
   const activateDial = useOmnitrixStore((s) => s.activateDial)
   const triggerTransform = useOmnitrixStore((s) => s.triggerTransform)
   const detransform = useOmnitrixStore((s) => s.detransform)
@@ -247,14 +249,28 @@ export function OmnitrixWatch({
           ? 1.5
           : phase === "transforming"
             ? 3.2
-            : hoveredPart === "core"
-              ? 1.35
-              : 1.1 * pulse
+            : recharging
+              ? 1.85 * (0.65 + 0.35 * Math.sin(clock.getElapsedTime() * 16))
+              : hoveredPart === "core"
+                ? 1.35
+                : 1.1 * pulse
       faceMatRef.current.emissiveIntensity = THREE.MathUtils.lerp(
         faceMatRef.current.emissiveIntensity,
         targetFaceGlow,
         smooth,
       )
+      faceMatRef.current.emissive.set(recharging ? "#ff2e3b" : "#ffffff")
+    }
+
+    // 6b. Floating green hologram projection above core while selecting
+    if (holoGroupRef.current) {
+      const activeHolo = phase === "selecting"
+      holoGroupRef.current.visible = activeHolo
+      if (activeHolo && !reduced) {
+        const t = clock.getElapsedTime()
+        holoGroupRef.current.position.y = 0.86 + Math.sin(t * 2.6) * 0.045
+        holoGroupRef.current.rotation.y = Math.sin(t * 1.1) * 0.14
+      }
     }
 
     // 7. Shockwave ring during slam-down transformation
@@ -390,9 +406,9 @@ export function OmnitrixWatch({
             <mesh ref={buttonDomeRef} position={[0, 0.075, 0]}>
               <sphereGeometry args={[0.175, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.6]} />
               <meshStandardMaterial
-                color="#7eff2e"
-                emissive="#5ee619"
-                emissiveIntensity={hoveredPart === "button" ? 2.1 : 1.25}
+                color={recharging ? "#ff3b47" : "#7eff2e"}
+                emissive={recharging ? "#dc2626" : "#5ee619"}
+                emissiveIntensity={recharging ? 1.9 : hoveredPart === "button" ? 2.1 : 1.25}
                 roughness={0.22}
               />
             </mesh>
@@ -465,9 +481,9 @@ export function OmnitrixWatch({
                 <mesh position={[0, 0.035, 0]}>
                   <sphereGeometry args={[0.092, 16, 12]} />
                   <meshStandardMaterial
-                    color="#85ff33"
-                    emissive="#64ed1c"
-                    emissiveIntensity={phase === "selecting" ? 2.2 : 1.4}
+                    color={recharging ? "#ff4757" : "#85ff33"}
+                    emissive={recharging ? "#ef4444" : "#64ed1c"}
+                    emissiveIntensity={recharging ? 2.0 : phase === "selecting" ? 2.2 : 1.4}
                     roughness={0.2}
                   />
                 </mesh>
@@ -498,6 +514,31 @@ export function OmnitrixWatch({
                 emissiveIntensity={1.1}
                 roughness={0.24}
                 metalness={0.08}
+              />
+            </mesh>
+          </group>
+
+          {/* Floating Alien DNA Hologram Projection while Selecting */}
+          <group ref={holoGroupRef} position={[0, 0.86, 0]} visible={false}>
+            <mesh rotation={[-Math.PI / 2, 0, 0]}>
+              <ringGeometry args={[0.78, 0.85, 48]} />
+              <meshBasicMaterial
+                color="#7bff3b"
+                transparent
+                opacity={0.55}
+                side={THREE.DoubleSide}
+                depthWrite={false}
+              />
+            </mesh>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+              <circleGeometry args={[0.74, 48]} />
+              <meshBasicMaterial
+                map={faceTextures.map}
+                color="#94ff4d"
+                transparent
+                opacity={0.52}
+                side={THREE.DoubleSide}
+                depthWrite={false}
               />
             </mesh>
           </group>
