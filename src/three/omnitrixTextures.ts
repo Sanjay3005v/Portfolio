@@ -7,9 +7,12 @@ export interface FaceplateTexturePair {
 }
 
 let cachedIdle: FaceplateTexturePair | null = null
+let cachedAfIdle: FaceplateTexturePair | null = null
+let cachedAfSelecting: FaceplateTexturePair | null = null
 let cachedCircuit: FaceplateTexturePair | null = null
 const selectingCache = new Map<AlienId, FaceplateTexturePair>()
 const transformedCache = new Map<AlienId, FaceplateTexturePair>()
+const holoTextureCache = new Map<AlienId, THREE.CanvasTexture>()
 
 function makeCanvas(
   width: number,
@@ -378,4 +381,123 @@ export function getTransformedFaceTextures(spec: AlienSpec): FaceplateTexturePai
   img.src = spec.silhouetteUrl
 
   return pair
+}
+
+/**
+ * Alien Force / Ultimatrix Idle Face:
+ * Bold glowing green hourglass over matte-black circle (no grey side wings, matching AF/UA reference).
+ */
+export function getAfIdleFaceTextures(): FaceplateTexturePair {
+  if (cachedAfIdle) return cachedAfIdle
+  const size = 1024
+  const c = size / 2
+  const [mapCanvas, mCtx] = makeCanvas(size)
+  const [emCanvas, eCtx] = makeCanvas(size)
+
+  mCtx.fillStyle = "#080b09"
+  mCtx.fillRect(0, 0, size, size)
+  eCtx.fillStyle = "#000000"
+  eCtx.fillRect(0, 0, size, size)
+
+  const grad = mCtx.createRadialGradient(c, c, 20, c, c, 440)
+  grad.addColorStop(0, "#b8ff62")
+  grad.addColorStop(0.55, "#7af01c")
+  grad.addColorStop(1, "#41b50e")
+
+  drawHourglassPath(mCtx, c, 370, 405)
+  mCtx.fillStyle = grad
+  mCtx.fill()
+
+  drawHourglassPath(eCtx, c, 370, 405)
+  eCtx.fillStyle = "#c8ff9a"
+  eCtx.fill()
+
+  const pair = finalizePair(mapCanvas, emCanvas)
+  cachedAfIdle = pair
+  return pair
+}
+
+/**
+ * Alien Force / Ultimatrix Selecting Lens:
+ * Bright green holographic projector emitter disc with subtle hourglass core.
+ */
+export function getAfSelectingFaceTextures(): FaceplateTexturePair {
+  if (cachedAfSelecting) return cachedAfSelecting
+  const size = 1024
+  const c = size / 2
+  const [mapCanvas, mCtx] = makeCanvas(size)
+  const [emCanvas, eCtx] = makeCanvas(size)
+
+  const bgGrad = mCtx.createRadialGradient(c, c, 30, c, c, 500)
+  bgGrad.addColorStop(0, "#ecffd8")
+  bgGrad.addColorStop(0.45, "#92ff38")
+  bgGrad.addColorStop(0.85, "#42c210")
+  bgGrad.addColorStop(1, "#1b6e08")
+
+  mCtx.fillStyle = bgGrad
+  mCtx.fillRect(0, 0, size, size)
+
+  eCtx.fillStyle = "#d9ffba"
+  eCtx.fillRect(0, 0, size, size)
+
+  drawHourglassPath(mCtx, c, 320, 360)
+  mCtx.strokeStyle = "rgba(8, 28, 10, 0.35)"
+  mCtx.lineWidth = 18
+  mCtx.stroke()
+
+  const pair = finalizePair(mapCanvas, emCanvas)
+  cachedAfSelecting = pair
+  return pair
+}
+
+/**
+ * Upright glowing lime-green holographic alien silhouette texture (AF & Ultimatrix projection beam).
+ */
+export function getAfHologramTexture(spec: AlienSpec): THREE.CanvasTexture {
+  const cached = holoTextureCache.get(spec.id)
+  if (cached) return cached
+
+  const size = 512
+  const [canvas, ctx] = makeCanvas(size)
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  tex.anisotropy = 8
+  holoTextureCache.set(spec.id, tex)
+
+  const img = new Image()
+  img.crossOrigin = "anonymous"
+  img.onload = () => {
+    ctx.clearRect(0, 0, size, size)
+
+    const pad = 42
+    const drawSize = size - pad * 2
+    // 1. Draw outer emerald hologram glow
+    ctx.save()
+    ctx.shadowColor = "#6dff29"
+    ctx.shadowBlur = 24
+    ctx.drawImage(img, pad, pad, drawSize, drawSize)
+    ctx.restore()
+
+    // 2. Tint silhouette to glowing lime-green hologram core
+    ctx.globalCompositeOperation = "source-in"
+    const grad = ctx.createLinearGradient(0, pad, 0, size - pad)
+    grad.addColorStop(0, "#d8ffb8")
+    grad.addColorStop(0.45, "#94ff3d")
+    grad.addColorStop(1, "#58e016")
+    ctx.fillStyle = grad
+    ctx.fillRect(0, 0, size, size)
+
+    // 3. Subtle holographic scanlines
+    ctx.globalCompositeOperation = "source-atop"
+    ctx.fillStyle = "rgba(255, 255, 255, 0.14)"
+    for (let y = 0; y < size; y += 8) {
+      ctx.fillRect(0, y, size, 2)
+    }
+
+    ctx.globalCompositeOperation = "source-over"
+    tex.needsUpdate = true
+  }
+  img.src = spec.silhouetteUrl
+
+  return tex
 }

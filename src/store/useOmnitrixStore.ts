@@ -1,5 +1,5 @@
 import { create } from "zustand"
-import { OMNITRIX_ALIENS, type AlienId } from "../data/omnitrix"
+import { OMNITRIX_ALIENS, type AlienId, type OmnitrixVersion } from "../data/omnitrix"
 import {
   playDialTurn,
   playPopup,
@@ -10,6 +10,7 @@ import {
 export type OmnitrixPhase = "idle" | "selecting" | "transforming" | "transformed"
 
 interface OmnitrixStoreState {
+  watchVersion: OmnitrixVersion
   phase: OmnitrixPhase
   selectedIndex: number
   activeId: AlienId | null
@@ -18,6 +19,7 @@ interface OmnitrixStoreState {
   muted: boolean
   classicView: boolean
 
+  setWatchVersion: (version: OmnitrixVersion) => void
   activateDial: () => void
   stepDial: (delta: number) => void
   setSelectedIndexFromDrag: (idx: number) => void
@@ -47,6 +49,7 @@ function clearRechargeTimer() {
 }
 
 export const useOmnitrixStore = create<OmnitrixStoreState>((set, get) => ({
+  watchVersion: "classic",
   phase: "idle",
   selectedIndex: 0,
   activeId: null,
@@ -55,12 +58,28 @@ export const useOmnitrixStore = create<OmnitrixStoreState>((set, get) => ({
   muted: false,
   classicView: false,
 
+  setWatchVersion: (version) => {
+    const { watchVersion, muted, phase } = get()
+    if (watchVersion === version) return
+    if (!muted) {
+      if (phase === "selecting") {
+        playPopup(version)
+      } else {
+        playDialTurn(version)
+      }
+    }
+    set((s) => ({
+      watchVersion: version,
+      dialSnapSeq: s.dialSnapSeq + 1,
+    }))
+  },
+
   activateDial: () => {
-    const { phase, muted } = get()
+    const { phase, muted, watchVersion } = get()
     if (phase === "transforming") return
     clearRechargeTimer()
     if (phase === "idle") {
-      if (!muted) playPopup()
+      if (!muted) playPopup(watchVersion)
       set((s) => ({
         phase: "selecting",
         recharging: false,
@@ -71,11 +90,11 @@ export const useOmnitrixStore = create<OmnitrixStoreState>((set, get) => ({
 
   stepDial: (delta) => {
     const len = OMNITRIX_ALIENS.length
-    const { phase, selectedIndex, muted } = get()
+    const { phase, selectedIndex, muted, watchVersion } = get()
     if (phase === "transforming") return
 
     if (phase === "idle") {
-      if (!muted) playPopup()
+      if (!muted) playPopup(watchVersion)
       const next = ((selectedIndex + delta) % len + len) % len
       set((s) => ({
         phase: "selecting",
@@ -86,7 +105,7 @@ export const useOmnitrixStore = create<OmnitrixStoreState>((set, get) => ({
     }
 
     const next = ((selectedIndex + delta) % len + len) % len
-    if (!muted) playDialTurn()
+    if (!muted) playDialTurn(watchVersion)
     set((s) => ({
       selectedIndex: next,
       dialSnapSeq: s.dialSnapSeq + 1,
@@ -97,9 +116,9 @@ export const useOmnitrixStore = create<OmnitrixStoreState>((set, get) => ({
   setSelectedIndexFromDrag: (idx) => {
     const len = OMNITRIX_ALIENS.length
     const normalized = ((idx % len) + len) % len
-    const { selectedIndex, muted, phase } = get()
+    const { selectedIndex, muted, phase, watchVersion } = get()
     if (normalized !== selectedIndex) {
-      if (!muted && phase === "selecting") playDialTurn()
+      if (!muted && phase === "selecting") playDialTurn(watchVersion)
       set({ selectedIndex: normalized })
     }
   },
@@ -107,11 +126,11 @@ export const useOmnitrixStore = create<OmnitrixStoreState>((set, get) => ({
   selectAlienInDial: (id) => {
     const idx = OMNITRIX_ALIENS.findIndex((a) => a.id === id)
     if (idx < 0) return
-    const { phase, selectedIndex, muted } = get()
+    const { phase, selectedIndex, muted, watchVersion } = get()
     if (phase === "transforming") return
 
     if (phase === "idle") {
-      if (!muted) playPopup()
+      if (!muted) playPopup(watchVersion)
       set((s) => ({
         phase: "selecting",
         selectedIndex: idx,
@@ -125,7 +144,7 @@ export const useOmnitrixStore = create<OmnitrixStoreState>((set, get) => ({
         get().triggerTransform(id)
         return
       }
-      if (!muted) playDialTurn()
+      if (!muted) playDialTurn(watchVersion)
       set((s) => ({
         selectedIndex: idx,
         dialSnapSeq: s.dialSnapSeq + 1,
@@ -134,7 +153,7 @@ export const useOmnitrixStore = create<OmnitrixStoreState>((set, get) => ({
     }
 
     if (phase === "transformed") {
-      if (!muted) playDialTurn()
+      if (!muted) playDialTurn(watchVersion)
       set((s) => ({
         selectedIndex: idx,
         activeId: id,
@@ -144,7 +163,7 @@ export const useOmnitrixStore = create<OmnitrixStoreState>((set, get) => ({
   },
 
   triggerTransform: (id) => {
-    const { phase, selectedIndex, muted } = get()
+    const { phase, selectedIndex, muted, watchVersion } = get()
     if (phase === "transforming") return
 
     const targetIndex = id
@@ -154,10 +173,12 @@ export const useOmnitrixStore = create<OmnitrixStoreState>((set, get) => ({
     const spec = OMNITRIX_ALIENS[finalIndex]
 
     clearTransformTimer()
-    if (!muted) playTransform()
+    clearRechargeTimer()
+    if (!muted) playTransform(watchVersion)
 
     set((s) => ({
       phase: "transforming",
+      recharging: false,
       selectedIndex: finalIndex,
       dialSnapSeq: s.dialSnapSeq + 1,
     }))
@@ -179,11 +200,11 @@ export const useOmnitrixStore = create<OmnitrixStoreState>((set, get) => ({
   },
 
   switchTransformedAlien: (delta) => {
-    const { phase, selectedIndex, muted } = get()
+    const { phase, selectedIndex, muted, watchVersion } = get()
     if (phase !== "transformed") return
     const len = OMNITRIX_ALIENS.length
     const next = ((selectedIndex + delta) % len + len) % len
-    if (!muted) playDialTurn()
+    if (!muted) playDialTurn(watchVersion)
     set((s) => ({
       selectedIndex: next,
       activeId: OMNITRIX_ALIENS[next].id,
@@ -192,12 +213,12 @@ export const useOmnitrixStore = create<OmnitrixStoreState>((set, get) => ({
   },
 
   detransform: (returnToSelecting = false) => {
-    const { phase, muted } = get()
+    const { phase, muted, watchVersion } = get()
     if (phase === "idle" || phase === "transforming") return
     clearTransformTimer()
     clearRechargeTimer()
     if (returnToSelecting) {
-      if (!muted) playPopup()
+      if (!muted) playPopup(watchVersion)
       set({
         phase: "selecting",
         activeId: null,
@@ -205,7 +226,7 @@ export const useOmnitrixStore = create<OmnitrixStoreState>((set, get) => ({
       })
     } else {
       const wasTransformed = phase === "transformed"
-      if (!muted) playTimeout()
+      if (!muted) playTimeout(watchVersion)
       set({
         phase: "idle",
         activeId: null,

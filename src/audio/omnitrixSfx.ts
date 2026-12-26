@@ -1,3 +1,5 @@
+import type { OmnitrixVersion } from "../data/omnitrix"
+
 const audioCache = new Map<string, HTMLAudioElement>()
 
 let humCtx: AudioContext | null = null
@@ -6,6 +8,12 @@ let humLoading: Promise<AudioBuffer | null> | null = null
 let humSource: AudioBufferSourceNode | null = null
 let humGain: GainNode | null = null
 let humActive = false
+
+function prefixForVersion(v: OmnitrixVersion): string {
+  if (v === "af") return "af"
+  if (v === "ultimatrix") return "ua"
+  return "omnitrix"
+}
 
 function getHumContext(): AudioContext | null {
   if (typeof window === "undefined") return null
@@ -33,7 +41,6 @@ async function loadHumBuffer(ctx: AudioContext): Promise<AudioBuffer | null> {
       .then((res) => res.arrayBuffer())
       .then((arr) => ctx.decodeAudioData(arr))
       .then((decoded) => {
-        // Crossfade the final 80ms into the start of the loop region for a 100% seamless loop
         const channels = decoded.numberOfChannels
         const sampleRate = decoded.sampleRate
         const startOffset = Math.floor(0.05 * sampleRate)
@@ -79,32 +86,20 @@ function playClip(src: string, volume: number, overlap = false): void {
   }
 }
 
-/**
- * Classic OS Omnitrix prototype core pop-up latch & chime (extracted from show SFX).
- */
-export function playPopup(): void {
-  playClip("/audio/omnitrix-popup.ogg", 0.55)
+export function playPopup(version: OmnitrixVersion = "classic"): void {
+  playClip(`/audio/${prefixForVersion(version)}-popup.ogg`, 0.55)
 }
 
-/**
- * Crisp mechanical Omnitrix bezel gear ratchet & DNA blip (extracted from show SFX).
- */
-export function playDialTurn(): void {
-  playClip("/audio/omnitrix-dial.ogg", 0.48, true)
+export function playDialTurn(version: OmnitrixVersion = "classic"): void {
+  playClip(`/audio/${prefixForVersion(version)}-dial.ogg`, 0.48, true)
 }
 
-/**
- * Heavy wrist-slam impact & green DNA transformation surge (extracted from show SFX).
- */
-export function playTransform(): void {
-  playClip("/audio/omnitrix-transform.ogg", 0.65)
+export function playTransform(version: OmnitrixVersion = "classic"): void {
+  playClip(`/audio/${prefixForVersion(version)}-transform.ogg`, 0.65)
 }
 
-/**
- * Classic red-mode Omnitrix time-out / de-transform chirp (extracted from show SFX).
- */
-export function playTimeout(): void {
-  playClip("/audio/omnitrix-timeout.ogg", 0.45)
+export function playTimeout(version: OmnitrixVersion = "classic"): void {
+  playClip(`/audio/${prefixForVersion(version)}-timeout.ogg`, 0.48)
 }
 
 /**
@@ -129,7 +124,7 @@ export function startDialHum(): void {
     const gain = ctx.createGain()
     const now = ctx.currentTime
     gain.gain.setValueAtTime(0.001, now)
-    gain.gain.linearRampToValueAtTime(0.24, now + 0.14)
+    gain.gain.linearRampToValueAtTime(0.22, now + 0.14)
 
     src.connect(gain).connect(ctx.destination)
     src.start(now, 0.05)
@@ -139,9 +134,6 @@ export function startDialHum(): void {
   })
 }
 
-/**
- * Stops the continuous Omnitrix active core hum when the dial retracts or transforms.
- */
 export function stopDialHum(): void {
   humActive = false
   if (humSource && humGain && humCtx) {

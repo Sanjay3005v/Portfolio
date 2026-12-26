@@ -10,7 +10,7 @@ import {
   Zap,
 } from "lucide-react"
 import portfolioData from "../data/portfolio.json"
-import { OMNITRIX_ALIENS } from "../data/omnitrix"
+import { OMNITRIX_ALIENS, getAlienDisplayMeta, type OmnitrixVersion } from "../data/omnitrix"
 import { useOmnitrixStore } from "../store/useOmnitrixStore"
 import type { PortfolioData } from "../types/portfolio"
 import { AlienSilhouetteBadge, OmnitrixHourglassIcon } from "./AlienSilhouetteBadge"
@@ -18,17 +18,25 @@ import { InkThemeToggle } from "../ink/InkThemeToggle"
 
 const data = portfolioData as PortfolioData
 
+const WATCH_VERSIONS: { id: OmnitrixVersion; label: string; tag: string }[] = [
+  { id: "classic", label: "Classic OS", tag: "ORIGINAL" },
+  { id: "af", label: "Alien Force", tag: "RECALIBRATED" },
+  { id: "ultimatrix", label: "Ultimatrix", tag: "ULTIMATE ALIEN" },
+]
+
 /**
- * Classic OS Omnitrix HUD Overlay:
- * - Top: Sanjay V identity badge + SFX mute & Classic Resume View toggles
+ * Omnitrix HUD Overlay (supports Classic OS, Alien Force Recalibrated & Ultimatrix):
+ * - Top: Sanjay V identity badge + 3-era Watch Switcher + SFX mute & Classic Resume View toggles
  * - Bottom (Idle): Activate Omnitrix Dial CTA
  * - Bottom (Selecting): Live Alien DNA Callout + Slam Dial / Transform CTA + 12-Alien Dial Strip
  */
 export function HudOverlay({ isMobile }: { isMobile: boolean }) {
+  const watchVersion = useOmnitrixStore((s) => s.watchVersion)
   const phase = useOmnitrixStore((s) => s.phase)
   const selectedIndex = useOmnitrixStore((s) => s.selectedIndex)
   const muted = useOmnitrixStore((s) => s.muted)
 
+  const setWatchVersion = useOmnitrixStore((s) => s.setWatchVersion)
   const activateDial = useOmnitrixStore((s) => s.activateDial)
   const stepDial = useOmnitrixStore((s) => s.stepDial)
   const selectAlienInDial = useOmnitrixStore((s) => s.selectAlienInDial)
@@ -39,6 +47,9 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
 
   const touchStartX = useRef<number | null>(null)
   const currentAlien = OMNITRIX_ALIENS[selectedIndex] ?? OMNITRIX_ALIENS[0]
+  const currentMeta = getAlienDisplayMeta(currentAlien, watchVersion)
+  const versionLabel =
+    WATCH_VERSIONS.find((v) => v.id === watchVersion)?.tag ?? "OMNITRIX OS"
 
   return (
     <>
@@ -54,9 +65,34 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
               {data.name}
             </h1>
             <p className="truncate font-mono text-[9px] text-jade-bright sm:text-[10px]">
-              {data.title} · OMNITRIX OS
+              {data.title} · {versionLabel}
             </p>
           </div>
+        </div>
+
+        {/* Desktop Watch Version Switcher (Classic OS / Alien Force / Ultimatrix) */}
+        <div
+          role="group"
+          aria-label="Select Omnitrix model"
+          className="pointer-events-auto hidden items-center gap-1 rounded-full border border-ink-border bg-ink-panel/90 p-1 backdrop-blur-md lg:flex"
+        >
+          {WATCH_VERSIONS.map((v) => {
+            const activeVer = watchVersion === v.id
+            return (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => setWatchVersion(v.id)}
+                className={`rounded-full px-3 py-1 font-mono text-[11px] font-semibold transition ${
+                  activeVer
+                    ? "bg-jade text-ink-void shadow-[0_0_12px_rgba(78,201,20,0.45)]"
+                    : "text-ink-muted hover:text-parchment"
+                }`}
+              >
+                {v.label}
+              </button>
+            )
+          })}
         </div>
 
         <div className="pointer-events-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -82,6 +118,33 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
           </button>
         </div>
       </header>
+
+      {/* Mobile / Tablet Watch Version Switcher */}
+      <div className="pointer-events-none fixed inset-x-0 top-14 z-20 flex justify-center px-3 lg:hidden">
+        <div
+          role="group"
+          aria-label="Select Omnitrix model"
+          className="pointer-events-auto flex items-center gap-1 rounded-full border border-ink-border bg-ink-panel/92 p-1 backdrop-blur-md"
+        >
+          {WATCH_VERSIONS.map((v) => {
+            const activeVer = watchVersion === v.id
+            return (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => setWatchVersion(v.id)}
+                className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold transition ${
+                  activeVer
+                    ? "bg-jade text-ink-void shadow-[0_0_10px_rgba(78,201,20,0.4)]"
+                    : "text-ink-muted hover:text-parchment"
+                }`}
+              >
+                {v.label}
+              </button>
+            )
+          })}
+        </div>
+      </div>
 
       {/* Bottom Interactive Omnitrix Deck (Idle & Selecting) */}
       {phase !== "transformed" && phase !== "transforming" && (
@@ -119,7 +182,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
                   <AlienSilhouetteBadge alien={currentAlien} size="md" active />
                   <div className="min-w-0">
                     <p className="truncate font-mono text-[10px] font-bold uppercase tracking-widest text-omni-neon">
-                      DNA #{currentAlien.code} · {currentAlien.alienName} ({currentAlien.species})
+                      DNA #{currentAlien.code} · {currentMeta.name} ({currentMeta.species})
                     </p>
                     <p className="truncate text-xs font-bold text-parchment sm:text-sm">
                       {currentAlien.sectionTitle}{" "}
@@ -197,6 +260,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
                 <div className="pointer-events-auto flex w-full max-w-md items-center gap-1.5 overflow-x-auto rounded-2xl border border-ink-border bg-ink-panel/90 px-2.5 py-1.5 backdrop-blur-md">
                   {OMNITRIX_ALIENS.map((alien, idx) => {
                     const isSelected = idx === selectedIndex
+                    const meta = getAlienDisplayMeta(alien, watchVersion)
                     return (
                       <button
                         key={alien.id}
@@ -209,7 +273,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
                         }`}
                       >
                         <AlienSilhouetteBadge alien={alien} size="sm" active={isSelected} />
-                        <span>{alien.alienName}</span>
+                        <span>{meta.name}</span>
                       </button>
                     )
                   })}
