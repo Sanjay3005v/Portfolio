@@ -9,7 +9,9 @@ import {
   Copy,
   ExternalLink,
   Mail,
+  Pause,
   Phone,
+  Play,
   TrainFront,
 } from "lucide-react"
 import { profile, highlights, achievements, trainings, activities } from "../../data/profile"
@@ -80,6 +82,36 @@ function findRailPath(from: StationId, to: StationId): StationId[] {
   return [from, to]
 }
 
+let metroCtx: AudioContext | null = null
+function playArrivalChime() {
+  if (typeof window === "undefined") return
+  try {
+    if (!metroCtx) {
+      const Ctx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+      if (!Ctx) return
+      metroCtx = new Ctx()
+    }
+    if (metroCtx.state === "suspended") void metroCtx.resume()
+    const now = metroCtx.currentTime
+    ;[587.33, 880].forEach((freq, i) => {
+      if (!metroCtx) return
+      const osc = metroCtx.createOscillator()
+      const gain = metroCtx.createGain()
+      osc.type = "sine"
+      osc.frequency.setValueAtTime(freq, now + i * 0.09)
+      gain.gain.setValueAtTime(0.055, now + i * 0.09)
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.16)
+      osc.connect(gain).connect(metroCtx.destination)
+      osc.start(now + i * 0.09)
+      osc.stop(now + i * 0.09 + 0.18)
+    })
+  } catch {
+    // Ignore restricted audio environments
+  }
+}
+
 export function App() {
   const reduced = useReducedMotion()
   const [booted, setBooted] = useState(false)
@@ -103,11 +135,13 @@ export function App() {
   }, [stations])
   const [train, setTrain] = useState<{ x: number; y: number; angle: number } | null>(null)
   const [queuedIds, setQueuedIds] = useState<StationId[]>([])
+  const [lineTour, setLineTour] = useState(false)
   const prevIdRef = useRef<StationId>("central")
   const isTravelingRef = useRef(false)
   const queueRef = useRef<StationId[]>([])
 
-  function navigateToStation(nextId: StationId) {
+  function navigateToStation(nextId: StationId, stopTour = true) {
+    if (stopTour) setLineTour(false)
     if (reduced) {
       queueRef.current = []
       setQueuedIds([])
@@ -129,6 +163,18 @@ export function App() {
       setActiveId(nextId)
     }
   }
+
+  useEffect(() => {
+    if (!lineTour) return
+    const timer = setInterval(() => {
+      if (isTravelingRef.current) return
+      setActiveId((curr) => {
+        const idx = STATIONS.findIndex((s) => s.id === curr)
+        return STATIONS[(idx + 1) % STATIONS.length].id
+      })
+    }, 3400)
+    return () => clearInterval(timer)
+  }, [lineTour])
 
   useEffect(() => {
     const prevId = prevIdRef.current
@@ -180,6 +226,7 @@ export function App() {
       } else {
         isTravelingRef.current = false
         setTrain(null)
+        playArrivalChime()
         const nextStop = queueRef.current.shift()
         if (nextStop) {
           setQueuedIds([...queueRef.current])
@@ -227,15 +274,29 @@ export function App() {
             </div>
           </div>
 
-          {/* LED Departure Board */}
-          <div className="flex items-center gap-3 rounded-lg border-2 border-[var(--metro-border)] bg-slate-950 px-3.5 py-1.5 font-mono text-xs text-amber-400">
-            <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-            <span>
-              ARRIVING: [{active.code}] {active.name.toUpperCase()} —{" "}
-              {queuedIds.length > 0
-                ? `NEXT: [${getSt(queuedIds[0]).code}]`
-                : "ON TIME"}
-            </span>
+          {/* LED Departure Board + Line Tour */}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setLineTour((v) => !v)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border-2 border-[var(--metro-border)] px-3 py-1.5 font-mono text-xs font-bold transition ${
+                lineTour
+                  ? "bg-amber-400 text-slate-950"
+                  : "bg-[var(--metro-inset)] text-[var(--metro-ink)] hover:border-amber-400"
+              }`}
+            >
+              {lineTour ? <Pause size={13} /> : <Play size={13} />}
+              <span>{lineTour ? "TOUR ON" : "LINE TOUR"}</span>
+            </button>
+            <div className="flex items-center gap-3 rounded-lg border-2 border-[var(--metro-border)] bg-slate-950 px-3.5 py-1.5 font-mono text-xs text-amber-400">
+              <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+              <span>
+                ARRIVING: [{active.code}] {active.name.toUpperCase()} —{" "}
+                {queuedIds.length > 0
+                  ? `NEXT: [${getSt(queuedIds[0]).code}] (${queuedIds.length} QUEUED)`
+                  : "ON TIME"}
+              </span>
+            </div>
           </div>
         </div>
       </header>

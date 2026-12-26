@@ -6,6 +6,7 @@ import {
   Copy,
   FileText,
   Gamepad2,
+  Gem,
   GitBranch,
   Layers,
   Monitor,
@@ -187,6 +188,17 @@ export function CommandPalette({
         icon: Watch,
         action: () => {
           onSelectTheme("ben10")
+          onClose()
+        },
+      },
+      {
+        id: "theme-infinity-gauntlet",
+        label: "Switch to Infinity Gauntlet (3D Stones)",
+        category: "Theme",
+        keywords: "thanos infinity gauntlet snap stones 3d",
+        icon: Gem,
+        action: () => {
+          onSelectTheme("gauntlet")
           onClose()
         },
       },

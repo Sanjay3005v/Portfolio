@@ -6,6 +6,7 @@ import {
   Brain,
   FileText,
   Gamepad2,
+  Gem,
   GitBranch,
   Monitor,
   Newspaper,
@@ -35,6 +36,7 @@ export type ThemeId =
   | "blackhole"
   | "zodiac"
   | "ben10"
+  | "gauntlet"
 
 type Props = {
   onSelect: (id: ThemeId) => void
@@ -60,6 +62,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
       "blackhole",
       "zodiac",
       "ben10",
+      "gauntlet",
     ]
     onSelect(all[Math.floor(Math.random() * all.length)])
   }
@@ -116,9 +119,9 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
           </h1>
           <p className="mx-auto mt-2.5 max-w-xl text-sm text-ds-text-dim">
             <mark className="ds-highlight bg-cyan/18 text-cyan font-medium">
-              Twelve interactive worlds
+              Thirteen interactive worlds
             </mark>
-            , one portfolio. Reloading always brings you back here.
+            , one portfolio. Share direct `?theme=` links or use Back/Forward anytime.
           </p>
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
@@ -551,6 +554,40 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             </div>
             <div className="mt-4 flex items-center justify-between pt-2.5 font-mono text-[11px] font-semibold text-[var(--ben10-accent)] whitespace-nowrap">
               <span>DIAL OMNITRIX</span>
+              <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
+            </div>
+          </motion.button>
+
+          {/* 13. Infinity Gauntlet (3D) */}
+          <motion.button
+            type="button"
+            onClick={() => onSelect("gauntlet")}
+            onMouseEnter={() => setHovered("gauntlet")}
+            onMouseLeave={() => setHovered(null)}
+            whileHover={reduced ? undefined : { y: -4 }}
+            className="group flex flex-col justify-between whitespace-normal rounded-xl border border-yellow-500/45 bg-[var(--gauntlet-panel)] p-4 text-left shadow-[0_14px_30px_-10px_rgba(234,179,8,0.28)] transition hover:border-yellow-400"
+          >
+            <div>
+              <div className="mb-3 h-16 overflow-hidden rounded border border-yellow-500/25 bg-[var(--gauntlet-preview)] p-1">
+                <svg viewBox="0 0 180 48" className="h-full w-full">
+                  <circle cx="48" cy="24" r="6" fill="#22c55e" />
+                  <circle cx="69" cy="18" r="6" fill="#a855f7" />
+                  <circle cx="90" cy="16" r="6" fill="#3b82f6" />
+                  <circle cx="111" cy="18" r="6" fill="#ef4444" />
+                  <circle cx="132" cy="24" r="6" fill="#f97316" />
+                  <circle cx="90" cy="34" r="7.5" fill="#facc15" />
+                </svg>
+              </div>
+              <div className="flex items-center gap-2 text-[var(--gauntlet-accent)]">
+                <Gem size={15} />
+                <h2 className="text-sm font-bold text-[var(--gauntlet-ink)]">Infinity Gauntlet</h2>
+              </div>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-ds-text-dim">
+                Interactive 3D Uru Gauntlet with six Infinity Stones &amp; Snap shockwave.
+              </p>
+            </div>
+            <div className="mt-4 flex items-center justify-between pt-2.5 font-mono text-[11px] font-semibold text-[var(--gauntlet-accent)] whitespace-nowrap">
+              <span>WIELD GAUNTLET</span>
               <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
             </div>
           </motion.button>

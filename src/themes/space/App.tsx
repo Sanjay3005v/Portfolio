@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { AnimatePresence } from "framer-motion"
 import { Pause, Play, Rocket, Telescope } from "lucide-react"
 import { StarfieldBackground } from "./components/StarfieldBackground"
@@ -31,10 +31,13 @@ const PANELS: Record<SectorId, React.ComponentType<{ onClose: () => void }>> = {
 export function App() {
   const [booted, setBooted] = useState(false)
   const [activeId, setActiveId] = useState<SectorId>("home")
+  const [queuedSectors, setQueuedSectors] = useState<SectorId[]>([])
   const [panelOpen, setPanelOpen] = useState(true)
   const [autopilot, setAutopilot] = useState(false)
   const [manualWarp, setManualWarp] = useState(false)
   const konamiWarp = useKonami()
+  const travelingRef = useRef(false)
+  const queueRef = useRef<SectorId[]>([])
 
   const activeNode = getNode(activeId)
   const ActivePanel = PANELS[activeId]
@@ -42,8 +45,10 @@ export function App() {
   useEffect(() => {
     if (!autopilot) return
     const timer = setInterval(() => {
+      if (travelingRef.current) return
       setActiveId((curr) => {
         const idx = STAR_NODES.findIndex((n) => n.id === curr)
+        travelingRef.current = true
         return STAR_NODES[(idx + 1) % STAR_NODES.length].id
       })
       setPanelOpen(true)
@@ -51,9 +56,34 @@ export function App() {
     return () => clearInterval(timer)
   }, [autopilot])
 
+  const handleTravelEnd = useCallback(() => {
+    travelingRef.current = false
+    const next = queueRef.current.shift()
+    if (next) {
+      setQueuedSectors([...queueRef.current])
+      travelingRef.current = true
+      setActiveId(next)
+      setPanelOpen(true)
+    }
+  }, [])
+
   function handleSelect(id: SectorId) {
     setAutopilot(false)
-    setActiveId(id)
+    if (travelingRef.current) {
+      const lastTarget =
+        queueRef.current.length > 0
+          ? queueRef.current[queueRef.current.length - 1]
+          : activeId
+      if (id !== lastTarget) {
+        queueRef.current.push(id)
+        setQueuedSectors([...queueRef.current])
+      }
+      return
+    }
+    if (id !== activeId) {
+      travelingRef.current = true
+      setActiveId(id)
+    }
     setPanelOpen(true)
   }
 
@@ -84,6 +114,11 @@ export function App() {
               </p>
               <p className="text-xs font-semibold text-ds-text">
                 {activeNode.sector}: {activeNode.name}
+                {queuedSectors.length > 0 && (
+                  <span className="ml-2 font-mono text-[10px] text-amber">
+                    → NEXT: {getNode(queuedSectors[0]).name}
+                  </span>
+                )}
               </p>
             </div>
           </div>
@@ -141,7 +176,7 @@ export function App() {
             panelOpen ? "h-[46svh] lg:h-[calc(100svh-5.5rem)] lg:w-[54%]" : "h-[78svh] w-full"
           }`}
         >
-          <StarChartMap activeId={activeId} onSelect={handleSelect} />
+          <StarChartMap activeId={activeId} onSelect={handleSelect} onTravelEnd={handleTravelEnd} />
         </div>
 
         <AnimatePresence mode="wait">

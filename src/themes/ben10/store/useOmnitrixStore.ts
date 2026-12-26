@@ -14,6 +14,7 @@ interface OmnitrixStoreState {
   selectedIndex: number
   activeId: AlienId | null
   dialSnapSeq: number
+  recharging: boolean
   muted: boolean
   classicView: boolean
 
@@ -29,6 +30,7 @@ interface OmnitrixStoreState {
 }
 
 let transformTimer: ReturnType<typeof setTimeout> | null = null
+let rechargeTimer: ReturnType<typeof setTimeout> | null = null
 
 function clearTransformTimer() {
   if (transformTimer !== null) {
@@ -37,21 +39,31 @@ function clearTransformTimer() {
   }
 }
 
+function clearRechargeTimer() {
+  if (rechargeTimer !== null) {
+    clearTimeout(rechargeTimer)
+    rechargeTimer = null
+  }
+}
+
 export const useOmnitrixStore = create<OmnitrixStoreState>((set, get) => ({
   phase: "idle",
   selectedIndex: 0,
   activeId: null,
   dialSnapSeq: 0,
+  recharging: false,
   muted: false,
   classicView: false,
 
   activateDial: () => {
     const { phase, muted } = get()
     if (phase === "transforming") return
+    clearRechargeTimer()
     if (phase === "idle") {
       if (!muted) playPopup()
       set((s) => ({
         phase: "selecting",
+        recharging: false,
         dialSnapSeq: s.dialSnapSeq + 1,
       }))
     }
@@ -183,18 +195,28 @@ export const useOmnitrixStore = create<OmnitrixStoreState>((set, get) => ({
     const { phase, muted } = get()
     if (phase === "idle" || phase === "transforming") return
     clearTransformTimer()
+    clearRechargeTimer()
     if (returnToSelecting) {
       if (!muted) playPopup()
       set({
         phase: "selecting",
         activeId: null,
+        recharging: false,
       })
     } else {
+      const wasTransformed = phase === "transformed"
       if (!muted) playTimeout()
       set({
         phase: "idle",
         activeId: null,
+        recharging: wasTransformed,
       })
+      if (wasTransformed) {
+        rechargeTimer = setTimeout(() => {
+          rechargeTimer = null
+          set({ recharging: false })
+        }, 1350)
+      }
     }
   },
 

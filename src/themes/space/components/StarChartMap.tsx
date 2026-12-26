@@ -11,6 +11,7 @@ import {
 type Props = {
   activeId: SectorId
   onSelect: (id: SectorId) => void
+  onTravelEnd?: () => void
 }
 
 type TrailDot = {
@@ -55,9 +56,13 @@ function findStarChain(from: SectorId, to: SectorId): SectorId[] {
   return [from, to]
 }
 
-export function StarChartMap({ activeId, onSelect }: Props) {
+export function StarChartMap({ activeId, onSelect, onTravelEnd }: Props) {
   const reduced = useReducedMotion()
   const svgRef = useRef<SVGSVGElement | null>(null)
+  const onTravelEndRef = useRef(onTravelEnd)
+  useEffect(() => {
+    onTravelEndRef.current = onTravelEnd
+  }, [onTravelEnd])
   const {
     nodes,
     dirty,
@@ -127,6 +132,7 @@ export function StarChartMap({ activeId, onSelect }: Props) {
       } else {
         setShip(null)
         setTimeout(() => setTrail([]), 260)
+        onTravelEndRef.current?.()
       }
     }
 

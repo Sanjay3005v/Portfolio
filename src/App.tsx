@@ -17,16 +17,62 @@ const YggdrasilThemeApp = lazy(() => import("./themes/yggdrasil/App"))
 const BlackHoleThemeApp = lazy(() => import("./themes/blackhole/App"))
 const ZodiacThemeApp = lazy(() => import("./themes/zodiac/App"))
 const Ben10ThemeApp = lazy(() => import("./themes/ben10/App"))
+const GauntletThemeApp = lazy(() => import("./themes/gauntlet/App"))
+
+const VALID_THEMES = new Set<ThemeId>([
+  "git",
+  "space",
+  "arcade",
+  "os",
+  "neural",
+  "metro",
+  "cyber",
+  "news",
+  "yggdrasil",
+  "blackhole",
+  "zodiac",
+  "ben10",
+  "gauntlet",
+])
+
+function readThemeFromUrl(): ThemeId | null {
+  if (typeof window === "undefined") return null
+  const param = new URLSearchParams(window.location.search).get("theme") as ThemeId | null
+  return param && VALID_THEMES.has(param) ? param : null
+}
+
+function writeThemeToUrl(id: ThemeId | null) {
+  if (typeof window === "undefined") return
+  const url = new URL(window.location.href)
+  if (id) {
+    url.searchParams.set("theme", id)
+  } else {
+    url.searchParams.delete("theme")
+  }
+  const target = `${url.pathname}${url.search}${url.hash}`
+  if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== target) {
+    window.history.pushState({ theme: id }, "", target)
+  }
+}
 
 function App() {
-  const [theme, setTheme] = useState<ThemeId | null>(null)
+  const [theme, setThemeState] = useState<ThemeId | null>(readThemeFromUrl)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [resumeOpen, setResumeOpen] = useState(false)
+
+  function setTheme(next: ThemeId | null) {
+    setThemeState(next)
+    writeThemeToUrl(next)
+  }
 
   useEffect(() => {
     function onSwitch(e: Event) {
       const next = (e as CustomEvent<ThemeId | null>).detail
-      setTheme(next ?? null)
+      setThemeState(next ?? null)
+      writeThemeToUrl(next ?? null)
+    }
+    function onPopState() {
+      setThemeState(readThemeFromUrl())
     }
     function onKeyDown(e: KeyboardEvent) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -35,9 +81,11 @@ function App() {
       }
     }
     window.addEventListener("switch-portfolio-theme", onSwitch)
+    window.addEventListener("popstate", onPopState)
     window.addEventListener("keydown", onKeyDown)
     return () => {
       window.removeEventListener("switch-portfolio-theme", onSwitch)
+      window.removeEventListener("popstate", onPopState)
       window.removeEventListener("keydown", onKeyDown)
     }
   }, [])
@@ -79,6 +127,7 @@ function App() {
             {theme === "blackhole" && <BlackHoleThemeApp />}
             {theme === "zodiac" && <ZodiacThemeApp />}
             {theme === "ben10" && <Ben10ThemeApp />}
+            {theme === "gauntlet" && <GauntletThemeApp />}
           </Suspense>
 
           <div className="fixed bottom-16 right-4 z-50 flex items-center gap-2">

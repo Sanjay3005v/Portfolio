@@ -9,7 +9,9 @@ import {
   Copy,
   ExternalLink,
   Mail,
+  Pause,
   Phone,
+  Play,
   Sparkles,
   X,
 } from "lucide-react"
@@ -84,6 +86,7 @@ export function App() {
   const realms = REALMS
 
   const [activeId, setActiveId] = useState<RealmId | null>(null)
+  const [tour, setTour] = useState(false)
   const [viewport, setViewport] = useState(readViewport)
   const [copied, setCopied] = useState<string | null>(null)
 
@@ -131,7 +134,20 @@ export function App() {
   )
 
   const [orb, setOrb] = useState<{ x: number; y: number } | null>(null)
+  const [tracePath, setTracePath] = useState<{ x: number; y: number }[]>([])
   const prevIdRef = useRef<RealmId>("midgard")
+
+  useEffect(() => {
+    if (!tour) return
+    const timer = setInterval(() => {
+      setActiveId((curr) => {
+        if (!curr) return realms[0].id
+        const idx = realms.findIndex((r) => r.id === curr)
+        return realms[(idx + 1) % realms.length].id
+      })
+    }, 4000)
+    return () => clearInterval(timer)
+  }, [tour, realms])
 
   useEffect(() => {
     if (!activeId) return
@@ -153,6 +169,7 @@ export function App() {
       ...(j1Raw.y !== j2Raw.y ? [j2] : []),
       { x: to.x, y: to.y },
     ]
+    setTracePath(pts)
 
     const segs = pts.slice(0, -1).map((p, i) => ({
       a: p,
@@ -185,6 +202,7 @@ export function App() {
         rafId = requestAnimationFrame(tick)
       } else {
         setOrb(null)
+        setTracePath([])
       }
     }
 
@@ -239,22 +257,40 @@ export function App() {
           </span>
         </div>
 
-        <nav className="hidden max-w-[68vw] items-center gap-1 overflow-x-auto rounded-full border border-emerald-400/25 bg-[var(--ygg-panel)] px-2 py-1 backdrop-blur-md md:flex">
-          {realms.map((r) => (
-            <button
-              key={r.id}
-              type="button"
-              onClick={() => setActiveId(r.id)}
-              className={`shrink-0 rounded-full px-2.5 py-1 font-mono text-[10px] transition ${
-                activeId === r.id
-                  ? "bg-emerald-500/20 font-semibold text-emerald-600 dark:text-emerald-200 shadow-[0_0_10px_rgba(52,211,153,0.3)]"
-                  : "text-[var(--ygg-muted)] hover:text-emerald-500"
-              }`}
-            >
-              {r.name}
-            </button>
-          ))}
-        </nav>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setTour((v) => !v)}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[10px] font-semibold backdrop-blur-md transition ${
+              tour
+                ? "border-amber-400 bg-amber-400/20 text-amber-200 shadow-[0_0_12px_rgba(251,191,36,0.35)]"
+                : "border-emerald-400/35 bg-[var(--ygg-panel)] text-[var(--ygg-ink)] hover:border-emerald-400"
+            }`}
+          >
+            {tour ? <Pause size={12} /> : <Play size={12} />}
+            <span>{tour ? "Touring" : "Bifrost Tour"}</span>
+          </button>
+
+          <nav className="hidden max-w-[60vw] items-center gap-1 overflow-x-auto rounded-full border border-emerald-400/25 bg-[var(--ygg-panel)] px-2 py-1 backdrop-blur-md md:flex">
+            {realms.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => {
+                  setTour(false)
+                  setActiveId(r.id)
+                }}
+                className={`shrink-0 rounded-full px-2.5 py-1 font-mono text-[10px] transition ${
+                  activeId === r.id
+                    ? "bg-emerald-500/20 font-semibold text-emerald-600 dark:text-emerald-200 shadow-[0_0_10px_rgba(52,211,153,0.3)]"
+                    : "text-[var(--ygg-muted)] hover:text-emerald-500"
+                }`}
+              >
+                {r.name}
+              </button>
+            ))}
+          </nav>
+        </div>
       </header>
 
       {/* Fullscreen Interactive Realm Anchors (exact screen-space alignment on every aspect ratio) */}
@@ -343,7 +379,25 @@ export function App() {
           )
         })}
 
-        {/* Glowing Bifrost Energy Orb traveling along branches */}
+        {/* Glowing Bifrost Energy Trace + Traveling Orb */}
+        {!reduced && tracePath.length > 1 && (
+          <polyline
+            points={tracePath
+              .map((p) => {
+                const sp = projectTreePoint(p.x, p.y, proj)
+                return `${sp.x},${sp.y}`
+              })
+              .join(" ")}
+            fill="none"
+            stroke="#5eead4"
+            strokeWidth={2.5 * badgeScale}
+            strokeDasharray="6 5"
+            strokeLinecap="round"
+            opacity="0.78"
+            filter="url(#ygg-glow)"
+            className="pointer-events-none"
+          />
+        )}
         {(() => {
           const orbScreen = projectTreePoint(displayOrb.x, displayOrb.y, proj)
           return (
