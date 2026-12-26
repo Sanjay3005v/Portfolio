@@ -118,7 +118,7 @@ export function AlienDataModal() {
               </div>
               <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5 sm:py-3.5">
                 <div className="flex min-w-0 items-center gap-3">
-                  <AlienSilhouetteBadge alien={spec} size="lg" active />
+                  <AlienSilhouetteBadge alien={spec} version={watchVersion} size="lg" active />
                   <div className="min-w-0">
                     <p className="truncate font-mono text-[10px] font-bold uppercase tracking-widest text-omni-neon">
                       DNA #{spec.code} · {specMeta?.name ?? spec.alienName} ({specMeta?.species ?? spec.species})

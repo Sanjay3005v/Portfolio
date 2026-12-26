@@ -1,18 +1,19 @@
-import type { AlienSpec } from "../data/omnitrix"
+import { getAlienDisplayMeta, type AlienSpec, type OmnitrixVersion } from "../data/omnitrix"
 
 interface AlienSilhouetteBadgeProps {
   alien: AlienSpec
+  version?: OmnitrixVersion
   size?: "sm" | "md" | "lg"
   active?: boolean
 }
 
 /**
- * Renders the Classic OS Omnitrix dial medallion from the reference sheets:
- * dark charcoal outer ring, 4 green N/S/E/W pips, grey diagonal wing plates,
- * and bright lime-green diamond housing the exact extracted alien silhouette PNG.
+ * Renders the Classic OS Omnitrix medallion (grey rim + lime diamond silhouette)
+ * or the Alien Force / Ultimatrix glowing green hologram pedestal badge when `version !== "classic"`.
  */
 export function AlienSilhouetteBadge({
   alien,
+  version = "classic",
   size = "md",
   active = false,
 }: AlienSilhouetteBadgeProps) {
@@ -22,6 +23,28 @@ export function AlienSilhouetteBadge({
       : size === "lg"
         ? "h-12 w-12"
         : "h-8 w-8"
+
+  if (version !== "classic") {
+    const meta = getAlienDisplayMeta(alien, version)
+    return (
+      <span
+        className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-omni-neon/45 bg-[#061808] ${
+          active ? "shadow-[0_0_10px_rgba(130,242,36,0.5)]" : ""
+        } ${boxClass}`}
+      >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-omni-neon/35 to-transparent"
+        />
+        <img
+          src={meta.holoUrl}
+          alt=""
+          className="pointer-events-none relative h-[86%] w-[86%] object-contain object-bottom drop-shadow-[0_0_5px_rgba(130,242,36,0.7)]"
+          draggable={false}
+        />
+      </span>
+    )
+  }
 
   return (
     <span

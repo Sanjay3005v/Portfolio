@@ -179,7 +179,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
               {/* Active Silhouette Readout + Slam Dial Action */}
               <div className="pointer-events-auto flex w-full max-w-md flex-wrap items-center justify-between gap-2 rounded-2xl border border-omni-neon/45 bg-ink-panel/92 px-3 py-2 backdrop-blur-md sm:max-w-xl sm:px-4">
                 <div className="flex min-w-0 items-center gap-2.5">
-                  <AlienSilhouetteBadge alien={currentAlien} size="md" active />
+                  <AlienSilhouetteBadge alien={currentAlien} version={watchVersion} size="md" active />
                   <div className="min-w-0">
                     <p className="truncate font-mono text-[10px] font-bold uppercase tracking-widest text-omni-neon">
                       DNA #{currentAlien.code} · {currentMeta.name} ({currentMeta.species})
@@ -238,19 +238,20 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
                 <div className="pointer-events-auto flex max-w-5xl flex-wrap items-center justify-center gap-1 rounded-2xl border border-ink-border bg-ink-panel/90 px-2.5 py-1.5 backdrop-blur-md">
                   {OMNITRIX_ALIENS.map((alien, idx) => {
                     const isSelected = idx === selectedIndex
+                    const meta = getAlienDisplayMeta(alien, watchVersion)
                     return (
                       <button
                         key={alien.id}
                         type="button"
                         onClick={() => selectAlienInDial(alien.id)}
-                        title={`${alien.alienName} — ${alien.sectionTitle}`}
+                        title={`${meta.name} — ${alien.sectionTitle}`}
                         className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] transition ${
                           isSelected
                             ? "border border-omni-neon/70 bg-jade/25 font-bold text-parchment shadow-[0_0_10px_rgba(57,255,20,0.25)]"
                             : "text-ink-muted hover:bg-ink-elevated hover:text-parchment"
                         }`}
                       >
-                        <AlienSilhouetteBadge alien={alien} size="sm" active={isSelected} />
+                        <AlienSilhouetteBadge alien={alien} version={watchVersion} size="sm" active={isSelected} />
                         <span>{alien.sectionTitle}</span>
                       </button>
                     )
@@ -272,7 +273,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
                             : "text-ink-muted"
                         }`}
                       >
-                        <AlienSilhouetteBadge alien={alien} size="sm" active={isSelected} />
+                        <AlienSilhouetteBadge alien={alien} version={watchVersion} size="sm" active={isSelected} />
                         <span>{meta.name}</span>
                       </button>
                     )

@@ -12,7 +12,7 @@ let cachedAfSelecting: FaceplateTexturePair | null = null
 let cachedCircuit: FaceplateTexturePair | null = null
 const selectingCache = new Map<AlienId, FaceplateTexturePair>()
 const transformedCache = new Map<AlienId, FaceplateTexturePair>()
-const holoTextureCache = new Map<AlienId, THREE.CanvasTexture>()
+const holoTextureCache = new Map<string, THREE.CanvasTexture>()
 
 function makeCanvas(
   width: number,
@@ -385,7 +385,8 @@ export function getTransformedFaceTextures(spec: AlienSpec): FaceplateTexturePai
 
 /**
  * Alien Force / Ultimatrix Idle Face:
- * Bold glowing green hourglass over matte-black circle (no grey side wings, matching AF/UA reference).
+ * Vibrant lime-green hourglass clipped smoothly inside a crisp matte-black aperture
+ * (matching the AF Recalibrated & Ultimatrix dial artwork).
  */
 export function getAfIdleFaceTextures(): FaceplateTexturePair {
   if (cachedAfIdle) return cachedAfIdle
@@ -394,23 +395,29 @@ export function getAfIdleFaceTextures(): FaceplateTexturePair {
   const [mapCanvas, mCtx] = makeCanvas(size)
   const [emCanvas, eCtx] = makeCanvas(size)
 
-  mCtx.fillStyle = "#080b09"
+  mCtx.fillStyle = "#060807"
   mCtx.fillRect(0, 0, size, size)
   eCtx.fillStyle = "#000000"
   eCtx.fillRect(0, 0, size, size)
 
-  const grad = mCtx.createRadialGradient(c, c, 20, c, c, 440)
-  grad.addColorStop(0, "#b8ff62")
-  grad.addColorStop(0.55, "#7af01c")
-  grad.addColorStop(1, "#41b50e")
+  const clipHourglass = (ctx: CanvasRenderingContext2D, fill: string | CanvasGradient) => {
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(c, c, 446, 0, Math.PI * 2)
+    ctx.clip()
+    drawHourglassPath(ctx, c, 410, 465)
+    ctx.fillStyle = fill
+    ctx.fill()
+    ctx.restore()
+  }
 
-  drawHourglassPath(mCtx, c, 370, 405)
-  mCtx.fillStyle = grad
-  mCtx.fill()
+  const grad = mCtx.createRadialGradient(c, c, 24, c, c, 450)
+  grad.addColorStop(0, "#ccff75")
+  grad.addColorStop(0.55, "#8ef224")
+  grad.addColorStop(1, "#4ec412")
+  clipHourglass(mCtx, grad)
 
-  drawHourglassPath(eCtx, c, 370, 405)
-  eCtx.fillStyle = "#c8ff9a"
-  eCtx.fill()
+  clipHourglass(eCtx, "#d2ffa6")
 
   const pair = finalizePair(mapCanvas, emCanvas)
   cachedAfIdle = pair
@@ -419,7 +426,8 @@ export function getAfIdleFaceTextures(): FaceplateTexturePair {
 
 /**
  * Alien Force / Ultimatrix Selecting Lens:
- * Bright green holographic projector emitter disc with subtle hourglass core.
+ * Matte-black emitter well with intensely glowing chartreuse-lime hourglass pad
+ * under the hologram projection cone (matching the AF hologram pedestal reference).
  */
 export function getAfSelectingFaceTextures(): FaceplateTexturePair {
   if (cachedAfSelecting) return cachedAfSelecting
@@ -428,21 +436,39 @@ export function getAfSelectingFaceTextures(): FaceplateTexturePair {
   const [mapCanvas, mCtx] = makeCanvas(size)
   const [emCanvas, eCtx] = makeCanvas(size)
 
-  const bgGrad = mCtx.createRadialGradient(c, c, 30, c, c, 500)
-  bgGrad.addColorStop(0, "#ecffd8")
-  bgGrad.addColorStop(0.45, "#92ff38")
-  bgGrad.addColorStop(0.85, "#42c210")
-  bgGrad.addColorStop(1, "#1b6e08")
-
+  const bgGrad = mCtx.createRadialGradient(c, c, 20, c, c, 480)
+  bgGrad.addColorStop(0, "#102812")
+  bgGrad.addColorStop(0.65, "#070c08")
+  bgGrad.addColorStop(1, "#040605")
   mCtx.fillStyle = bgGrad
   mCtx.fillRect(0, 0, size, size)
 
-  eCtx.fillStyle = "#d9ffba"
+  eCtx.fillStyle = "#081209"
   eCtx.fillRect(0, 0, size, size)
 
-  drawHourglassPath(mCtx, c, 320, 360)
-  mCtx.strokeStyle = "rgba(8, 28, 10, 0.35)"
-  mCtx.lineWidth = 18
+  const drawPadHourglass = (ctx: CanvasRenderingContext2D, fill: string | CanvasGradient) => {
+    ctx.save()
+    ctx.beginPath()
+    ctx.arc(c, c, 446, 0, Math.PI * 2)
+    ctx.clip()
+    drawHourglassPath(ctx, c, 410, 465)
+    ctx.fillStyle = fill
+    ctx.fill()
+    ctx.restore()
+  }
+
+  const hgGrad = mCtx.createRadialGradient(c, c, 10, c, c, 430)
+  hgGrad.addColorStop(0, "#f5ffd6")
+  hgGrad.addColorStop(0.5, "#ccff78")
+  hgGrad.addColorStop(1, "#7ae81a")
+  drawPadHourglass(mCtx, hgGrad)
+  drawPadHourglass(eCtx, "#eeffd1")
+
+  // Subtle green rim halo
+  mCtx.beginPath()
+  mCtx.arc(c, c, 456, 0, Math.PI * 2)
+  mCtx.strokeStyle = "rgba(130, 248, 38, 0.5)"
+  mCtx.lineWidth = 14
   mCtx.stroke()
 
   const pair = finalizePair(mapCanvas, emCanvas)
@@ -451,10 +477,11 @@ export function getAfSelectingFaceTextures(): FaceplateTexturePair {
 }
 
 /**
- * Upright glowing lime-green holographic alien silhouette texture (AF & Ultimatrix projection beam).
+ * Upright shaded 3D lime-green alien hologram texture (AF & Ultimatrix projection cone).
+ * Uses the clean PNG cutouts extracted from the reference hologram sheets.
  */
-export function getAfHologramTexture(spec: AlienSpec): THREE.CanvasTexture {
-  const cached = holoTextureCache.get(spec.id)
+export function getAfHologramTexture(holoUrl: string): THREE.CanvasTexture {
+  const cached = holoTextureCache.get(holoUrl)
   if (cached) return cached
 
   const size = 512
@@ -462,42 +489,35 @@ export function getAfHologramTexture(spec: AlienSpec): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace
   tex.anisotropy = 8
-  holoTextureCache.set(spec.id, tex)
+  tex.minFilter = THREE.LinearFilter
+  tex.magFilter = THREE.LinearFilter
+  holoTextureCache.set(holoUrl, tex)
 
   const img = new Image()
   img.crossOrigin = "anonymous"
   img.onload = () => {
     ctx.clearRect(0, 0, size, size)
 
-    const pad = 42
-    const drawSize = size - pad * 2
-    // 1. Draw outer emerald hologram glow
+    const maxW = size - 48
+    const maxH = size - 24
+    const ratio = Math.min(maxW / img.width, maxH / img.height)
+    const drawW = img.width * ratio
+    const drawH = img.height * ratio
+    const dx = (size - drawW) / 2
+    const dy = size - 10 - drawH
+
+    // Subtle emerald outer hologram aura behind the crisp shaded sprite
     ctx.save()
-    ctx.shadowColor = "#6dff29"
-    ctx.shadowBlur = 24
-    ctx.drawImage(img, pad, pad, drawSize, drawSize)
+    ctx.shadowColor = "rgba(138, 255, 52, 0.72)"
+    ctx.shadowBlur = 18
+    ctx.drawImage(img, dx, dy, drawW, drawH)
     ctx.restore()
 
-    // 2. Tint silhouette to glowing lime-green hologram core
-    ctx.globalCompositeOperation = "source-in"
-    const grad = ctx.createLinearGradient(0, pad, 0, size - pad)
-    grad.addColorStop(0, "#d8ffb8")
-    grad.addColorStop(0.45, "#94ff3d")
-    grad.addColorStop(1, "#58e016")
-    ctx.fillStyle = grad
-    ctx.fillRect(0, 0, size, size)
-
-    // 3. Subtle holographic scanlines
-    ctx.globalCompositeOperation = "source-atop"
-    ctx.fillStyle = "rgba(255, 255, 255, 0.14)"
-    for (let y = 0; y < size; y += 8) {
-      ctx.fillRect(0, y, size, 2)
-    }
-
-    ctx.globalCompositeOperation = "source-over"
+    // Crisp full-detail shaded hologram pass
+    ctx.drawImage(img, dx, dy, drawW, drawH)
     tex.needsUpdate = true
   }
-  img.src = spec.silhouetteUrl
+  img.src = holoUrl
 
   return tex
 }
