@@ -25,8 +25,8 @@ type ActiveFrame = Omit<InkFrame, "progress" | "radius" | "time" | "cleanup">
  */
 export class InkTransition {
   private readonly renderer: InkRenderer | null
-  private toggleButton: HTMLButtonElement | null = null
-  private icon: ThemeIcon | null = null
+  private readonly icons = new Map<HTMLButtonElement, ThemeIcon>()
+  private activeButton: HTMLButtonElement | null = null
   private readonly state = { progress: 0, time: 0 }
   private tween: gsap.core.Tween | null = null
   private fade: gsap.core.Tween | null = null
@@ -57,31 +57,50 @@ export class InkTransition {
   }
 
   bindToggle(button: HTMLButtonElement | null): void {
-    if (this.toggleButton === button) return
-    this.icon?.kill()
-    this.toggleButton = button
-    this.icon = button ? new ThemeIcon(button) : null
-    this.icon?.set(getTheme())
+    if (!button) return
+    if (!this.icons.has(button)) {
+      const icon = new ThemeIcon(button)
+      icon.set(getTheme())
+      this.icons.set(button, icon)
+    }
+    this.activeButton = button
+  }
+
+  unbindToggle(button: HTMLButtonElement | null): void {
+    if (!button) return
+    const icon = this.icons.get(button)
+    icon?.kill()
+    this.icons.delete(button)
+    if (this.activeButton === button) {
+      this.activeButton = this.icons.keys().next().value ?? null
+    }
   }
 
   syncIcon(theme: Theme): void {
     if (!this.frame) {
-      this.icon?.set(theme)
+      for (const icon of this.icons.values()) {
+        icon.set(theme)
+      }
     }
   }
 
   destroy(): void {
     this.cancel()
-    this.icon?.kill()
+    for (const icon of this.icons.values()) {
+      icon.kill()
+    }
+    this.icons.clear()
+    this.activeButton = null
     window.clearTimeout(this.cssFadeTimer)
   }
 
-  async toggle(point?: Point): Promise<void> {
+  async toggle(point?: Point, sourceButton?: HTMLButtonElement | null): Promise<void> {
     const renderer = this.renderer
     const seq = ++this.toggleSeq
     const fromTheme = getTheme()
     const toTheme = otherTheme(fromTheme)
-    const center = point ?? this.toggleCenter()
+    const primaryBtn = sourceButton ?? this.activeButton ?? this.icons.keys().next().value ?? null
+    const center = point ?? this.toggleCenter(primaryBtn)
 
     const forceCss = new URLSearchParams(window.location.search).get("gl") === "0"
     if (!renderer || renderer.isLost || this.reducedMotion.matches || forceCss) {
@@ -124,7 +143,10 @@ export class InkTransition {
       this.tween = this.fade = null
     }
 
-    const chromeFrom = this.icon?.readChrome()
+    const chromeSnapshot = new Map<HTMLButtonElement, ReturnType<ThemeIcon["readChrome"]>>()
+    for (const [btn, icon] of this.icons.entries()) {
+      chromeSnapshot.set(btn, icon.readChrome())
+    }
     const maxDist = farthestCorner(center)
     const seed = randomSeed()
 
@@ -138,16 +160,18 @@ export class InkTransition {
     gsap.set(renderer.canvas, { opacity: 1 })
     renderer.canvas.classList.add("is-active")
 
-    applyTheme(toTheme, this.toggleButton)
+    applyTheme(toTheme, primaryBtn)
 
     const duration = inkParams.duration
-    this.icon?.morphTo(toTheme, {
-      duration,
-      ease: EASE,
-      timeScale: inkParams.timeScale,
-      chromeFrom,
-      chromeDelay: this.inkArrival(center, maxDist, this.toggleCenter()) * duration,
-    })
+    for (const [btn, icon] of this.icons.entries()) {
+      icon.morphTo(toTheme, {
+        duration,
+        ease: EASE,
+        timeScale: inkParams.timeScale,
+        chromeFrom: chromeSnapshot.get(btn),
+        chromeDelay: this.inkArrival(center, maxDist, this.toggleCenter(btn)) * duration,
+      })
+    }
 
     this.tween = gsap.to(this.state, {
       progress: 1,
@@ -218,11 +242,13 @@ export class InkTransition {
     const motion = !this.reducedMotion.matches
     root.classList.add("theme-fade")
     root.style.setProperty("--theme-fade", `${CSS_FADE_S}s`)
-    applyTheme(to, this.toggleButton)
-    if (motion) {
-      this.icon?.morphTo(to, { duration: CSS_FADE_S * 1.4, ease: "power2.inOut", timeScale: 1 })
-    } else {
-      this.icon?.set(to)
+    applyTheme(to, this.activeButton)
+    for (const icon of this.icons.values()) {
+      if (motion) {
+        icon.morphTo(to, { duration: CSS_FADE_S * 1.4, ease: "power2.inOut", timeScale: 1 })
+      } else {
+        icon.set(to)
+      }
     }
     window.clearTimeout(this.cssFadeTimer)
     this.cssFadeTimer = window.setTimeout(() => {
@@ -237,8 +263,8 @@ export class InkTransition {
     return Math.min(0.85, 1 - Math.cbrt(1 - p))
   }
 
-  private toggleCenter(): Point {
-    const r = this.toggleButton?.getBoundingClientRect()
+  private toggleCenter(button: HTMLButtonElement | null = this.activeButton): Point {
+    const r = button?.getBoundingClientRect()
     if (!r) return { x: window.innerWidth / 2, y: window.innerHeight / 2 }
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
   }

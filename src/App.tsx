@@ -71,6 +71,9 @@ function App() {
       setThemeState(next ?? null)
       writeThemeToUrl(next ?? null)
     }
+    function onOpenPalette() {
+      setPaletteOpen(true)
+    }
     function onPopState() {
       setThemeState(readThemeFromUrl())
     }
@@ -81,10 +84,12 @@ function App() {
       }
     }
     window.addEventListener("switch-portfolio-theme", onSwitch)
+    window.addEventListener("open-command-palette", onOpenPalette)
     window.addEventListener("popstate", onPopState)
     window.addEventListener("keydown", onKeyDown)
     return () => {
       window.removeEventListener("switch-portfolio-theme", onSwitch)
+      window.removeEventListener("open-command-palette", onOpenPalette)
       window.removeEventListener("popstate", onPopState)
       window.removeEventListener("keydown", onKeyDown)
     }
@@ -130,27 +135,31 @@ function App() {
             {theme === "gauntlet" && <GauntletThemeApp />}
           </Suspense>
 
-          <div className="fixed bottom-16 right-4 z-50 flex items-center gap-2">
-            <InkThemeToggle className="h-8 w-8 rounded-full border border-ds-border bg-ds-surface/92 text-ds-text shadow-[var(--ds-shadow-surface)] backdrop-blur hover:border-cyan hover:text-cyan" />
-            <button
-              type="button"
-              onClick={() => setPaletteOpen(true)}
-              title="Command Palette (Ctrl+K)"
-              className="flex items-center gap-1.5 rounded-full border border-ds-border bg-ds-surface/92 px-3 py-1.5 font-mono text-[11px] text-ds-text shadow-[var(--ds-shadow-surface)] backdrop-blur transition hover:border-violet-400 hover:text-violet-300"
-            >
-              <Search size={12} />
-              <span className="hidden sm:inline">Ctrl+K</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setTheme(null)}
-              title="Switch portfolio version"
-              className="flex items-center gap-1.5 rounded-full border border-ds-border bg-ds-surface/92 px-3 py-1.5 font-mono text-[11px] text-ds-text shadow-[var(--ds-shadow-surface)] backdrop-blur transition hover:border-cyan hover:text-cyan"
-            >
-              <Layers size={13} />
-              <span>Switch Version</span>
-            </button>
-          </div>
+          {theme !== "ben10" && (
+            <div className="fixed bottom-16 right-4 z-50 flex items-center gap-2">
+              {theme !== "zodiac" && theme !== "gauntlet" && (
+                <InkThemeToggle className="h-8 w-8 rounded-full border border-ds-border bg-ds-surface/92 text-ds-text shadow-[var(--ds-shadow-surface)] backdrop-blur hover:border-cyan hover:text-cyan" />
+              )}
+              <button
+                type="button"
+                onClick={() => setPaletteOpen(true)}
+                title="Command Palette (Ctrl+K)"
+                className="flex items-center gap-1.5 rounded-full border border-ds-border bg-ds-surface/92 px-3 py-1.5 font-mono text-[11px] text-ds-text shadow-[var(--ds-shadow-surface)] backdrop-blur transition hover:border-violet-400 hover:text-violet-300"
+              >
+                <Search size={12} />
+                <span className="hidden sm:inline">Ctrl+K</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setTheme(null)}
+                title="Switch portfolio version"
+                className="flex items-center gap-1.5 rounded-full border border-ds-border bg-ds-surface/92 px-3 py-1.5 font-mono text-[11px] text-ds-text shadow-[var(--ds-shadow-surface)] backdrop-blur transition hover:border-cyan hover:text-cyan"
+              >
+                <Layers size={13} />
+                <span>Switch Version</span>
+              </button>
+            </div>
+          )}
         </>
       )}
     </div>

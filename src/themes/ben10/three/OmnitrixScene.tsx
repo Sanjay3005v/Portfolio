@@ -14,13 +14,24 @@ function CameraRig({ tiltRef }: { tiltRef: MutableRefObject<{ x: number; y: numb
 
   const aspect = size.width / Math.max(size.height, 1)
   const isNarrow = aspect < 0.75
-  const baseZ = isNarrow ? 7.8 : aspect < 1.05 ? 6.8 : 6.1
+  const isSelecting = phase === "selecting"
+  const baseZ = isNarrow
+    ? isSelecting
+      ? 9.0
+      : 8.3
+    : aspect < 1.05
+      ? isSelecting
+        ? 7.8
+        : 7.2
+      : isSelecting
+        ? 7.2
+        : 6.4
 
   useFrame(({ camera, pointer }, dt) => {
     const pointerX = reduced || phase === "transformed" ? 0 : pointer.x * 0.25
     const pointerY = reduced || phase === "transformed" ? 0 : pointer.y * 0.16
     const targetY = THREE.MathUtils.clamp(
-      (isNarrow ? 1.55 : 1.15) + tiltRef.current.x * 0.4 + pointerY,
+      (isNarrow ? 1.48 : 1.12) + tiltRef.current.x * 0.4 + pointerY,
       0.5,
       2.4,
     )
@@ -29,7 +40,7 @@ function CameraRig({ tiltRef }: { tiltRef: MutableRefObject<{ x: number; y: numb
     camera.position.x = THREE.MathUtils.lerp(camera.position.x, pointerX, lerpRate)
     camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, lerpRate)
     camera.position.z = THREE.MathUtils.lerp(camera.position.z, baseZ, lerpRate)
-    camera.lookAt(0, isNarrow ? 0.15 : 0.02, 0)
+    camera.lookAt(0, isNarrow ? 0.1 : 0.04, 0)
   })
 
   return null

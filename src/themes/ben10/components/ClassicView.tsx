@@ -1,4 +1,4 @@
-import { Award, ExternalLink, GraduationCap, Mail, Phone, Trophy, Watch } from "lucide-react"
+import { Award, ExternalLink, GraduationCap, Layers, Mail, Phone, Search, Trophy, Watch } from "lucide-react"
 import portfolioData from "../data/portfolio.json"
 import type { PortfolioData } from "../types/portfolio"
 import { useOmnitrixStore } from "../store/useOmnitrixStore"
@@ -21,7 +21,7 @@ export function ClassicView() {
             <p className="font-mono text-sm text-jade-bright">{data.title}</p>
             <p className="mt-1.5 font-mono text-xs text-gold">{data.tagline}</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <InkThemeToggle className="h-9 w-9 rounded-full border border-ink-border bg-ink-deep text-ink-text hover:border-omni-neon hover:text-omni-neon" />
             <button
               type="button"
@@ -29,6 +29,23 @@ export function ClassicView() {
               className="inline-flex items-center gap-2 rounded-full border border-omni-neon/60 bg-jade/15 px-4 py-2 font-mono text-xs font-semibold text-omni-neon hover:bg-jade/25"
             >
               <Watch size={14} /> Return to Omnitrix 3D
+            </button>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
+              title="Command Palette (Ctrl+K)"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink-border bg-ink-deep text-ink-text hover:border-omni-neon hover:text-omni-neon"
+            >
+              <Search size={14} />
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                window.dispatchEvent(new CustomEvent("switch-portfolio-theme", { detail: null }))
+              }
+              className="inline-flex items-center gap-1.5 rounded-full border border-ink-border bg-ink-deep px-3.5 py-2 font-mono text-xs text-ink-text hover:border-omni-neon hover:text-omni-neon"
+            >
+              <Layers size={14} /> Switch Version
             </button>
           </div>
         </header>

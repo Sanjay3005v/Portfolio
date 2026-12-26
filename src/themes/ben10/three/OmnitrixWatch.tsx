@@ -14,6 +14,7 @@ import {
   getSelectingFaceTextures,
   getTransformedFaceTextures,
 } from "./omnitrixTextures"
+import { AlienForceWatchModel } from "./AlienForceWatchModel"
 
 interface OmnitrixWatchProps {
   isMobile: boolean
@@ -37,56 +38,6 @@ function createCuffPipeGeometry(xSign: number, zSign: number): THREE.TubeGeometr
     new THREE.Vector3(xSign * 0.88, -1.88, zSign * 0.96),
   ])
   return new THREE.TubeGeometry(curve, 24, 0.135, 14, false)
-}
-
-/** Swept double-stepped green wing cradle silhouette for the Alien Force Recalibrated watch. */
-function createAfWingCradleGeometry(): THREE.ExtrudeGeometry {
-  const shape = new THREE.Shape()
-  // Symmetric horizontal outline in XY before rotating flat into XZ plane
-  shape.moveTo(-0.56, 1.84)
-  shape.lineTo(0.56, 1.84)
-  shape.quadraticCurveTo(0.68, 1.46, 1.08, 1.18)
-  shape.lineTo(1.26, 1.28)
-  shape.lineTo(1.36, 1.04)
-  shape.lineTo(1.16, 0.88)
-  shape.lineTo(1.42, 0.72)
-  shape.lineTo(1.46, 0.42)
-  shape.lineTo(1.32, 0.18)
-  shape.lineTo(1.32, -0.18)
-  shape.lineTo(1.46, -0.42)
-  shape.lineTo(1.42, -0.72)
-  shape.lineTo(1.16, -0.88)
-  shape.lineTo(1.36, -1.04)
-  shape.lineTo(1.26, -1.28)
-  shape.lineTo(1.08, -1.18)
-  shape.quadraticCurveTo(0.68, -1.46, 0.56, -1.84)
-  shape.lineTo(-0.56, -1.84)
-  shape.quadraticCurveTo(-0.68, -1.46, -1.08, -1.18)
-  shape.lineTo(-1.26, -1.28)
-  shape.lineTo(-1.36, -1.04)
-  shape.lineTo(-1.16, -0.88)
-  shape.lineTo(-1.42, -0.72)
-  shape.lineTo(-1.46, -0.42)
-  shape.lineTo(-1.32, -0.18)
-  shape.lineTo(-1.32, 0.18)
-  shape.lineTo(-1.46, 0.42)
-  shape.lineTo(-1.42, 0.72)
-  shape.lineTo(-1.16, 0.88)
-  shape.lineTo(-1.36, 1.04)
-  shape.lineTo(-1.26, 1.28)
-  shape.lineTo(-1.08, 1.18)
-  shape.quadraticCurveTo(-0.68, 1.46, -0.56, 1.84)
-
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.2,
-    bevelEnabled: true,
-    bevelSegments: 2,
-    steps: 1,
-    bevelSize: 0.035,
-    bevelThickness: 0.035,
-  })
-  geo.rotateX(Math.PI / 2)
-  return geo
 }
 
 /** Dual curved glowing green forearm pipes inside the Ultimatrix recessed side bays. */
@@ -162,7 +113,6 @@ export function OmnitrixWatch({
   }, [watchVersion, phase, currentAlien])
 
   const holoTexture = useMemo(() => getAfHologramTexture(currentMeta.holoUrl), [currentMeta.holoUrl])
-  const afWingGeo = useMemo(() => createAfWingCradleGeometry(), [])
 
   const cuffPipes = useMemo(
     () => [
@@ -232,18 +182,24 @@ export function OmnitrixWatch({
       const ty =
         hasHologramMode && phase === "selecting"
           ? isPortrait
-            ? 0.05
-            : -0.25
-          : isPortrait
-            ? 0.45
-            : isMobile
-              ? 0.2
-              : 0.12
+            ? -0.2
+            : -0.45
+          : phase === "selecting"
+            ? isPortrait
+              ? 0.14
+              : isMobile
+                ? 0.04
+                : -0.05
+            : isPortrait
+              ? 0.35
+              : isMobile
+                ? 0.16
+                : 0.08
       root.position.x = THREE.MathUtils.lerp(root.position.x, 0, smooth)
       root.position.y = THREE.MathUtils.lerp(root.position.y, ty, smooth)
       root.position.z = THREE.MathUtils.lerp(root.position.z, 0, smooth)
 
-      const baseScale = isPortrait ? 0.82 : useBottomSheetLayout ? 0.9 : 1.08
+      const baseScale = isPortrait ? 0.76 : useBottomSheetLayout ? 0.86 : 1.0
       const sTarget = phase === "transforming" ? baseScale * 1.06 : baseScale
       root.scale.setScalar(THREE.MathUtils.lerp(root.scale.x, sTarget, smooth))
     }
@@ -378,7 +334,8 @@ export function OmnitrixWatch({
       holoGroupRef.current.visible = showHolo
       if (showHolo) {
         const t = clock.getElapsedTime()
-        holoGroupRef.current.position.y = reduced ? 1.18 : 1.18 + Math.sin(t * 2.8) * 0.04
+        const holoBaseY = watchVersion === "af" ? 1.1 : 1.05
+        holoGroupRef.current.position.y = reduced ? holoBaseY : holoBaseY + Math.sin(t * 2.8) * 0.04
         // Stand upright facing viewer despite watch pitch
         holoGroupRef.current.rotation.x = -root.rotation.x * 0.62
         holoGroupRef.current.rotation.y = reduced ? 0 : Math.sin(t * 1.4) * 0.15
@@ -509,73 +466,19 @@ export function OmnitrixWatch({
           </>
         )}
 
-        {/* === ERA 2: ALIEN FORCE RECALIBRATED OMNITRIX (Reference Images 1 & 3) === */}
+        {/* === ERA 2: ALIEN FORCE RECALIBRATED OMNITRIX (Blender Show-Accurate 3D Model) === */}
         {watchVersion === "af" && (
-          <>
-            <group position={[0, -1.42, 0]}>
-              {/* Contoured green outer wrist band */}
-              <mesh rotation={[0, 0, Math.PI / 2]} castShadow receiveShadow>
-                <cylinderGeometry args={[1.54, 1.54, 1.88, 28, 1, true, -Math.PI * 0.8, Math.PI * 1.6]} />
-                <meshStandardMaterial color="#17942a" roughness={0.44} metalness={0.18} side={THREE.DoubleSide} />
-                <Outlines thickness={0.022} color="#061209" />
-              </mesh>
-              {/* Sleek matte-black center stripe along the strap */}
-              <mesh rotation={[0, 0, Math.PI / 2]}>
-                <cylinderGeometry args={[1.56, 1.56, 0.88, 28, 1, true, -Math.PI * 0.8, Math.PI * 1.6]} />
-                <meshStandardMaterial color="#0c100e" roughness={0.7} metalness={0.12} side={THREE.DoubleSide} />
-              </mesh>
-            </group>
-
-            {/* Extruded Stepped Green Wing Cradle Plate directly beneath the circular bezel */}
-            <mesh geometry={afWingGeo} position={[0, 0.14, 0]} castShadow receiveShadow>
-              <meshStandardMaterial color="#17982b" roughness={0.42} metalness={0.2} />
-              <Outlines thickness={0.022} color="#060e08" />
-            </mesh>
-
-            {/* Black top & bottom inner strap channel bars + grey cradle lugs */}
-            {[-1, 1].map((zDir) => (
-              <group key={zDir}>
-                <mesh position={[0, 0.12, zDir * 1.68]}>
-                  <boxGeometry args={[0.88, 0.24, 0.42]} />
-                  <meshStandardMaterial color="#0c100e" roughness={0.68} />
-                </mesh>
-                <mesh position={[0, 0.16, zDir * 1.24]} rotation={[Math.PI / 2, 0, zDir > 0 ? -0.58 : Math.PI - 0.58]}>
-                  <cylinderGeometry args={[1.28, 1.32, 0.2, 24, 1, false, 0, 1.16]} />
-                  <meshStandardMaterial color="#67727c" roughness={0.38} metalness={0.58} />
-                  <Outlines thickness={0.018} color="#070a0c" />
-                </mesh>
-              </group>
-            ))}
-
-            {/* Prominent Dual Silver Side Push-Buttons */}
-            {[-1, 1].map((xDir) => (
-              <group
-                key={xDir}
-                position={[xDir * 1.46, 0.12, 0]}
-                rotation={[0, 0, xDir * (Math.PI / 2)]}
-                onPointerOver={(e) => {
-                  e.stopPropagation()
-                  setHoveredPart("button")
-                  document.body.style.cursor = "pointer"
-                }}
-                onPointerOut={() => {
-                  setHoveredPart("none")
-                  document.body.style.cursor = "auto"
-                }}
-                onClick={handleButtonClick}
-              >
-                <mesh castShadow>
-                  <cylinderGeometry args={[0.21, 0.22, 0.34, 20]} />
-                  <meshStandardMaterial color="#87929d" roughness={0.32} metalness={0.65} />
-                  <Outlines thickness={0.02} color="#070a0c" />
-                </mesh>
-                <mesh position={[0, 0.04, 0]}>
-                  <cylinderGeometry args={[0.225, 0.225, 0.055, 20]} />
-                  <meshStandardMaterial color="#121619" roughness={0.7} />
-                </mesh>
-              </group>
-            ))}
-          </>
+          <AlienForceWatchModel
+            dialHeadRef={dialHeadRef}
+            bezelRef={bezelRef}
+            phase={phase}
+            recharging={recharging}
+            reduced={reduced}
+            hoveredPart={hoveredPart}
+            setHoveredPart={setHoveredPart}
+            onFaceClick={handleWatchFaceClick}
+            onButtonClick={handleButtonClick}
+          />
         )}
 
         {/* === ERA 3: ULTIMATRIX GAUNTLET (Reference Image 2) === */}
@@ -658,151 +561,156 @@ export function OmnitrixWatch({
 
         {/* === POP-UP DIAL HEAD, GALVAN CIRCUIT SHAFT & HOLOGRAM EMITTER === */}
         <group ref={dialHeadRef} position={[0, dialOffsetY, dialOffsetZ]}>
-          {/* Galvan Circuit Column */}
-          <mesh position={[0, -0.18, 0]}>
-            <cylinderGeometry args={[1.04, 1.04, 0.72, 36, 1, true]} />
-            <meshStandardMaterial
-              ref={circuitMatRef}
-              map={circuitTextures.map}
-              emissiveMap={circuitTextures.emissiveMap}
-              emissive="#ffffff"
-              emissiveIntensity={0.6}
-              roughness={0.35}
-              metalness={0.2}
-            />
-          </mesh>
+          {watchVersion !== "af" && (
+            <>
+              {/* Galvan Circuit Column */}
+              <mesh position={[0, -0.18, 0]}>
+                <cylinderGeometry args={[1.04, 1.04, 0.72, 36, 1, true]} />
+                <meshStandardMaterial
+                  ref={circuitMatRef}
+                  map={circuitTextures.map}
+                  emissiveMap={circuitTextures.emissiveMap}
+                  emissive="#ffffff"
+                  emissiveIntensity={0.6}
+                  roughness={0.35}
+                  metalness={0.2}
+                />
+              </mesh>
 
-          {/* Upper Dial Housing Rim */}
-          <mesh position={[0, 0.22, 0]} castShadow>
-            <cylinderGeometry
-              args={[
-                watchVersion === "ultimatrix" ? 1.36 : 1.24,
-                watchVersion === "ultimatrix" ? 1.38 : 1.16,
-                0.22,
-                36,
-              ]}
-            />
-            <meshStandardMaterial
-              color={watchVersion === "classic" ? "#14181c" : "#1b2126"}
-              roughness={0.48}
-              metalness={0.42}
-            />
-            <Outlines thickness={0.024} color="#060809" />
-          </mesh>
+              {/* Upper Dial Housing Rim */}
+              <mesh position={[0, 0.22, 0]} castShadow>
+                <cylinderGeometry
+                  args={[
+                    watchVersion === "ultimatrix" ? 1.36 : 1.24,
+                    watchVersion === "ultimatrix" ? 1.38 : 1.16,
+                    0.22,
+                    36,
+                  ]}
+                />
+                <meshStandardMaterial
+                  color={watchVersion === "classic" ? "#14181c" : "#1b2126"}
+                  roughness={0.48}
+                  metalness={0.42}
+                />
+                <Outlines thickness={0.024} color="#060809" />
+              </mesh>
+            </>
+          )}
 
           {/* Rotating Bezel */}
           <group ref={bezelRef} position={[0, 0.36, 0]}>
-            {watchVersion === "ultimatrix" ? (
-              /* Signature Tapered Conical Metallic Grey Bezel (Reference Image 2) */
-              <mesh position={[0, 0.04, 0]} castShadow>
-                <cylinderGeometry args={[1.14, 1.38, 0.32, 40, 1, true]} />
-                <meshStandardMaterial color="#67717b" roughness={0.38} metalness={0.58} side={THREE.DoubleSide} />
-                <Outlines thickness={0.024} color="#050708" />
-              </mesh>
-            ) : (
-              <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
-                <torusGeometry args={[1.18, 0.165, 18, 48]} />
-                <meshStandardMaterial
-                  color={watchVersion === "classic" ? "#111418" : "#68737e"}
-                  roughness={0.42}
-                  metalness={0.5}
-                />
-                <Outlines thickness={0.024} color="#050708" />
-              </mesh>
-            )}
-
-            <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, watchVersion === "ultimatrix" ? 0.18 : 0.04, 0]}>
-              <torusGeometry args={[watchVersion === "ultimatrix" ? 1.13 : 1.02, 0.042, 12, 48]} />
-              <meshStandardMaterial color="#9aa4ae" roughness={0.34} metalness={0.66} />
-            </mesh>
-
-            {watchVersion === "classic" ? (
+            {watchVersion !== "af" && (
               <>
-                {Array.from({ length: NOTCH_COUNT }).map((_, i) => {
-                  const ang = (i / NOTCH_COUNT) * Math.PI * 2 + Math.PI / 12
-                  return (
+                {watchVersion === "ultimatrix" ? (
+                  /* Signature Tapered Conical Metallic Grey Bezel (Reference Image 2) */
+                  <mesh position={[0, 0.04, 0]} castShadow>
+                    <cylinderGeometry args={[1.14, 1.38, 0.32, 40, 1, true]} />
+                    <meshStandardMaterial color="#67717b" roughness={0.38} metalness={0.58} side={THREE.DoubleSide} />
+                    <Outlines thickness={0.024} color="#050708" />
+                  </mesh>
+                ) : (
+                  <mesh rotation={[Math.PI / 2, 0, 0]} castShadow>
+                    <torusGeometry args={[1.18, 0.165, 18, 48]} />
+                    <meshStandardMaterial color="#111418" roughness={0.42} metalness={0.5} />
+                    <Outlines thickness={0.024} color="#050708" />
+                  </mesh>
+                )}
+
+                <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, watchVersion === "ultimatrix" ? 0.18 : 0.04, 0]}>
+                  <torusGeometry args={[watchVersion === "ultimatrix" ? 1.13 : 1.02, 0.042, 12, 48]} />
+                  <meshStandardMaterial color="#9aa4ae" roughness={0.34} metalness={0.66} />
+                </mesh>
+
+                {watchVersion === "classic" ? (
+                  <>
+                    {Array.from({ length: NOTCH_COUNT }).map((_, i) => {
+                      const ang = (i / NOTCH_COUNT) * Math.PI * 2 + Math.PI / 12
+                      return (
+                        <mesh
+                          key={i}
+                          position={[Math.sin(ang) * 1.34, -0.02, Math.cos(ang) * 1.34]}
+                          rotation={[0, ang, 0]}
+                        >
+                          <boxGeometry args={[0.09, 0.16, 0.1]} />
+                          <meshStandardMaterial color="#2c333a" roughness={0.5} metalness={0.5} />
+                        </mesh>
+                      )
+                    })}
+                    {PIP_ANGLES.map((ang, i) => (
+                      <group
+                        key={i}
+                        position={[Math.sin(ang) * 1.2, 0.12, Math.cos(ang) * 1.2]}
+                      >
+                        <mesh>
+                          <cylinderGeometry args={[0.135, 0.145, 0.07, 18]} />
+                          <meshStandardMaterial color="#1b2026" roughness={0.45} metalness={0.45} />
+                        </mesh>
+                        <mesh position={[0, 0.035, 0]}>
+                          <sphereGeometry args={[0.092, 16, 12]} />
+                          <meshStandardMaterial
+                            color={recharging ? "#ff4757" : "#85ff33"}
+                            emissive={recharging ? "#ef4444" : "#64ed1c"}
+                            emissiveIntensity={recharging ? 2.0 : phase === "selecting" ? 2.2 : 1.4}
+                            roughness={0.2}
+                          />
+                        </mesh>
+                      </group>
+                    ))}
+                  </>
+                ) : (
+                  /* Clean slim black radial panel seams on Ultimatrix bezel */
+                  PIP_ANGLES.map((ang, i) => (
                     <mesh
                       key={i}
-                      position={[Math.sin(ang) * 1.34, -0.02, Math.cos(ang) * 1.34]}
+                      position={[Math.sin(ang) * 1.25, 0.04, Math.cos(ang) * 1.25]}
                       rotation={[0, ang, 0]}
                     >
-                      <boxGeometry args={[0.09, 0.16, 0.1]} />
-                      <meshStandardMaterial color="#2c333a" roughness={0.5} metalness={0.5} />
+                      <boxGeometry args={[0.04, 0.24, 0.34]} />
+                      <meshStandardMaterial color="#0b0e10" roughness={0.75} />
                     </mesh>
-                  )
-                })}
-                {PIP_ANGLES.map((ang, i) => (
-                  <group
-                    key={i}
-                    position={[Math.sin(ang) * 1.2, 0.12, Math.cos(ang) * 1.2]}
-                  >
-                    <mesh>
-                      <cylinderGeometry args={[0.135, 0.145, 0.07, 18]} />
-                      <meshStandardMaterial color="#1b2026" roughness={0.45} metalness={0.45} />
-                    </mesh>
-                    <mesh position={[0, 0.035, 0]}>
-                      <sphereGeometry args={[0.092, 16, 12]} />
-                      <meshStandardMaterial
-                        color={recharging ? "#ff4757" : "#85ff33"}
-                        emissive={recharging ? "#ef4444" : "#64ed1c"}
-                        emissiveIntensity={recharging ? 2.0 : phase === "selecting" ? 2.2 : 1.4}
-                        roughness={0.2}
-                      />
-                    </mesh>
-                  </group>
-                ))}
+                  ))
+                )}
               </>
-            ) : (
-              /* Clean slim black radial panel seams on AF & Ultimatrix bezels */
-              PIP_ANGLES.map((ang, i) => (
-                <mesh
-                  key={i}
-                  position={[
-                    Math.sin(ang) * (watchVersion === "ultimatrix" ? 1.25 : 1.18),
-                    watchVersion === "ultimatrix" ? 0.04 : 0.05,
-                    Math.cos(ang) * (watchVersion === "ultimatrix" ? 1.25 : 1.18),
-                  ]}
-                  rotation={[0, ang, 0]}
-                >
-                  <boxGeometry args={[0.04, 0.24, 0.34]} />
-                  <meshStandardMaterial color="#0b0e10" roughness={0.75} />
-                </mesh>
-              ))
             )}
           </group>
 
-          {/* Clickable Core Faceplate */}
-          <group
-            onPointerOver={(e) => {
-              e.stopPropagation()
-              setHoveredPart("core")
-              document.body.style.cursor = "pointer"
-            }}
-            onPointerOut={() => {
-              setHoveredPart("none")
-              document.body.style.cursor = "auto"
-            }}
-            onClick={handleWatchFaceClick}
-          >
-            <mesh position={[0, 0.39, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-              <circleGeometry args={[1.01, 48]} />
-              <meshStandardMaterial
-                ref={faceMatRef}
-                map={faceTextures.map}
-                emissiveMap={faceTextures.emissiveMap}
-                emissive="#ffffff"
-                emissiveIntensity={1.15}
-                roughness={0.24}
-                metalness={0.08}
-              />
-            </mesh>
-          </group>
+          {/* Clickable Core Faceplate (always rendered for Classic/Ultimatrix; rendered in transformed phase for AF) */}
+          {(watchVersion !== "af" || phase === "transformed") && (
+            <group
+              onPointerOver={(e) => {
+                e.stopPropagation()
+                setHoveredPart("core")
+                document.body.style.cursor = "pointer"
+              }}
+              onPointerOut={() => {
+                setHoveredPart("none")
+                document.body.style.cursor = "auto"
+              }}
+              onClick={handleWatchFaceClick}
+            >
+              <mesh
+                position={[0, watchVersion === "af" ? 0.505 : 0.39, 0]}
+                rotation={[-Math.PI / 2, 0, 0]}
+              >
+                <circleGeometry args={[watchVersion === "af" ? 0.905 : 1.01, 48]} />
+                <meshStandardMaterial
+                  ref={faceMatRef}
+                  map={faceTextures.map}
+                  emissiveMap={faceTextures.emissiveMap}
+                  emissive="#ffffff"
+                  emissiveIntensity={1.15}
+                  roughness={0.24}
+                  metalness={0.08}
+                />
+              </mesh>
+            </group>
+          )}
 
           {/* Vertical Conical Hologram Beam + Crisp Shaded Alien Hologram (AF & Ultimatrix ONLY) */}
-          <group ref={holoGroupRef} position={[0, 1.18, 0]} visible={false}>
+          <group ref={holoGroupRef} position={[0, 1.06, 0]} visible={false}>
             {/* Expanding Neon-Green Projector Beam Cone */}
             <mesh position={[0, -0.02, 0]}>
-              <cylinderGeometry args={[1.12, 0.64, 1.62, 36, 1, true]} />
+              <cylinderGeometry args={[0.96, 0.58, 1.34, 36, 1, true]} />
               <meshBasicMaterial
                 color="#7eff38"
                 transparent
@@ -814,8 +722,8 @@ export function OmnitrixWatch({
             </mesh>
 
             {/* Glowing emitter lens ring around feet */}
-            <mesh position={[0, -0.78, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-              <ringGeometry args={[0.74, 0.96, 48]} />
+            <mesh position={[0, -0.65, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+              <ringGeometry args={[0.7, 0.9, 48]} />
               <meshBasicMaterial
                 color="#b8ff7a"
                 transparent
@@ -827,7 +735,7 @@ export function OmnitrixWatch({
 
             {/* Upright Full-Body Shaded 3D Alien Hologram Sprite */}
             <mesh position={[0, 0.02, 0]}>
-              <planeGeometry args={[1.56, 1.56]} />
+              <planeGeometry args={[1.38, 1.38]} />
               <meshBasicMaterial
                 map={holoTexture}
                 color="#ffffff"
