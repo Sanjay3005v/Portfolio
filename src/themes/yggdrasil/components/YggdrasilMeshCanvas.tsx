@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react"
 import { useReducedMotion } from "framer-motion"
-import { TREE_H, TREE_W, warpTreePoint, type BranchAnchor } from "../warp"
+import { getTreeProjection, TREE_H, TREE_W, warpTreePoint, type BranchAnchor } from "../warp"
 
 const WIDTH = TREE_W
 const HEIGHT = TREE_H
@@ -27,6 +27,7 @@ const FRAG_SHADER = `
   uniform sampler2D u_tex;
   uniform vec2 u_texSize;
   uniform float u_quality;
+  uniform float u_feather;
   varying vec2 v_uv;
 
   vec4 catmullWeights(float t) {
@@ -71,7 +72,13 @@ const FRAG_SHADER = `
       texture2D(u_tex, clamp(v_uv + vec2(0.0, -inv.y), 0.0, 1.0)) +
       texture2D(u_tex, clamp(v_uv + vec2(0.0, inv.y), 0.0, 1.0))
     ) * 0.25;
-    gl_FragColor = clamp(center + (center - blur) * 0.22, 0.0, 1.0);
+    vec4 col = clamp(center + (center - blur) * 0.22, 0.0, 1.0);
+    if (u_feather > 0.5) {
+      float fy = smoothstep(0.0, 0.12, v_uv.y) * smoothstep(1.0, 0.88, v_uv.y);
+      float fx = smoothstep(0.0, 0.06, v_uv.x) * smoothstep(1.0, 0.94, v_uv.x);
+      col.a *= fx * fy;
+    }
+    gl_FragColor = col;
   }
 `
 
@@ -90,25 +97,18 @@ function compileShader(gl: WebGLRenderingContext, type: number, src: string) {
 export function YggdrasilMeshCanvas({
   anchors,
   src,
-  fitMode = "slice",
 }: {
   anchors: BranchAnchor[]
   src: string
-  fitMode?: "slice" | "meet" | "focus"
 }) {
   const reduced = useReducedMotion()
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const anchorsRef = useRef(anchors)
-  const fitModeRef = useRef<"slice" | "meet" | "focus">(fitMode)
   const reducedRef = useRef(Boolean(reduced))
 
   useEffect(() => {
     anchorsRef.current = anchors
   }, [anchors])
-
-  useEffect(() => {
-    fitModeRef.current = fitMode
-  }, [fitMode])
 
   useEffect(() => {
     reducedRef.current = Boolean(reduced)
@@ -123,7 +123,7 @@ export function YggdrasilMeshCanvas({
       return Math.min(4, Math.max(1, (window.devicePixelRatio || 1) * zoomScale))
     }
 
-    const gl = canvas.getContext("webgl", { alpha: false, antialias: true, preserveDrawingBuffer: true })
+    const gl = canvas.getContext("webgl", { alpha: true, antialias: true, preserveDrawingBuffer: true })
     if (!gl) {
       const ctx2d = canvas.getContext("2d")
       if (!ctx2d) return
@@ -140,20 +140,14 @@ export function YggdrasilMeshCanvas({
         ctx2d.setTransform(scaleX, 0, 0, scaleX, 0, 0)
         ctx2d.imageSmoothingEnabled = true
         ctx2d.imageSmoothingQuality = "high"
-        const mode = fitModeRef.current
-        const vbX = mode === "focus" ? 165 : 0
-        const vbW = mode === "focus" ? 630 : WIDTH
-        const scale = mode === "slice" ? Math.max(cw / vbW, ch / HEIGHT) : Math.min(cw / vbW, ch / HEIGHT)
-        const dw = WIDTH * scale
-        const dh = HEIGHT * scale
-        ctx2d.fillStyle = "#020a09"
-        ctx2d.fillRect(0, 0, cw, ch)
+        const proj = getTreeProjection(cw, ch)
+        ctx2d.clearRect(0, 0, cw, ch)
         ctx2d.drawImage(
           fallback,
-          (cw - vbW * scale) / 2 - vbX * scale,
-          (ch - dh) / 2,
-          dw,
-          dh,
+          proj.offX,
+          proj.offY,
+          WIDTH * proj.scaleX,
+          HEIGHT * proj.scaleY,
         )
       }
       fallback.onload = paint2d
@@ -237,8 +231,10 @@ export function YggdrasilMeshCanvas({
 
     const uTexSize = gl.getUniformLocation(prog, "u_texSize")
     const uQuality = gl.getUniformLocation(prog, "u_quality")
+    const uFeather = gl.getUniformLocation(prog, "u_feather")
     gl.uniform2f(uTexSize, 1344, 756)
     gl.uniform1f(uQuality, 1)
+    gl.uniform1f(uFeather, 0)
 
     const tex = gl.createTexture()
     gl.bindTexture(gl.TEXTURE_2D, tex)
@@ -273,15 +269,8 @@ export function YggdrasilMeshCanvas({
         gl.uniform1f(uQuality, avgFrameMs > 30 ? 0 : 1)
         const timeSec = (now - startMs) / 1000
         const currentAnchors = anchorsRef.current
-        const mode = fitModeRef.current
-        const vbX = mode === "focus" ? 165 : 0
-        const vbW = mode === "focus" ? 630 : WIDTH
-        const scale =
-          mode === "slice"
-            ? Math.max(cw / vbW, ch / HEIGHT)
-            : Math.min(cw / vbW, ch / HEIGHT)
-        const offX = (cw - vbW * scale) / 2 - vbX * scale
-        const offY = (ch - HEIGHT * scale) / 2
+        const proj = getTreeProjection(cw, ch)
+        gl.uniform1f(uFeather, proj.mode === "slice" ? 0 : 1)
 
         let k = 0
         for (let r = 0; r <= ROWS; r++) {
@@ -289,8 +278,8 @@ export function YggdrasilMeshCanvas({
           for (let c = 0; c <= COLS; c++) {
             const px = (c / COLS) * WIDTH
             const warped = warpTreePoint(px, py, currentAnchors, timeSec, !reducedRef.current)
-            const vx = offX + warped.x * scale
-            const vy = offY + warped.y * scale
+            const vx = proj.offX + warped.x * proj.scaleX
+            const vy = proj.offY + warped.y * proj.scaleY
             positions[k] = (vx / cw) * 2 - 1
             positions[k + 1] = 1 - (vy / ch) * 2
             k += 2
@@ -298,7 +287,9 @@ export function YggdrasilMeshCanvas({
         }
 
         gl.viewport(0, 0, bw, bh)
-        gl.clearColor(0.008, 0.039, 0.035, 1)
+        gl.enable(gl.BLEND)
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+        gl.clearColor(0, 0, 0, 0)
         gl.clear(gl.COLOR_BUFFER_BIT)
 
         gl.bindBuffer(gl.ARRAY_BUFFER, posBuf)

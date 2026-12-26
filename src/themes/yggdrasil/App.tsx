@@ -23,7 +23,12 @@ import { ThemeBoot } from "../../components/ThemeBoot"
 import { useInkTheme } from "../../ink/theme"
 import { GitHubIcon, LinkedInIcon } from "../git/components/icons"
 import { YggdrasilMeshCanvas } from "./components/YggdrasilMeshCanvas"
-import { warpTreePoint, type BranchAnchor } from "./warp"
+import {
+  getTreeProjection,
+  projectTreePoint,
+  warpTreePoint,
+  type BranchAnchor,
+} from "./warp"
 
 type RealmId =
   | "asgard"
@@ -64,12 +69,12 @@ function getTrunkJunction(tier: RealmNode["tier"]) {
   return { x: 480, y: 275 }
 }
 
-function pickFitMode(): "slice" | "meet" | "focus" {
-  if (typeof window === "undefined") return "slice"
-  const aspect = window.innerWidth / Math.max(1, window.innerHeight)
-  if (aspect < 1.15) return "focus"
-  if (aspect > 1.85) return "meet"
-  return "slice"
+function readViewport() {
+  if (typeof window === "undefined") return { cw: 1280, ch: 720 }
+  return {
+    cw: window.innerWidth,
+    ch: Math.max(1, window.innerHeight),
+  }
 }
 
 export function App() {
@@ -79,8 +84,14 @@ export function App() {
   const realms = REALMS
 
   const [activeId, setActiveId] = useState<RealmId | null>(null)
-  const [fitMode, setFitMode] = useState<"slice" | "meet" | "focus">(pickFitMode)
+  const [viewport, setViewport] = useState(readViewport)
   const [copied, setCopied] = useState<string | null>(null)
+
+  const proj = useMemo(() => getTreeProjection(viewport.cw, viewport.ch), [viewport.cw, viewport.ch])
+  const badgeScale = useMemo(() => {
+    const minDim = Math.min(viewport.cw, viewport.ch)
+    return Math.min(1.22, Math.max(0.76, minDim / 500))
+  }, [viewport.cw, viewport.ch])
 
   const active = realms.find((r) => r.id === activeId) ?? null
   const activeIdx = active ? realms.findIndex((r) => r.id === active.id) : 0
@@ -93,14 +104,16 @@ export function App() {
   }
 
   useEffect(() => {
-    const onResize = () => setFitMode(pickFitMode())
+    const onResize = () => setViewport(readViewport())
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setActiveId(null)
     }
     window.addEventListener("resize", onResize)
+    window.visualViewport?.addEventListener("resize", onResize)
     window.addEventListener("keydown", onKeyDown)
     return () => {
       window.removeEventListener("resize", onResize)
+      window.visualViewport?.removeEventListener("resize", onResize)
       window.removeEventListener("keydown", onKeyDown)
     }
   }, [])
@@ -193,16 +206,16 @@ export function App() {
         {!booted && <ThemeBoot variant="yggdrasil" onDone={() => setBooted(true)} />}
       </AnimatePresence>
 
-      {/* Atmospheric edge fallback only needed when narrow/ultrawide uses contain framing */}
-      {fitMode !== "slice" && (
+      {/* Atmospheric cosmic nebula fill when tree is feathered into portrait/ultrawide screens */}
+      {proj.mode !== "slice" && (
         <div
-          className="pointer-events-none fixed inset-0 bg-cover bg-center opacity-45 blur-xl"
+          className="pointer-events-none fixed inset-0 scale-110 bg-cover bg-center opacity-70 blur-2xl"
           style={{ backgroundImage: 'url("/yggdrasil-tree.jpg")' }}
         />
       )}
 
       {/* Fullscreen HiDPI Bicubic WebGL Living Cosmic Tree Canvas */}
-      <YggdrasilMeshCanvas anchors={anchors} src="/yggdrasil-tree.jpg" fitMode={fitMode} />
+      <YggdrasilMeshCanvas anchors={anchors} src="/yggdrasil-tree.jpg" />
 
       {/* Subtle Edge Vignette */}
       <div
@@ -244,10 +257,9 @@ export function App() {
         </nav>
       </header>
 
-      {/* Fullscreen Interactive Realm Anchors */}
+      {/* Fullscreen Interactive Realm Anchors (exact screen-space alignment on every aspect ratio) */}
       <svg
-        viewBox={fitMode === "focus" ? "165 0 630 540" : "0 0 960 540"}
-        preserveAspectRatio={fitMode === "slice" ? "xMidYMid slice" : "xMidYMid meet"}
+        viewBox={`0 0 ${proj.cw} ${proj.ch}`}
         className="relative z-10 h-full w-full select-none"
         role="img"
         aria-label="Yggdrasil cosmic world tree with interactive realm nodes"
@@ -264,10 +276,11 @@ export function App() {
 
         {realms.map((realm) => {
           const isAct = realm.id === activeId
+          const pt = projectTreePoint(realm.x, realm.y, proj)
           return (
             <g
               key={realm.id}
-              transform={`translate(${realm.x}, ${realm.y})`}
+              transform={`translate(${pt.x}, ${pt.y}) scale(${badgeScale})`}
               onClick={() => setActiveId(realm.id)}
               role="button"
               tabIndex={0}
@@ -281,7 +294,7 @@ export function App() {
               className="cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-emerald-300"
             >
               {/* Generous invisible hit area for touchscreens */}
-              <circle r={30} fill="transparent" />
+              <circle r={32} fill="transparent" />
               <circle
                 r={isAct ? 26 : 18}
                 fill={realm.color}
@@ -298,30 +311,30 @@ export function App() {
               <circle r={isAct ? 4.2 : 3} fill={realm.color} />
 
               <rect
-                x="-52"
+                x="-54"
                 y="15"
-                width="104"
-                height="25"
-                rx="6"
-                fill="rgba(2, 10, 9, 0.82)"
-                stroke={isAct ? realm.color : "rgba(255,255,255,0.18)"}
+                width="108"
+                height="27"
+                rx="7"
+                fill="rgba(2, 10, 9, 0.85)"
+                stroke={isAct ? realm.color : "rgba(255,255,255,0.2)"}
                 strokeWidth="1"
               />
               <text
-                y="26"
+                y="26.5"
                 textAnchor="middle"
                 fill={isAct ? "#ffffff" : "#e2e8f0"}
-                fontSize="9.5"
+                fontSize="10"
                 fontWeight="700"
                 className="font-sans"
               >
                 {realm.name}
               </text>
               <text
-                y="36"
+                y="37"
                 textAnchor="middle"
                 fill={realm.color}
-                fontSize="7.5"
+                fontSize="7.8"
                 className="font-mono"
               >
                 {realm.subtitle}
@@ -331,16 +344,21 @@ export function App() {
         })}
 
         {/* Glowing Bifrost Energy Orb traveling along branches */}
-        <circle
-          cx={displayOrb.x}
-          cy={displayOrb.y}
-          r="6"
-          fill="#a7f3d0"
-          stroke="#ffffff"
-          strokeWidth="1.8"
-          filter="url(#ygg-glow)"
-          className="pointer-events-none"
-        />
+        {(() => {
+          const orbScreen = projectTreePoint(displayOrb.x, displayOrb.y, proj)
+          return (
+            <circle
+              cx={orbScreen.x}
+              cy={orbScreen.y}
+              r={6 * badgeScale}
+              fill="#a7f3d0"
+              stroke="#ffffff"
+              strokeWidth="1.8"
+              filter="url(#ygg-glow)"
+              className="pointer-events-none"
+            />
+          )
+        })()}
       </svg>
 
       {!active && (
@@ -352,7 +370,7 @@ export function App() {
           {/* Mobile / Tablet Quick Realm Dock */}
           <nav
             aria-label="Realms"
-            className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-emerald-400/30 bg-[var(--ygg-panel)] px-2.5 py-2 backdrop-blur-md md:hidden"
+            className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-emerald-400/30 bg-[var(--ygg-panel)] px-2.5 py-2 backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
           >
             {realms.map((r) => (
               <button
