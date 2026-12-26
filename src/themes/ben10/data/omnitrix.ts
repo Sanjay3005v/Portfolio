@@ -1,3 +1,5 @@
+export type OmnitrixVersion = "classic" | "af" | "ultimatrix"
+
 export type AlienId =
   | "grey-matter"
   | "upgrade"
@@ -19,6 +21,9 @@ export interface AlienSpec {
   alienName: string
   species: string
   homeworld: string
+  afName: string
+  afSpecies: string
+  afHomeworld: string
   sectionTitle: string
   subtitle: string
   accent: string
@@ -33,6 +38,9 @@ export const OMNITRIX_ALIENS: AlienSpec[] = [
     alienName: "Grey Matter",
     species: "Galvan",
     homeworld: "Galvan Prime",
+    afName: "Brainstorm",
+    afSpecies: "Cerebrocrustacean",
+    afHomeworld: "Encephalonus IV",
     sectionTitle: "About Me",
     subtitle: "Profile & Highlights",
     accent: "#7dd3fc",
@@ -45,6 +53,9 @@ export const OMNITRIX_ALIENS: AlienSpec[] = [
     alienName: "Upgrade",
     species: "Galvanic Mechamorph",
     homeworld: "Galvan B",
+    afName: "Goop",
+    afSpecies: "Polymorph",
+    afHomeworld: "Viscosia",
     sectionTitle: "Backend & Cloud",
     subtitle: "Languages, DB & APIs",
     accent: "#84cc16",
@@ -57,6 +68,9 @@ export const OMNITRIX_ALIENS: AlienSpec[] = [
     alienName: "Ghostfreak",
     species: "Ectonurite",
     homeworld: "Anur Phaetos",
+    afName: "Big Chill",
+    afSpecies: "Necrofriggian",
+    afHomeworld: "Kylmyys",
     sectionTitle: "Frontend & AI",
     subtitle: "React, Angular & LLMs",
     accent: "#c084fc",
@@ -69,6 +83,9 @@ export const OMNITRIX_ALIENS: AlienSpec[] = [
     alienName: "Heatblast",
     species: "Pyronite",
     homeworld: "Pyros",
+    afName: "Swampfire",
+    afSpecies: "Methanosian",
+    afHomeworld: "Methanos",
     sectionTitle: "Flagship Project",
     subtitle: "Pet Insurance System",
     accent: "#fb923c",
@@ -81,6 +98,9 @@ export const OMNITRIX_ALIENS: AlienSpec[] = [
     alienName: "Four Arms",
     species: "Tetramand",
     homeworld: "Khoros",
+    afName: "Humungousaur",
+    afSpecies: "Vaxasaurian",
+    afHomeworld: "Terradino",
     sectionTitle: "System Architecture",
     subtitle: "Clean Layers & Testing",
     accent: "#f87171",
@@ -93,6 +113,9 @@ export const OMNITRIX_ALIENS: AlienSpec[] = [
     alienName: "Diamondhead",
     species: "Petrosapien",
     homeworld: "Petropia",
+    afName: "Chromastone",
+    afSpecies: "Crystalsapien",
+    afHomeworld: "Petropia",
     sectionTitle: "AI & Enterprise",
     subtitle: "Maverick Mindset & RAG",
     accent: "#2dd4bf",
@@ -105,6 +128,9 @@ export const OMNITRIX_ALIENS: AlienSpec[] = [
     alienName: "XLR8",
     species: "Kineceleran",
     homeworld: "Kinet",
+    afName: "Jetray",
+    afSpecies: "Aerophibian",
+    afHomeworld: "Aeropela",
     sectionTitle: "Fullstack Builds",
     subtitle: "Bank, Chat, WishPool, SyncCast",
     accent: "#38bdf8",
@@ -117,6 +143,9 @@ export const OMNITRIX_ALIENS: AlienSpec[] = [
     alienName: "Wildmutt",
     species: "Vulpimancer",
     homeworld: "Vulpin",
+    afName: "Spidermonkey",
+    afSpecies: "Arachnichimp",
+    afHomeworld: "Aranhaschimmia",
     sectionTitle: "Experience",
     subtitle: "Hexaware & Trainings",
     accent: "#fb923c",
@@ -129,6 +158,9 @@ export const OMNITRIX_ALIENS: AlienSpec[] = [
     alienName: "Blitzwolfer",
     species: "Loboan",
     homeworld: "Luna Lobo",
+    afName: "Echo Echo",
+    afSpecies: "Sonorosian",
+    afHomeworld: "Sonorosia",
     sectionTitle: "Education",
     subtitle: "Anna University · CGPA",
     accent: "#60a5fa",
@@ -141,6 +173,9 @@ export const OMNITRIX_ALIENS: AlienSpec[] = [
     alienName: "Cannonbolt",
     species: "Arburian Pelarota",
     homeworld: "Arburia",
+    afName: "Rath",
+    afSpecies: "Appoplexian",
+    afHomeworld: "Appoplexia",
     sectionTitle: "Awards & DSA",
     subtitle: "Hackathon Golds & Streak",
     accent: "#facc15",
@@ -153,6 +188,9 @@ export const OMNITRIX_ALIENS: AlienSpec[] = [
     alienName: "Stinkfly",
     species: "Lepidopterran",
     homeworld: "Lepidopterra",
+    afName: "Lodestar",
+    afSpecies: "Biosovortian",
+    afHomeworld: "Magnetos",
     sectionTitle: "Certs & Stats",
     subtitle: "Certifications & GitHub",
     accent: "#a3e635",
@@ -165,6 +203,9 @@ export const OMNITRIX_ALIENS: AlienSpec[] = [
     alienName: "Way Big",
     species: "To'kustar",
     homeworld: "Cosmic Storms",
+    afName: "Alien X",
+    afSpecies: "Celestialsapien",
+    afHomeworld: "Forge of Creation",
     sectionTitle: "Contact",
     subtitle: "Email, Phone & Socials",
     accent: "#f43f5e",
@@ -174,4 +215,19 @@ export const OMNITRIX_ALIENS: AlienSpec[] = [
 
 export function getAlienSpec(id: AlienId): AlienSpec {
   return OMNITRIX_ALIENS.find((a) => a.id === id) ?? OMNITRIX_ALIENS[0]
+}
+
+export function getAlienDisplayMeta(alien: AlienSpec, version: OmnitrixVersion) {
+  if (version === "classic") {
+    return {
+      name: alien.alienName,
+      species: alien.species,
+      homeworld: alien.homeworld,
+    }
+  }
+  return {
+    name: alien.afName,
+    species: alien.afSpecies,
+    homeworld: alien.afHomeworld,
+  }
 }

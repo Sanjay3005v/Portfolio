@@ -19,7 +19,7 @@ import {
   X,
 } from "lucide-react"
 import portfolioData from "../data/portfolio.json"
-import { OMNITRIX_ALIENS, getAlienSpec } from "../data/omnitrix"
+import { OMNITRIX_ALIENS, getAlienDisplayMeta, getAlienSpec } from "../data/omnitrix"
 import { useOmnitrixStore } from "../store/useOmnitrixStore"
 import type { PortfolioData } from "../types/portfolio"
 import { AlienSilhouetteBadge } from "./AlienSilhouetteBadge"
@@ -31,6 +31,7 @@ const data = portfolioData as PortfolioData
  */
 export function AlienDataModal() {
   const reduced = useReducedMotion()
+  const watchVersion = useOmnitrixStore((s) => s.watchVersion)
   const phase = useOmnitrixStore((s) => s.phase)
   const activeId = useOmnitrixStore((s) => s.activeId)
   const switchTransformedAlien = useOmnitrixStore((s) => s.switchTransformedAlien)
@@ -52,6 +53,7 @@ export function AlienDataModal() {
   }, [phase, detransform])
 
   const spec = activeId ? getAlienSpec(activeId) : null
+  const specMeta = spec ? getAlienDisplayMeta(spec, watchVersion) : null
   const activeIdx = spec ? OMNITRIX_ALIENS.findIndex((a) => a.id === spec.id) : 0
 
   function copyEmail() {
@@ -90,7 +92,7 @@ export function AlienDataModal() {
         >
           <motion.section
             role="dialog"
-            aria-label={`${spec.alienName} — ${spec.sectionTitle}`}
+            aria-label={`${specMeta?.name ?? spec.alienName} — ${spec.sectionTitle}`}
             onClick={(e) => e.stopPropagation()}
             initial={reduced ? { opacity: 0 } : { opacity: 0, x: 32, scale: 0.97 }}
             animate={reduced ? { opacity: 1 } : { opacity: 1, x: 0, scale: 1 }}
@@ -119,7 +121,7 @@ export function AlienDataModal() {
                   <AlienSilhouetteBadge alien={spec} size="lg" active />
                   <div className="min-w-0">
                     <p className="truncate font-mono text-[10px] font-bold uppercase tracking-widest text-omni-neon">
-                      DNA #{spec.code} · {spec.alienName} ({spec.species})
+                      DNA #{spec.code} · {specMeta?.name ?? spec.alienName} ({specMeta?.species ?? spec.species})
                     </p>
                     <h2
                       className="truncate text-base font-bold text-parchment sm:text-lg"
