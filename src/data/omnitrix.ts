@@ -188,9 +188,9 @@ export const OMNITRIX_ALIENS: AlienSpec[] = [
     alienName: "Stinkfly",
     species: "Lepidopterran",
     homeworld: "Lepidopterra",
-    afName: "Lodestar",
-    afSpecies: "Biosovortian",
-    afHomeworld: "Magnetos",
+    afName: "Way Big",
+    afSpecies: "To'kustar",
+    afHomeworld: "Cosmic Storms",
     sectionTitle: "Certs & Stats",
     subtitle: "Certifications & GitHub",
     accent: "#a3e635",
@@ -213,6 +213,54 @@ export const OMNITRIX_ALIENS: AlienSpec[] = [
   },
 ]
 
+const AF_HOLOGRAM_ASSETS: Record<
+  AlienId,
+  {
+    holoUrl: string
+    ultName?: string
+    ultSpecies?: string
+    ultHoloUrl?: string
+  }
+> = {
+  "grey-matter": { holoUrl: "/images/holograms/brainstorm.png" },
+  upgrade: { holoUrl: "/images/holograms/goop.png" },
+  ghostfreak: { holoUrl: "/images/holograms/big-chill.png" },
+  heatblast: {
+    holoUrl: "/images/holograms/swampfire.png",
+    ultName: "Ultimate Swampfire",
+    ultSpecies: "Evolved Methanosian",
+    ultHoloUrl: "/images/holograms/ult-swampfire.png",
+  },
+  "four-arms": {
+    holoUrl: "/images/holograms/humungousaur.png",
+    ultName: "Ultimate Humungousaur",
+    ultSpecies: "Evolved Vaxasaurian",
+    ultHoloUrl: "/images/holograms/ult-humungousaur.png",
+  },
+  diamondhead: { holoUrl: "/images/holograms/chromastone.png" },
+  xlr8: { holoUrl: "/images/holograms/jetray.png" },
+  wildmutt: {
+    holoUrl: "/images/holograms/spidermonkey.png",
+    ultName: "Ultimate Spidermonkey",
+    ultSpecies: "Evolved Arachnichimp",
+    ultHoloUrl: "/images/holograms/ult-spidermonkey.png",
+  },
+  blitzwolfer: {
+    holoUrl: "/images/holograms/echo-echo.png",
+    ultName: "Ultimate Echo Echo",
+    ultSpecies: "Evolved Sonorosian",
+    ultHoloUrl: "/images/holograms/ult-echo-echo.png",
+  },
+  cannonbolt: {
+    holoUrl: "/images/holograms/rath.png",
+    ultName: "Ultimate Cannonbolt",
+    ultSpecies: "Evolved Arburian Pelarota",
+    ultHoloUrl: "/images/holograms/ult-cannonbolt.png",
+  },
+  stinkfly: { holoUrl: "/images/holograms/way-big-af.png" },
+  "way-big": { holoUrl: "/images/holograms/alien-x.png" },
+}
+
 export function getAlienSpec(id: AlienId): AlienSpec {
   return OMNITRIX_ALIENS.find((a) => a.id === id) ?? OMNITRIX_ALIENS[0]
 }
@@ -223,11 +271,25 @@ export function getAlienDisplayMeta(alien: AlienSpec, version: OmnitrixVersion) 
       name: alien.alienName,
       species: alien.species,
       homeworld: alien.homeworld,
+      holoUrl: alien.silhouetteUrl,
+      isUltimate: false,
+    }
+  }
+  const assets = AF_HOLOGRAM_ASSETS[alien.id]
+  if (version === "ultimatrix" && assets.ultName && assets.ultHoloUrl) {
+    return {
+      name: assets.ultName,
+      species: assets.ultSpecies ?? alien.afSpecies,
+      homeworld: alien.afHomeworld,
+      holoUrl: assets.ultHoloUrl,
+      isUltimate: true,
     }
   }
   return {
     name: alien.afName,
     species: alien.afSpecies,
     homeworld: alien.afHomeworld,
+    holoUrl: assets.holoUrl,
+    isUltimate: false,
   }
 }
