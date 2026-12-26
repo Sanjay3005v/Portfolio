@@ -160,8 +160,9 @@ export function OmnitrixWatch({
     const btn = buttonDomeRef.current
     if (!root || !dialHead || !bezel) return
 
-    const smooth = reduced ? 1 : 1 - Math.exp(-10 * dt)
-    const fastSmooth = reduced ? 1 : 1 - Math.exp(-19 * dt)
+    const smooth = reduced ? 1 : 1 - Math.exp(-7 * dt)
+    const rotSmooth = reduced ? 1 : 1 - Math.exp(-4.5 * dt)
+    const fastSmooth = reduced ? 1 : 1 - Math.exp(-18 * dt)
     const aspect = size.width / Math.max(size.height, 1)
     const isPortrait = aspect < 0.85
     const useBottomSheetLayout = size.width < 1024
@@ -182,8 +183,8 @@ export function OmnitrixWatch({
       const ty =
         hasHologramMode && phase === "selecting"
           ? isPortrait
-            ? -0.2
-            : -0.45
+            ? -0.3
+            : -0.54
           : phase === "selecting"
             ? isPortrait
               ? 0.14
@@ -200,13 +201,19 @@ export function OmnitrixWatch({
       root.position.z = THREE.MathUtils.lerp(root.position.z, 0, smooth)
 
       const baseScale = isPortrait ? 0.76 : useBottomSheetLayout ? 0.86 : 1.0
-      const sTarget = phase === "transforming" ? baseScale * 1.06 : baseScale
+      const sTarget = phase === "transforming" ? baseScale * 1.05 : baseScale
       root.scale.setScalar(THREE.MathUtils.lerp(root.scale.x, sTarget, smooth))
     }
 
-    // 2. Heroic presentation tilt toward camera
-    const px = reduced || phase === "transformed" ? 0 : pointer.x * 0.14
-    const py = reduced || phase === "transformed" ? 0 : pointer.y * 0.1
+    // Smoothly level out manual idle inspection tilt when dial pops up or transforms
+    if (phase !== "idle") {
+      tiltRef.current.x = THREE.MathUtils.lerp(tiltRef.current.x, 0, rotSmooth)
+      tiltRef.current.y = THREE.MathUtils.lerp(tiltRef.current.y, 0, rotSmooth)
+    }
+
+    // 2. Heroic presentation tilt toward camera (subtle, steady parallax without wobble)
+    const px = reduced || phase === "transformed" ? 0 : pointer.x * 0.045
+    const py = reduced || phase === "transformed" ? 0 : pointer.y * 0.03
     const basePitch =
       phase === "transformed"
         ? 0.76
@@ -226,12 +233,12 @@ export function OmnitrixWatch({
     root.rotation.x = THREE.MathUtils.lerp(
       root.rotation.x,
       basePitch + tiltRef.current.x - py,
-      smooth,
+      rotSmooth,
     )
     root.rotation.y = THREE.MathUtils.lerp(
       root.rotation.y,
       baseYaw + tiltRef.current.y + px,
-      smooth,
+      rotSmooth,
     )
 
     // 3. Rotating bezel physics (drag + inertia + magnetic 30deg detent)
@@ -334,11 +341,11 @@ export function OmnitrixWatch({
       holoGroupRef.current.visible = showHolo
       if (showHolo) {
         const t = clock.getElapsedTime()
-        const holoBaseY = watchVersion === "af" ? 1.1 : 1.05
-        holoGroupRef.current.position.y = reduced ? holoBaseY : holoBaseY + Math.sin(t * 2.8) * 0.04
+        const holoBaseY = watchVersion === "af" ? 1.24 : 1.14
+        holoGroupRef.current.position.y = reduced ? holoBaseY : holoBaseY + Math.sin(t * 2.0) * 0.018
         // Stand upright facing viewer despite watch pitch
         holoGroupRef.current.rotation.x = -root.rotation.x * 0.62
-        holoGroupRef.current.rotation.y = reduced ? 0 : Math.sin(t * 1.4) * 0.15
+        holoGroupRef.current.rotation.y = reduced ? 0 : Math.sin(t * 0.9) * 0.06
       }
     }
 
@@ -386,10 +393,10 @@ export function OmnitrixWatch({
   return (
     <group ref={rootRef}>
       <Float
-        speed={reduced || phase === "transformed" ? 0 : 1.35}
+        speed={reduced || phase !== "idle" ? 0 : 0.85}
         rotationIntensity={0}
-        floatIntensity={reduced || phase === "transformed" ? 0 : 0.11}
-        floatingRange={[-0.04, 0.04]}
+        floatIntensity={reduced || phase !== "idle" ? 0 : 0.04}
+        floatingRange={[-0.015, 0.015]}
       >
         {/* === ERA 1: CLASSIC OS OMNITRIX BODY === */}
         {watchVersion === "classic" && (
@@ -707,10 +714,10 @@ export function OmnitrixWatch({
           )}
 
           {/* Vertical Conical Hologram Beam + Crisp Shaded Alien Hologram (AF & Ultimatrix ONLY) */}
-          <group ref={holoGroupRef} position={[0, 1.06, 0]} visible={false}>
+          <group ref={holoGroupRef} position={[0, 1.24, 0]} visible={false}>
             {/* Expanding Neon-Green Projector Beam Cone */}
-            <mesh position={[0, -0.02, 0]}>
-              <cylinderGeometry args={[0.96, 0.58, 1.34, 36, 1, true]} />
+            <mesh position={[0, 0, 0]}>
+              <cylinderGeometry args={[0.96, 0.58, 1.32, 36, 1, true]} />
               <meshBasicMaterial
                 color="#7eff38"
                 transparent
@@ -721,26 +728,25 @@ export function OmnitrixWatch({
               />
             </mesh>
 
-            {/* Glowing emitter lens ring around feet */}
-            <mesh position={[0, -0.65, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-              <ringGeometry args={[0.7, 0.9, 48]} />
+            {/* Glowing emitter lens ring cleanly above the dial face */}
+            <mesh position={[0, -0.66, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+              <ringGeometry args={[0.68, 0.88, 48]} />
               <meshBasicMaterial
                 color="#b8ff7a"
                 transparent
-                opacity={0.48}
+                opacity={0.5}
                 side={THREE.DoubleSide}
                 depthWrite={false}
               />
             </mesh>
 
             {/* Upright Full-Body Shaded 3D Alien Hologram Sprite */}
-            <mesh position={[0, 0.02, 0]}>
-              <planeGeometry args={[1.38, 1.38]} />
+            <mesh position={[0, 0.08, 0]}>
+              <planeGeometry args={[1.34, 1.34]} />
               <meshBasicMaterial
                 map={holoTexture}
                 color="#ffffff"
                 transparent
-                alphaTest={0.04}
                 opacity={0.96}
                 side={THREE.DoubleSide}
                 depthWrite={false}

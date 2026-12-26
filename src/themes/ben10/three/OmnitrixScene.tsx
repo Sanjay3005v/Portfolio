@@ -17,26 +17,26 @@ function CameraRig({ tiltRef }: { tiltRef: MutableRefObject<{ x: number; y: numb
   const isSelecting = phase === "selecting"
   const baseZ = isNarrow
     ? isSelecting
-      ? 9.0
+      ? 9.2
       : 8.3
     : aspect < 1.05
       ? isSelecting
-        ? 7.8
+        ? 8.0
         : 7.2
       : isSelecting
-        ? 7.2
+        ? 7.45
         : 6.4
 
   useFrame(({ camera, pointer }, dt) => {
-    const pointerX = reduced || phase === "transformed" ? 0 : pointer.x * 0.25
-    const pointerY = reduced || phase === "transformed" ? 0 : pointer.y * 0.16
+    const pointerX = reduced || phase === "transformed" ? 0 : pointer.x * 0.045
+    const pointerY = reduced || phase === "transformed" ? 0 : pointer.y * 0.03
     const targetY = THREE.MathUtils.clamp(
-      (isNarrow ? 1.48 : 1.12) + tiltRef.current.x * 0.4 + pointerY,
+      (isNarrow ? 1.48 : 1.12) + tiltRef.current.x * 0.25 + pointerY,
       0.5,
       2.4,
     )
 
-    const lerpRate = 1 - Math.exp(-6 * dt)
+    const lerpRate = reduced ? 1 : 1 - Math.exp(-3.8 * dt)
     camera.position.x = THREE.MathUtils.lerp(camera.position.x, pointerX, lerpRate)
     camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, lerpRate)
     camera.position.z = THREE.MathUtils.lerp(camera.position.z, baseZ, lerpRate)
@@ -99,18 +99,18 @@ export function OmnitrixScene({ isMobile }: { isMobile: boolean }) {
           dialAngleRef.current += dAngle
           dialVelocityRef.current = THREE.MathUtils.clamp(dAngle / dt, -7, 7)
         } else {
-          // Gentle 3D watch inspection tilt in idle
+          // Smooth 3D watch inspection tilt in idle only
           tiltRef.current.y = THREE.MathUtils.clamp(
-            tiltRef.current.y + (dx / span) * 1.4,
-            -0.65,
-            0.65,
+            tiltRef.current.y + (dx / span) * 1.2,
+            -0.55,
+            0.55,
+          )
+          tiltRef.current.x = THREE.MathUtils.clamp(
+            tiltRef.current.x + dy * 0.002,
+            -0.3,
+            0.35,
           )
         }
-        tiltRef.current.x = THREE.MathUtils.clamp(
-          tiltRef.current.x + dy * 0.0025,
-          -0.35,
-          0.45,
-        )
       }
 
       tr.lastX = e.clientX
