@@ -64,10 +64,12 @@ function getTrunkJunction(tier: RealmNode["tier"]) {
   return { x: 480, y: 275 }
 }
 
-function pickFitMode(): "slice" | "meet" {
+function pickFitMode(): "slice" | "meet" | "focus" {
   if (typeof window === "undefined") return "slice"
   const aspect = window.innerWidth / Math.max(1, window.innerHeight)
-  return aspect >= 1.15 && aspect <= 2.3 ? "slice" : "meet"
+  if (aspect < 1.15) return "focus"
+  if (aspect > 1.85) return "meet"
+  return "slice"
 }
 
 export function App() {
@@ -77,7 +79,7 @@ export function App() {
   const realms = REALMS
 
   const [activeId, setActiveId] = useState<RealmId | null>(null)
-  const [fitMode, setFitMode] = useState<"slice" | "meet">(pickFitMode)
+  const [fitMode, setFitMode] = useState<"slice" | "meet" | "focus">(pickFitMode)
   const [copied, setCopied] = useState<string | null>(null)
 
   const active = realms.find((r) => r.id === activeId) ?? null
@@ -192,9 +194,9 @@ export function App() {
       </AnimatePresence>
 
       {/* Atmospheric edge fallback only needed when narrow/ultrawide uses contain framing */}
-      {fitMode === "meet" && (
+      {fitMode !== "slice" && (
         <div
-          className="pointer-events-none fixed inset-0 bg-cover bg-center opacity-25 blur-xl"
+          className="pointer-events-none fixed inset-0 bg-cover bg-center opacity-45 blur-xl"
           style={{ backgroundImage: 'url("/yggdrasil-tree.jpg")' }}
         />
       )}
@@ -244,7 +246,7 @@ export function App() {
 
       {/* Fullscreen Interactive Realm Anchors */}
       <svg
-        viewBox="0 0 960 540"
+        viewBox={fitMode === "focus" ? "165 0 630 540" : "0 0 960 540"}
         preserveAspectRatio={fitMode === "slice" ? "xMidYMid slice" : "xMidYMid meet"}
         className="relative z-10 h-full w-full select-none"
         role="img"
@@ -357,11 +359,11 @@ export function App() {
                 key={r.id}
                 type="button"
                 onClick={() => setActiveId(r.id)}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/25 bg-[var(--ygg-inset)] px-2.5 py-1.5 font-mono text-[11px] font-medium text-[var(--ygg-ink)] transition active:scale-95"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/25 bg-[var(--ygg-inset)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--ygg-ink)] transition active:scale-95"
               >
                 <span
-                  className="h-2 w-2 shrink-0 rounded-full"
-                  style={{ backgroundColor: r.color }}
+                  className="h-2 w-2 rounded-full"
+                  style={{ background: r.color }}
                 />
                 <span>{r.name}</span>
               </button>
@@ -370,7 +372,7 @@ export function App() {
         </>
       )}
 
-      {/* Responsive Realm Drawer: Bottom Sheet on Mobile, Side Drawer on Tablet & Desktop */}
+      {/* Responsive Realm Content Drawer (Bottom Sheet on mobile, Side Drawer on md+) */}
       <AnimatePresence>
         {active && (
           <motion.div
@@ -379,7 +381,7 @@ export function App() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setActiveId(null)}
-            className="fixed inset-0 z-30 bg-black/35 backdrop-blur-[1px] md:bg-transparent md:backdrop-blur-none"
+            className="fixed inset-0 z-30 bg-black/35 md:bg-transparent md:pointer-events-none"
           >
             <motion.aside
               key={active.id}
@@ -388,7 +390,7 @@ export function App() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={reduced ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.98 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="ds-fade-group fixed inset-x-0 bottom-0 z-30 flex max-h-[76svh] flex-col overflow-hidden rounded-t-3xl border border-emerald-400/40 bg-[var(--ygg-panel)] shadow-[var(--ds-shadow-emerald)] backdrop-blur-xl md:inset-x-auto md:bottom-auto md:right-4 md:top-16 md:max-h-[calc(100svh-5.8rem)] md:w-[min(48vw,520px)] md:rounded-2xl"
+              className="ds-fade-group pointer-events-auto fixed inset-x-0 bottom-0 z-30 flex max-h-[76svh] flex-col overflow-hidden rounded-t-3xl border border-emerald-400/40 bg-[var(--ygg-panel)] shadow-[var(--ds-shadow-emerald)] backdrop-blur-xl md:inset-x-auto md:bottom-auto md:right-4 md:top-16 md:max-h-[calc(100svh-5.8rem)] md:w-[min(48vw,520px)] md:rounded-2xl"
             >
               <div
                 onTouchStart={(e) => {
