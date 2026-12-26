@@ -10,6 +10,87 @@ export const TREE_W = 960
 export const TREE_H = 540
 const INFLUENCE_R = 165
 
+export type TreeFitMode = "slice" | "meet" | "focus"
+
+export type TreeProjection = {
+  cw: number
+  ch: number
+  mode: TreeFitMode
+  scaleX: number
+  scaleY: number
+  offX: number
+  offY: number
+}
+
+/**
+ * Shared projection mapping 960x540 tree coordinates into any viewport aspect ratio:
+ * - Standard widescreen (1.15..1.85): full-bleed cover ("slice")
+ * - Ultrawide / mobile landscape (> 1.85): full tree contained ("meet")
+ * - Compact / portrait (< 1.15): crops outer nebula margin & stretches vertically gently on tall phones ("focus")
+ */
+export function getTreeProjection(cw: number, ch: number): TreeProjection {
+  const safeW = Math.max(1, cw)
+  const safeH = Math.max(1, ch)
+  const aspect = safeW / safeH
+
+  if (aspect >= 1.15 && aspect <= 1.85) {
+    const scale = Math.max(safeW / TREE_W, safeH / TREE_H)
+    return {
+      cw: safeW,
+      ch: safeH,
+      mode: "slice",
+      scaleX: scale,
+      scaleY: scale,
+      offX: (safeW - TREE_W * scale) / 2,
+      offY: (safeH - TREE_H * scale) / 2,
+    }
+  }
+
+  if (aspect > 1.85) {
+    const scale = Math.min(safeW / TREE_W, safeH / TREE_H)
+    return {
+      cw: safeW,
+      ch: safeH,
+      mode: "meet",
+      scaleX: scale,
+      scaleY: scale,
+      offX: (safeW - TREE_W * scale) / 2,
+      offY: (safeH - TREE_H * scale) / 2,
+    }
+  }
+
+  const vbX = 135
+  const vbW = 690
+  const baseScale = Math.min(safeW / vbW, safeH / TREE_H)
+  const scaleX = baseScale
+  const targetH =
+    aspect < 0.85
+      ? Math.min(safeH * 0.72, safeW * 1.42)
+      : TREE_H * baseScale
+  const scaleY = Math.max(baseScale, targetH / TREE_H)
+
+  return {
+    cw: safeW,
+    ch: safeH,
+    mode: "focus",
+    scaleX,
+    scaleY,
+    offX: (safeW - vbW * scaleX) / 2 - vbX * scaleX,
+    offY: (safeH - TREE_H * scaleY) / 2 - (aspect < 0.85 ? 10 : 0),
+  }
+}
+
+export function projectTreePoint(
+  wx: number,
+  wy: number,
+  proj: TreeProjection,
+): { x: number; y: number } {
+  return {
+    x: proj.offX + wx * proj.scaleX,
+    y: proj.offY + wy * proj.scaleY,
+  }
+}
+
 export function warpTreePoint(
   px: number,
   py: number,
