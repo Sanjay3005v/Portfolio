@@ -681,6 +681,81 @@ html[data-theme="light"] .gauntlet-panel-shadow {
     0 0 28px -8px rgba(180, 83, 9, 0.15);
 }
 
+@keyframes bentoSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bentoDash {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+@keyframes bentoTrain {
+  0%,
+  100% {
+    transform: translateX(-8px);
+  }
+  50% {
+    transform: translateX(48px);
+  }
+}
+
+@keyframes bentoPulse {
+  0%,
+  100% {
+    opacity: 0.78;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+}
+
+.bento-spin {
+  transform-origin: center;
+}
+.bento-mosaic-slot:hover .bento-spin,
+.bento-mosaic-slot:focus-visible .bento-spin {
+  animation: bentoSpin 4.5s linear infinite;
+}
+
+.bento-dash {
+  stroke-dasharray: 4 4;
+}
+.bento-mosaic-slot:hover .bento-dash,
+.bento-mosaic-slot:focus-visible .bento-dash {
+  animation: bentoDash 0.85s linear infinite;
+}
+
+.bento-mosaic-slot:hover .bento-train,
+.bento-mosaic-slot:focus-visible .bento-train {
+  animation: bentoTrain 2.4s ease-in-out infinite;
+}
+
+.bento-pulse {
+  transform-origin: center;
+}
+.bento-mosaic-slot:hover .bento-pulse,
+.bento-mosaic-slot:focus-visible .bento-pulse {
+  animation: bentoPulse 1.4s ease-in-out infinite;
+}
+
+.bento-mosaic-grid:has(.bento-mosaic-slot:hover) .bento-mosaic-slot:not(:hover) {
+  opacity: 0.68;
+}
+
+.bento-mosaic-slot {
+  grid-column: var(--bento-c) / span var(--bento-w);
+  grid-row: var(--bento-r) / span var(--bento-h);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
