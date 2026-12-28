@@ -15,6 +15,7 @@ import {
   Shuffle,
   SkipBack,
   SkipForward,
+  Sparkles,
   X,
 } from "lucide-react"
 import {
@@ -67,6 +68,7 @@ export function MobileView({ state }: { state: SpotifyPlayerState }) {
     onPlayCollection,
     onOpenResume,
     onOpenContact,
+    onOpenWrapped,
   } = state
 
   const activeCollection =
@@ -148,7 +150,7 @@ export function MobileView({ state }: { state: SpotifyPlayerState }) {
 
             {/* 2-Column Quick Pick Grid */}
             <div className="grid grid-cols-2 gap-2">
-              {SPOTIFY_COLLECTIONS.map((col) => (
+              {SPOTIFY_COLLECTIONS.slice(0, 6).map((col) => (
                 <button
                   key={col.id}
                   type="button"
@@ -162,6 +164,30 @@ export function MobileView({ state }: { state: SpotifyPlayerState }) {
                 </button>
               ))}
             </div>
+
+            {/* 2026 Wrapped Mobile Banner */}
+            <button
+              type="button"
+              onClick={onOpenWrapped}
+              className="mt-4 flex w-full items-center justify-between gap-3 rounded-[8px] p-4 text-left active:scale-[0.99]"
+              style={{
+                background:
+                  "radial-gradient(circle at 20% 20%, #8b8cf6 0%, #3b1d7a 55%, #164e63 100%)",
+              }}
+            >
+              <div className="min-w-0">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#b8f347] px-2 py-0.5 text-[9px] font-black tracking-wider text-black uppercase">
+                  <Sparkles size={10} /> 2026 Wrapped
+                </span>
+                <p className="mt-1.5 text-[16px] font-black text-white">Your Year in Code</p>
+                <p className="truncate text-[11px] text-white/80">
+                  350+ LeetCode · 200d streak · 2× 1st Place
+                </p>
+              </div>
+              <span className="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-[11px] font-bold text-black">
+                Open
+              </span>
+            </button>
 
             {/* Carousel 1: Trending Projects */}
             {(homeChip === "All" || homeChip === "Projects") && (

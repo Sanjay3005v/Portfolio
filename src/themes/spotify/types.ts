@@ -49,4 +49,5 @@ export interface SpotifyPlayerState {
   onPlayCollection: (collection: SpotifyCollection) => void
   onOpenResume: () => void
   onOpenContact: () => void
+  onOpenWrapped: () => void
 }

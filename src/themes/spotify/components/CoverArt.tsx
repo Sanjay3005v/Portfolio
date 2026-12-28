@@ -21,6 +21,11 @@ const COVER_BG: Record<CoverVariant, { bg: string; accent: string; stripe?: stri
     bg: "linear-gradient(135deg, #450af5 0%, #7d6be6 55%, #c4efd9 100%)",
     accent: "#ffffff",
   },
+  wrapped: {
+    bg: "radial-gradient(circle at 22% 20%, #8b8cf6 0%, #3b1d7a 45%, #164e63 85%, #121212 100%)",
+    accent: "#b8f347",
+    stripe: "#b8f347",
+  },
   pet: {
     bg: "linear-gradient(145deg, #0b162c 0%, #1d4ed8 60%, #0284c7 100%)",
     accent: "#38bdf8",
@@ -238,6 +243,26 @@ function VariantArtwork({ variant, size }: { variant: CoverVariant; size: number
             d="M32 52.5S11 39.2 11 23.8C11 16.7 16.6 11 23.5 11c4.1 0 7.7 2 10 5.1C35.8 13 39.4 11 43.5 11 50.4 11 56 16.7 56 23.8c0 15.4-24 28.7-24 28.7z"
             fill="#FFFFFF"
           />
+        </svg>
+      )
+
+    case "wrapped":
+      // 2026 Wrapped concentric sonic-wave spiral + neon-lime 2026
+      return (
+        <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <ellipse cx="32" cy="32" rx="24" ry="13" transform="rotate(-22 32 32)" stroke="#B8F347" strokeWidth="2.5" />
+          <ellipse cx="32" cy="32" rx="16" ry="8.5" transform="rotate(-22 32 32)" stroke="#99F6E4" strokeWidth="2" />
+          <text
+            x="32"
+            y="37"
+            textAnchor="middle"
+            fill="#B8F347"
+            fontSize="15"
+            fontWeight="900"
+            fontFamily="system-ui, sans-serif"
+          >
+            2026
+          </text>
         </svg>
       )
 

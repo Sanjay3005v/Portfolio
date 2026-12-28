@@ -1,5 +1,6 @@
 import {
   ArrowDownCircle,
+  Bell,
   Check,
   ChevronLeft,
   Clock,
@@ -8,9 +9,11 @@ import {
   Globe,
   Heart,
   Layers,
+  List,
   PanelRightClose,
   PanelRightOpen,
   Pause,
+  Pin,
   Play,
   Plus,
   Repeat,
@@ -18,6 +21,8 @@ import {
   Shuffle,
   SkipBack,
   SkipForward,
+  Sparkles,
+  Users,
   Volume2,
   VolumeX,
   X,
@@ -79,6 +84,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
     onPlayCollection,
     onOpenResume,
     onOpenContact,
+    onOpenWrapped,
   } = state
 
   const filteredLibrary = SPOTIFY_COLLECTIONS.filter((c) => {
@@ -249,6 +255,27 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
 
           <button
             type="button"
+            onClick={onOpenWrapped}
+            title="2026 Wrapped — What's New"
+            aria-label="What's New — 2026 Wrapped"
+            className="relative flex h-8 w-8 items-center justify-center rounded-full text-[#b3b3b3] transition hover:scale-105 hover:text-white"
+          >
+            <Bell size={17} />
+            <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#b8f347]" />
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenContact}
+            title="Listening Activity & Contact"
+            aria-label="Contact & Socials"
+            className="hidden h-8 w-8 items-center justify-center rounded-full text-[#b3b3b3] transition hover:scale-105 hover:text-white sm:flex"
+          >
+            <Users size={17} />
+          </button>
+
+          <button
+            type="button"
             onClick={() =>
               window.dispatchEvent(new CustomEvent("switch-portfolio-theme", { detail: null }))
             }
@@ -262,9 +289,13 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
           <button
             type="button"
             onClick={onOpenContact}
-            className="h-11 rounded-full bg-white px-6 text-[14px] font-bold text-black transition hover:scale-[1.04] hover:bg-[#f0f0f0]"
+            title="Sanjay V — Hire / Contact"
+            className="flex h-10 items-center gap-2 rounded-full bg-[#1f1f1f] pr-4 pl-1.5 text-[13px] font-bold text-white transition hover:scale-[1.03] hover:bg-[#2a2a2a]"
           >
-            Hire Me
+            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1ed760] text-xs font-black text-black">
+              S
+            </span>
+            <span>Hire Me</span>
           </button>
         </div>
       </header>
@@ -304,28 +335,44 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
           </div>
 
           {!leftCollapsed && (
-            <div className="flex shrink-0 items-center gap-2 px-4 pb-3">
-              {(["All", "Playlists", "Albums", "Artists"] as LibraryChip[]).map((chip) => (
+            <>
+              <div className="flex shrink-0 items-center gap-2 px-4 pb-2.5">
+                {(["All", "Playlists", "Albums", "Artists"] as LibraryChip[]).map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => setLibraryChip(chip)}
+                    className={`rounded-full px-3 py-1.5 text-[12px] font-medium transition ${
+                      libraryChip === chip
+                        ? "bg-white text-black"
+                        : "bg-[#232323] text-white hover:bg-[#2f2f2f]"
+                    }`}
+                  >
+                    {chip}
+                  </button>
+                ))}
+              </div>
+              <div className="flex shrink-0 items-center justify-between px-4 pb-2 text-[#b3b3b3]">
                 <button
-                  key={chip}
                   type="button"
-                  onClick={() => setLibraryChip(chip)}
-                  className={`rounded-full px-3 py-1.5 text-[12px] font-medium transition ${
-                    libraryChip === chip
-                      ? "bg-white text-black"
-                      : "bg-[#232323] text-white hover:bg-[#2f2f2f]"
-                  }`}
+                  onClick={() => setView({ kind: "search" })}
+                  aria-label="Search in Your Library"
+                  className="rounded-full p-1 hover:bg-white/10 hover:text-white"
                 >
-                  {chip}
+                  <Search size={15} />
                 </button>
-              ))}
-            </div>
+                <span className="inline-flex items-center gap-1.5 text-[12px] font-medium">
+                  Recents <List size={14} />
+                </span>
+              </div>
+            </>
           )}
 
           <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2 pb-2">
             {filteredLibrary.map((col) => {
               const isSelected = view.kind === "collection" && view.collectionId === col.id
               const isColPlaying = isPlaying && currentTrack.albumId === col.id
+              const isPinned = col.id === "liked-highlights" || col.id === "wrapped-2026"
               return (
                 <button
                   key={col.id}
@@ -350,7 +397,10 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
                       >
                         {col.title}
                       </p>
-                      <p className="truncate text-[12px] text-[#b3b3b3]">{col.subtitle}</p>
+                      <p className="flex items-center gap-1 truncate text-[12px] text-[#b3b3b3]">
+                        {isPinned && <Pin size={11} className="shrink-0 rotate-45 text-[#1ed760]" />}
+                        <span className="truncate">{col.subtitle}</span>
+                      </p>
                     </div>
                   )}
                   {!leftCollapsed && isColPlaying && (
@@ -433,6 +483,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
                 onOpenSection={(title, items) => setView({ kind: "section", title, items })}
                 onOpenResume={onOpenResume}
                 onOpenContact={onOpenContact}
+                onOpenWrapped={onOpenWrapped}
               />
             )}
 
@@ -818,6 +869,7 @@ function HomeContent({
   onOpenSection,
   onOpenResume,
   onOpenContact,
+  onOpenWrapped,
 }: {
   homeChip: HomeChip
   setHomeChip: (c: HomeChip) => void
@@ -831,6 +883,7 @@ function HomeContent({
   onOpenSection: (title: string, items: SpotifyCollection[]) => void
   onOpenResume: () => void
   onOpenContact: () => void
+  onOpenWrapped: () => void
 }) {
   const projectTracks = ALL_TRACKS.filter(
     (t) => t.albumId === "side-projects" || t.id === "pet-1",
@@ -860,7 +913,7 @@ function HomeContent({
 
       {/* 6-Tile Quick Pick Grid */}
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-3">
-        {SPOTIFY_COLLECTIONS.map((col) => {
+        {SPOTIFY_COLLECTIONS.slice(0, 6).map((col) => {
           const isColPlaying = isPlaying && currentTrack.albumId === col.id
           return (
             <div
@@ -892,35 +945,62 @@ function HomeContent({
         })}
       </div>
 
-      {/* Hero Intro Strip */}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-[8px] bg-gradient-to-r from-[#1db954]/20 via-[#1f1f1f] to-[#1f1f1f] p-5">
-        <div>
-          <span className="text-[11px] font-bold tracking-widest text-[#1ed760] uppercase">
-            Verified Fullstack Developer
+      {/* 2026 Wrapped + Hero Intro Strip */}
+      <div className="mt-6 grid gap-3 xl:grid-cols-[1.35fr_1fr]">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[8px] bg-gradient-to-r from-[#1db954]/20 via-[#1f1f1f] to-[#1f1f1f] p-5">
+          <div>
+            <span className="text-[11px] font-bold tracking-widest text-[#1ed760] uppercase">
+              Verified Fullstack Developer
+            </span>
+            <h1 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">
+              {SPOTIFY_STATS.profile.name} — {SPOTIFY_STATS.profile.title}
+            </h1>
+            <p className="mt-1 max-w-2xl text-[13px] text-[#b3b3b3]">
+              {SPOTIFY_STATS.profile.tagline}
+            </p>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onOpenResume}
+              className="rounded-full bg-[#1ed760] px-5 py-2.5 text-[13px] font-bold text-black transition hover:scale-105 hover:bg-[#1fdf64]"
+            >
+              Open Resume
+            </button>
+            <button
+              type="button"
+              onClick={onOpenContact}
+              className="rounded-full border border-[#727272] px-5 py-2.5 text-[13px] font-bold text-white transition hover:border-white"
+            >
+              Contact
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={onOpenWrapped}
+          className="group relative flex items-center justify-between gap-4 overflow-hidden rounded-[8px] p-5 text-left transition hover:scale-[1.01]"
+          style={{
+            background:
+              "radial-gradient(circle at 20% 20%, #8b8cf6 0%, #3b1d7a 48%, #164e63 100%)",
+          }}
+        >
+          <div className="relative z-10">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#b8f347] px-2.5 py-0.5 text-[10px] font-black tracking-wider text-black uppercase">
+              <Sparkles size={11} /> 2026 Wrapped
+            </span>
+            <h2 className="mt-2 text-xl font-black tracking-tight text-white">
+              Your Year in Code
+            </h2>
+            <p className="mt-1 text-[12px] text-white/85">
+              350+ LeetCode · 200d streak · 2× 1st Place Hackathon
+            </p>
+          </div>
+          <span className="relative z-10 shrink-0 rounded-full bg-white px-4 py-2 text-[12px] font-bold text-black transition group-hover:scale-105">
+            Play Story
           </span>
-          <h1 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">
-            {SPOTIFY_STATS.profile.name} — {SPOTIFY_STATS.profile.title}
-          </h1>
-          <p className="mt-1 max-w-2xl text-[13px] text-[#b3b3b3]">
-            {SPOTIFY_STATS.profile.tagline}
-          </p>
-        </div>
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onOpenResume}
-            className="rounded-full bg-[#1ed760] px-5 py-2.5 text-[13px] font-bold text-black transition hover:scale-105 hover:bg-[#1fdf64]"
-          >
-            Open Resume
-          </button>
-          <button
-            type="button"
-            onClick={onOpenContact}
-            className="rounded-full border border-[#727272] px-5 py-2.5 text-[13px] font-bold text-white transition hover:border-white"
-          >
-            Contact
-          </button>
-        </div>
+        </button>
       </div>
 
       {/* Shelf 1: Featured Projects */}

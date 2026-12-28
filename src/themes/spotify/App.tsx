@@ -4,6 +4,7 @@ import { setSynthVolume, startAmbientPulse, stopAmbientPulse } from "./audio/spo
 import { ContactModal } from "./components/ContactModal"
 import { DesktopView } from "./components/DesktopView"
 import { MobileView } from "./components/MobileView"
+import { WrappedModal } from "./components/WrappedModal"
 import {
   ALL_TRACKS,
   SPOTIFY_COLLECTIONS,
@@ -35,6 +36,7 @@ export default function SpotifyThemeApp() {
   const [mobileNowPlayingOpen, setMobileNowPlayingOpen] = useState(false)
   const [resumeOpen, setResumeOpen] = useState(false)
   const [contactOpen, setContactOpen] = useState(false)
+  const [wrappedOpen, setWrappedOpen] = useState(false)
 
   const handleNext = useCallback(() => {
     setProgressSec(0)
@@ -182,6 +184,7 @@ export default function SpotifyThemeApp() {
     onPlayCollection: handlePlayCollection,
     onOpenResume: () => setResumeOpen(true),
     onOpenContact: () => setContactOpen(true),
+    onOpenWrapped: () => setWrappedOpen(true),
   }
 
   // Keep SPOTIFY_COLLECTIONS referenced for tree-shaking clarity
@@ -196,6 +199,13 @@ export default function SpotifyThemeApp() {
       {contactOpen && (
         <ContactModal
           onClose={() => setContactOpen(false)}
+          onOpenResume={() => setResumeOpen(true)}
+        />
+      )}
+      {wrappedOpen && (
+        <WrappedModal
+          onClose={() => setWrappedOpen(false)}
+          onOpenCollection={(id) => setView({ kind: "collection", collectionId: id })}
           onOpenResume={() => setResumeOpen(true)}
         />
       )}

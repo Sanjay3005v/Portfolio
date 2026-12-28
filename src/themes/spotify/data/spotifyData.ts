@@ -6,6 +6,7 @@ import { skillGroups } from "../../../data/skills"
 
 export type CoverVariant =
   | "liked"
+  | "wrapped"
   | "pet"
   | "dotnet"
   | "angular"
@@ -325,6 +326,28 @@ export const SPOTIFY_COLLECTIONS: SpotifyCollection[] = [
     coverVariant: "liked",
     coverLabel: "LIKED",
     trackIds: highlightTracks.map((t) => t.id),
+  },
+  {
+    id: "wrapped-2026",
+    type: "Playlist",
+    title: "Your Top Builds 2026",
+    subtitle: "Playlist • Made for Sanjay",
+    description: "2026 Wrapped — Top full-stack builds, 2× Hackathon 1st Place wins, and AI/RAG milestones.",
+    creator: "Spotify Wrapped",
+    year: "2026",
+    accentColor: "#6d28d9",
+    coverVariant: "wrapped",
+    coverLabel: "2026 WRAPPED",
+    trackIds: [
+      "pet-1",
+      "sp-rag",
+      "sp-mindset",
+      "hack-1",
+      "cert-0",
+      "sp-bank",
+      "sp-audio",
+    ],
+    github: profile.links.github,
   },
   {
     id: "pet-insurance",
