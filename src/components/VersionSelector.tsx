@@ -9,6 +9,7 @@ import {
   Gem,
   GitBranch,
   Monitor,
+  Music,
   Newspaper,
   Rocket,
   Search,
@@ -37,6 +38,7 @@ export type ThemeId =
   | "zodiac"
   | "ben10"
   | "gauntlet"
+  | "spotify"
 
 type Props = {
   onSelect: (id: ThemeId) => void
@@ -63,6 +65,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
       "zodiac",
       "ben10",
       "gauntlet",
+      "spotify",
     ]
     onSelect(all[Math.floor(Math.random() * all.length)])
   }
@@ -588,6 +591,40 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             </div>
             <div className="mt-4 flex items-center justify-between pt-2.5 font-mono text-[11px] font-semibold text-[var(--gauntlet-accent)] whitespace-nowrap">
               <span>WIELD GAUNTLET</span>
+              <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
+            </div>
+          </motion.button>
+
+          {/* 14. Spotify Web Player */}
+          <motion.button
+            type="button"
+            onClick={() => onSelect("spotify")}
+            onMouseEnter={() => setHovered("spotify")}
+            onMouseLeave={() => setHovered(null)}
+            whileHover={reduced ? undefined : { y: -4 }}
+            className="group flex flex-col justify-between whitespace-normal rounded-xl border border-[#1db954]/45 bg-[#121212] p-4 text-left shadow-[0_14px_30px_-10px_rgba(29,185,84,0.28)] transition hover:border-[#1ed760]"
+          >
+            <div>
+              <div className="mb-3 h-16 overflow-hidden rounded border border-white/10 bg-black p-2">
+                <svg viewBox="0 0 180 48" className="h-full w-full">
+                  <rect x="6" y="4" width="38" height="40" rx="4" fill="#181818" />
+                  <rect x="50" y="4" width="124" height="40" rx="4" fill="#181818" />
+                  <circle cx="25" cy="24" r="10" fill="#1ed760" />
+                  <rect x="60" y="12" width="60" height="6" rx="3" fill="#ffffff" />
+                  <rect x="60" y="24" width="90" height="4" rx="2" fill="#b3b3b3" />
+                  <rect x="60" y="32" width="42" height="4" rx="2" fill="#1ed760" />
+                </svg>
+              </div>
+              <div className="flex items-center gap-2 text-[#1ed760]">
+                <Music size={15} />
+                <h2 className="text-sm font-bold text-white">Spotify Web Player</h2>
+              </div>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-[#b3b3b3]">
+                Desktop &amp; Mobile Spotify UI with playlists for projects, skills &amp; live player.
+              </p>
+            </div>
+            <div className="mt-4 flex items-center justify-between pt-2.5 font-mono text-[11px] font-semibold text-[#1ed760] whitespace-nowrap">
+              <span>PLAY PORTFOLIO</span>
               <ArrowRight size={13} className="transition-transform group-hover:translate-x-1" />
             </div>
           </motion.button>

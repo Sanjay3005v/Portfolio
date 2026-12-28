@@ -10,6 +10,7 @@ import {
   GitBranch,
   Layers,
   Monitor,
+  Music,
   Newspaper,
   Rocket,
   Search,
@@ -59,6 +60,17 @@ export function CommandPalette({
 
   const commands = useMemo<CommandItem[]>(
     () => [
+      {
+        id: "theme-spotify",
+        label: "Switch to Spotify Web Player",
+        category: "Theme",
+        keywords: "spotify music player playlist desktop mobile",
+        icon: Music,
+        action: () => {
+          onSelectTheme("spotify")
+          onClose()
+        },
+      },
       {
         id: "theme-git",
         label: "Switch to Git Commit Graph",

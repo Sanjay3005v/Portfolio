@@ -18,6 +18,7 @@ const BlackHoleThemeApp = lazy(() => import("./themes/blackhole/App"))
 const ZodiacThemeApp = lazy(() => import("./themes/zodiac/App"))
 const Ben10ThemeApp = lazy(() => import("./themes/ben10/App"))
 const GauntletThemeApp = lazy(() => import("./themes/gauntlet/App"))
+const SpotifyThemeApp = lazy(() => import("./themes/spotify/App"))
 
 const VALID_THEMES = new Set<ThemeId>([
   "git",
@@ -33,6 +34,7 @@ const VALID_THEMES = new Set<ThemeId>([
   "zodiac",
   "ben10",
   "gauntlet",
+  "spotify",
 ])
 
 function readThemeFromUrl(): ThemeId | null {
@@ -56,7 +58,7 @@ function writeThemeToUrl(id: ThemeId | null) {
 }
 
 function App() {
-  const [theme, setThemeState] = useState<ThemeId | null>(readThemeFromUrl)
+  const [theme, setThemeState] = useState<ThemeId | null>(() => readThemeFromUrl() ?? "spotify")
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [resumeOpen, setResumeOpen] = useState(false)
 
@@ -133,9 +135,10 @@ function App() {
             {theme === "zodiac" && <ZodiacThemeApp />}
             {theme === "ben10" && <Ben10ThemeApp />}
             {theme === "gauntlet" && <GauntletThemeApp />}
+            {theme === "spotify" && <SpotifyThemeApp />}
           </Suspense>
 
-          {theme !== "ben10" && (
+          {theme !== "ben10" && theme !== "spotify" && (
             <div className="fixed bottom-16 right-4 z-50 flex items-center gap-2">
               {theme !== "zodiac" && theme !== "gauntlet" && (
                 <InkThemeToggle className="h-8 w-8 rounded-full border border-ds-border bg-ds-surface/92 text-ds-text shadow-[var(--ds-shadow-surface)] backdrop-blur hover:border-cyan hover:text-cyan" />
