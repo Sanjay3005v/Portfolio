@@ -7,6 +7,8 @@ import { skillGroups } from "../../../data/skills"
 export type CoverVariant =
   | "liked"
   | "pet"
+  | "dotnet"
+  | "angular"
   | "mindset"
   | "rag"
   | "bank"
@@ -14,9 +16,21 @@ export type CoverVariant =
   | "gift"
   | "audio"
   | "hexaware"
+  | "hackathon"
+  | "anthropic"
+  | "oracle"
+  | "azure"
   | "cert"
   | "edu"
+  | "train"
   | "skill"
+  | "languages"
+  | "database"
+  | "cloud"
+  | "api_tools"
+  | "frontend"
+  | "ai_skills"
+  | "soft_skills"
 
 export interface SpotifyTrack {
   id: string
@@ -62,23 +76,27 @@ export interface SpotifyCategory {
   coverLabel: string
 }
 
-const flagshipTracks: SpotifyTrack[] = project.diffs.map((diff, idx) => ({
-  id: `pet-${idx + 1}`,
-  title: diff.label,
-  artist: `${project.name} • ${project.role}`,
-  album: project.name,
-  albumId: "pet-insurance",
-  duration: ["3:18", "3:45", "4:12", "3:30", "3:54", "3:22", "2:58"][idx] ?? "3:30",
-  durationSec: [198, 225, 252, 210, 234, 202, 178][idx] ?? 210,
-  plays: idx === 6 ? "21 NUnit Tests" : `Module 0${idx + 1}`,
-  accentColor: "#1e3a5f",
-  coverVariant: "pet",
-  coverLabel: ".NET 10",
-  description: diff.detail,
-  tech: project.tech.slice(0, 5),
-  github: profile.links.github,
-  categoryIds: ["dotnet", "frontend", "databases"],
-}))
+const flagshipTracks: SpotifyTrack[] = project.diffs.map((diff, idx) => {
+  const variants: CoverVariant[] = ["pet", "dotnet", "pet", "database", "angular", "dotnet", "pet"]
+  const labels = ["ARCH", ".NET 10", "PRICING", "SQLITE", "ANGULAR", "JWT AUTH", "NUNIT 21"]
+  return {
+    id: `pet-${idx + 1}`,
+    title: diff.label,
+    artist: `${project.name} • ${project.role}`,
+    album: project.name,
+    albumId: "pet-insurance",
+    duration: ["3:18", "3:45", "4:12", "3:30", "3:54", "3:22", "2:58"][idx] ?? "3:30",
+    durationSec: [198, 225, 252, 210, 234, 202, 178][idx] ?? 210,
+    plays: idx === 6 ? "21 NUnit Tests" : `Module 0${idx + 1}`,
+    accentColor: "#1e3a5f",
+    coverVariant: variants[idx] ?? "pet",
+    coverLabel: labels[idx] ?? ".NET 10",
+    description: diff.detail,
+    tech: project.tech.slice(0, 5),
+    github: profile.links.github,
+    categoryIds: ["dotnet", "frontend", "databases"],
+  }
+})
 
 const sideProjectTracks: SpotifyTrack[] = sideProjects.map((sp, idx) => {
   const colors = ["#6d28d9", "#0f766e", "#1d4ed8", "#be185d", "#b45309", "#15803d"]
@@ -129,6 +147,15 @@ const skillTracks: SpotifyTrack[] = skillGroups.map((sg, idx) => {
     ai_skills: ["ai"],
     soft_skills: ["hackathons"],
   }
+  const skillVariantMap: Record<string, CoverVariant> = {
+    languages: "languages",
+    database: "database",
+    cloud: "cloud",
+    api_tools: "api_tools",
+    frontend: "frontend",
+    ai_skills: "ai_skills",
+    soft_skills: "soft_skills",
+  }
   return {
     id: `skill-${sg.label}`,
     title: sg.items.join(" · "),
@@ -139,7 +166,7 @@ const skillTracks: SpotifyTrack[] = skillGroups.map((sg, idx) => {
     durationSec: 180 + idx * 15,
     plays: `${sg.items.length} skills`,
     accentColor: colors[idx % colors.length],
-    coverVariant: "skill",
+    coverVariant: skillVariantMap[sg.label] ?? "skill",
     coverLabel: sg.label.slice(0, 4).toUpperCase(),
     description: `${sg.comment} — Core proficiency in ${sg.items.join(", ")}.`,
     tech: sg.items,
@@ -174,7 +201,7 @@ const careerTracks: SpotifyTrack[] = [
     durationSec: 165,
     plays: h.result,
     accentColor: "#b45309",
-    coverVariant: "hexaware" as CoverVariant,
+    coverVariant: "hackathon" as CoverVariant,
     coverLabel: "1ST PLACE",
     description: `Won ${h.result} in ${h.name} (${h.year}), shipping full-stack & AI solutions under competition pressure.`,
     tech: ["Hackathon Winner", h.year, h.result],
@@ -183,22 +210,48 @@ const careerTracks: SpotifyTrack[] = [
 ]
 
 const credentialTracks: SpotifyTrack[] = [
-  ...certifications.map((c, idx) => ({
-    id: `cert-${idx}`,
-    title: c.name,
-    artist: `Verified Certification • ${c.year}`,
-    album: "Credentials & Education",
-    albumId: "certs-edu",
-    duration: "2:30",
-    durationSec: 150,
-    plays: c.year,
-    accentColor: "#477d95",
-    coverVariant: "cert" as CoverVariant,
-    coverLabel: "CERTIFIED",
-    description: `${c.name} — earned in ${c.year}.`,
-    tech: ["Certification", c.year],
-    categoryIds: ["certs", "ai", "cloud"],
-  })),
+  ...certifications.map((c, idx) => {
+    const lower = c.name.toLowerCase()
+    const variant: CoverVariant = lower.includes("anthropic")
+      ? "anthropic"
+      : lower.includes("oracle")
+        ? "oracle"
+        : lower.includes("azure")
+          ? "azure"
+          : "cert"
+    const accent =
+      variant === "anthropic"
+        ? "#d97757"
+        : variant === "oracle"
+          ? "#c74634"
+          : variant === "azure"
+            ? "#0078d4"
+            : "#477d95"
+    const label =
+      variant === "anthropic"
+        ? "ANTHROPIC"
+        : variant === "oracle"
+          ? "ORACLE AI"
+          : variant === "azure"
+            ? "AZURE 900"
+            : "CERTIFIED"
+    return {
+      id: `cert-${idx}`,
+      title: c.name,
+      artist: `Verified Certification • ${c.year}`,
+      album: "Credentials & Education",
+      albumId: "certs-edu",
+      duration: "2:30",
+      durationSec: 150,
+      plays: c.year,
+      accentColor: accent,
+      coverVariant: variant,
+      coverLabel: label,
+      description: `${c.name} — earned in ${c.year}.`,
+      tech: ["Certification", c.year],
+      categoryIds: ["certs", "ai", "cloud"],
+    }
+  }),
   {
     id: "edu-be",
     title: education.degree,
@@ -225,7 +278,7 @@ const credentialTracks: SpotifyTrack[] = [
     durationSec: 135,
     plays: "Completed",
     accentColor: "#334155",
-    coverVariant: "cert" as CoverVariant,
+    coverVariant: "train" as CoverVariant,
     coverLabel: "TRAINING",
     description: t,
     tech: ["Training"],
@@ -345,13 +398,13 @@ export const SPOTIFY_COLLECTIONS: SpotifyCollection[] = [
 ]
 
 export const SPOTIFY_CATEGORIES: SpotifyCategory[] = [
-  { id: "dotnet", title: ".NET & Backend", color: "#dc148c", coverVariant: "pet", coverLabel: ".NET 10" },
-  { id: "ai", title: "AI & RAG Systems", color: "#1e3264", coverVariant: "rag", coverLabel: "RAG AI" },
-  { id: "frontend", title: "React & Angular", color: "#8d67ab", coverVariant: "mindset", coverLabel: "SPA" },
-  { id: "databases", title: "Databases & SQL", color: "#148a08", coverVariant: "bank", coverLabel: "SQL" },
-  { id: "cloud", title: "Cloud & Azure", color: "#bc5900", coverVariant: "cert", coverLabel: "AZURE" },
-  { id: "hackathons", title: "Hackathons", color: "#e13300", coverVariant: "hexaware", coverLabel: "1ST" },
-  { id: "certs", title: "Certifications", color: "#477d95", coverVariant: "edu", coverLabel: "CERT" },
+  { id: "dotnet", title: ".NET & Backend", color: "#dc148c", coverVariant: "dotnet", coverLabel: ".NET 10" },
+  { id: "ai", title: "AI & RAG Systems", color: "#1e3264", coverVariant: "anthropic", coverLabel: "AI / RAG" },
+  { id: "frontend", title: "React & Angular", color: "#8d67ab", coverVariant: "frontend", coverLabel: "SPA" },
+  { id: "databases", title: "Databases & SQL", color: "#148a08", coverVariant: "database", coverLabel: "SQL" },
+  { id: "cloud", title: "Cloud & Azure", color: "#bc5900", coverVariant: "azure", coverLabel: "AZURE" },
+  { id: "hackathons", title: "Hackathons", color: "#e13300", coverVariant: "hackathon", coverLabel: "1ST" },
+  { id: "certs", title: "Certifications", color: "#477d95", coverVariant: "oracle", coverLabel: "CERT" },
   { id: "realtime", title: "Realtime & Android", color: "#0d73ec", coverVariant: "audio", coverLabel: "SYNC" },
 ]
 

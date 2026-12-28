@@ -29,6 +29,7 @@ import {
   SPOTIFY_STATS,
   type SpotifyCollection,
   type SpotifyTrack,
+  type CoverVariant,
 } from "../data/spotifyData"
 import type { HomeChip, LibraryChip, SpotifyPlayerState } from "../types"
 import { CoverArt } from "./CoverArt"
@@ -1021,7 +1022,7 @@ function HomeContent({
                 >
                   <div className="relative">
                     <CoverArt
-                      variant="skill"
+                      variant={sg.label as CoverVariant}
                       label={sg.label.slice(0, 5).toUpperCase()}
                       circular
                       size="lg"
@@ -1339,15 +1340,18 @@ function CollectionDetail({
                   )}
                 </div>
 
-                <div className="min-w-0">
-                  <p
-                    className={`truncate text-[14px] font-medium ${
-                      active ? "text-[#1ed760]" : "text-white"
-                    }`}
-                  >
-                    {track.title}
-                  </p>
-                  <p className="truncate text-[12px] text-[#b3b3b3]">{track.artist}</p>
+                <div className="flex min-w-0 items-center gap-3">
+                  <CoverArt variant={track.coverVariant} size="xs" />
+                  <div className="min-w-0">
+                    <p
+                      className={`truncate text-[14px] font-medium ${
+                        active ? "text-[#1ed760]" : "text-white"
+                      }`}
+                    >
+                      {track.title}
+                    </p>
+                    <p className="truncate text-[12px] text-[#b3b3b3]">{track.artist}</p>
+                  </div>
                 </div>
 
                 <div className="hidden items-center gap-2 sm:flex">

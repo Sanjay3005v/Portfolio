@@ -22,6 +22,7 @@ import {
   SPOTIFY_CATEGORIES,
   SPOTIFY_COLLECTIONS,
   SPOTIFY_STATS,
+  type CoverVariant,
   type SpotifyTrack,
 } from "../data/spotifyData"
 import type { HomeChip, LibraryChip, SpotifyPlayerState } from "../types"
@@ -208,7 +209,7 @@ export function MobileView({ state }: { state: SpotifyPlayerState }) {
                         className="w-32 shrink-0 text-center active:scale-[0.98]"
                       >
                         <CoverArt
-                          variant="skill"
+                          variant={sg.label as CoverVariant}
                           label={sg.label.slice(0, 5).toUpperCase()}
                           circular
                           size="lg"
@@ -541,6 +542,7 @@ export function MobileView({ state }: { state: SpotifyPlayerState }) {
                       onClick={() => onPlayTrack(track)}
                       className="flex w-full items-center gap-3 rounded-[4px] py-2 text-left"
                     >
+                      <CoverArt variant={track.coverVariant} size="xs" />
                       <div className="min-w-0 flex-1">
                         <p
                           className={`truncate text-[14px] font-medium ${
