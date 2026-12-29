@@ -1,17 +1,15 @@
-import { useMemo, useRef, type MutableRefObject } from "react"
-import { useFrame, useThree } from "@react-three/fiber"
-import { Float } from "@react-three/drei"
+import { useEffect, useMemo, useRef, type MutableRefObject } from "react"
+import { createPortal, useFrame, useThree } from "@react-three/fiber"
+import { Float, useGLTF } from "@react-three/drei"
 import { useReducedMotion } from "framer-motion"
 import * as THREE from "three"
 import { getStoneSpec, type StoneId } from "../data/gauntlet"
 import { useGauntletStore } from "../store/useGauntletStore"
-import {
-  getBracerArmorTextures,
-  getFingerArmorTextures,
-  getHandCarapaceTextures,
-  getMeshUnderlayTextures,
-  getStarFlareTexture,
-} from "./gauntletTextures"
+import { getStarFlareTexture } from "./gauntletTextures"
+
+const GAUNTLET_MODEL_URL = "/models/infinity-gauntlet.glb"
+
+useGLTF.preload(GAUNTLET_MODEL_URL)
 
 const SHOCK_VERT = /* glsl */ `
   varying vec2 vUv;
@@ -36,93 +34,69 @@ const SHOCK_FRAG = /* glsl */ `
   }
 `
 
-/**
- * Deforms a subdivided BoxGeometry into a smooth, anatomically tapered curved dorsal hand carapace
- * with front/back planar UVs calibrated for `getHandCarapaceTextures()`.
- */
-function createSculptedHandGeometry(): THREE.BufferGeometry {
-  const geo = new THREE.BoxGeometry(1.52, 1.24, 0.56, 28, 24, 10)
-  const pos = geo.attributes.position as THREE.BufferAttribute
-  const uv = geo.attributes.uv as THREE.BufferAttribute
+const X_AXIS = new THREE.Vector3(1, 0, 0)
 
-  for (let i = 0; i < pos.count; i++) {
-    let x = pos.getX(i)
-    const y = pos.getY(i)
-    let z = pos.getZ(i)
-
-    const ny = y / 0.62
-    const nx = x / 0.76
-
-    const widthFactor = 0.8 + 0.22 * THREE.MathUtils.smoothstep(ny, -1, 0.65)
-    x *= widthFactor
-
-    const edgeRound = Math.max(0, 1 - Math.pow(Math.abs(nx), 3.2) * 0.35)
-    const vertRound = Math.max(0, 1 - Math.pow(Math.abs(ny), 4.0) * 0.14)
-    z *= edgeRound * vertRound
-
-    const arch = Math.cos(nx * Math.PI * 0.48) * 0.11 * (1 - 0.25 * Math.abs(ny))
-    if (z > 0) z += arch
-    else z -= arch * 0.35
-
-    if (nx > 0.35 && ny < 0.25) {
-      x += 0.08 * (nx - 0.35) * (1 - Math.abs(ny + 0.2))
-    }
-
-    pos.setXYZ(i, x, y, z)
-    if (Math.abs(z) > 0.14) {
-      uv.setXY(i, 0.5 + x / 1.72, 0.5 + y / 1.38)
-    }
-  }
-
-  geo.computeVertexNormals()
-  return geo
-}
-
-/**
- * Builds a smooth bell-flared forearm bracer with calibrated cylindrical UVs (front shield at u=0.5).
- */
-function createSculptedBracerGeometry(): THREE.BufferGeometry {
-  const geo = new THREE.CylinderGeometry(0.67, 1.06, 1.92, 48, 24, true)
-  const pos = geo.attributes.position as THREE.BufferAttribute
-
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i)
-    const y = pos.getY(i)
-    const z = pos.getZ(i)
-    const t = (y + 0.96) / 1.92
-
-    const bell = 1 + 0.06 * Math.pow(1 - t, 2.5)
-    const wristDip = t > 0.85 ? -0.045 * Math.cos(Math.atan2(x, z)) * ((t - 0.85) / 0.15) : 0
-    pos.setXYZ(i, x * bell, y + wristDip, z * bell * 0.74)
-  }
-
-  geo.computeVertexNormals()
-  return geo
-}
-
-interface StoneSocketProps {
+const FINGER_BINDINGS: {
   stoneId: StoneId
-  position: [number, number, number]
-  rotation?: [number, number, number]
-  scale?: [number, number, number]
+  prefix: "Pinky" | "Ring" | "Middle" | "Index"
+}[] = [
+  { stoneId: "soul", prefix: "Pinky" },
+  { stoneId: "reality", prefix: "Ring" },
+  { stoneId: "space", prefix: "Middle" },
+  { stoneId: "power", prefix: "Index" },
+]
+
+const STONE_NODE_BINDINGS: {
+  stoneId: StoneId
+  nodeName: string
+  isMind?: boolean
+}[] = [
+  { stoneId: "mind", nodeName: "Stone_Mind", isMind: true },
+  { stoneId: "soul", nodeName: "Stone_Soul" },
+  { stoneId: "reality", nodeName: "Stone_Reality" },
+  { stoneId: "space", nodeName: "Stone_Space" },
+  { stoneId: "power", nodeName: "Stone_Power" },
+  { stoneId: "time", nodeName: "Stone_Time" },
+]
+
+// Calibrated glTF Y-up quaternions matching the Blender Thumb_Saddle/Prox/Tip poses
+const THUMB_POSES = {
+  cock: {
+    saddle: new THREE.Quaternion(-0.25226, 0.1912, -0.07468, 0.94564),
+    prox: new THREE.Quaternion(-0.16905, 0.00677, -0.03941, 0.9848),
+    tip: new THREE.Quaternion(-0.13954, 0.0, 0.0, 0.99022),
+  },
+  impact: {
+    saddle: new THREE.Quaternion(-0.08043, -0.00096, -0.25813, 0.96276),
+    prox: new THREE.Quaternion(-0.01992, -0.0018, 0.08986, 0.99575),
+    tip: new THREE.Quaternion(-0.02499, -0.0005, 0.01999, 0.99949),
+  },
+  inspect: {
+    saddle: new THREE.Quaternion(-0.025, -0.055, -0.375, 0.925).normalize(),
+    prox: new THREE.Quaternion(-0.02, -0.004, 0.07, 0.997).normalize(),
+    tip: new THREE.Quaternion(-0.04, -0.002, 0.03, 0.998).normalize(),
+  },
+}
+
+interface StoneOverlayProps {
+  stoneId: StoneId
+  stoneMesh: THREE.Mesh
   isMind?: boolean
   dragMovedRef: MutableRefObject<boolean>
 }
 
-function InfinityStoneGem({
+function StoneInteractiveOverlay({
   stoneId,
-  position,
-  rotation = [0, 0, 0],
-  scale = [0.115, 0.155, 0.075],
+  stoneMesh,
   isMind = false,
   dragMovedRef,
-}: StoneSocketProps) {
+}: StoneOverlayProps) {
   const reduced = useReducedMotion()
-  const gemRef = useRef<THREE.Mesh>(null)
-  const coreMatRef = useRef<THREE.MeshPhysicalMaterial>(null)
   const flareRef = useRef<THREE.Sprite>(null)
   const lightRef = useRef<THREE.PointLight>(null)
   const haloRef = useRef<THREE.Mesh>(null)
+  const meshRef = useRef<THREE.Mesh | null>(null)
+  const baseScaleRef = useRef(new THREE.Vector3(1, 1, 1))
 
   const spec = getStoneSpec(stoneId)
   const flareTex = useMemo(() => getStarFlareTexture(), [])
@@ -140,67 +114,68 @@ function InfinityStoneGem({
   const isSnapping = snapPhase === "cock" || snapPhase === "impact"
   const lit = isActive || isHovered || isSnapping
 
-  const ringRx = isMind ? 0.22 : 0.125
-  const ringRy = isMind ? 0.295 : 0.168
+  const ringRx = isMind ? 0.21 : 0.125
+  const ringRy = isMind ? 0.275 : 0.168
+
+  useEffect(() => {
+    meshRef.current = stoneMesh
+    baseScaleRef.current.copy(stoneMesh.scale)
+  }, [stoneMesh])
 
   useFrame(({ clock }, dt) => {
     const smooth = reduced ? 1 : 1 - Math.exp(-10 * dt)
     const pulse = reduced ? 1 : 0.92 + Math.sin(clock.getElapsedTime() * 3.1 + spec.order) * 0.1
 
-    if (gemRef.current) {
-      const sMult = lit ? 1.15 : isCollected ? 1.04 : 1.0
-      gemRef.current.scale.set(
-        THREE.MathUtils.lerp(gemRef.current.scale.x, scale[0] * sMult, smooth),
-        THREE.MathUtils.lerp(gemRef.current.scale.y, scale[1] * sMult, smooth),
-        THREE.MathUtils.lerp(gemRef.current.scale.z, scale[2] * sMult, smooth),
+    const mesh = meshRef.current
+    if (mesh) {
+      const sMult = lit ? 1.13 : isCollected ? 1.04 : 1.0
+      const baseS = baseScaleRef.current
+      mesh.scale.set(
+        THREE.MathUtils.lerp(mesh.scale.x, baseS.x * sMult, smooth),
+        THREE.MathUtils.lerp(mesh.scale.y, baseS.y * sMult, smooth),
+        THREE.MathUtils.lerp(mesh.scale.z, baseS.z * sMult, smooth),
       )
-    }
 
-    if (coreMatRef.current) {
-      // Preserve rich saturated crystal jewel color at rest; ignite intensely on hover/active/Snap
-      const targetEm =
-        snapPhase === "impact"
-          ? 4.0
-          : snapPhase === "cock"
-            ? 2.4
-            : isActive
-              ? 2.3
-              : isHovered
-                ? 1.9
-                : isCollected
-                  ? 0.88 * pulse
-                  : 0.56 * pulse
-      coreMatRef.current.emissiveIntensity = THREE.MathUtils.lerp(
-        coreMatRef.current.emissiveIntensity,
-        targetEm,
-        smooth,
-      )
+      const mat = mesh.material
+      if (mat instanceof THREE.MeshStandardMaterial) {
+        const targetEm =
+          snapPhase === "impact"
+            ? 3.8
+            : snapPhase === "cock"
+              ? 2.2
+              : isActive
+                ? 2.2
+                : isHovered
+                  ? 1.85
+                  : isCollected
+                    ? 0.95 * pulse
+                    : 0.68 * pulse
+        mat.emissiveIntensity = THREE.MathUtils.lerp(mat.emissiveIntensity, targetEm, smooth)
+      }
     }
 
     if (flareRef.current) {
       const flareSize =
         snapPhase === "impact"
-          ? (isMind ? 1.5 : 1.05)
+          ? isMind
+            ? 1.5
+            : 1.05
           : lit
-            ? (isMind ? 0.82 : 0.56)
-            : (isMind ? 0.38 : 0.24) * pulse
+            ? isMind
+              ? 0.84
+              : 0.58
+            : (isMind ? 0.42 : 0.26) * pulse
       flareRef.current.scale.set(flareSize, flareSize * 0.82, 1)
       flareRef.current.material.opacity = THREE.MathUtils.lerp(
         flareRef.current.material.opacity,
-        snapPhase === "impact" ? 0.92 : lit ? 0.68 : 0.24,
+        snapPhase === "impact" ? 0.92 : lit ? 0.7 : 0.26,
         smooth,
       )
     }
 
     if (lightRef.current) {
       const targetLight =
-        snapPhase === "impact"
-          ? 3.2
-          : lit
-            ? 1.8
-            : isMind
-              ? 0.75
-              : 0.3
+        snapPhase === "impact" ? 3.2 : lit ? 1.8 : isMind ? 0.8 : 0.32
       lightRef.current.intensity = THREE.MathUtils.lerp(
         lightRef.current.intensity,
         targetLight,
@@ -213,122 +188,44 @@ function InfinityStoneGem({
     }
   })
 
-  return (
-    <group position={position} rotation={rotation}>
-      {/* Oval Sunken Metallic Bezel Socket */}
-      <mesh scale={[ringRx, ringRy, 0.055]} castShadow>
-        <torusGeometry args={[1, 0.22, 14, 32]} />
-        <meshStandardMaterial color="#8c6426" roughness={0.34} metalness={0.86} />
-      </mesh>
-      <mesh scale={[ringRx * 1.16, ringRy * 1.14, 0.04]} position={[0, 0, -0.018]}>
-        <torusGeometry args={[1, 0.14, 12, 32]} />
-        <meshStandardMaterial color="#cfa044" roughness={0.28} metalness={0.9} />
-      </mesh>
-
-      {/* Dark Recessed Socket Interior */}
-      <mesh
-        position={[0, 0, -0.025]}
-        rotation={[Math.PI / 2, 0, 0]}
-        scale={[ringRx * 0.95, 1, ringRy * 0.95]}
-      >
-        <cylinderGeometry args={[1, 1, 0.05, 24]} />
-        <meshStandardMaterial color="#1f1407" roughness={0.7} metalness={0.4} />
-      </mesh>
-
-      {/* Ornate Mind Stone Collar Beads & 3D Raised Wing Ridges (Images 1, 2, 4, 5) */}
-      {isMind && (
-        <>
-          {Array.from({ length: 12 }).map((_, i) => {
-            const ang = (i / 12) * Math.PI * 2
-            return (
-              <mesh
-                key={i}
-                position={[Math.cos(ang) * 0.265, Math.sin(ang) * 0.34, 0.01]}
-              >
-                <sphereGeometry args={[0.026, 8, 8]} />
-                <meshStandardMaterial color="#dfc07a" roughness={0.26} metalness={0.92} />
-              </mesh>
-            )
-          })}
-          {[-1, 1].map((dir) => (
-            <group key={dir}>
-              <mesh
-                position={[dir * 0.35, 0.14, -0.02]}
-                rotation={[0, dir * 0.16, dir * 0.32]}
-              >
-                <boxGeometry args={[0.16, 0.06, 0.045]} />
-                <meshStandardMaterial color="#b98a3b" roughness={0.3} metalness={0.9} />
-              </mesh>
-              <mesh
-                position={[dir * 0.37, -0.02, -0.02]}
-                rotation={[0, dir * 0.16, dir * -0.05]}
-              >
-                <boxGeometry args={[0.18, 0.065, 0.045]} />
-                <meshStandardMaterial color="#b98a3b" roughness={0.3} metalness={0.9} />
-              </mesh>
-              <mesh
-                position={[dir * 0.31, -0.18, -0.02]}
-                rotation={[0, dir * 0.16, dir * -0.45]}
-              >
-                <boxGeometry args={[0.16, 0.055, 0.045]} />
-                <meshStandardMaterial color="#b98a3b" roughness={0.3} metalness={0.9} />
-              </mesh>
-            </group>
-          ))}
-        </>
-      )}
-
-      {/* Multi-Faceted Saturated Crystal Gem */}
-      <mesh ref={gemRef} position={[0, 0, 0.024]} scale={scale} castShadow>
-        <icosahedronGeometry args={[1, 1]} />
-        <meshPhysicalMaterial
-          ref={coreMatRef}
-          color={spec.color}
-          emissive={spec.color}
-          emissiveIntensity={0.56}
-          flatShading
-          roughness={0.08}
-          metalness={0.08}
-          clearcoat={1}
-          clearcoatRoughness={0.04}
-          reflectivity={1}
-        />
-      </mesh>
-
-      {/* Subtle Anamorphic Starlight Glint */}
-      <sprite ref={flareRef} position={[0, 0, 0.095]}>
+  // In glTF Y-up space, local +Z points outward from every stone bezel
+  return createPortal(
+    <>
+      <sprite ref={flareRef} position={[0, 0, 0.11]}>
         <spriteMaterial
           map={flareTex}
           color={spec.glowColor}
           transparent
-          opacity={0.24}
+          opacity={0.26}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
         />
       </sprite>
 
-      {/* Dynamic Specular Glow on Nearby Gold Armor */}
       <pointLight
         ref={lightRef}
-        position={[0, 0, 0.25]}
+        position={[0, 0, 0.26]}
         color={spec.glowColor}
-        intensity={isMind ? 0.75 : 0.3}
-        distance={2.2}
+        intensity={isMind ? 0.8 : 0.32}
+        distance={2.4}
         decay={2}
       />
 
-      {/* Crisp Selection Ring */}
       <mesh
         ref={haloRef}
-        position={[0, 0, 0.04]}
+        position={[0, 0, 0.055]}
         scale={[ringRx * 1.4, ringRy * 1.38, 1]}
         visible={false}
       >
         <ringGeometry args={[0.92, 1.05, 32]} />
-        <meshBasicMaterial color={spec.glowColor} transparent opacity={0.9} side={THREE.DoubleSide} />
+        <meshBasicMaterial
+          color={spec.glowColor}
+          transparent
+          opacity={0.9}
+          side={THREE.DoubleSide}
+        />
       </mesh>
 
-      {/* Interactive Click/Hover Hitbox */}
       <mesh
         position={[0, 0, 0.06]}
         onPointerOver={(e) => {
@@ -349,78 +246,25 @@ function InfinityStoneGem({
           selectStone(stoneId)
         }}
       >
-        <sphereGeometry args={[isMind ? 0.38 : 0.24, 16, 12]} />
+        <sphereGeometry args={[isMind ? 0.36 : 0.23, 16, 12]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
-    </group>
+    </>,
+    stoneMesh,
   )
 }
 
-interface FingerConfig {
-  stoneId: StoneId
-  x: number
-  baseY: number
-  baseZ: number
-  lengthScale: number
-  radius: number
-  splayZ: number
-  relaxedCurl: [number, number, number]
+interface JointBinding {
+  obj: THREE.Object3D
+  restQuat: THREE.Quaternion
 }
 
-// Closely packed left-hand fingers emerging cleanly above the 4 recessed knuckle sockets
-const FINGERS: FingerConfig[] = [
-  {
-    stoneId: "soul",
-    x: -0.56,
-    baseY: 0.7,
-    baseZ: 0.02,
-    lengthScale: 0.76,
-    radius: 0.155,
-    splayZ: 0.07,
-    relaxedCurl: [-0.14, -0.2, -0.16],
-  },
-  {
-    stoneId: "reality",
-    x: -0.195,
-    baseY: 0.77,
-    baseZ: 0.06,
-    lengthScale: 0.94,
-    radius: 0.175,
-    splayZ: 0.02,
-    relaxedCurl: [-0.12, -0.18, -0.14],
-  },
-  {
-    stoneId: "space",
-    x: 0.19,
-    baseY: 0.8,
-    baseZ: 0.07,
-    lengthScale: 1.03,
-    radius: 0.182,
-    splayZ: -0.01,
-    relaxedCurl: [-0.11, -0.16, -0.13],
-  },
-  {
-    stoneId: "power",
-    x: 0.56,
-    baseY: 0.74,
-    baseZ: 0.03,
-    lengthScale: 0.93,
-    radius: 0.172,
-    splayZ: -0.05,
-    relaxedCurl: [-0.13, -0.18, -0.14],
-  },
-]
-
-const KNUCKLE_STONES: {
-  id: StoneId
-  pos: [number, number, number]
-  rot: [number, number, number]
-}[] = [
-  { id: "soul", pos: [-0.56, 0.55, 0.27], rot: [0.05, -0.22, 0.05] },
-  { id: "reality", pos: [-0.195, 0.61, 0.32], rot: [0.05, -0.07, 0.02] },
-  { id: "space", pos: [0.19, 0.63, 0.32], rot: [0.05, 0.07, -0.02] },
-  { id: "power", pos: [0.555, 0.57, 0.27], rot: [0.05, 0.22, -0.05] },
-]
+interface FingerRig {
+  stoneId: StoneId
+  prox: JointBinding | null
+  mid: JointBinding | null
+  tip: JointBinding | null
+}
 
 interface InfinityGauntletProps {
   isMobile: boolean
@@ -429,11 +273,10 @@ interface InfinityGauntletProps {
 }
 
 /**
- * Movie-Accurate Articulated MCU Infinity Gauntlet:
- * - Sculpted flared Uru-gold forearm bracer with engraved front chevron shield & seamless wrist collar
- * - Anatomical dorsal hand carapace with recessed oval knuckle bezels & 3D Mind Stone wings
- * - Seamless sculpted thenar thumb bridge + Time Stone embedded cleanly on outer thumb saddle
- * - Close-packed rounded 3-segment articulated fingers performing a true Finger Snap + soft shader wave
+ * High-Detail Blender-Sculpted & Baked-PBR MCU Infinity Gauntlet:
+ * - Loaded from `/models/infinity-gauntlet.glb` (2K baked Uru gold/copper/knurl PBR maps + AO/normal wear)
+ * - Hierarchical articulated fingers & thumb performing a true Finger Snap + soft shader shockwave
+ * - Interactive glowing faceted Infinity Stones bound directly to the glTF stone sockets
  */
 export function InfinityGauntlet({
   isMobile,
@@ -443,35 +286,96 @@ export function InfinityGauntlet({
   const { size } = useThree()
   const reduced = useReducedMotion()
 
-  const rootRef = useRef<THREE.Group>(null)
-  const proxRefs = useRef<(THREE.Group | null)[]>([])
-  const midRefs = useRef<(THREE.Group | null)[]>([])
-  const tipRefs = useRef<(THREE.Group | null)[]>([])
-  const thumbBaseRef = useRef<THREE.Group>(null)
-  const thumbTipRef = useRef<THREE.Group>(null)
+  const gltf = useGLTF(GAUNTLET_MODEL_URL)
 
+  const rootRef = useRef<THREE.Group>(null)
   const shock1Ref = useRef<THREE.Mesh>(null)
   const shock1MatRef = useRef<THREE.ShaderMaterial>(null)
   const shock2Ref = useRef<THREE.Mesh>(null)
   const shock2MatRef = useRef<THREE.ShaderMaterial>(null)
   const shockProgress = useRef(0)
 
+  const tempDeltaQuat = useMemo(() => new THREE.Quaternion(), [])
+  const tempTargetQuat = useMemo(() => new THREE.Quaternion(), [])
+
   const activeStoneId = useGauntletStore((s) => s.activeStoneId)
   const hoveredStoneId = useGauntletStore((s) => s.hoveredStoneId)
   const snapPhase = useGauntletStore((s) => s.snapPhase)
 
-  const bracerTex = useMemo(() => getBracerArmorTextures(), [])
-  const handTex = useMemo(() => getHandCarapaceTextures(), [])
-  const fingerTex = useMemo(() => getFingerArmorTextures(), [])
-  const meshTex = useMemo(() => getMeshUnderlayTextures(), [])
+  const { clonedScene, fingerRigs, thumbRig, stoneOverlays } = useMemo(() => {
+    const sceneCopy = gltf.scene.clone(true)
+    const byName = new Map<string, THREE.Object3D>()
+    const clonedMats: THREE.Material[] = []
 
-  const { bracerGeo, handGeo } = useMemo(
-    () => ({
-      bracerGeo: createSculptedBracerGeometry(),
-      handGeo: createSculptedHandGeometry(),
-    }),
-    [],
-  )
+    sceneCopy.traverse((obj) => {
+      if (obj.name) byName.set(obj.name, obj)
+      if (!(obj instanceof THREE.Mesh)) return
+
+      obj.castShadow = true
+      obj.receiveShadow = true
+
+      const isStone = obj.name.startsWith("Stone_")
+      if (isStone) {
+        const specId = obj.name.replace("Stone_", "").toLowerCase() as StoneId
+        const spec = getStoneSpec(specId)
+        const srcMat = obj.material instanceof THREE.MeshStandardMaterial ? obj.material : null
+        const bakedTex = srcMat?.map ?? null
+        const gemMat = new THREE.MeshPhysicalMaterial({
+          color: spec.color,
+          map: bakedTex,
+          emissive: new THREE.Color(spec.color),
+          emissiveMap: bakedTex,
+          emissiveIntensity: 0.68,
+          roughness: 0.08,
+          metalness: 0.06,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.04,
+          reflectivity: 1.0,
+          envMapIntensity: 1.3,
+        })
+        obj.material = gemMat
+        clonedMats.push(gemMat)
+      } else if (obj.material instanceof THREE.MeshStandardMaterial) {
+        const matCopy = obj.material.clone()
+        matCopy.envMapIntensity = 1.3
+        obj.material = matCopy
+        clonedMats.push(matCopy)
+      }
+    })
+
+    const bind = (name: string): JointBinding | null => {
+      const obj = byName.get(name)
+      return obj ? { obj, restQuat: obj.quaternion.clone() } : null
+    }
+
+    const fRigs: FingerRig[] = FINGER_BINDINGS.map((fb) => ({
+      stoneId: fb.stoneId,
+      prox: bind(`Finger_${fb.prefix}_Prox`),
+      mid: bind(`Finger_${fb.prefix}_Mid`),
+      tip: bind(`Finger_${fb.prefix}_Tip`),
+    }))
+
+    const tRig = {
+      saddle: bind("Thumb_Saddle"),
+      prox: bind("Thumb_Prox"),
+      tip: bind("Thumb_Tip"),
+    }
+
+    const sOverlays = STONE_NODE_BINDINGS.map((sb) => {
+      const mesh = byName.get(sb.nodeName)
+      return mesh instanceof THREE.Mesh
+        ? { stoneId: sb.stoneId, stoneMesh: mesh, isMind: sb.isMind }
+        : null
+    }).filter((x): x is NonNullable<typeof x> => x !== null)
+
+    return {
+      clonedScene: sceneCopy,
+      fingerRigs: fRigs,
+      thumbRig: tRig,
+      stoneOverlays: sOverlays,
+      _clonedMats: clonedMats,
+    }
+  }, [gltf.scene])
 
   useFrame(({ pointer, clock }, dt) => {
     const root = rootRef.current
@@ -518,7 +422,7 @@ export function InfinityGauntlet({
     const py = reduced || activeStoneId || snapPhase !== "idle" ? 0 : pointer.y * 0.07
     const snapYaw = snapPhase === "cock" ? -0.46 : snapPhase === "impact" ? -0.55 : 0
     const snapPitch = snapPhase === "cock" ? 0.12 : snapPhase === "impact" ? -0.05 : 0
-    const baseYaw = activeStoneId ? (isPortrait ? 0 : 0.2) : -0.12
+    const baseYaw = activeStoneId ? (isPortrait ? 0 : 0.2) : -0.14
     const basePitch = 0.05
 
     root.rotation.y = THREE.MathUtils.lerp(
@@ -532,90 +436,86 @@ export function InfinityGauntlet({
       snapPhase !== "idle" ? cockSmooth : smooth,
     )
 
-    // 3. Articulated 3-Joint Finger Curl & True Finger Snap
-    FINGERS.forEach((f, idx) => {
-      const pGrp = proxRefs.current[idx]
-      const mGrp = midRefs.current[idx]
-      const tGrp = tipRefs.current[idx]
-      if (!pGrp || !mGrp || !tGrp) return
-
+    // 3. Articulated 3-Joint Finger Curl & True Finger Snap (delta relative to Blender rest)
+    fingerRigs.forEach((f, idx) => {
       const isTarget = activeStoneId === f.stoneId || hoveredStoneId === f.stoneId
       const breath = reduced ? 0 : Math.sin(clock.getElapsedTime() * 1.4 + idx * 0.7) * 0.022
 
-      let [pTarget, mTarget, tTarget] = f.relaxedCurl
+      let pDelta = breath
+      let mDelta = breath * 0.8
+      let tDelta = breath * 0.5
       let speed = smooth
 
       if (snapPhase === "cock") {
         speed = cockSmooth
         if (f.stoneId === "space") {
-          pTarget = -0.62
-          mTarget = -0.82
-          tTarget = -0.45
+          pDelta = -0.48
+          mDelta = -0.62
+          tDelta = -0.24
         } else {
-          pTarget = -0.98
-          mTarget = -1.12
-          tTarget = -0.8
+          pDelta = -0.82
+          mDelta = -0.92
+          tDelta = -0.62
         }
       } else if (snapPhase === "impact") {
         speed = snapSpring
         if (f.stoneId === "space") {
-          pTarget = -1.26
-          mTarget = -1.24
-          tTarget = -0.82
+          pDelta = -1.14
+          mDelta = -1.06
+          tDelta = -0.66
         } else {
-          pTarget = -1.02
-          mTarget = -1.14
-          tTarget = -0.82
+          pDelta = -0.86
+          mDelta = -0.94
+          tDelta = -0.64
         }
       } else if (isTarget) {
-        pTarget = -0.04
-        mTarget = -0.06
-        tTarget = -0.04
-      } else {
-        pTarget += breath
-        mTarget += breath * 0.8
+        pDelta = 0.09
+        mDelta = 0.12
+        tDelta = 0.09
       }
 
-      pGrp.rotation.x = THREE.MathUtils.lerp(pGrp.rotation.x, pTarget, speed)
-      mGrp.rotation.x = THREE.MathUtils.lerp(mGrp.rotation.x, mTarget, speed)
-      tGrp.rotation.x = THREE.MathUtils.lerp(tGrp.rotation.x, tTarget, speed)
+      const applyJoint = (joint: JointBinding | null, delta: number) => {
+        if (!joint) return
+        tempDeltaQuat.setFromAxisAngle(X_AXIS, delta)
+        tempTargetQuat.copy(joint.restQuat).multiply(tempDeltaQuat)
+        joint.obj.quaternion.slerp(tempTargetQuat, speed)
+      }
+
+      applyJoint(f.prox, pDelta)
+      applyJoint(f.mid, mDelta)
+      applyJoint(f.tip, tDelta)
     })
 
-    // 4. Thumb Articulation (seamless pivot from sculpted thenar bridge)
-    if (thumbBaseRef.current && thumbTipRef.current) {
+    // 4. Thumb Articulation (Thumb_Saddle -> Thumb_Prox -> Thumb_Tip)
+    if (thumbRig.saddle && thumbRig.prox && thumbRig.tip) {
       const isTimeTarget = activeStoneId === "time" || hoveredStoneId === "time"
-      let tbX = -0.14
-      let tbY = -0.22
-      let tbZ = -0.56
-      let ttX = -0.18
       let speed = smooth
+      let tSaddle = thumbRig.saddle.restQuat
+      let tProx = thumbRig.prox.restQuat
+      let tTip = thumbRig.tip.restQuat
 
       if (snapPhase === "cock") {
         speed = cockSmooth
-        tbX = -0.64
-        tbY = 0.56
-        tbZ = -0.06
-        ttX = -0.44
+        tSaddle = THUMB_POSES.cock.saddle
+        tProx = THUMB_POSES.cock.prox
+        tTip = THUMB_POSES.cock.tip
       } else if (snapPhase === "impact") {
         speed = snapSpring
-        tbX = -0.04
-        tbY = -0.46
-        tbZ = -0.88
-        ttX = -0.06
+        tSaddle = THUMB_POSES.impact.saddle
+        tProx = THUMB_POSES.impact.prox
+        tTip = THUMB_POSES.impact.tip
       } else if (isTimeTarget) {
-        tbX = -0.05
-        tbY = -0.28
-        tbZ = -0.48
-        ttX = -0.08
+        tSaddle = THUMB_POSES.inspect.saddle
+        tProx = THUMB_POSES.inspect.prox
+        tTip = THUMB_POSES.inspect.tip
       }
 
-      thumbBaseRef.current.rotation.x = THREE.MathUtils.lerp(thumbBaseRef.current.rotation.x, tbX, speed)
-      thumbBaseRef.current.rotation.y = THREE.MathUtils.lerp(thumbBaseRef.current.rotation.y, tbY, speed)
-      thumbBaseRef.current.rotation.z = THREE.MathUtils.lerp(thumbBaseRef.current.rotation.z, tbZ, speed)
-      thumbTipRef.current.rotation.x = THREE.MathUtils.lerp(thumbTipRef.current.rotation.x, ttX, speed)
+      thumbRig.saddle.obj.quaternion.slerp(tSaddle, speed)
+      thumbRig.prox.obj.quaternion.slerp(tProx, speed)
+      thumbRig.tip.obj.quaternion.slerp(tTip, speed)
     }
 
-    // 5. Soft Radial Shader Shockwaves on Snap Impact (feathered glow, zero harsh circles)
+    // 5. Soft Radial Shader Shockwaves on Snap Impact
     if (shock1Ref.current && shock1MatRef.current && shock2Ref.current && shock2MatRef.current) {
       if (snapPhase === "impact" || snapPhase === "aftermath") {
         shockProgress.current = Math.min(1, shockProgress.current + dt * 1.1)
@@ -639,271 +539,21 @@ export function InfinityGauntlet({
         floatIntensity={reduced || Boolean(activeStoneId) || snapPhase !== "idle" ? 0 : 0.08}
         floatingRange={[-0.03, 0.03]}
       >
-        {/* === SCULPTED FLARED URU-GOLD FOREARM BRACER === */}
-        <group position={[0, -1.16, 0]}>
-          {/* Dark woven inner cuff liner */}
-          <mesh position={[0, 0.02, 0]} scale={[1, 1, 0.72]}>
-            <cylinderGeometry args={[0.62, 0.99, 1.9, 32, 1, true]} />
-            <meshStandardMaterial
-              map={meshTex.map}
-              roughnessMap={meshTex.roughnessMap}
-              bumpMap={meshTex.bumpMap}
-              bumpScale={0.02}
-              roughness={0.68}
-              metalness={0.4}
-              side={THREE.BackSide}
-            />
-          </mesh>
-
-          {/* Sculpted Uru Bracer */}
-          <mesh geometry={bracerGeo} rotation={[0, Math.PI, 0]} castShadow receiveShadow>
-            <meshStandardMaterial
-              map={bracerTex.map}
-              roughnessMap={bracerTex.roughnessMap}
-              bumpMap={bracerTex.bumpMap}
-              bumpScale={0.034}
-              roughness={0.34}
-              metalness={0.88}
-            />
-          </mesh>
-
-          {/* Bottom Rounded Cuff Lip Rim */}
-          <mesh position={[0, -0.94, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1.11, 0.83, 1]}>
-            <torusGeometry args={[1, 0.045, 12, 48]} />
-            <meshStandardMaterial color="#b98a3b" roughness={0.3} metalness={0.9} />
-          </mesh>
-
-          {/* Sculpted Wrist Collar Bridge overlapping smoothly into the Hand Base */}
-          <mesh position={[0, 0.92, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[0.7, 0.52, 1]}>
-            <torusGeometry args={[1, 0.075, 14, 36]} />
-            <meshStandardMaterial color="#a67b32" roughness={0.32} metalness={0.88} />
-          </mesh>
+        <group position={[-0.08, 0, 0]}>
+          <primitive object={clonedScene} />
         </group>
 
-        {/* === DORSAL HAND CARAPACE, RECESSED KNUCKLE STONES & MIND STONE === */}
-        <group position={[0, 0.25, 0]}>
-          {/* Dark chainmail-textured inner palm pad */}
-          <mesh position={[0, -0.02, -0.17]} scale={[1.0, 0.92, 0.35]}>
-            <sphereGeometry args={[0.72, 24, 20]} />
-            <meshStandardMaterial
-              map={meshTex.map}
-              roughnessMap={meshTex.roughnessMap}
-              bumpMap={meshTex.bumpMap}
-              bumpScale={0.025}
-              roughness={0.62}
-              metalness={0.45}
-            />
-          </mesh>
-
-          {/* Sculpted Uru-Gold Dorsal Hand Armor Carapace */}
-          <mesh geometry={handGeo} position={[0, 0.05, 0.02]} castShadow receiveShadow>
-            <meshStandardMaterial
-              map={handTex.map}
-              roughnessMap={handTex.roughnessMap}
-              bumpMap={handTex.bumpMap}
-              bumpScale={0.032}
-              roughness={0.32}
-              metalness={0.89}
-            />
-          </mesh>
-
-          {/* Seamless Sculpted Muscular Thumb Saddle (Thenar) Bridge — eliminates wrist/thumb gap */}
-          <mesh
-            position={[0.58, -0.18, 0.06]}
-            rotation={[0.08, -0.2, -0.58]}
-            scale={[0.42, 0.46, 0.28]}
-            castShadow
-          >
-            <sphereGeometry args={[1, 20, 16]} />
-            <meshStandardMaterial
-              map={fingerTex.map}
-              roughnessMap={fingerTex.roughnessMap}
-              bumpMap={fingerTex.bumpMap}
-              bumpScale={0.025}
-              roughness={0.32}
-              metalness={0.88}
-            />
-          </mesh>
-
-          {/* MIND STONE (Large Vertical Oval Center Back-of-Hand) */}
-          <InfinityStoneGem
-            stoneId="mind"
-            position={[0, 0.03, 0.37]}
-            scale={[0.17, 0.24, 0.11]}
-            isMind
+        {stoneOverlays.map((ov) => (
+          <StoneInteractiveOverlay
+            key={ov.stoneId}
+            stoneId={ov.stoneId}
+            stoneMesh={ov.stoneMesh}
+            isMind={ov.isMind}
             dragMovedRef={dragMovedRef}
           />
+        ))}
 
-          {/* 4 RECESSED KNUCKLE STONES (Soul, Reality, Space, Power) */}
-          {KNUCKLE_STONES.map((ks) => (
-            <InfinityStoneGem
-              key={ks.id}
-              stoneId={ks.id}
-              position={ks.pos}
-              rotation={ks.rot}
-              scale={[0.095, 0.135, 0.068]}
-              dragMovedRef={dragMovedRef}
-            />
-          ))}
-
-          {/* === 4 CLOSE-PACKED ROUNDED ARTICULATED FINGERS === */}
-          {FINGERS.map((f, idx) => (
-            <group
-              key={f.stoneId}
-              ref={(el) => {
-                proxRefs.current[idx] = el
-              }}
-              position={[f.x, f.baseY, f.baseZ]}
-              rotation={[f.relaxedCurl[0], 0, f.splayZ]}
-            >
-              <mesh rotation={[0, 0, Math.PI / 2]}>
-                <cylinderGeometry args={[f.radius * 0.88, f.radius * 0.88, f.radius * 1.6, 16]} />
-                <meshStandardMaterial color="#3b2612" roughness={0.62} metalness={0.55} />
-              </mesh>
-
-              <mesh position={[0, 0.23 * f.lengthScale, 0]} castShadow>
-                <cylinderGeometry
-                  args={[f.radius * 0.94, f.radius * 1.04, 0.44 * f.lengthScale, 20]}
-                />
-                <meshStandardMaterial
-                  map={fingerTex.map}
-                  roughnessMap={fingerTex.roughnessMap}
-                  bumpMap={fingerTex.bumpMap}
-                  bumpScale={0.025}
-                  roughness={0.32}
-                  metalness={0.88}
-                />
-              </mesh>
-
-              <group
-                ref={(el) => {
-                  midRefs.current[idx] = el
-                }}
-                position={[0, 0.47 * f.lengthScale, 0]}
-                rotation={[f.relaxedCurl[1], 0, 0]}
-              >
-                <mesh rotation={[0, 0, Math.PI / 2]}>
-                  <cylinderGeometry args={[f.radius * 0.82, f.radius * 0.82, f.radius * 1.5, 16]} />
-                  <meshStandardMaterial color="#3b2612" roughness={0.62} metalness={0.55} />
-                </mesh>
-
-                <mesh position={[0, 0.19 * f.lengthScale, 0]} castShadow>
-                  <cylinderGeometry
-                    args={[f.radius * 0.84, f.radius * 0.94, 0.36 * f.lengthScale, 20]}
-                  />
-                  <meshStandardMaterial
-                    map={fingerTex.map}
-                    roughnessMap={fingerTex.roughnessMap}
-                    bumpMap={fingerTex.bumpMap}
-                    bumpScale={0.024}
-                    roughness={0.32}
-                    metalness={0.88}
-                  />
-                </mesh>
-
-                <group
-                  ref={(el) => {
-                    tipRefs.current[idx] = el
-                  }}
-                  position={[0, 0.39 * f.lengthScale, 0]}
-                  rotation={[f.relaxedCurl[2], 0, 0]}
-                >
-                  <mesh rotation={[0, 0, Math.PI / 2]}>
-                    <cylinderGeometry
-                      args={[f.radius * 0.74, f.radius * 0.74, f.radius * 1.35, 14]}
-                    />
-                    <meshStandardMaterial color="#3b2612" roughness={0.62} metalness={0.55} />
-                  </mesh>
-
-                  <mesh position={[0, 0.13 * f.lengthScale, 0]} castShadow>
-                    <cylinderGeometry
-                      args={[f.radius * 0.7, f.radius * 0.83, 0.24 * f.lengthScale, 20]}
-                    />
-                    <meshStandardMaterial
-                      map={fingerTex.map}
-                      roughnessMap={fingerTex.roughnessMap}
-                      bumpMap={fingerTex.bumpMap}
-                      bumpScale={0.022}
-                      roughness={0.3}
-                      metalness={0.9}
-                    />
-                  </mesh>
-                  <mesh
-                    position={[0, 0.25 * f.lengthScale, 0]}
-                    scale={[1, 1.15, 0.92]}
-                    castShadow
-                  >
-                    <sphereGeometry args={[f.radius * 0.71, 16, 12]} />
-                    <meshStandardMaterial
-                      map={fingerTex.map}
-                      roughnessMap={fingerTex.roughnessMap}
-                      roughness={0.28}
-                      metalness={0.9}
-                    />
-                  </mesh>
-                </group>
-              </group>
-            </group>
-          ))}
-
-          {/* === ARTICULATED THUMB + TIME STONE (Seamless junction) === */}
-          <group
-            ref={thumbBaseRef}
-            position={[0.66, -0.14, 0.08]}
-            rotation={[-0.14, -0.22, -0.56]}
-          >
-            <mesh position={[0, 0.18, 0]} scale={[1.05, 1.0, 0.86]} castShadow>
-              <cylinderGeometry args={[0.21, 0.27, 0.54, 22]} />
-              <meshStandardMaterial
-                map={fingerTex.map}
-                roughnessMap={fingerTex.roughnessMap}
-                bumpMap={fingerTex.bumpMap}
-                bumpScale={0.026}
-                roughness={0.32}
-                metalness={0.88}
-              />
-            </mesh>
-
-            {/* TIME STONE Socket recessed flush on outer lower thumb knuckle */}
-            <InfinityStoneGem
-              stoneId="time"
-              position={[0.16, 0.14, 0.17]}
-              rotation={[0.04, 0.62, -0.1]}
-              scale={[0.092, 0.13, 0.065]}
-              dragMovedRef={dragMovedRef}
-            />
-
-            {/* Distal Thumb Phalanx */}
-            <group ref={thumbTipRef} position={[0, 0.46, 0]} rotation={[-0.18, 0, 0.14]}>
-              <mesh rotation={[0, 0, Math.PI / 2]}>
-                <cylinderGeometry args={[0.155, 0.155, 0.3, 16]} />
-                <meshStandardMaterial color="#3b2612" roughness={0.62} metalness={0.55} />
-              </mesh>
-              <mesh position={[0, 0.18, 0]} scale={[1.0, 1.0, 0.88]} castShadow>
-                <cylinderGeometry args={[0.145, 0.185, 0.34, 20]} />
-                <meshStandardMaterial
-                  map={fingerTex.map}
-                  roughnessMap={fingerTex.roughnessMap}
-                  bumpMap={fingerTex.bumpMap}
-                  bumpScale={0.022}
-                  roughness={0.3}
-                  metalness={0.9}
-                />
-              </mesh>
-              <mesh position={[0, 0.35, 0]} scale={[1.0, 1.12, 0.88]} castShadow>
-                <sphereGeometry args={[0.145, 16, 12]} />
-                <meshStandardMaterial
-                  map={fingerTex.map}
-                  roughnessMap={fingerTex.roughnessMap}
-                  roughness={0.28}
-                  metalness={0.9}
-                />
-              </mesh>
-            </group>
-          </group>
-        </group>
-
-        {/* Feathered Shader Shockwave Planes on Snap Impact (replaces hard bullseye rings) */}
+        {/* Feathered Shader Shockwave Planes on Snap Impact */}
         <mesh ref={shock1Ref} position={[0.08, 0.42, 0.35]} visible={false}>
           <planeGeometry args={[9, 9]} />
           <shaderMaterial
