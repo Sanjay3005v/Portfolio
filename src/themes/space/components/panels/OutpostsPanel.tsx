@@ -4,6 +4,7 @@ import {
   Gift,
   Headphones,
   Landmark,
+  MapPin,
   MessageSquare,
   Satellite,
   Sparkles,
@@ -23,6 +24,7 @@ const OUTPOST_ICONS: Record<
   chat: MessageSquare,
   gift: Gift,
   audio: Headphones,
+  map: MapPin,
 }
 
 export function OutpostsPanel({ onClose }: { onClose: () => void }) {

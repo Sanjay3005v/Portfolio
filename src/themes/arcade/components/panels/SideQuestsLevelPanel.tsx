@@ -23,6 +23,7 @@ const QUEST_ICONS: Record<
   chat: MessageSquare,
   gift: Gift,
   audio: Headphones,
+  map: Map,
 }
 
 export function SideQuestsLevelPanel({ onClose }: { onClose: () => void }) {

@@ -1,22 +1,29 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react"
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react"
 import { motion, useReducedMotion } from "framer-motion"
 import {
-  ArrowRight,
-  Atom,
+  ArrowUpRight,
+  BarChart3,
   Brain,
+  CloudCheck,
+  Database,
   FileText,
   Gamepad2,
   Gem,
-  GitBranch,
+  GitCommitHorizontal,
+  Layers,
   Monitor,
   Newspaper,
+  Orbit,
+  Package,
   Rocket,
   Search,
-  Shield,
+  Server,
+  ShieldCheck,
   Shuffle,
   Sparkles,
+  Terminal,
   TrainFront,
-  Watch,
+  Trees,
   Zap,
 } from "lucide-react"
 import { profile } from "../data/profile"
@@ -43,6 +50,10 @@ type Props = {
   onOpenPalette: () => void
 }
 
+type WorldCategory = "dev" | "cosmic" | "playful"
+type WorldFilter = "all" | WorldCategory
+type ViewportTier = "sm" | "md" | "lg"
+
 type MosaicSlot = {
   c: number
   r: number
@@ -50,451 +61,499 @@ type MosaicSlot = {
   h: number
 }
 
-type ThemeCardConfig = {
-  id: ThemeId
-  title: string
-  description: string
-  cta: string
-  accent: string
-  glowRgba: string
-  cardClass: string
-  titleClass: string
-  descClass: string
-  ctaClass: string
-  icon: ReactNode
-  renderPreview: (compact: boolean, tall: boolean) => ReactNode
+type MosaicBlueprint = {
+  cols: number
+  rows: number
+  slots: MosaicSlot[]
 }
 
-// Three exact 6x4 (24-cell) 13-tile mosaic blueprints with zero gaps or orphans.
-const MOSAIC_BLUEPRINTS: MosaicSlot[][] = [
-  [
-    { c: 1, r: 1, w: 1, h: 1 },
-    { c: 2, r: 1, w: 2, h: 1 },
-    { c: 4, r: 1, w: 1, h: 2 },
-    { c: 5, r: 1, w: 2, h: 1 },
-    { c: 1, r: 2, w: 2, h: 1 },
-    { c: 3, r: 2, w: 1, h: 2 },
-    { c: 5, r: 2, w: 1, h: 1 },
-    { c: 6, r: 2, w: 1, h: 2 },
-    { c: 1, r: 3, w: 1, h: 2 },
-    { c: 2, r: 3, w: 1, h: 1 },
-    { c: 4, r: 3, w: 2, h: 1 },
-    { c: 2, r: 4, w: 2, h: 1 },
-    { c: 4, r: 4, w: 3, h: 1 },
-  ],
-  [
-    { c: 1, r: 1, w: 2, h: 2 },
-    { c: 3, r: 1, w: 2, h: 1 },
-    { c: 5, r: 1, w: 1, h: 2 },
-    { c: 6, r: 1, w: 1, h: 1 },
-    { c: 3, r: 2, w: 1, h: 2 },
-    { c: 4, r: 2, w: 1, h: 1 },
-    { c: 6, r: 2, w: 1, h: 2 },
-    { c: 1, r: 3, w: 1, h: 2 },
-    { c: 2, r: 3, w: 1, h: 1 },
-    { c: 4, r: 3, w: 2, h: 1 },
-    { c: 2, r: 4, w: 2, h: 1 },
-    { c: 4, r: 4, w: 1, h: 1 },
-    { c: 5, r: 4, w: 2, h: 1 },
-  ],
-  [
-    { c: 1, r: 1, w: 1, h: 2 },
-    { c: 2, r: 1, w: 2, h: 1 },
-    { c: 4, r: 1, w: 2, h: 2 },
-    { c: 6, r: 1, w: 1, h: 1 },
-    { c: 2, r: 2, w: 1, h: 1 },
-    { c: 3, r: 2, w: 1, h: 2 },
-    { c: 6, r: 2, w: 1, h: 2 },
-    { c: 1, r: 3, w: 2, h: 1 },
-    { c: 4, r: 3, w: 1, h: 2 },
-    { c: 5, r: 3, w: 1, h: 1 },
-    { c: 1, r: 4, w: 1, h: 1 },
-    { c: 2, r: 4, w: 2, h: 1 },
-    { c: 5, r: 4, w: 2, h: 1 },
-  ],
+type WorldCardConfig = {
+  id: ThemeId
+  title: string
+  category: WorldCategory
+  description: string
+  footerLabel: string
+  footerColorClass?: string
+  isPaper?: boolean
+  icon?: ReactNode
+  headerBadge?: string
+  renderVisual: (isCompact: boolean, isTall: boolean) => ReactNode
+}
+
+type SkillCategory = "backend" | "frontend" | "ai"
+
+type SkillItem = {
+  id: string
+  name: string
+  group: SkillCategory
+  tag: string
+  worldTitle: string
+  theme: ThemeId
+  note: string
+}
+
+const WORLD_FILTERS: { id: WorldFilter; label: string; icon?: ReactNode }[] = [
+  { id: "all", label: "All Worlds (13)" },
+  { id: "dev", label: "Dev & AI", icon: <Terminal size={14} aria-hidden="true" /> },
+  { id: "cosmic", label: "Cosmic & Sci-Fi", icon: <Orbit size={14} aria-hidden="true" /> },
+  { id: "playful", label: "Pop & Editorial", icon: <Gamepad2 size={14} aria-hidden="true" /> },
 ]
 
-// Exact 2x9 (18-cell) 13-tile mosaic blueprints for narrow/mobile viewports (< 768px).
-const MOBILE_MOSAIC_BLUEPRINTS: MosaicSlot[][] = [
-  [
-    { c: 1, r: 1, w: 2, h: 1 },
-    { c: 1, r: 2, w: 1, h: 2 },
-    { c: 2, r: 2, w: 1, h: 1 },
-    { c: 2, r: 3, w: 1, h: 1 },
-    { c: 1, r: 4, w: 1, h: 1 },
-    { c: 2, r: 4, w: 1, h: 1 },
-    { c: 1, r: 5, w: 2, h: 1 },
-    { c: 1, r: 6, w: 1, h: 1 },
-    { c: 2, r: 6, w: 1, h: 2 },
-    { c: 1, r: 7, w: 1, h: 1 },
-    { c: 1, r: 8, w: 2, h: 1 },
-    { c: 1, r: 9, w: 1, h: 1 },
-    { c: 2, r: 9, w: 1, h: 1 },
-  ],
-  [
-    { c: 1, r: 1, w: 1, h: 1 },
-    { c: 2, r: 1, w: 1, h: 2 },
-    { c: 1, r: 2, w: 1, h: 1 },
-    { c: 1, r: 3, w: 2, h: 1 },
-    { c: 1, r: 4, w: 1, h: 2 },
-    { c: 2, r: 4, w: 1, h: 1 },
-    { c: 2, r: 5, w: 1, h: 1 },
-    { c: 1, r: 6, w: 2, h: 1 },
-    { c: 1, r: 7, w: 1, h: 1 },
-    { c: 2, r: 7, w: 1, h: 1 },
-    { c: 1, r: 8, w: 2, h: 1 },
-    { c: 1, r: 9, w: 1, h: 1 },
-    { c: 2, r: 9, w: 1, h: 1 },
-  ],
-]
-
-const THEME_CARDS: ThemeCardConfig[] = [
+// Exact zero-gap mosaic blueprints per viewport tier and card count.
+const SM_BLUEPRINTS_13: MosaicBlueprint[] = [
   {
-    id: "git",
-    title: "Git Commit Graph",
-    description: "VS Code editor & terminal with diffs and CLI easter eggs.",
-    cta: "$ checkout git",
-    accent: "#4ec9b0",
-    glowRgba: "rgba(78, 201, 176, 0.22)",
-    cardClass:
-      "rounded-xl border border-border bg-bg-elevated/95 font-mono shadow-[0_14px_30px_-10px_rgba(30,45,42,0.75)] hover:border-accent-teal",
-    titleClass: "text-sm font-bold text-text",
-    descClass: "text-[11px] leading-relaxed text-text-dim",
-    ctaClass: "text-[11px] font-semibold text-accent-teal",
-    icon: <GitBranch size={15} className="text-accent-teal" />,
-    renderPreview: (compact, tall) => (
+    cols: 2,
+    rows: 9,
+    slots: [
+      { c: 1, r: 1, w: 2, h: 1 },
+      { c: 1, r: 2, w: 1, h: 2 },
+      { c: 2, r: 2, w: 1, h: 1 },
+      { c: 2, r: 3, w: 1, h: 1 },
+      { c: 1, r: 4, w: 1, h: 1 },
+      { c: 2, r: 4, w: 1, h: 1 },
+      { c: 1, r: 5, w: 2, h: 1 },
+      { c: 1, r: 6, w: 1, h: 1 },
+      { c: 2, r: 6, w: 1, h: 2 },
+      { c: 1, r: 7, w: 1, h: 1 },
+      { c: 1, r: 8, w: 2, h: 1 },
+      { c: 1, r: 9, w: 1, h: 1 },
+      { c: 2, r: 9, w: 1, h: 1 },
+    ],
+  },
+  {
+    cols: 2,
+    rows: 9,
+    slots: [
+      { c: 1, r: 1, w: 1, h: 1 },
+      { c: 2, r: 1, w: 1, h: 2 },
+      { c: 1, r: 2, w: 1, h: 1 },
+      { c: 1, r: 3, w: 2, h: 1 },
+      { c: 1, r: 4, w: 1, h: 2 },
+      { c: 2, r: 4, w: 1, h: 1 },
+      { c: 2, r: 5, w: 1, h: 1 },
+      { c: 1, r: 6, w: 2, h: 1 },
+      { c: 1, r: 7, w: 1, h: 1 },
+      { c: 2, r: 7, w: 1, h: 1 },
+      { c: 1, r: 8, w: 2, h: 1 },
+      { c: 1, r: 9, w: 1, h: 1 },
+      { c: 2, r: 9, w: 1, h: 1 },
+    ],
+  },
+]
+
+const MD_BLUEPRINTS_13: MosaicBlueprint[] = [
+  {
+    cols: 4,
+    rows: 5,
+    slots: [
+      { c: 1, r: 1, w: 2, h: 1 },
+      { c: 3, r: 1, w: 1, h: 2 },
+      { c: 4, r: 1, w: 1, h: 1 },
+      { c: 1, r: 2, w: 1, h: 2 },
+      { c: 2, r: 2, w: 1, h: 1 },
+      { c: 4, r: 2, w: 1, h: 2 },
+      { c: 2, r: 3, w: 2, h: 1 },
+      { c: 1, r: 4, w: 2, h: 1 },
+      { c: 3, r: 4, w: 1, h: 2 },
+      { c: 4, r: 4, w: 1, h: 1 },
+      { c: 1, r: 5, w: 1, h: 1 },
+      { c: 2, r: 5, w: 1, h: 1 },
+      { c: 4, r: 5, w: 1, h: 1 },
+    ],
+  },
+  {
+    cols: 4,
+    rows: 5,
+    slots: [
+      { c: 1, r: 1, w: 2, h: 2 },
+      { c: 3, r: 1, w: 1, h: 1 },
+      { c: 4, r: 1, w: 1, h: 1 },
+      { c: 3, r: 2, w: 1, h: 2 },
+      { c: 4, r: 2, w: 1, h: 1 },
+      { c: 1, r: 3, w: 1, h: 1 },
+      { c: 2, r: 3, w: 1, h: 1 },
+      { c: 4, r: 3, w: 1, h: 2 },
+      { c: 1, r: 4, w: 1, h: 2 },
+      { c: 2, r: 4, w: 2, h: 1 },
+      { c: 2, r: 5, w: 1, h: 1 },
+      { c: 3, r: 5, w: 1, h: 1 },
+      { c: 4, r: 5, w: 1, h: 1 },
+    ],
+  },
+]
+
+const LG_BLUEPRINTS_13: MosaicBlueprint[] = [
+  {
+    cols: 6,
+    rows: 4,
+    slots: [
+      { c: 1, r: 1, w: 1, h: 1 },
+      { c: 2, r: 1, w: 2, h: 1 },
+      { c: 4, r: 1, w: 1, h: 2 },
+      { c: 5, r: 1, w: 2, h: 1 },
+      { c: 1, r: 2, w: 2, h: 1 },
+      { c: 3, r: 2, w: 1, h: 2 },
+      { c: 5, r: 2, w: 1, h: 1 },
+      { c: 6, r: 2, w: 1, h: 2 },
+      { c: 1, r: 3, w: 1, h: 2 },
+      { c: 2, r: 3, w: 1, h: 1 },
+      { c: 4, r: 3, w: 2, h: 1 },
+      { c: 2, r: 4, w: 2, h: 1 },
+      { c: 4, r: 4, w: 3, h: 1 },
+    ],
+  },
+  {
+    cols: 6,
+    rows: 4,
+    slots: [
+      { c: 1, r: 1, w: 2, h: 2 },
+      { c: 3, r: 1, w: 2, h: 1 },
+      { c: 5, r: 1, w: 1, h: 2 },
+      { c: 6, r: 1, w: 1, h: 1 },
+      { c: 3, r: 2, w: 1, h: 2 },
+      { c: 4, r: 2, w: 1, h: 1 },
+      { c: 6, r: 2, w: 1, h: 2 },
+      { c: 1, r: 3, w: 1, h: 2 },
+      { c: 2, r: 3, w: 1, h: 1 },
+      { c: 4, r: 3, w: 2, h: 1 },
+      { c: 2, r: 4, w: 2, h: 1 },
+      { c: 4, r: 4, w: 1, h: 1 },
+      { c: 5, r: 4, w: 2, h: 1 },
+    ],
+  },
+  {
+    cols: 6,
+    rows: 4,
+    slots: [
+      { c: 1, r: 1, w: 1, h: 2 },
+      { c: 2, r: 1, w: 2, h: 1 },
+      { c: 4, r: 1, w: 2, h: 2 },
+      { c: 6, r: 1, w: 1, h: 1 },
+      { c: 2, r: 2, w: 1, h: 1 },
+      { c: 3, r: 2, w: 1, h: 2 },
+      { c: 6, r: 2, w: 1, h: 2 },
+      { c: 1, r: 3, w: 2, h: 1 },
+      { c: 4, r: 3, w: 1, h: 2 },
+      { c: 5, r: 3, w: 1, h: 1 },
+      { c: 1, r: 4, w: 1, h: 1 },
+      { c: 2, r: 4, w: 2, h: 1 },
+      { c: 5, r: 4, w: 2, h: 1 },
+    ],
+  },
+]
+
+const SM_BLUEPRINTS_5: MosaicBlueprint[] = [
+  {
+    cols: 2,
+    rows: 4,
+    slots: [
+      { c: 1, r: 1, w: 2, h: 1 },
+      { c: 1, r: 2, w: 1, h: 2 },
+      { c: 2, r: 2, w: 1, h: 1 },
+      { c: 2, r: 3, w: 1, h: 1 },
+      { c: 1, r: 4, w: 2, h: 1 },
+    ],
+  },
+]
+
+const MD_BLUEPRINTS_5: MosaicBlueprint[] = [
+  {
+    cols: 4,
+    rows: 2,
+    slots: [
+      { c: 1, r: 1, w: 2, h: 1 },
+      { c: 3, r: 1, w: 1, h: 2 },
+      { c: 4, r: 1, w: 1, h: 1 },
+      { c: 1, r: 2, w: 2, h: 1 },
+      { c: 4, r: 2, w: 1, h: 1 },
+    ],
+  },
+]
+
+const LG_BLUEPRINTS_5: MosaicBlueprint[] = [
+  {
+    cols: 6,
+    rows: 2,
+    slots: [
+      { c: 1, r: 1, w: 2, h: 1 },
+      { c: 3, r: 1, w: 2, h: 2 },
+      { c: 5, r: 1, w: 2, h: 1 },
+      { c: 1, r: 2, w: 2, h: 1 },
+      { c: 5, r: 2, w: 2, h: 1 },
+    ],
+  },
+]
+
+const SM_BLUEPRINTS_4: MosaicBlueprint[] = [
+  {
+    cols: 2,
+    rows: 3,
+    slots: [
+      { c: 1, r: 1, w: 2, h: 1 },
+      { c: 1, r: 2, w: 1, h: 1 },
+      { c: 2, r: 2, w: 1, h: 1 },
+      { c: 1, r: 3, w: 2, h: 1 },
+    ],
+  },
+]
+
+const MD_BLUEPRINTS_4: MosaicBlueprint[] = [
+  {
+    cols: 4,
+    rows: 2,
+    slots: [
+      { c: 1, r: 1, w: 2, h: 2 },
+      { c: 3, r: 1, w: 2, h: 1 },
+      { c: 3, r: 2, w: 1, h: 1 },
+      { c: 4, r: 2, w: 1, h: 1 },
+    ],
+  },
+]
+
+const LG_BLUEPRINTS_4: MosaicBlueprint[] = [
+  {
+    cols: 6,
+    rows: 2,
+    slots: [
+      { c: 1, r: 1, w: 2, h: 2 },
+      { c: 3, r: 1, w: 2, h: 1 },
+      { c: 5, r: 1, w: 2, h: 2 },
+      { c: 3, r: 2, w: 2, h: 1 },
+    ],
+  },
+]
+
+function visualBoxSize(tall: boolean): string {
+  return tall ? "flex-1 min-h-24" : "h-12 sm:h-14 shrink-0"
+}
+
+const WORLD_CARDS: WorldCardConfig[] = [
+  {
+    id: "news",
+    title: "The Sanjay Times",
+    category: "playful",
+    isPaper: true,
+    description: "Classic print broadsheet with press-day headline & column layout.",
+    footerLabel: "READ EDITION",
+    icon: <Newspaper size={15} className="text-world-paper-accent shrink-0" aria-hidden="true" />,
+    renderVisual: (compact, tall) => (
       <div
-        className={`overflow-hidden rounded-lg border border-border bg-bg-inset p-1.5 ${
-          compact ? "h-10" : tall ? "h-24" : "h-14"
-        }`}
+        className={`relative overflow-hidden rounded border border-on-world-paper/25 bg-[#f6f1e7] px-2 py-1 text-[#1c1917] flex flex-col justify-center ${visualBoxSize(tall)}`}
       >
-        <svg viewBox="0 0 180 48" className="h-full w-full">
-          <path
-            d="M 24 6 L 24 42 M 24 14 C 55 14, 55 34, 24 34"
-            stroke="#4ec9b0"
-            strokeWidth="2.5"
-            fill="none"
-            className="bento-dash"
-          />
-          <circle cx="24" cy="14" r="4" fill="#569cd6" />
-          <circle cx="47" cy="24" r="4" fill="#c586c0" className="bento-pulse" />
-          <circle cx="24" cy="34" r="4" fill="#4ec9b0" />
-          <text x="65" y="18" fill="#d4d4d4" fontSize="8">
-            feat: .net-10
-          </text>
-          <text x="65" y="33" fill="#969696" fontSize="7">
-            git log --graph
-          </text>
-        </svg>
+        <p className="text-center font-serif text-[8.5px] sm:text-[9.5px] font-black tracking-wider border-b border-[#1c1917]/25 pb-0.5 leading-none">
+          THE SANJAY TIMES
+        </p>
+        <div className={`mt-1 grid ${compact ? "grid-cols-1" : "grid-cols-2"} gap-1.5 items-center`}>
+          {!compact && (
+            <div
+              className={`rounded-[2px] bg-[#1c1917]/15 transition-colors duration-300 group-hover:bg-[#991b1b]/20 ${
+                tall ? "h-12" : "h-4 sm:h-5"
+              }`}
+            />
+          )}
+          <div className="space-y-1">
+            <div className="h-1.5 w-full rounded-[1px] bg-[#1c1917]/30 bento-type" />
+            <div className="h-1.5 w-4/5 rounded-[1px] bg-[#991b1b]/45 transition-all duration-300 group-hover:w-full" />
+            {tall && <div className="h-1.5 w-3/4 rounded-[1px] bg-[#1c1917]/20" />}
+          </div>
+        </div>
       </div>
     ),
   },
   {
     id: "space",
     title: "Space Mission",
-    description: "Star-chart navigation console with probe trails & Autopilot Tour.",
-    cta: "LAUNCH CONSOLE",
-    accent: "#38bdf8",
-    glowRgba: "rgba(56, 189, 248, 0.22)",
-    cardClass:
-      "rounded-2xl border border-cyan/40 bg-hud-panel/92 shadow-[var(--ds-shadow-cyan)] hover:border-cyan",
-    titleClass: "text-sm font-bold text-ds-text",
-    descClass: "text-[11px] leading-relaxed text-ds-text-dim",
-    ctaClass: "font-mono text-[11px] font-semibold text-cyan",
-    icon: <Rocket size={15} className="text-cyan" />,
-    renderPreview: (compact, tall) => (
+    category: "cosmic",
+    description: "Star-chart navigation console with probe trails and telemetry.",
+    footerLabel: "LAUNCH PROBE",
+    footerColorClass: "text-light-secondary dark:text-dark-secondary",
+    icon: (
+      <Rocket
+        size={16}
+        className="text-light-secondary dark:text-dark-secondary shrink-0"
+        aria-hidden="true"
+      />
+    ),
+    renderVisual: (_compact, tall) => (
       <div
-        className={`overflow-hidden rounded-lg border border-hud-border bg-space-void p-1 ${
-          compact ? "h-10" : tall ? "h-24" : "h-14"
-        }`}
+        className={`rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center px-2 ${visualBoxSize(tall)}`}
       >
-        <svg viewBox="0 0 180 48" className="h-full w-full">
+        <svg viewBox="0 0 140 80" className="w-full h-full" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
           <path
-            d="M 24 34 Q 90 4 152 24"
-            stroke="#38bdf8"
-            strokeWidth="1.5"
+            d="M16 66 Q 70 10 124 30"
             fill="none"
+            stroke="#7BD0FF"
+            strokeWidth="1.75"
             className="bento-dash"
           />
-          <circle cx="24" cy="34" r="6" fill="#38bdf8" />
-          <circle cx="152" cy="24" r="8" fill="#2dd4bf" />
-          <polygon points="94,13 84,9 87,14 84,19" fill="#fbbf24" className="bento-pulse" />
+          <circle cx="16" cy="66" r="4.5" fill="#7BD0FF" />
+          <circle cx="124" cy="30" r="5.5" fill="#34D399" className="bento-pulse" />
+          <polygon points="70,28 82,34 72,40" fill="#F59E0B" className="bento-pulse" />
         </svg>
       </div>
     ),
   },
   {
-    id: "arcade",
-    title: "8-Bit Arcade",
-    description: "World map, Boss HP bar, CRT toggle & chiptune SFX.",
-    cta: "INSERT COIN",
-    accent: "#ffd541",
-    glowRgba: "rgba(255, 213, 65, 0.2)",
-    cardClass:
-      "pixel-box bg-arcade-panel/95 hover:border-pixel-gold",
-    titleClass: "font-pixel text-[11px] text-pixel-cream",
-    descClass: "text-[11px] leading-relaxed text-pixel-dim",
-    ctaClass: "font-pixel text-[8px] text-pixel-green",
-    icon: <Gamepad2 size={15} className="text-pixel-gold" />,
-    renderPreview: (compact, tall) => (
+    id: "git",
+    title: "Git Commit Graph",
+    category: "dev",
+    description: "VS Code editor & terminal with diffs and CLI easter eggs.",
+    footerLabel: "git log --graph",
+    footerColorClass: "text-world-emerald",
+    icon: <GitCommitHorizontal size={16} className="text-world-emerald shrink-0" aria-hidden="true" />,
+    renderVisual: (compact, tall) => (
       <div
-        className={`overflow-hidden border-2 border-arcade-border bg-arcade-inset p-1 ${
-          compact ? "h-10" : tall ? "h-24" : "h-14"
-        }`}
+        className={`rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant px-3 flex items-center justify-between gap-2 ${visualBoxSize(tall)}`}
       >
-        <svg viewBox="0 0 180 48" className="h-full w-full">
-          <line
-            x1="25"
-            y1="32"
-            x2="155"
-            y2="32"
-            stroke="#ffd541"
-            strokeWidth="3"
-            strokeDasharray="6 6"
+        <svg viewBox="0 0 64 48" className="w-11 h-9 shrink-0" aria-hidden="true">
+          <line x1="16" y1="8" x2="16" y2="40" stroke="#34D399" strokeWidth="2" />
+          <path
+            d="M16 14 C 34 14, 34 24, 48 24 C 34 24, 34 34, 16 34"
+            fill="none"
+            stroke="#7BD0FF"
+            strokeWidth="2"
+            className="bento-dash"
           />
-          <rect x="18" y="24" width="14" height="14" fill="#4be36f" />
-          <rect x="82" y="20" width="18" height="18" fill="#ff4757" />
-          <rect x="148" y="24" width="14" height="14" fill="#ffd541" />
-          <rect x="52" y="14" width="10" height="12" fill="#2ee6d6" className="pixel-bob" />
+          <circle cx="16" cy="14" r="3.5" fill="#34D399" />
+          <circle cx="48" cy="24" r="3.5" fill="#7BD0FF" className="bento-pulse" />
+          <circle cx="16" cy="34" r="3.5" fill="#34D399" />
         </svg>
-      </div>
-    ),
-  },
-  {
-    id: "os",
-    title: "SanjayOS Desktop",
-    description: "Draggable app windows, dock, Activity Monitor & zsh terminal.",
-    cta: "Boot SanjayOS",
-    accent: "#a78bfa",
-    glowRgba: "rgba(167, 139, 250, 0.22)",
-    cardClass:
-      "rounded-2xl border border-ds-border bg-ds-surface/92 shadow-[var(--ds-shadow-violet)] hover:border-violet-400",
-    titleClass: "text-sm font-bold text-ds-text",
-    descClass: "text-[11px] leading-relaxed text-ds-text-dim",
-    ctaClass: "font-mono text-[11px] font-semibold text-violet-300",
-    icon: <Monitor size={15} className="text-violet-400" />,
-    renderPreview: (compact, tall) => (
-      <div
-        className={`flex items-center justify-center gap-2 overflow-hidden rounded-lg border border-ds-border bg-ds-void p-2 ${
-          compact ? "h-10" : tall ? "h-24" : "h-14"
-        }`}
-      >
-        <div className="h-full w-20 rounded border border-ds-border bg-ds-surface p-1">
-          <div className="flex gap-1">
-            <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
-            <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-          </div>
-          <div className="mt-1.5 h-1.5 w-10 rounded bg-sky-400/50 transition-all duration-300 group-hover:w-14" />
-        </div>
         {!compact && (
-          <div className="h-full w-20 rounded border border-violet-400/40 bg-ds-surface p-1">
-            <div className="h-1.5 w-10 rounded bg-violet-400/60" />
-            <div className="mt-1.5 h-1.5 w-14 rounded bg-ds-border" />
+          <div className="flex flex-col gap-0.5 min-w-0 text-right">
+            <span className="font-bento-mono text-[11px] sm:text-mono-sm text-light-on-surface dark:text-dark-on-surface truncate">
+              feat: .net-10
+            </span>
+            <span className="font-bento-mono text-[10px] sm:text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+              HEAD → main
+            </span>
           </div>
         )}
-      </div>
-    ),
-  },
-  {
-    id: "neural",
-    title: "AI Neural / RAG",
-    description: 'Knowledge graph with interactive "Ask Sanjay-RAG" Q&A.',
-    cta: "Query Graph",
-    accent: "#a78bfa",
-    glowRgba: "rgba(167, 139, 250, 0.22)",
-    cardClass:
-      "rounded-2xl border border-violet-500/40 bg-[var(--neural-panel)] shadow-[var(--ds-shadow-violet)] hover:border-violet-400",
-    titleClass: "text-sm font-bold text-[var(--neural-ink)]",
-    descClass: "text-[11px] leading-relaxed text-ds-text-dim",
-    ctaClass: "font-mono text-[11px] font-semibold text-violet-300",
-    icon: <Brain size={15} className="text-violet-400" />,
-    renderPreview: (compact, tall) => (
-      <div
-        className={`overflow-hidden rounded-lg border border-ds-border bg-[#060916] p-1 ${
-          compact ? "h-10" : tall ? "h-24" : "h-14"
-        }`}
-      >
-        <svg viewBox="0 0 180 48" className="h-full w-full">
-          <line x1="30" y1="24" x2="90" y2="12" stroke="#a78bfa" strokeWidth="1.5" className="bento-dash" />
-          <line x1="30" y1="24" x2="90" y2="36" stroke="#2dd4bf" strokeWidth="1.5" className="bento-dash" />
-          <line x1="90" y1="12" x2="150" y2="24" stroke="#38bdf8" strokeWidth="1.5" className="bento-dash" />
-          <circle cx="30" cy="24" r="5" fill="#38bdf8" />
-          <circle cx="90" cy="12" r="5" fill="#a78bfa" className="bento-pulse" />
-          <circle cx="90" cy="36" r="5" fill="#2dd4bf" />
-          <circle cx="150" cy="24" r="5" fill="#fbbf24" />
-        </svg>
-      </div>
-    ),
-  },
-  {
-    id: "metro",
-    title: "Career Metro",
-    description: "Subway transit map with color-coded lines & gliding train.",
-    cta: "Board Train",
-    accent: "#38bdf8",
-    glowRgba: "rgba(56, 189, 248, 0.22)",
-    cardClass:
-      "rounded-2xl border border-sky-500/35 bg-ds-surface/95 shadow-[var(--ds-shadow-cyan)] hover:border-sky-400",
-    titleClass: "text-sm font-bold text-ds-text",
-    descClass: "text-[11px] leading-relaxed text-ds-text-dim",
-    ctaClass: "font-mono text-[11px] font-semibold text-sky-400",
-    icon: <TrainFront size={15} className="text-sky-400" />,
-    renderPreview: (compact, tall) => (
-      <div
-        className={`overflow-hidden rounded-lg border border-ds-border bg-ds-inset p-1 ${
-          compact ? "h-10" : tall ? "h-24" : "h-14"
-        }`}
-      >
-        <svg viewBox="0 0 180 48" className="h-full w-full">
-          <path d="M 16 24 L 80 24 L 120 14 L 164 14" stroke="#38bdf8" strokeWidth="3.5" fill="none" />
-          <path d="M 16 24 L 65 38 L 145 38" stroke="#fbbf24" strokeWidth="3" fill="none" />
-          <rect x="44" y="19" width="16" height="10" rx="3" fill="#fbbf24" className="bento-train" />
-          <circle cx="16" cy="24" r="4.5" fill="#090d16" stroke="#38bdf8" strokeWidth="2" />
-          <circle cx="80" cy="24" r="4.5" fill="#090d16" stroke="#38bdf8" strokeWidth="2" />
-          <circle cx="145" cy="38" r="4.5" fill="#090d16" stroke="#fbbf24" strokeWidth="2" />
-        </svg>
-      </div>
-    ),
-  },
-  {
-    id: "cyber",
-    title: "Cyberpunk HUD",
-    description: "TRON Light Cycle arena & Netrunner data-shard breach filter.",
-    cta: "JACK IN",
-    accent: "#e879f9",
-    glowRgba: "rgba(217, 70, 239, 0.24)",
-    cardClass:
-      "rounded-lg border border-fuchsia-500/45 bg-[var(--cyber-panel)] shadow-[0_14px_34px_-12px_rgba(217,70,239,0.45)] hover:border-cyan-400",
-    titleClass: "font-mono text-sm font-bold text-[var(--cyber-ink)]",
-    descClass: "text-[11px] leading-relaxed text-ds-text-dim",
-    ctaClass: "font-mono text-[11px] font-semibold text-fuchsia-300",
-    icon: <Zap size={15} className="text-fuchsia-400" />,
-    renderPreview: (compact, tall) => (
-      <div
-        className={`overflow-hidden border border-fuchsia-500/35 bg-[#080312] p-2 ${
-          compact ? "h-10" : tall ? "h-24" : "h-14"
-        }`}
-        style={{
-          backgroundImage:
-            "radial-gradient(circle at 80% 25%, rgba(0,240,255,0.18), transparent 65%)",
-        }}
-      >
-        <span className="font-mono text-[9px] text-fuchsia-400">BREACH // 0x7F</span>
-        <div className="mt-1.5 h-1.5 w-16 bg-cyan-400/75 transition-all duration-300 group-hover:w-full" />
-      </div>
-    ),
-  },
-  {
-    id: "news",
-    title: "The Sanjay Times",
-    description: "Classic broadsheet newspaper with lead feature, box scores & classifieds.",
-    cta: "READ EDITION",
-    accent: "#991b1b",
-    glowRgba: "rgba(153, 27, 27, 0.22)",
-    cardClass:
-      "rounded-sm border-2 border-[#1c1917] bg-[#faf6ed] text-[#1c1917] shadow-[var(--ds-shadow-ink)] hover:border-[#991b1b]",
-    titleClass: "font-serif text-sm font-extrabold text-[#1c1917]",
-    descClass: "text-[11px] leading-relaxed text-[#44403c]",
-    ctaClass: "font-mono text-[11px] font-bold text-[#991b1b]",
-    icon: <Newspaper size={15} className="text-[#991b1b]" />,
-    renderPreview: (compact, tall) => (
-      <div
-        className={`overflow-hidden border border-[#1c1917] bg-[#f6f1e7] p-1.5 text-[#1c1917] ${
-          compact ? "h-10" : tall ? "h-24" : "h-14"
-        }`}
-      >
-        <p className="text-center font-serif text-[9px] font-black tracking-wider">
-          THE SANJAY TIMES
-        </p>
-        {!compact && (
-          <div className="mt-1.5 grid grid-cols-2 gap-1.5">
-            <div className="h-5 bg-[#1c1917]/15" />
-            <div className="space-y-1">
-              <div className="h-1.5 w-full bg-[#1c1917]/30" />
-              <div className="h-1.5 w-4/5 bg-[#1c1917]/20" />
-            </div>
-          </div>
-        )}
-      </div>
-    ),
-  },
-  {
-    id: "yggdrasil",
-    title: "Yggdrasil Tree",
-    description: "Fullscreen MCU cosmic World Tree with Bifrost orb & Nine Realms.",
-    cta: "OPEN BIFROST",
-    accent: "#34d399",
-    glowRgba: "rgba(52, 211, 153, 0.22)",
-    cardClass:
-      "rounded-2xl border border-emerald-400/40 bg-[var(--ygg-panel)] shadow-[var(--ds-shadow-emerald)] hover:border-emerald-400",
-    titleClass: "text-sm font-bold text-[var(--ygg-ink)]",
-    descClass: "text-[11px] leading-relaxed text-ds-text-dim",
-    ctaClass: "font-mono text-[11px] font-semibold text-emerald-300",
-    icon: <Sparkles size={15} className="text-emerald-500" />,
-    renderPreview: (compact, tall) => (
-      <div
-        className={`relative overflow-hidden rounded-lg border border-emerald-400/25 bg-[#020a09] ${
-          compact ? "h-10" : tall ? "h-24" : "h-14"
-        }`}
-      >
-        <img
-          src="/yggdrasil-tree.jpg"
-          alt="Yggdrasil World Tree"
-          width={360}
-          height={160}
-          className="h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-110"
-        />
       </div>
     ),
   },
   {
     id: "blackhole",
     title: "Black Hole Atom",
+    category: "cosmic",
     description: "Fullscreen singularity with revolving electron nodes & top-side HUD.",
-    cta: "ENTER HORIZON",
-    accent: "#fb923c",
-    glowRgba: "rgba(251, 146, 60, 0.22)",
-    cardClass:
-      "rounded-2xl border border-orange-400/40 bg-[var(--bh-panel)] shadow-[var(--ds-shadow-orange)] hover:border-orange-400",
-    titleClass: "text-sm font-bold text-[var(--bh-ink)]",
-    descClass: "text-[11px] leading-relaxed text-ds-text-dim",
-    ctaClass: "font-mono text-[11px] font-semibold text-orange-300",
-    icon: <Atom size={15} className="text-orange-400" />,
-    renderPreview: (compact, tall) => (
+    footerLabel: "ENTER HORIZON",
+    footerColorClass: "text-light-primary dark:text-dark-primary",
+    icon: (
+      <Sparkles
+        size={16}
+        className="text-light-primary dark:text-dark-primary shrink-0"
+        aria-hidden="true"
+      />
+    ),
+    renderVisual: (_compact, tall) => (
       <div
-        className={`overflow-hidden rounded-lg border border-orange-400/25 bg-[#020308] p-1 ${
-          compact ? "h-10" : tall ? "h-24" : "h-14"
-        }`}
+        className={`rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center p-1 ${visualBoxSize(tall)}`}
       >
-        <svg viewBox="0 0 180 48" className="h-full w-full">
-          <g className="bento-spin" style={{ transformOrigin: "90px 24px" }}>
+        <svg viewBox="0 0 220 100" className="w-full h-full" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <g className="bento-spin">
             <ellipse
-              cx="90"
-              cy="24"
-              rx="58"
-              ry="14"
-              transform="rotate(-20 90 24)"
+              cx="110"
+              cy="50"
+              rx="78"
+              ry="22"
+              transform="rotate(-18 110 50)"
               fill="none"
-              stroke="#38bdf8"
-              strokeWidth="1.1"
-              opacity="0.7"
+              stroke="#F59E0B"
+              strokeWidth="2"
             />
             <ellipse
-              cx="90"
-              cy="24"
-              rx="58"
-              ry="14"
-              transform="rotate(20 90 24)"
+              cx="110"
+              cy="50"
+              rx="78"
+              ry="22"
+              transform="rotate(18 110 50)"
               fill="none"
-              stroke="#fb923c"
-              strokeWidth="1.1"
-              opacity="0.7"
+              stroke="#7BD0FF"
+              strokeWidth="2"
             />
           </g>
-          <circle cx="90" cy="24" r="9" fill="#000000" stroke="#fb923c" strokeWidth="2" />
-          <circle cx="42" cy="36" r="3" fill="#38bdf8" />
-          <circle cx="138" cy="14" r="3" fill="#fb923c" />
+          <circle cx="110" cy="50" r="12" fill="#0D0E12" stroke="#F59E0B" strokeWidth="3" className="bento-pulse" />
+          <circle cx="176" cy="28" r="4.5" fill="#F59E0B" className="bento-pulse" />
+          <circle cx="46" cy="72" r="4.5" fill="#7BD0FF" className="bento-pulse" />
+        </svg>
+      </div>
+    ),
+  },
+  {
+    id: "yggdrasil",
+    title: "Yggdrasil Tree",
+    category: "cosmic",
+    description: "MCU cosmic World Tree with Bifrost realm orbs.",
+    footerLabel: "OPEN BIFROST",
+    footerColorClass: "text-world-emerald",
+    icon: <Trees size={16} className="text-world-emerald shrink-0" aria-hidden="true" />,
+    renderVisual: (_compact, tall) => (
+      <div
+        className={`relative rounded overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest ${visualBoxSize(tall)}`}
+      >
+        <img
+          src="/yggdrasil-tree.jpg"
+          alt="Cosmic Yggdrasil World Tree glowing in emerald and cyan nebula light"
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+        />
+        <div
+          aria-hidden="true"
+          className="bento-scan pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-world-emerald/30 to-transparent"
+        />
+      </div>
+    ),
+  },
+  {
+    id: "ben10",
+    title: "Ben 10 Omnitrix",
+    category: "playful",
+    description: "Dial alien core modules to inspect projects & engineering traits.",
+    footerLabel: "DIAL OMNITRIX",
+    footerColorClass: "text-world-emerald",
+    icon: <Orbit size={16} className="text-world-emerald shrink-0" aria-hidden="true" />,
+    renderVisual: (_compact, tall) => (
+      <div
+        className={`rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center p-1 ${visualBoxSize(tall)}`}
+      >
+        <svg viewBox="0 0 64 64" className="h-full max-h-24 w-auto" aria-hidden="true">
+          <g className="bento-spin">
+            <circle
+              cx="32"
+              cy="32"
+              r="22"
+              fill="none"
+              stroke="#34D399"
+              strokeWidth="2.2"
+              strokeDasharray="7 3"
+            />
+            <polygon points="20,18 44,18 32,32" fill="#34D399" />
+            <polygon points="20,46 44,46 32,32" fill="#34D399" />
+          </g>
+        </svg>
+      </div>
+    ),
+  },
+  {
+    id: "neural",
+    title: "AI Neural / RAG",
+    category: "dev",
+    description: 'Knowledge graph with interactive "Ask Sanjay" RAG chat.',
+    footerLabel: "QUERY GRAPH",
+    footerColorClass: "text-world-violet",
+    icon: <Brain size={16} className="text-world-violet shrink-0" aria-hidden="true" />,
+    renderVisual: (_compact, tall) => (
+      <div
+        className={`rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center px-2 ${visualBoxSize(tall)}`}
+      >
+        <svg viewBox="0 0 120 84" className="w-full h-full" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <line x1="24" y1="42" x2="60" y2="14" stroke="#A78BFA" strokeWidth="1.5" className="bento-dash" />
+          <line x1="24" y1="42" x2="60" y2="70" stroke="#34D399" strokeWidth="1.5" className="bento-dash" />
+          <line x1="60" y1="14" x2="96" y2="42" stroke="#7BD0FF" strokeWidth="1.5" className="bento-dash" />
+          <line x1="60" y1="70" x2="96" y2="42" stroke="#F59E0B" strokeWidth="1.5" className="bento-dash" />
+          <circle cx="24" cy="42" r="4.5" fill="#7BD0FF" />
+          <circle cx="60" cy="14" r="4.5" fill="#A78BFA" className="bento-pulse" />
+          <circle cx="60" cy="70" r="4.5" fill="#34D399" className="bento-pulse" style={{ animationDelay: "0.35s" }} />
+          <circle cx="96" cy="42" r="4.5" fill="#F59E0B" />
         </svg>
       </div>
     ),
@@ -502,81 +561,34 @@ const THEME_CARDS: ThemeCardConfig[] = [
   {
     id: "zodiac",
     title: "Zodiac Vault",
-    description: "3D Jackie Chan Adventures talismans vault with interactive powers & scrolls.",
-    cta: "OPEN VAULT",
-    accent: "#f59e0b",
-    glowRgba: "rgba(245, 158, 11, 0.22)",
-    cardClass:
-      "rounded-2xl border border-amber-500/40 bg-[var(--zodiac-panel)] shadow-[0_14px_30px_-10px_rgba(245,158,11,0.28)] hover:border-amber-500",
-    titleClass: "text-sm font-bold text-[var(--zodiac-ink)]",
-    descClass: "text-[11px] leading-relaxed text-ds-text-dim",
-    ctaClass: "font-mono text-[11px] font-semibold text-[var(--zodiac-accent)]",
-    icon: <Shield size={15} className="text-[var(--zodiac-accent)]" />,
-    renderPreview: (compact, tall) => (
-      <div
-        className={`overflow-hidden rounded-lg border border-amber-500/25 bg-[var(--zodiac-preview)] p-1 ${
-          compact ? "h-10" : tall ? "h-24" : "h-14"
-        }`}
-      >
-        <svg viewBox="0 0 180 48" className="h-full w-full">
-          <polygon
-            points="90,5 110,16 110,32 90,43 70,32 70,16"
-            fill="#1b1f2a"
-            stroke="#f59e0b"
-            strokeWidth="1.8"
-            className="bento-pulse"
-            style={{ transformOrigin: "90px 24px" }}
-          />
-          <circle cx="90" cy="24" r="9" fill="#0f172a" stroke="#fbbf24" strokeWidth="1.2" />
-          <circle cx="90" cy="24" r="3" fill="#f59e0b" />
-          <text x="16" y="27" fill="var(--zodiac-accent)" fontSize="7" fontFamily="monospace">
-            XII
-          </text>
-          <text x="132" y="27" fill="var(--color-ds-text-dim)" fontSize="7" fontFamily="monospace">
-            3D VAULT
-          </text>
-        </svg>
-      </div>
+    category: "playful",
+    description: "Twelve celestial talismans unlocking verified skills & builds.",
+    footerLabel: "OPEN VAULT",
+    footerColorClass: "text-light-primary dark:text-dark-primary",
+    icon: (
+      <ShieldCheck
+        size={16}
+        className="text-light-primary dark:text-dark-primary shrink-0"
+        aria-hidden="true"
+      />
     ),
-  },
-  {
-    id: "ben10",
-    title: "Ben 10 Omnitrix",
-    description: "3D Classic Omnitrix watch with twisting alien dial & DNA transformation slates.",
-    cta: "DIAL OMNITRIX",
-    accent: "#39ff14",
-    glowRgba: "rgba(34, 197, 94, 0.22)",
-    cardClass:
-      "rounded-2xl border border-emerald-500/45 bg-[var(--ben10-panel)] shadow-[0_14px_30px_-10px_rgba(34,197,94,0.25)] hover:border-emerald-500",
-    titleClass: "text-sm font-bold text-[var(--ben10-ink)]",
-    descClass: "text-[11px] leading-relaxed text-ds-text-dim",
-    ctaClass: "font-mono text-[11px] font-semibold text-[var(--ben10-accent)]",
-    icon: <Watch size={15} className="text-[var(--ben10-accent)]" />,
-    renderPreview: (compact, tall) => (
+    renderVisual: (_compact, tall) => (
       <div
-        className={`overflow-hidden rounded-lg border border-emerald-500/25 bg-[var(--ben10-preview)] p-1 ${
-          compact ? "h-10" : tall ? "h-24" : "h-14"
-        }`}
+        className={`rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-around px-2 ${visualBoxSize(tall)}`}
       >
-        <svg viewBox="0 0 180 48" className="h-full w-full">
-          <g className="bento-spin" style={{ transformOrigin: "90px 24px" }}>
-            <circle
-              cx="90"
-              cy="24"
-              r="17"
-              fill="#111827"
-              stroke="#39ff14"
-              strokeWidth="2"
-              strokeDasharray="6 3"
-            />
-            <polygon points="80,12 100,12 90,24 100,36 80,36 90,24" fill="#39ff14" opacity="0.9" />
-          </g>
-          <text x="14" y="27" fill="var(--ben10-accent)" fontSize="7" fontFamily="monospace">
-            OS 10
-          </text>
-          <text x="128" y="27" fill="var(--color-ds-text-dim)" fontSize="7" fontFamily="monospace">
-            3D DIAL
-          </text>
+        <span className="font-bento-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          XII
+        </span>
+        <svg viewBox="0 0 48 48" className="h-9 w-9 sm:h-10 sm:w-10" aria-hidden="true">
+          <polygon
+            points="24,4 42,14 42,34 24,44 6,34 6,14"
+            fill="none"
+            stroke="#F59E0B"
+            strokeWidth="2"
+            className="bento-pulse"
+          />
+          <circle cx="24" cy="24" r="7" fill="none" stroke="#FFC174" strokeWidth="1.5" strokeDasharray="3 2" className="bento-spin" />
+          <circle cx="24" cy="24" r="2.5" fill="#F59E0B" />
         </svg>
       </div>
     ),
@@ -584,32 +596,338 @@ const THEME_CARDS: ThemeCardConfig[] = [
   {
     id: "gauntlet",
     title: "Infinity Gauntlet",
+    category: "cosmic",
     description: "Interactive 3D Uru Gauntlet with six Infinity Stones & Snap shockwave.",
-    cta: "WIELD GAUNTLET",
-    accent: "#facc15",
-    glowRgba: "rgba(234, 179, 8, 0.24)",
-    cardClass:
-      "rounded-2xl border border-yellow-500/45 bg-[var(--gauntlet-panel)] shadow-[0_14px_30px_-10px_rgba(234,179,8,0.28)] hover:border-yellow-400",
-    titleClass: "text-sm font-bold text-[var(--gauntlet-ink)]",
-    descClass: "text-[11px] leading-relaxed text-ds-text-dim",
-    ctaClass: "font-mono text-[11px] font-semibold text-[var(--gauntlet-accent)]",
-    icon: <Gem size={15} className="text-[var(--gauntlet-accent)]" />,
-    renderPreview: (compact, tall) => (
+    footerLabel: "WIELD GAUNTLET",
+    footerColorClass: "text-light-primary dark:text-dark-primary",
+    headerBadge: "?theme=gauntlet",
+    icon: (
+      <Gem
+        size={16}
+        className="text-light-primary dark:text-dark-primary shrink-0"
+        aria-hidden="true"
+      />
+    ),
+    renderVisual: (_compact, tall) => (
       <div
-        className={`overflow-hidden rounded-lg border border-yellow-500/25 bg-[var(--gauntlet-preview)] p-1 ${
-          compact ? "h-10" : tall ? "h-24" : "h-14"
-        }`}
+        className={`rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center p-1 ${visualBoxSize(tall)}`}
       >
-        <svg viewBox="0 0 180 48" className="h-full w-full">
-          <circle cx="48" cy="24" r="6" fill="#22c55e" className="bento-pulse" style={{ animationDelay: "0s" }} />
-          <circle cx="69" cy="18" r="6" fill="#a855f7" className="bento-pulse" style={{ animationDelay: "0.2s" }} />
-          <circle cx="90" cy="16" r="6" fill="#3b82f6" className="bento-pulse" style={{ animationDelay: "0.4s" }} />
-          <circle cx="111" cy="18" r="6" fill="#ef4444" className="bento-pulse" style={{ animationDelay: "0.6s" }} />
-          <circle cx="132" cy="24" r="6" fill="#f97316" className="bento-pulse" style={{ animationDelay: "0.8s" }} />
-          <circle cx="90" cy="34" r="7.5" fill="#facc15" className="bento-pulse" style={{ animationDelay: "1s" }} />
+        <svg viewBox="0 0 200 56" className="w-full h-full max-h-20" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <circle cx="44" cy="24" r="6" fill="#A78BFA" className="bento-pulse" style={{ animationDelay: "0s" }} />
+          <circle cx="68" cy="18" r="6" fill="#7BD0FF" className="bento-pulse" style={{ animationDelay: "0.2s" }} />
+          <circle cx="92" cy="16" r="6" fill="#FF5449" className="bento-pulse" style={{ animationDelay: "0.4s" }} />
+          <circle cx="116" cy="18" r="6" fill="#F59E0B" className="bento-pulse" style={{ animationDelay: "0.6s" }} />
+          <circle cx="140" cy="24" r="6" fill="#34D399" className="bento-pulse" style={{ animationDelay: "0.8s" }} />
+          <circle cx="92" cy="38" r="8" fill="#FFC174" className="bento-pulse" style={{ animationDelay: "1s" }} />
         </svg>
       </div>
     ),
+  },
+  {
+    id: "cyber",
+    title: "Cyberpunk Hack",
+    category: "dev",
+    description: "Neon breach console with interactive terminal decrypt & grid FX.",
+    footerLabel: "JACK IN",
+    footerColorClass: "text-world-magenta",
+    icon: <Zap size={16} className="text-world-magenta shrink-0" aria-hidden="true" />,
+    renderVisual: (_compact, tall) => (
+      <div
+        className={`relative overflow-hidden rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant px-2.5 py-1 flex flex-col justify-center gap-1 ${visualBoxSize(tall)}`}
+      >
+        <span className="font-bento-mono text-[11px] sm:text-mono-sm text-world-magenta truncate leading-tight">
+          BREACH // 0x7F
+        </span>
+        <div className="h-1.5 w-14 rounded-sm bg-light-secondary dark:bg-dark-secondary transition-all duration-300 group-hover:w-full" />
+        {tall && (
+          <span className="font-bento-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate leading-tight">
+            .NET_10_CORE • GRANTED
+          </span>
+        )}
+        <div
+          aria-hidden="true"
+          className="bento-scan pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-world-magenta/20 to-transparent"
+        />
+      </div>
+    ),
+  },
+  {
+    id: "arcade",
+    title: "8-Bit Arcade",
+    category: "playful",
+    description: "World map, Boss HP bar, CRT toggle & chiptune SFX.",
+    footerLabel: "PRESS START",
+    footerColorClass: "text-light-primary dark:text-dark-primary",
+    headerBadge: "?theme=arcade",
+    icon: (
+      <Gamepad2
+        size={16}
+        className="text-light-primary dark:text-dark-primary shrink-0"
+        aria-hidden="true"
+      />
+    ),
+    renderVisual: (_compact, tall) => (
+      <div
+        className={`rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center px-3 ${visualBoxSize(tall)}`}
+      >
+        <svg viewBox="0 0 240 48" className="w-full h-full max-h-14" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <line
+            x1="20"
+            y1="28"
+            x2="220"
+            y2="28"
+            stroke="#F59E0B"
+            strokeWidth="2.5"
+            className="bento-dash"
+          />
+          <rect x="16" y="20" width="14" height="14" fill="#34D399" />
+          <rect x="64" y="10" width="14" height="14" fill="#7BD0FF" className="bento-bob" />
+          <rect x="112" y="16" width="18" height="18" fill="#FF5449" className="bento-pulse" />
+          <rect x="166" y="18" width="14" height="14" fill="#A78BFA" className="bento-bob" style={{ animationDelay: "0.25s" }} />
+          <rect x="208" y="20" width="14" height="14" fill="#F59E0B" />
+        </svg>
+      </div>
+    ),
+  },
+  {
+    id: "metro",
+    title: "Career Metro",
+    category: "dev",
+    description: "Subway transit map with color-coded lines & gliding train.",
+    footerLabel: "RIDE LINE",
+    footerColorClass: "text-light-secondary dark:text-dark-secondary",
+    headerBadge: "?theme=metro",
+    icon: (
+      <TrainFront
+        size={16}
+        className="text-light-secondary dark:text-dark-secondary shrink-0"
+        aria-hidden="true"
+      />
+    ),
+    renderVisual: (_compact, tall) => (
+      <div
+        className={`rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-center px-3 ${visualBoxSize(tall)}`}
+      >
+        <svg viewBox="0 0 180 48" className="w-full h-full max-h-14" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <path d="M 16 24 L 80 24 L 120 14 L 164 14" stroke="#7BD0FF" strokeWidth="3" fill="none" />
+          <path d="M 16 24 L 65 38 L 152 38" stroke="#F59E0B" strokeWidth="2.5" fill="none" />
+          <rect x="24" y="19" width="16" height="10" rx="3" fill="#F59E0B" className="bento-train" />
+          <circle cx="16" cy="24" r="4.5" fill="#0D0E12" stroke="#7BD0FF" strokeWidth="2" />
+          <circle cx="80" cy="24" r="4.5" fill="#0D0E12" stroke="#E3E2E7" strokeWidth="2" />
+          <circle cx="152" cy="38" r="4.5" fill="#0D0E12" stroke="#F59E0B" strokeWidth="2" />
+        </svg>
+      </div>
+    ),
+  },
+  {
+    id: "os",
+    title: "SanjayOS Desktop",
+    category: "dev",
+    description: "Draggable windows & dock.",
+    footerLabel: "BOOT OS",
+    footerColorClass: "text-light-secondary dark:text-dark-secondary",
+    icon: (
+      <Monitor
+        size={16}
+        className="text-light-secondary dark:text-dark-secondary shrink-0"
+        aria-hidden="true"
+      />
+    ),
+    renderVisual: (_compact, tall) => (
+      <div
+        className={`rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant p-1.5 grid grid-cols-2 gap-1.5 ${visualBoxSize(tall)}`}
+      >
+        <div className="rounded-sm border border-light-outline-variant dark:border-dark-outline-variant p-1 flex flex-col gap-1 transition-transform duration-300 group-hover:-translate-y-0.5">
+          <div className="flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-dark-error" />
+            <span className="w-1.5 h-1.5 rounded-full bg-dark-primary-container" />
+            <span className="w-1.5 h-1.5 rounded-full bg-world-emerald" />
+          </div>
+          <div className="h-1.5 w-1/2 rounded-sm bg-light-secondary/60 dark:bg-dark-secondary/60 transition-all duration-300 group-hover:w-full" />
+        </div>
+        <div className="rounded-sm border border-light-outline-variant dark:border-dark-outline-variant p-1 flex flex-col gap-1 transition-transform duration-300 group-hover:translate-y-0.5">
+          <div className="h-1.5 w-2/3 rounded-sm bg-world-violet/60 transition-all duration-300 group-hover:w-full" />
+          <div className="h-1 w-full rounded-sm bg-light-outline-variant dark:bg-dark-outline-variant" />
+        </div>
+      </div>
+    ),
+  },
+]
+
+const SKILL_FILTERS: { id: "all" | SkillCategory; label: string }[] = [
+  { id: "all", label: "All Stack" },
+  { id: "backend", label: ".NET & Data" },
+  { id: "frontend", label: "Frontend & 3D" },
+  { id: "ai", label: "AI & Cloud" },
+]
+
+const SKILLS: SkillItem[] = [
+  // .NET & Backend
+  {
+    id: "csharp-dotnet",
+    name: "C# / .NET Core 10",
+    group: "backend",
+    tag: "CORE BACKEND",
+    worldTitle: "Git Commit Graph",
+    theme: "git",
+    note: "Full-stack .NET 10 APIs, clean architecture, and high-reliability backend services.",
+  },
+  {
+    id: "rest-api",
+    name: "REST API",
+    group: "backend",
+    tag: "API DESIGN",
+    worldTitle: "Career Metro",
+    theme: "metro",
+    note: "Versioned REST endpoints, OpenAPI/Swagger contracts, and middleware pipelines.",
+  },
+  {
+    id: "python",
+    name: "Python",
+    group: "backend",
+    tag: "AI & SCRIPTING",
+    worldTitle: "AI Neural / RAG",
+    theme: "neural",
+    note: "Generative AI tooling, RAG orchestration, and backend automation scripts.",
+  },
+  {
+    id: "java",
+    name: "Java",
+    group: "backend",
+    tag: "CORE OOP",
+    worldTitle: "Zodiac Vault",
+    theme: "zodiac",
+    note: "Strong Core Java & OOP foundations paired with DSA problem-solving.",
+  },
+  // Frontend & 3D
+  {
+    id: "react",
+    name: "React 19",
+    group: "frontend",
+    tag: "UI SYSTEMS",
+    worldTitle: "SanjayOS Desktop",
+    theme: "os",
+    note: "Interactive windowed shells, hooks, and modular component architectures.",
+  },
+  {
+    id: "angular",
+    name: "Angular 22",
+    group: "frontend",
+    tag: "ENTERPRISE UI",
+    worldTitle: "Career Metro",
+    theme: "metro",
+    note: "Scalable enterprise SPAs, reactive forms, and typed service layers.",
+  },
+  {
+    id: "typescript",
+    name: "TypeScript 6.0",
+    group: "frontend",
+    tag: "TYPE SAFETY",
+    worldTitle: "Cyberpunk Hack",
+    theme: "cyber",
+    note: "Strict discriminated unions, typed state machines, and zero-any modules.",
+  },
+  {
+    id: "threejs",
+    name: "Three.js / WebGL",
+    group: "frontend",
+    tag: "3D INTERACTION",
+    worldTitle: "Infinity Gauntlet",
+    theme: "gauntlet",
+    note: "Interactive 3D Uru Gauntlet, orbital particle systems, and WebGL2 shaders.",
+  },
+  // AI & RAG
+  {
+    id: "agentic-ai",
+    name: "Agentic AI",
+    group: "ai",
+    tag: "MULTI-LLM",
+    worldTitle: "AI Neural / RAG",
+    theme: "neural",
+    note: "Agentic workflows with multi-LLM fallback reliability and tool orchestration.",
+  },
+  {
+    id: "rag",
+    name: "RAG Pipelines",
+    group: "ai",
+    tag: "RETRIEVAL",
+    worldTitle: "AI Neural / RAG",
+    theme: "neural",
+    note: "Retrieval-augmented generation pipelines with grounded context and citations.",
+  },
+  {
+    id: "claude-openai",
+    name: "OpenAI / Claude Code",
+    group: "ai",
+    tag: "CERTIFIED 2026",
+    worldTitle: "Black Hole Atom",
+    theme: "blackhole",
+    note: "Anthropic Certified Claude Developer – Foundation (2026) & multi-provider LLMs.",
+  },
+  {
+    id: "langchain",
+    name: "LangChain",
+    group: "ai",
+    tag: "ORCHESTRATION",
+    worldTitle: "Space Mission",
+    theme: "space",
+    note: "Composable LLM chains, prompt routing, and structured output parsing.",
+  },
+  // Data & Storage
+  {
+    id: "sqlserver",
+    name: "SQL Server 2022",
+    group: "backend",
+    tag: "RELATIONAL DB",
+    worldTitle: "Zodiac Vault",
+    theme: "zodiac",
+    note: "Relational schema design, indexing, and production query optimization.",
+  },
+  {
+    id: "mysql",
+    name: "MySQL",
+    group: "backend",
+    tag: "RELATIONAL DB",
+    worldTitle: "8-Bit Arcade",
+    theme: "arcade",
+    note: "Structured transactional tables, joins, and normalized data modeling.",
+  },
+  {
+    id: "mongodb",
+    name: "MongoDB",
+    group: "backend",
+    tag: "DOCUMENT DB",
+    worldTitle: "Ben 10 Omnitrix",
+    theme: "ben10",
+    note: "Flexible document schemas for fast iteration and nested payloads.",
+  },
+  // Cloud & Tooling
+  {
+    id: "azure",
+    name: "Azure (AZ-900)",
+    group: "ai",
+    tag: "CERTIFIED 2026",
+    worldTitle: "Yggdrasil Tree",
+    theme: "yggdrasil",
+    note: "Microsoft Azure Fundamentals (2026) — cloud deployment and app services.",
+  },
+  {
+    id: "gcp",
+    name: "Google Cloud",
+    group: "ai",
+    tag: "CLOUD",
+    worldTitle: "Space Mission",
+    theme: "space",
+    note: "Cloud hosting, APIs, and scalable service integrations.",
+  },
+  {
+    id: "postman-swagger",
+    name: "Postman & Swagger",
+    group: "ai",
+    tag: "API TOOLING",
+    worldTitle: "Git Commit Graph",
+    theme: "git",
+    note: "Automated API collection testing and interactive OpenAPI documentation.",
   },
 ]
 
@@ -622,223 +940,588 @@ function shuffleArray<T>(items: T[]): T[] {
   return copy
 }
 
-function createRandomLayout() {
-  const desktopBp = MOSAIC_BLUEPRINTS[Math.floor(Math.random() * MOSAIC_BLUEPRINTS.length)]
-  const mobileBp =
-    MOBILE_MOSAIC_BLUEPRINTS[Math.floor(Math.random() * MOBILE_MOSAIC_BLUEPRINTS.length)]
+function buildRandomizedSlots(blueprints: MosaicBlueprint[]): MosaicSlot[] {
+  const bp = blueprints[Math.floor(Math.random() * blueprints.length)]
   const flipH = Math.random() > 0.5
   const flipV = Math.random() > 0.5
-
-  const desktopSlots = desktopBp.map((s) => ({
-    c: flipH ? 7 - s.c - s.w + 1 : s.c,
-    r: flipV ? 5 - s.r - s.h + 1 : s.r,
+  const transformed = bp.slots.map((s) => ({
+    c: flipH ? bp.cols - s.c - s.w + 2 : s.c,
+    r: flipV ? bp.rows - s.r - s.h + 2 : s.r,
     w: s.w,
     h: s.h,
   }))
-  const mobileSlots = mobileBp.map((s) => ({
-    c: flipH ? 3 - s.c - s.w + 1 : s.c,
-    r: flipV ? 10 - s.r - s.h + 1 : s.r,
-    w: s.w,
-    h: s.h,
-  }))
+  return shuffleArray(transformed)
+}
 
-  const cards = shuffleArray(THEME_CARDS)
-  return cards.map((card, index) => ({
-    card,
-    desktopSlot: desktopSlots[index],
-    mobileSlot: mobileSlots[index],
-    index,
-  }))
+type TierSlots = Record<ViewportTier, MosaicSlot[]>
+
+type FilterLayouts = Record<WorldFilter, TierSlots>
+
+function createRandomizedLayouts(): { order: WorldCardConfig[]; layouts: FilterLayouts } {
+  return {
+    order: shuffleArray(WORLD_CARDS),
+    layouts: {
+      all: {
+        sm: buildRandomizedSlots(SM_BLUEPRINTS_13),
+        md: buildRandomizedSlots(MD_BLUEPRINTS_13),
+        lg: buildRandomizedSlots(LG_BLUEPRINTS_13),
+      },
+      dev: {
+        sm: buildRandomizedSlots(SM_BLUEPRINTS_5),
+        md: buildRandomizedSlots(MD_BLUEPRINTS_5),
+        lg: buildRandomizedSlots(LG_BLUEPRINTS_5),
+      },
+      cosmic: {
+        sm: buildRandomizedSlots(SM_BLUEPRINTS_4),
+        md: buildRandomizedSlots(MD_BLUEPRINTS_4),
+        lg: buildRandomizedSlots(LG_BLUEPRINTS_4),
+      },
+      playful: {
+        sm: buildRandomizedSlots(SM_BLUEPRINTS_4),
+        md: buildRandomizedSlots(MD_BLUEPRINTS_4),
+        lg: buildRandomizedSlots(LG_BLUEPRINTS_4),
+      },
+    },
+  }
+}
+
+function detectViewportTier(): ViewportTier {
+  if (typeof window === "undefined") return "lg"
+  if (window.matchMedia("(min-width: 1024px)").matches) return "lg"
+  if (window.matchMedia("(min-width: 768px)").matches) return "md"
+  return "sm"
 }
 
 export function VersionSelector({ onSelect, onOpenPalette }: Props) {
   const reduced = useReducedMotion()
-  const [hovered, setHovered] = useState<ThemeId | null>(null)
+  const [{ order, layouts }] = useState(createRandomizedLayouts)
+  const [tier, setTier] = useState<ViewportTier>(detectViewportTier)
+  const [worldFilter, setWorldFilter] = useState<WorldFilter>("all")
+  const [skillFilter, setSkillFilter] = useState<"all" | SkillCategory>("all")
+  const [selectedSkillId, setSelectedSkillId] = useState<string>(SKILLS[0].id)
   const [resumeOpen, setResumeOpen] = useState(false)
-  const [layout] = useState(createRandomLayout)
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== "undefined" ? window.matchMedia("(max-width: 767px)").matches : false
-  )
-  const gridRef = useRef<HTMLDivElement>(null)
-  const spotlightRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 767px)")
-    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches)
-    mq.addEventListener("change", onChange)
-    return () => mq.removeEventListener("change", onChange)
+    const mqLg = window.matchMedia("(min-width: 1024px)")
+    const mqMd = window.matchMedia("(min-width: 768px)")
+    const updateTier = () => setTier(detectViewportTier())
+    mqLg.addEventListener("change", updateTier)
+    mqMd.addEventListener("change", updateTier)
+    return () => {
+      mqLg.removeEventListener("change", updateTier)
+      mqMd.removeEventListener("change", updateTier)
+    }
   }, [])
 
-  const activeTheme = useMemo(
-    () => THEME_CARDS.find((t) => t.id === hovered) ?? null,
-    [hovered]
+  const selectedSkill = useMemo(
+    () => SKILLS.find((s) => s.id === selectedSkillId) ?? SKILLS[0],
+    [selectedSkillId]
   )
 
+  const visibleWorlds = useMemo(() => {
+    const filtered =
+      worldFilter === "all" ? order : order.filter((card) => card.category === worldFilter)
+    const activeTierLayouts = layouts[worldFilter]
+    return filtered.map((card, index) => ({
+      card,
+      smSlot: activeTierLayouts.sm[index],
+      mdSlot: activeTierLayouts.md[index],
+      lgSlot: activeTierLayouts.lg[index],
+      activeSlot: activeTierLayouts[tier][index],
+      index,
+    }))
+  }, [order, layouts, worldFilter, tier])
+
   function pickRandom() {
-    const pick = THEME_CARDS[Math.floor(Math.random() * THEME_CARDS.length)]
+    const pick = WORLD_CARDS[Math.floor(Math.random() * WORLD_CARDS.length)]
     onSelect(pick.id)
   }
 
-  function handleGridMouseMove(e: React.MouseEvent<HTMLDivElement>) {
-    if (reduced || !gridRef.current || !spotlightRef.current) return
-    const rect = gridRef.current.getBoundingClientRect()
-    spotlightRef.current.style.setProperty("--mx", `${e.clientX - rect.left}px`)
-    spotlightRef.current.style.setProperty("--my", `${e.clientY - rect.top}px`)
-    spotlightRef.current.style.opacity = "1"
-  }
-
-  function handleGridMouseLeave() {
-    if (spotlightRef.current) {
-      spotlightRef.current.style.opacity = "0"
-    }
+  function renderSkillPills(ids: string[]) {
+    return ids.map((id) => {
+      const skill = SKILLS.find((s) => s.id === id)
+      if (!skill) return null
+      const active = selectedSkillId === skill.id
+      return (
+        <button
+          key={skill.id}
+          type="button"
+          onClick={() => setSelectedSkillId(skill.id)}
+          className={
+            active
+              ? "px-gutter-sm py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container font-bento-mono text-mono-sm transition-colors duration-120"
+              : "px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary font-bento-mono text-mono-sm transition-colors duration-120"
+          }
+        >
+          {skill.name}
+        </button>
+      )
+    })
   }
 
   return (
-    <div className="relative flex min-h-svh flex-col items-center justify-center overflow-hidden bg-ds-void px-4 py-10 text-ds-text">
+    <div className="min-h-screen bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased selection:bg-dark-primary-container selection:text-dark-on-primary-container">
       {resumeOpen && <ResumeModal onClose={() => setResumeOpen(false)} />}
 
-      {/* Subtle world-palette tint only when hovering a specific world */}
-      <div
-        className="pointer-events-none fixed inset-0 transition-opacity duration-500"
-        style={{
-          opacity: activeTheme ? 1 : 0,
-          background: activeTheme
-            ? `radial-gradient(circle at 50% 28%, ${activeTheme.glowRgba}, transparent 62%)`
-            : undefined,
-        }}
-      />
+      {/* Sticky Top Command Bar */}
+      <header className="sticky top-0 z-30 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface">
+        <div className="max-w-7xl mx-auto px-gutter-md sm:px-page-margin py-gutter-sm sm:py-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm sm:gap-gutter-md">
+          {/* Identity */}
+          <div className="flex items-center gap-gutter-sm sm:gap-gutter-md">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container flex items-center justify-center font-headline text-title-md shrink-0">
+              SV
+            </div>
+            <div className="flex flex-col">
+              <span className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface leading-tight">
+                {profile.name}
+              </span>
+              <span className="font-bento-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                {profile.title}
+              </span>
+            </div>
+          </div>
 
-      {/* Foreground Content */}
-      <motion.div
-        initial={reduced ? undefined : { opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
-        className="ds-fade-group relative z-10 w-full max-w-6xl"
-      >
-        <div className="text-center">
-          <p className="font-mono text-xs text-ds-text-dim">
-            <span className="font-semibold text-ds-text">{profile.name}</span> · {profile.title}
-          </p>
-          <h1 className="mt-2.5 text-3xl font-bold tracking-tight text-ds-text sm:text-4xl">
-            Choose Your Portfolio Version
-          </h1>
-          <p className="mx-auto mt-2 max-w-xl text-sm text-ds-text-dim">
-            Thirteen interactive worlds, one portfolio. Share direct{" "}
-            <code className="font-mono text-xs text-ds-text">?theme=</code> links or use
-            Back/Forward anytime.
-          </p>
-
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          {/* Global Actions */}
+          <nav aria-label="Portfolio tools" className="flex flex-wrap items-center gap-gutter-xs sm:gap-gutter-sm">
             <button
               type="button"
               onClick={pickRandom}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-cyan/50 bg-ds-surface px-4 py-2 font-mono text-xs text-cyan transition hover:border-cyan hover:bg-cyan/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan sm:min-h-9 sm:py-1.5"
+              className="inline-flex items-center justify-center gap-gutter-xs sm:gap-gutter-sm px-gutter-sm sm:px-gutter-md py-gutter-xs sm:py-gutter-sm rounded bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container hover:opacity-90 focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary transition-colors duration-120"
             >
-              <Shuffle size={13} /> Surprise Me
+              <Shuffle size={15} aria-hidden="true" />
+              <span className="font-label text-label-sm sm:text-label-lg">Surprise Me</span>
             </button>
+
             <button
               type="button"
               onClick={() => setResumeOpen(true)}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-ds-border bg-ds-surface px-4 py-2 font-mono text-xs text-ds-text transition hover:border-cyan/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan sm:min-h-9 sm:py-1.5"
+              className="inline-flex items-center justify-center gap-gutter-xs sm:gap-gutter-sm px-gutter-sm sm:px-gutter-md py-gutter-xs sm:py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-120"
             >
-              <FileText size={13} /> Quick Resume / PDF
+              <FileText size={15} aria-hidden="true" />
+              <span className="font-label text-label-sm sm:text-label-lg">
+                <span className="hidden sm:inline">Quick </span>Resume
+                <span className="hidden sm:inline"> / PDF</span>
+              </span>
             </button>
+
             <button
               type="button"
               onClick={onOpenPalette}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-ds-border bg-ds-surface px-4 py-2 font-mono text-xs text-ds-text-dim transition hover:border-violet-400 hover:text-violet-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan sm:min-h-9 sm:py-1.5"
+              className="inline-flex items-center justify-center gap-gutter-xs sm:gap-gutter-sm px-gutter-sm sm:px-gutter-md py-gutter-xs sm:py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-120"
             >
-              <Search size={13} /> Command Palette (Ctrl+K)
+              <Search size={15} aria-hidden="true" />
+              <span className="font-label text-label-sm sm:text-label-lg hidden sm:inline">
+                Command Palette
+              </span>
+              <span className="font-label text-label-sm sm:hidden">Search</span>
+              <kbd className="hidden sm:inline-flex font-bento-mono text-mono-sm px-gutter-xs rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                Ctrl+K
+              </kbd>
             </button>
-            <InkThemeToggle className="h-11 w-11 rounded-lg border border-ds-border bg-ds-surface text-ds-text hover:border-cyan hover:text-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan sm:h-9 sm:w-9" />
-          </div>
+
+            <InkThemeToggle className="w-8 h-8 sm:w-9 sm:h-9 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container" />
+          </nav>
         </div>
+      </header>
 
-        {/* Randomized 6x4 Bento Mosaic Grid */}
-        <div
-          ref={gridRef}
-          onMouseMove={handleGridMouseMove}
-          onMouseLeave={handleGridMouseLeave}
-          className="bento-mosaic-grid relative mt-8 grid grid-cols-2 auto-rows-[136px] gap-3 md:grid-cols-6 md:auto-rows-[138px] md:gap-3.5"
+      <main className="max-w-7xl mx-auto px-gutter-md sm:px-page-margin pt-gutter-lg sm:pt-gutter-xl pb-24 flex flex-col gap-gutter-lg sm:gap-gutter-xl">
+        {/* Hero Title & Category Filters */}
+        <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-md sm:gap-gutter-lg">
+          <div className="flex flex-col gap-gutter-sm max-w-2xl">
+            <h1 className="font-headline text-display-lg-mobile lg:text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance">
+              Choose Your Portfolio Version
+            </h1>
+            <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+              Thirteen interactive worlds, one portfolio. Share direct{" "}
+              <code className="font-bento-mono text-mono-sm px-gutter-xs py-gutter-xs rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant">
+                ?theme=
+              </code>{" "}
+              links or use Back/Forward anytime.
+            </p>
+          </div>
+
+          {/* Filter Chips */}
+          <div className="flex flex-wrap items-center gap-gutter-xs sm:gap-gutter-sm" role="group" aria-label="Filter worlds by category">
+            {WORLD_FILTERS.map((filter) => {
+              const active = worldFilter === filter.id
+              return (
+                <button
+                  key={filter.id}
+                  type="button"
+                  onClick={() => setWorldFilter(filter.id)}
+                  className={
+                    active
+                      ? "inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container border border-transparent transition-colors duration-120"
+                      : "inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-120"
+                  }
+                >
+                  {filter.icon}
+                  <span className="font-label text-label-sm">{filter.label}</span>
+                </button>
+              )
+            })}
+          </div>
+        </section>
+
+        {/* Zero-Gap Randomized Bento Grid across Mobile (2 cols), Tablet (4 cols), Desktop (6 cols) */}
+        <section
+          aria-label="Interactive portfolio worlds"
+          className="bento-mosaic-grid grid grid-cols-2 auto-rows-[170px] gap-gutter-sm md:grid-cols-4 md:auto-rows-[176px] md:gap-gutter-bento lg:grid-cols-6 lg:auto-rows-[184px]"
         >
-          {/* Shared Cursor Spotlight */}
-          <div
-            ref={spotlightRef}
-            className="pointer-events-none absolute -inset-4 rounded-3xl opacity-0 transition-opacity duration-300"
-            style={{
-              background:
-                "radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,0.07), transparent 70%)",
-            }}
-          />
+          {visibleWorlds.map(({ card, smSlot, mdSlot, lgSlot, activeSlot, index }) => {
+            const isCompact = activeSlot.w === 1 && activeSlot.h === 1
+            const isWide = activeSlot.w >= 2
+            const isTall = activeSlot.h >= 2
+            const surfaceClass = card.isPaper
+              ? "bg-world-paper text-on-world-paper"
+              : "bg-light-surface-container-low dark:bg-dark-surface-container-low"
 
-          {layout.map(({ card, desktopSlot, mobileSlot, index }) => {
-            const slot = isMobile ? mobileSlot : desktopSlot
-            const isCompact = slot.w === 1 && slot.h === 1
-            const isTall = slot.h === 2
             const slotStyle = {
-              "--bento-c": slot.c,
-              "--bento-r": slot.r,
-              "--bento-w": slot.w,
-              "--bento-h": slot.h,
+              "--bento-sm-c": smSlot.c,
+              "--bento-sm-r": smSlot.r,
+              "--bento-sm-w": smSlot.w,
+              "--bento-sm-h": smSlot.h,
+              "--bento-md-c": mdSlot.c,
+              "--bento-md-r": mdSlot.r,
+              "--bento-md-w": mdSlot.w,
+              "--bento-md-h": mdSlot.h,
+              "--bento-lg-c": lgSlot.c,
+              "--bento-lg-r": lgSlot.r,
+              "--bento-lg-w": lgSlot.w,
+              "--bento-lg-h": lgSlot.h,
             } as CSSProperties
 
             return (
-              <motion.button
-                key={card.id}
-                type="button"
-                onClick={() => onSelect(card.id)}
-                onMouseEnter={() => setHovered(card.id)}
-                onMouseMove={(e) => {
-                  if (reduced) return
-                  const rect = e.currentTarget.getBoundingClientRect()
-                  const x = (e.clientX - rect.left) / rect.width - 0.5
-                  const y = (e.clientY - rect.top) / rect.height - 0.5
-                  e.currentTarget.style.transform = `perspective(750px) rotateX(${(-y * 5.5).toFixed(2)}deg) rotateY(${(x * 5.5).toFixed(2)}deg) translateY(-3px)`
+              <motion.a
+                key={`${worldFilter}-${card.id}`}
+                href={`?theme=${card.id}`}
+                onClick={(e) => {
+                  e.preventDefault()
+                  onSelect(card.id)
                 }}
-                onMouseLeave={(e) => {
-                  setHovered(null)
-                  e.currentTarget.style.transform = ""
-                }}
-                initial={reduced ? undefined : { opacity: 0, y: 12, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.35, delay: reduced ? 0 : index * 0.03 }}
+                initial={reduced ? undefined : { opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.25, delay: reduced ? 0 : index * 0.02 }}
                 style={slotStyle}
-                className={`bento-mosaic-slot group relative flex flex-col justify-between overflow-hidden p-3 text-left whitespace-normal transition-[border-color,box-shadow,opacity,transform] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan md:p-4 ${card.cardClass}`}
+                className={`bento-mosaic-slot ${surfaceClass} group rounded-md border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary flex flex-col justify-between overflow-hidden transition-colors duration-120 focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary ${
+                  isCompact ? "p-3 gap-2" : "p-3 sm:p-4 gap-2"
+                }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <span className="shrink-0">{card.icon}</span>
-                    <h2 className={`truncate ${card.titleClass}`}>{card.title}</h2>
-                  </div>
-                  <ArrowRight
-                    size={13}
-                    className="shrink-0 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100"
-                    style={{ color: card.accent }}
-                  />
-                </div>
-
-                <div className="my-auto py-1">
-                  {card.renderPreview(isCompact, isTall)}
-                </div>
-
-                <div className="flex items-end justify-between gap-2">
-                  {!isCompact ? (
-                    <p
-                      className={`${
-                        isMobile && !isTall ? "line-clamp-1" : "line-clamp-2"
-                      } ${card.descClass}`}
+                <header className="flex items-start justify-between gap-1.5 min-w-0 shrink-0">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    {card.icon}
+                    <h2
+                      className={`font-title leading-tight min-w-0 ${
+                        isCompact || !isWide ? "text-[13.5px] sm:text-sm" : "text-title-md"
+                      } ${
+                        card.isPaper
+                          ? "text-on-world-paper"
+                          : "text-light-on-surface dark:text-dark-on-surface"
+                      }`}
                     >
-                      {card.description}
-                    </p>
+                      {card.title}
+                    </h2>
+                  </div>
+
+                  {card.headerBadge && isWide ? (
+                    <span className="font-bento-mono text-[11px] text-light-on-surface-variant dark:text-dark-on-surface-variant shrink-0">
+                      {card.headerBadge}
+                    </span>
                   ) : (
-                    <span className={`whitespace-nowrap ${card.ctaClass}`}>{card.cta}</span>
+                    <ArrowUpRight
+                      size={15}
+                      className={`shrink-0 transition-colors duration-120 ${
+                        card.isPaper
+                          ? "text-on-world-paper opacity-60 group-hover:opacity-100"
+                          : "text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:text-light-primary dark:group-hover:text-dark-primary"
+                      }`}
+                      aria-hidden="true"
+                    />
                   )}
-                </div>
-              </motion.button>
+                </header>
+
+                {card.renderVisual(isCompact, isTall)}
+
+                {isCompact ? (
+                  <footer className="flex items-center justify-between gap-1">
+                    <span
+                      className={`font-bento-mono text-[11px] tracking-wide truncate ${
+                        card.isPaper
+                          ? "text-world-paper-accent"
+                          : card.footerColorClass ??
+                            "text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                      }`}
+                    >
+                      {card.footerLabel}
+                    </span>
+                  </footer>
+                ) : (
+                  <p
+                    className={`font-body text-body-sm line-clamp-2 text-pretty ${
+                      card.isPaper
+                        ? "text-on-world-paper/80"
+                        : "text-light-on-surface-variant dark:text-dark-on-surface-variant"
+                    }`}
+                  >
+                    {card.description}
+                  </p>
+                )}
+              </motion.a>
             )
           })}
-        </div>
-      </motion.div>
+        </section>
+
+        {/* Interactive Skills Matrix Bento View */}
+        <section
+          id="skills-matrix"
+          aria-label="Interactive Skills Matrix Bento View"
+          className="pt-gutter-lg sm:pt-gutter-xl border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md sm:gap-gutter-lg"
+        >
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-md">
+            <div className="flex flex-col gap-gutter-xs">
+              <div className="flex items-center gap-gutter-sm">
+                <Package
+                  size={20}
+                  className="text-light-primary dark:text-dark-primary shrink-0"
+                  aria-hidden="true"
+                />
+                <h2 className="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">
+                  Interactive Skills Matrix
+                </h2>
+              </div>
+              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                Select any technology pill to inspect production focus and jump to the portfolio world showcasing it.
+              </p>
+            </div>
+
+            {/* Matrix Category Filters */}
+            <div className="flex flex-wrap items-center gap-gutter-xs sm:gap-gutter-sm" role="group" aria-label="Filter skills matrix">
+              {SKILL_FILTERS.map((filter) => {
+                const active = skillFilter === filter.id
+                return (
+                  <button
+                    key={filter.id}
+                    type="button"
+                    onClick={() => setSkillFilter(filter.id)}
+                    className={
+                      active
+                        ? "inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container border border-transparent transition-colors duration-120"
+                        : "inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-120"
+                    }
+                  >
+                    <span className="font-label text-label-sm">{filter.label}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* 12-Column Zero-Gap Bento Skills Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-12 gap-gutter-sm sm:gap-gutter-bento items-stretch">
+            {/* Skill Bento 1: .NET & Backend Core */}
+            {(skillFilter === "all" || skillFilter === "backend") && (
+              <article className="md:col-span-3 lg:col-span-4 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+                <header className="flex items-center justify-between gap-gutter-sm">
+                  <div className="flex items-center gap-gutter-sm">
+                    <Server size={18} className="text-world-emerald shrink-0" aria-hidden="true" />
+                    <h3 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+                      .NET &amp; Backend
+                    </h3>
+                  </div>
+                  <span className="font-bento-mono text-mono-sm text-world-emerald">CORE STACK</span>
+                </header>
+
+                <div className="flex flex-wrap gap-gutter-sm">
+                  {renderSkillPills(["csharp-dotnet", "rest-api", "python", "java"])}
+                </div>
+
+                <div className="flex flex-col gap-gutter-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      Architecture &amp; APIs
+                    </span>
+                    <span className="font-bento-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">
+                      .NET 10 • REST
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden">
+                    <div className="h-full w-[92%] rounded-full bg-world-emerald" />
+                  </div>
+                </div>
+              </article>
+            )}
+
+            {/* Skill Bento 2: Live Skill Inspector (always visible) */}
+            <article
+              className={`rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-primary dark:border-dark-primary p-gutter-lg flex flex-col justify-between gap-gutter-md ${
+                skillFilter === "frontend"
+                  ? "md:col-span-3 lg:col-span-6"
+                  : "md:col-span-3 lg:col-span-4"
+              }`}
+            >
+              <header className="flex items-center justify-between gap-gutter-sm">
+                <div className="flex items-center gap-gutter-sm min-w-0">
+                  <BarChart3
+                    size={18}
+                    className="text-light-primary dark:text-dark-primary shrink-0"
+                    aria-hidden="true"
+                  />
+                  <h3 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">
+                    {selectedSkill.name}
+                  </h3>
+                </div>
+                <span className="font-bento-mono text-mono-sm text-light-primary dark:text-dark-primary shrink-0">
+                  {selectedSkill.tag}
+                </span>
+              </header>
+
+              <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                {selectedSkill.note}
+              </p>
+
+              <footer className="flex items-center justify-between gap-gutter-sm pt-gutter-xs border-t border-light-outline-variant dark:border-dark-outline-variant">
+                <span className="font-bento-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                  FEATURED WORLD
+                </span>
+                <a
+                  href={`?theme=${selectedSkill.theme}`}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    onSelect(selectedSkill.theme)
+                  }}
+                  className="inline-flex items-center gap-gutter-xs font-bento-mono text-mono-sm text-light-secondary dark:text-dark-secondary hover:underline"
+                >
+                  <span>{selectedSkill.worldTitle}</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              </footer>
+            </article>
+
+            {/* Skill Bento 3: Frontend & Interactive 3D */}
+            {(skillFilter === "all" || skillFilter === "frontend") && (
+              <article
+                className={`rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md ${
+                  skillFilter === "frontend"
+                    ? "md:col-span-3 lg:col-span-6"
+                    : "md:col-span-3 lg:col-span-4"
+                }`}
+              >
+                <header className="flex items-center justify-between gap-gutter-sm">
+                  <div className="flex items-center gap-gutter-sm">
+                    <Layers
+                      size={18}
+                      className="text-light-secondary dark:text-dark-secondary shrink-0"
+                      aria-hidden="true"
+                    />
+                    <h3 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+                      Frontend &amp; 3D
+                    </h3>
+                  </div>
+                  <span className="font-bento-mono text-mono-sm text-light-secondary dark:text-dark-secondary">
+                    REACT • ANGULAR
+                  </span>
+                </header>
+
+                <div className="flex flex-wrap gap-gutter-sm">
+                  {renderSkillPills(["react", "angular", "typescript", "threejs"])}
+                </div>
+
+                <div className="flex flex-col gap-gutter-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                      UI Systems &amp; WebGL
+                    </span>
+                    <span className="font-bento-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">
+                      13 WORLDS
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden">
+                    <div className="h-full w-[90%] rounded-full bg-light-secondary dark:bg-dark-secondary" />
+                  </div>
+                </div>
+              </article>
+            )}
+
+            {/* Skill Bento 4: AI & RAG Systems */}
+            {(skillFilter === "all" || skillFilter === "ai") && (
+              <article
+                className={`rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md ${
+                  skillFilter === "ai"
+                    ? "md:col-span-3 lg:col-span-4"
+                    : "md:col-span-3 lg:col-span-5"
+                }`}
+              >
+                <header className="flex items-center justify-between gap-gutter-sm">
+                  <div className="flex items-center gap-gutter-sm">
+                    <Brain size={18} className="text-world-violet shrink-0" aria-hidden="true" />
+                    <h3 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+                      AI &amp; RAG Systems
+                    </h3>
+                  </div>
+                  <span className="font-bento-mono text-mono-sm text-world-violet">MULTI-LLM</span>
+                </header>
+
+                <div className="flex flex-wrap gap-gutter-sm">
+                  {renderSkillPills(["agentic-ai", "rag", "claude-openai", "langchain"])}
+                </div>
+              </article>
+            )}
+
+            {/* Skill Bento 5: Data & Storage */}
+            {(skillFilter === "all" || skillFilter === "backend") && (
+              <article
+                className={`rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md ${
+                  skillFilter === "backend"
+                    ? "md:col-span-6 lg:col-span-4"
+                    : "md:col-span-3 lg:col-span-3"
+                }`}
+              >
+                <header className="flex items-center justify-between gap-gutter-sm">
+                  <div className="flex items-center gap-gutter-sm">
+                    <Database
+                      size={18}
+                      className="text-light-primary dark:text-dark-primary shrink-0"
+                      aria-hidden="true"
+                    />
+                    <h3 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+                      Data &amp; Storage
+                    </h3>
+                  </div>
+                </header>
+
+                <div className="flex flex-wrap gap-gutter-sm">
+                  {renderSkillPills(["sqlserver", "mysql", "mongodb"])}
+                </div>
+              </article>
+            )}
+
+            {/* Skill Bento 6: Cloud & Tooling */}
+            {(skillFilter === "all" || skillFilter === "ai") && (
+              <article
+                className={`rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md ${
+                  skillFilter === "ai"
+                    ? "md:col-span-6 lg:col-span-4"
+                    : "md:col-span-3 lg:col-span-4"
+                }`}
+              >
+                <header className="flex items-center justify-between gap-gutter-sm">
+                  <div className="flex items-center gap-gutter-sm">
+                    <CloudCheck size={18} className="text-world-magenta shrink-0" aria-hidden="true" />
+                    <h3 className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
+                      Cloud &amp; Tooling
+                    </h3>
+                  </div>
+                  <span className="font-bento-mono text-mono-sm text-world-magenta">AZURE • GCP</span>
+                </header>
+
+                <div className="flex flex-wrap gap-gutter-sm">
+                  {renderSkillPills(["azure", "gcp", "postman-swagger"])}
+                </div>
+              </article>
+            )}
+          </div>
+        </section>
+      </main>
     </div>
   )
 }

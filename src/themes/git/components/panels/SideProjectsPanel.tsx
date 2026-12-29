@@ -1,4 +1,4 @@
-import { GraduationCap, BookOpen, Landmark, MessageSquare, Gift, Radio, Layers, ExternalLink } from "lucide-react"
+import { GraduationCap, BookOpen, Landmark, MessageSquare, Gift, Radio, MapPin, Layers, ExternalLink } from "lucide-react"
 import { Panel, TypedComment } from "../Panel"
 import { GitHubIcon } from "../icons"
 import { sideProjects, type SideProject } from "../../../../data/sideProjects"
@@ -10,6 +10,7 @@ const ICONS: Record<SideProject["icon"], typeof GraduationCap> = {
   chat: MessageSquare,
   gift: Gift,
   audio: Radio,
+  map: MapPin,
 }
 
 export function SideProjectsPanel() {
