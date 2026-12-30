@@ -135,9 +135,9 @@ function App() {
             {theme === "gauntlet" && <GauntletThemeApp />}
           </Suspense>
 
-          {theme !== "ben10" && (
+          {theme !== "ben10" && theme !== "gauntlet" && (
             <div className="fixed bottom-16 right-4 z-50 flex items-center gap-2">
-              {theme !== "zodiac" && theme !== "gauntlet" && (
+              {theme !== "zodiac" && (
                 <InkThemeToggle className="h-8 w-8 rounded-full border border-ds-border bg-ds-surface/92 text-ds-text shadow-[var(--ds-shadow-surface)] backdrop-blur hover:border-cyan hover:text-cyan" />
               )}
               <button

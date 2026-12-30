@@ -1,4 +1,4 @@
-import { Award, Box, ExternalLink, GraduationCap, Mail, Phone, Trophy } from "lucide-react"
+import { Award, Box, ExternalLink, GraduationCap, Layers, Mail, Phone, Search, Trophy } from "lucide-react"
 import portfolioData from "../data/portfolio.json"
 import type { PortfolioData } from "../types/portfolio"
 import { useGauntletStore } from "../store/useGauntletStore"
@@ -21,12 +21,28 @@ export function ClassicView() {
             <p className="font-mono text-sm text-gold">{data.title}</p>
             <p className="mt-1.5 font-mono text-xs text-ink-muted">{data.tagline}</p>
           </div>
-          <div className="flex items-center gap-2">
-            <InkThemeToggle className="h-9 w-9 rounded-full border border-ink-border bg-ink-deep text-ink-text hover:border-gold hover:text-gold" />
+          <div className="flex flex-wrap items-center gap-2">
+            <InkThemeToggle className="h-9 w-9 rounded border border-ink-border bg-ink-deep text-ink-text hover:border-gold hover:text-gold" />
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
+              title="Command Palette (Ctrl+K)"
+              className="inline-flex h-9 items-center gap-1.5 rounded border border-ink-border bg-ink-deep px-3 font-mono text-xs text-ink-text hover:border-gold hover:text-gold"
+            >
+              <Search size={13} /> <span className="hidden sm:inline">Ctrl+K</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent("switch-portfolio-theme", { detail: null }))}
+              title="Switch portfolio version"
+              className="inline-flex h-9 items-center gap-1.5 rounded border border-ink-border bg-ink-deep px-3 font-mono text-xs text-ink-text hover:border-gold hover:text-gold"
+            >
+              <Layers size={13} /> <span>Switch Version</span>
+            </button>
             <button
               type="button"
               onClick={() => setClassicView(false)}
-              className="inline-flex items-center gap-2 rounded-full border border-gold/60 bg-gold/15 px-4 py-2 font-mono text-xs font-semibold text-gold hover:bg-gold/25"
+              className="inline-flex h-9 items-center gap-2 rounded border border-gold/60 bg-gold/15 px-4 font-relic text-xs font-semibold tracking-wider text-gold hover:bg-gold/25"
             >
               <Box size={14} /> Return to Gauntlet 3D
             </button>

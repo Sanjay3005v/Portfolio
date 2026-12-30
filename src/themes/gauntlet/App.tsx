@@ -43,7 +43,7 @@ export function App() {
       } else if (e.key === "Escape" && state.activeStoneId) {
         e.preventDefault()
         state.closeStone()
-      } else if ((e.key === "s" || e.key === "S") && !state.activeStoneId) {
+      } else if ((e.key === "s" || e.key === "S") && !state.activeStoneId && !e.ctrlKey && !e.metaKey) {
         e.preventDefault()
         state.triggerSnap()
       }
@@ -53,15 +53,26 @@ export function App() {
   }, [])
 
   return (
-    <div data-subtheme="gauntlet" className="relative min-h-svh bg-ink-void text-ink-text">
+    <div
+      data-subtheme="gauntlet"
+      className="relative min-h-svh bg-light-background text-light-on-background dark:bg-dark-background dark:text-dark-on-background font-body antialiased selection:bg-dark-primary-container selection:text-dark-on-primary-container overflow-x-hidden"
+    >
       {classicView ? (
         <ClassicView />
       ) : (
-        <main className="relative h-svh w-full overflow-hidden bg-ink-void text-ink-text">
-          <div className="h-full w-full select-none">
+        <main className="relative min-h-svh w-full overflow-x-hidden">
+          {/* Interactive 3D Infinity Gauntlet Canvas */}
+          <div className="fixed inset-0 z-0 select-none">
             <GauntletScene isMobile={isMobile} />
           </div>
-          <HudOverlay isMobile={isMobile} />
+
+          {/* Subtle gradient scrim for top/bottom HUD readability */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-[1] bg-gradient-to-t from-light-background/80 via-transparent to-light-background/35 dark:from-dark-background/85 dark:via-transparent dark:to-dark-background/50"
+          />
+
+          <HudOverlay />
           <SnapFlashOverlay />
           <StoneModal />
         </main>
