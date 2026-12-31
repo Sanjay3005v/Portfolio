@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react"
+import { useEffect, useMemo, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react"
 import { motion, useReducedMotion } from "framer-motion"
 import {
   ArrowUpRight,
   BarChart3,
   Brain,
+  Check,
   CloudCheck,
   Code2,
   Database,
@@ -29,7 +30,7 @@ import {
   Trees,
   Zap,
 } from "lucide-react"
-import { profile } from "../data/profile"
+import { profile, achievements } from "../data/profile"
 import { usePortfolioConfig } from "../data/portfolioStore"
 import { RemixStudio, type RemixWorldOption } from "./RemixStudio"
 import { ResumeModal } from "./ResumeModal"
@@ -1091,6 +1092,47 @@ function detectViewportTier(): ViewportTier {
   return "sm"
 }
 
+const VISITED_STORAGE_KEY = "portfolio-visited-worlds"
+
+function loadVisitedWorlds(): Set<ThemeId> {
+  if (typeof window === "undefined") return new Set()
+  try {
+    const raw = window.localStorage.getItem(VISITED_STORAGE_KEY)
+    return raw ? new Set(JSON.parse(raw) as ThemeId[]) : new Set()
+  } catch {
+    return new Set()
+  }
+}
+
+/** Wraps a card's decorative visual in a tiny app-window chrome (traffic-light dots + a
+ * believable address bar) so it reads as a preview of a real interactive world rather than
+ * an abstract, disconnected doodle. */
+function WorldPreviewFrame({
+  id,
+  isCompact,
+  children,
+}: {
+  id: ThemeId
+  isCompact: boolean
+  children: ReactNode
+}) {
+  return (
+    <div className="flex flex-col gap-1 min-h-0 flex-1">
+      <div className="flex items-center gap-1.5 px-2 py-1 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container shrink-0">
+        <span className="w-1.5 h-1.5 rounded-full bg-light-outline dark:bg-dark-outline" />
+        <span className="w-1.5 h-1.5 rounded-full bg-light-outline dark:bg-dark-outline" />
+        <span className="w-1.5 h-1.5 rounded-full bg-light-outline dark:bg-dark-outline" />
+        {!isCompact && (
+          <span className="ml-1 font-bento-mono text-[9px] text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+            sanjay.dev/theme/{id}
+          </span>
+        )}
+      </div>
+      {children}
+    </div>
+  )
+}
+
 export function VersionSelector({ onSelect, onOpenPalette }: Props) {
   const reduced = useReducedMotion()
   const { customized } = usePortfolioConfig()
@@ -1101,6 +1143,27 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
   const [selectedSkillId, setSelectedSkillId] = useState<string>(SKILLS[0].id)
   const [resumeOpen, setResumeOpen] = useState(false)
   const [remixOpen, setRemixOpen] = useState(false)
+  const [visited, setVisited] = useState<Set<ThemeId>>(loadVisitedWorlds)
+
+  function markVisited(id: ThemeId) {
+    setVisited((prev) => {
+      if (prev.has(id)) return prev
+      const next = new Set(prev).add(id)
+      try {
+        window.localStorage.setItem(VISITED_STORAGE_KEY, JSON.stringify([...next]))
+      } catch {
+        // localStorage unavailable (private mode) — visited state just won't persist
+      }
+      return next
+    })
+    onSelect(id)
+  }
+
+  function handleCardPointerMove(e: MouseEvent<HTMLElement>) {
+    const rect = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`)
+    e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`)
+  }
 
   useEffect(() => {
     const mqLg = window.matchMedia("(min-width: 1024px)")
@@ -1169,8 +1232,8 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
           onClick={() => setSelectedSkillId(skill.id)}
           className={
             active
-              ? "px-gutter-sm py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container font-bento-mono text-mono-sm transition-colors duration-120"
-              : "px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary font-bento-mono text-mono-sm transition-colors duration-120"
+              ? "px-gutter-sm py-gutter-xs rounded-sm bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container font-bento-mono text-mono-sm transition-colors duration-300 ease-bento"
+              : "px-gutter-sm py-gutter-xs rounded-sm bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary font-bento-mono text-mono-sm transition-colors duration-300 ease-bento"
           }
         >
           {skill.name}
@@ -1216,7 +1279,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             <button
               type="button"
               onClick={pickRandom}
-              className="inline-flex items-center justify-center gap-gutter-xs sm:gap-gutter-sm px-gutter-sm sm:px-gutter-md py-gutter-xs sm:py-gutter-sm rounded bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container hover:opacity-90 focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary transition-colors duration-120"
+              className="inline-flex items-center justify-center gap-gutter-xs sm:gap-gutter-sm px-gutter-sm sm:px-gutter-md py-gutter-xs sm:py-gutter-sm rounded bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container hover:opacity-90 focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary transition-colors duration-300 ease-bento"
             >
               <Shuffle size={15} aria-hidden="true" />
               <span className="font-label text-label-sm sm:text-label-lg">Surprise Me</span>
@@ -1225,7 +1288,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             <button
               type="button"
               onClick={() => setRemixOpen(true)}
-              className="inline-flex items-center justify-center gap-gutter-xs sm:gap-gutter-sm px-gutter-sm sm:px-gutter-md py-gutter-xs sm:py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-120"
+              className="inline-flex items-center justify-center gap-gutter-xs sm:gap-gutter-sm px-gutter-sm sm:px-gutter-md py-gutter-xs sm:py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-300 ease-bento"
             >
               <SlidersHorizontal size={15} className="text-light-primary dark:text-dark-primary" aria-hidden="true" />
               <span className="font-label text-label-sm sm:text-label-lg">Remix Studio</span>
@@ -1237,7 +1300,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             <button
               type="button"
               onClick={() => setResumeOpen(true)}
-              className="inline-flex items-center justify-center gap-gutter-xs sm:gap-gutter-sm px-gutter-sm sm:px-gutter-md py-gutter-xs sm:py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-120"
+              className="inline-flex items-center justify-center gap-gutter-xs sm:gap-gutter-sm px-gutter-sm sm:px-gutter-md py-gutter-xs sm:py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-300 ease-bento"
             >
               <FileText size={15} aria-hidden="true" />
               <span className="font-label text-label-sm sm:text-label-lg">
@@ -1249,7 +1312,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             <button
               type="button"
               onClick={onOpenPalette}
-              className="inline-flex items-center justify-center gap-gutter-xs sm:gap-gutter-sm px-gutter-sm sm:px-gutter-md py-gutter-xs sm:py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-120"
+              className="inline-flex items-center justify-center gap-gutter-xs sm:gap-gutter-sm px-gutter-sm sm:px-gutter-md py-gutter-xs sm:py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-300 ease-bento"
             >
               <Search size={15} aria-hidden="true" />
               <span className="font-label text-label-sm sm:text-label-lg hidden sm:inline">
@@ -1280,6 +1343,29 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
               </code>{" "}
               links or use Back/Forward anytime.
             </p>
+            <div className="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs" aria-label="Verified stats">
+              {achievements.map((a) => (
+                <span
+                  key={a.label}
+                  className="inline-flex items-center gap-1.5 px-gutter-sm py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant"
+                >
+                  <span className="font-bento-mono text-mono-sm font-semibold text-light-primary dark:text-dark-primary">
+                    {a.value}
+                  </span>
+                  <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+                    {a.label}
+                  </span>
+                </span>
+              ))}
+              {visited.size > 0 && (
+                <span className="inline-flex items-center gap-1.5 px-gutter-sm py-gutter-xs rounded-full bg-world-emerald/10 border border-world-emerald/30">
+                  <Check size={11} strokeWidth={3} className="text-world-emerald" aria-hidden="true" />
+                  <span className="font-label text-label-sm text-world-emerald">
+                    {visited.size} of {WORLD_CARDS.length} worlds explored
+                  </span>
+                </span>
+              )}
+            </div>
           </div>
 
           {/* Filter Chips */}
@@ -1293,8 +1379,8 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
                   onClick={() => setWorldFilter(filter.id)}
                   className={
                     active
-                      ? "inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container border border-transparent transition-colors duration-120"
-                      : "inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-120"
+                      ? "inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container border border-transparent transition-colors duration-300 ease-bento"
+                      : "inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-300 ease-bento"
                   }
                 >
                   {filter.icon}
@@ -1333,23 +1419,31 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
               "--bento-lg-h": lgSlot.h,
             } as CSSProperties
 
+            const isVisited = visited.has(card.id)
+
             return (
               <motion.a
                 key={`${worldFilter}-${card.id}`}
                 href={`?theme=${card.id}`}
                 onClick={(e) => {
                   e.preventDefault()
-                  onSelect(card.id)
+                  markVisited(card.id)
                 }}
+                onMouseMove={handleCardPointerMove}
                 initial={reduced ? undefined : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.25, delay: reduced ? 0 : index * 0.02 }}
                 style={slotStyle}
-                className={`bento-mosaic-slot ${surfaceClass} group rounded-md border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary flex flex-col justify-between overflow-hidden transition-colors duration-120 focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary ${
+                className={`bento-mosaic-slot ${surfaceClass} group relative rounded-md border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary flex flex-col justify-between overflow-hidden transition-colors duration-300 ease-bento focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary ${
                   isCompact ? "p-3 gap-2" : "p-3 sm:p-4 gap-2"
                 }`}
               >
-                <header className="flex items-start justify-between gap-1.5 min-w-0 shrink-0">
+                <span
+                  aria-hidden="true"
+                  className="bento-glare pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 ease-bento group-hover:opacity-100"
+                />
+
+                <header className="relative flex items-start justify-between gap-1.5 min-w-0 shrink-0">
                   <div className="flex items-center gap-1.5 min-w-0">
                     {card.icon}
                     <h2
@@ -1363,6 +1457,14 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
                     >
                       {card.title}
                     </h2>
+                    {isVisited && (
+                      <span
+                        title="Already explored"
+                        className="flex items-center justify-center w-3.5 h-3.5 rounded-full bg-world-emerald/20 text-world-emerald shrink-0"
+                      >
+                        <Check size={9} strokeWidth={3} aria-hidden="true" />
+                      </span>
+                    )}
                   </div>
 
                   {card.headerBadge && isWide ? (
@@ -1372,7 +1474,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
                   ) : (
                     <ArrowUpRight
                       size={15}
-                      className={`shrink-0 transition-colors duration-120 ${
+                      className={`shrink-0 transition-colors duration-300 ease-bento ${
                         card.isPaper
                           ? "text-on-world-paper opacity-60 group-hover:opacity-100"
                           : "text-light-on-surface-variant dark:text-dark-on-surface-variant group-hover:text-light-primary dark:group-hover:text-dark-primary"
@@ -1382,7 +1484,9 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
                   )}
                 </header>
 
-                {card.renderVisual(isCompact, isTall)}
+                <WorldPreviewFrame id={card.id} isCompact={isCompact}>
+                  {card.renderVisual(isCompact, isTall)}
+                </WorldPreviewFrame>
 
                 {isCompact ? (
                   <footer className="flex items-center justify-between gap-1">
@@ -1416,7 +1520,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
         {/* Dedicated Remix Studio Callout */}
         <section
           aria-label="Remix Studio"
-          className="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md sm:p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-md"
+          className="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-[var(--bento-shadow-resting)] hover:shadow-[var(--bento-shadow-hover)] transition-shadow duration-300 ease-bento p-gutter-md sm:p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-md"
         >
           <div className="flex flex-col gap-1.5 max-w-2xl">
             <div className="flex items-center gap-2">
@@ -1484,8 +1588,8 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
                     onClick={() => setSkillFilter(filter.id)}
                     className={
                       active
-                        ? "inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container border border-transparent transition-colors duration-120"
-                        : "inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-120"
+                        ? "inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container border border-transparent transition-colors duration-300 ease-bento"
+                        : "inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-300 ease-bento"
                     }
                   >
                     <span className="font-label text-label-sm">{filter.label}</span>
@@ -1499,7 +1603,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
           <div className="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-12 gap-gutter-sm sm:gap-gutter-bento items-stretch">
             {/* Skill Bento 1: .NET & Backend Core */}
             {(skillFilter === "all" || skillFilter === "backend") && (
-              <article className="md:col-span-3 lg:col-span-4 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <article className="md:col-span-3 lg:col-span-4 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-[var(--bento-shadow-resting)] hover:shadow-[var(--bento-shadow-hover)] transition-shadow duration-300 ease-bento p-gutter-lg flex flex-col justify-between gap-gutter-md">
                 <header className="flex items-center justify-between gap-gutter-sm">
                   <div className="flex items-center gap-gutter-sm">
                     <Server size={18} className="text-world-emerald shrink-0" aria-hidden="true" />
@@ -1579,7 +1683,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             {/* Skill Bento 3: Frontend & Interactive 3D */}
             {(skillFilter === "all" || skillFilter === "frontend") && (
               <article
-                className={`rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md ${
+                className={`rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-[var(--bento-shadow-resting)] hover:shadow-[var(--bento-shadow-hover)] transition-shadow duration-300 ease-bento p-gutter-lg flex flex-col justify-between gap-gutter-md ${
                   skillFilter === "frontend"
                     ? "md:col-span-3 lg:col-span-6"
                     : "md:col-span-3 lg:col-span-4"
@@ -1624,7 +1728,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             {/* Skill Bento 4: AI & RAG Systems */}
             {(skillFilter === "all" || skillFilter === "ai") && (
               <article
-                className={`rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md ${
+                className={`rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-[var(--bento-shadow-resting)] hover:shadow-[var(--bento-shadow-hover)] transition-shadow duration-300 ease-bento p-gutter-lg flex flex-col justify-between gap-gutter-md ${
                   skillFilter === "ai"
                     ? "md:col-span-3 lg:col-span-4"
                     : "md:col-span-3 lg:col-span-5"
@@ -1649,7 +1753,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             {/* Skill Bento 5: Data & Storage */}
             {(skillFilter === "all" || skillFilter === "backend") && (
               <article
-                className={`rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md ${
+                className={`rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-[var(--bento-shadow-resting)] hover:shadow-[var(--bento-shadow-hover)] transition-shadow duration-300 ease-bento p-gutter-lg flex flex-col justify-between gap-gutter-md ${
                   skillFilter === "backend"
                     ? "md:col-span-6 lg:col-span-4"
                     : "md:col-span-3 lg:col-span-3"
@@ -1677,7 +1781,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             {/* Skill Bento 6: Cloud & Tooling */}
             {(skillFilter === "all" || skillFilter === "ai") && (
               <article
-                className={`rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md ${
+                className={`rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant shadow-[var(--bento-shadow-resting)] hover:shadow-[var(--bento-shadow-hover)] transition-shadow duration-300 ease-bento p-gutter-lg flex flex-col justify-between gap-gutter-md ${
                   skillFilter === "ai"
                     ? "md:col-span-6 lg:col-span-4"
                     : "md:col-span-3 lg:col-span-4"

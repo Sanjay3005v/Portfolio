@@ -114,7 +114,7 @@ export function HudOverlay() {
               onClick={toggleMuted}
               title={muted ? "Unmute Cosmic SFX" : "Mute Cosmic SFX"}
               aria-label={muted ? "Unmute Cosmic SFX" : "Mute Cosmic SFX"}
-              className="inline-flex items-center justify-center w-9 h-9 rounded border border-light-primary/40 dark:border-dark-primary/40 bg-light-surface-container-lowest/90 dark:bg-dark-surface-container-lowest/90 text-light-primary dark:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container backdrop-blur-md transition-colors duration-120"
+              className="inline-flex items-center justify-center w-9 h-9 rounded border border-light-primary/40 dark:border-dark-primary/40 bg-light-surface-container-lowest/90 dark:bg-dark-surface-container-lowest/90 text-light-primary dark:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container backdrop-blur-md transition-colors ease-bento duration-300"
             >
               {muted ? <VolumeX size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}
             </button>
@@ -125,7 +125,7 @@ export function HudOverlay() {
           <button
             type="button"
             onClick={() => setClassicView(true)}
-            className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded border border-light-primary/60 dark:border-dark-primary/60 bg-light-surface-container-lowest/90 dark:bg-dark-surface-container-lowest/90 text-light-primary dark:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container backdrop-blur-md transition-colors duration-120"
+            className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded border border-light-primary/60 dark:border-dark-primary/60 bg-light-surface-container-lowest/90 dark:bg-dark-surface-container-lowest/90 text-light-primary dark:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container backdrop-blur-md transition-colors ease-bento duration-300"
           >
             <BookOpen size={16} aria-hidden="true" />
             <span className="font-relic text-label-lg tracking-wider">Classic View</span>
@@ -179,7 +179,7 @@ export function HudOverlay() {
                     dismissSnapNotice()
                     setClassicView(true)
                   }}
-                  className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container hover:opacity-90 transition-colors duration-120"
+                  className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container hover:opacity-90 transition-colors ease-bento duration-300"
                 >
                   <FileText size={16} aria-hidden="true" />
                   <span className="font-relic text-label-lg tracking-wide">Resume</span>
@@ -189,7 +189,7 @@ export function HudOverlay() {
                   type="button"
                   onClick={dismissTablet}
                   aria-label="Dismiss alignment banner"
-                  className="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors duration-120"
+                  className="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors ease-bento duration-300"
                 >
                   <X size={18} aria-hidden="true" />
                 </button>
@@ -219,7 +219,7 @@ export function HudOverlay() {
                     onFocus={() => setHoveredStone(stone.id)}
                     onBlur={() => setHoveredStone(null)}
                     title={`${stone.name} (${stone.socketLabel}) — ${stone.chapterTitle}`}
-                    className={`inline-flex items-center justify-center sm:justify-start gap-gutter-xs px-gutter-sm py-gutter-xs rounded border text-light-on-surface dark:text-dark-on-surface transition-colors duration-120 ${
+                    className={`inline-flex items-center justify-center sm:justify-start gap-gutter-xs px-gutter-sm py-gutter-xs rounded border text-light-on-surface dark:text-dark-on-surface transition-colors ease-bento duration-300 ${
                       isHovered
                         ? `${style.activeBorder} bg-light-surface-container dark:bg-dark-surface-container`
                         : isCollected
@@ -240,7 +240,7 @@ export function HudOverlay() {
                 type="button"
                 onClick={triggerSnap}
                 title="Snap the Infinity Gauntlet (S)"
-                className="col-span-2 sm:w-auto inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container border border-light-primary dark:border-dark-primary hover:opacity-90 active:scale-95 transition-all duration-120"
+                className="col-span-2 sm:w-auto inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container border border-light-primary dark:border-dark-primary hover:opacity-90 active:scale-95 transition-all ease-bento duration-300"
               >
                 <Sparkles size={15} aria-hidden="true" />
                 <span className="font-relic text-label-lg tracking-widest">SNAP</span>
@@ -253,7 +253,7 @@ export function HudOverlay() {
                 type="button"
                 onClick={openPalette}
                 title="Command Palette (Ctrl+K)"
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-primary/40 dark:border-dark-primary/40 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-lowest/95 text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary backdrop-blur-md transition-colors duration-120"
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-primary/40 dark:border-dark-primary/40 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-lowest/95 text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary backdrop-blur-md transition-colors ease-bento duration-300"
               >
                 <Search size={15} className="text-light-primary dark:text-dark-primary" aria-hidden="true" />
                 <span className="font-relic text-label-sm sm:hidden tracking-wide">Search</span>
@@ -266,7 +266,7 @@ export function HudOverlay() {
                 type="button"
                 onClick={switchVersion}
                 title="Switch portfolio version"
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-primary/40 dark:border-dark-primary/40 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-lowest/95 text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary backdrop-blur-md transition-colors duration-120"
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded border border-light-primary/40 dark:border-dark-primary/40 bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-lowest/95 text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary backdrop-blur-md transition-colors ease-bento duration-300"
               >
                 <Layers size={15} className="text-light-primary dark:text-dark-primary" aria-hidden="true" />
                 <span className="font-relic text-label-sm tracking-wide">Switch Version</span>

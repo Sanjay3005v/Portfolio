@@ -24,7 +24,7 @@ export function LiveStatsPanel() {
         href={profile.links.github}
         target="_blank"
         rel="noreferrer"
-        className="mt-2 block overflow-hidden rounded border border-border transition hover:border-accent-teal"
+        className="mt-2 block overflow-hidden rounded border border-border transition-colors duration-300 ease-bento hover:border-accent-teal"
       >
         <img
           loading="lazy"
@@ -37,7 +37,7 @@ export function LiveStatsPanel() {
         href={profile.links.github}
         target="_blank"
         rel="noreferrer"
-        className="mt-2 block overflow-hidden rounded border border-border transition hover:border-accent-teal"
+        className="mt-2 block overflow-hidden rounded border border-border transition-colors duration-300 ease-bento hover:border-accent-teal"
       >
         <img
           loading="lazy"
@@ -54,7 +54,7 @@ export function LiveStatsPanel() {
         href={profile.links.leetcode}
         target="_blank"
         rel="noreferrer"
-        className="mt-2 block overflow-hidden rounded border border-border transition hover:border-accent-teal"
+        className="mt-2 block overflow-hidden rounded border border-border transition-colors duration-300 ease-bento hover:border-accent-teal"
       >
         <img
           loading="lazy"
@@ -65,7 +65,7 @@ export function LiveStatsPanel() {
       </a>
 
       <p className="mt-4 text-xs text-text-dim">
-        // stats update live from GitHub & LeetCode â€” click a card to visit the real profile.
+        // stats update live from GitHub & LeetCode — click a card to visit the real profile.
       </p>
     </Panel>
   )

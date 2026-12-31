@@ -30,7 +30,7 @@ export function CommsArrayPanel({ onClose }: { onClose: () => void }) {
         href={profile.links.github}
         target="_blank"
         rel="noreferrer"
-        className="mt-2.5 block overflow-hidden rounded-xl border border-hud-border bg-hud-inset transition hover:border-teal"
+        className="mt-2.5 block overflow-hidden rounded-xl border border-hud-border bg-hud-inset transition duration-300 ease-bento hover:border-teal"
       >
         <img
           loading="lazy"
@@ -43,7 +43,7 @@ export function CommsArrayPanel({ onClose }: { onClose: () => void }) {
         href={profile.links.github}
         target="_blank"
         rel="noreferrer"
-        className="mt-2.5 block overflow-hidden rounded-xl border border-hud-border bg-hud-inset transition hover:border-teal"
+        className="mt-2.5 block overflow-hidden rounded-xl border border-hud-border bg-hud-inset transition duration-300 ease-bento hover:border-teal"
       >
         <img
           loading="lazy"
@@ -60,7 +60,7 @@ export function CommsArrayPanel({ onClose }: { onClose: () => void }) {
         href={profile.links.leetcode}
         target="_blank"
         rel="noreferrer"
-        className="mt-2.5 block overflow-hidden rounded-xl border border-hud-border bg-hud-inset transition hover:border-cyan"
+        className="mt-2.5 block overflow-hidden rounded-xl border border-hud-border bg-hud-inset transition duration-300 ease-bento hover:border-cyan"
       >
         <img
           loading="lazy"

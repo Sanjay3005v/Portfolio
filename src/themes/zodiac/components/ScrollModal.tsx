@@ -136,7 +136,7 @@ export function ScrollModal() {
                   }}
                 />
                 <div className="min-w-0">
-                  <p className="truncate font-mono text-[10px] font-bold uppercase tracking-widest text-jade-bright">
+                  <p className="truncate font-mono text-[11px] font-bold uppercase tracking-widest text-jade-bright">
                     {spec.animal} · Power of {spec.powerName}
                   </p>
                   <h2
@@ -153,7 +153,7 @@ export function ScrollModal() {
                   type="button"
                   onClick={triggerActivePower}
                   title={`Activate ${spec.animal} Power (${spec.powerName})`}
-                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-gold/40 bg-ink-elevated px-2.5 font-mono text-[10px] font-semibold text-gold transition hover:border-gold hover:bg-gold/15"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-gold/40 bg-ink-elevated px-2.5 font-mono text-[11px] font-semibold text-gold transition duration-300 ease-bento hover:border-gold hover:bg-gold/15"
                 >
                   <Sparkles size={12} />
                   <span className="hidden sm:inline">{spec.powerName}</span>
@@ -162,7 +162,7 @@ export function ScrollModal() {
                   type="button"
                   onClick={closeSection}
                   aria-label="Close section"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-border bg-ink-elevated text-ink-muted transition hover:border-gold hover:text-gold"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-ink-border bg-ink-elevated text-ink-muted transition duration-300 ease-bento hover:border-gold hover:text-gold"
                 >
                   <X size={15} />
                 </button>
@@ -191,7 +191,7 @@ export function ScrollModal() {
                   </div>
                   <p className="leading-relaxed text-ink-text">{data.synopsis}</p>
                   <div className="space-y-2">
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-gold">
                       Core Highlights
                     </p>
                     <ul className="space-y-1.5">
@@ -215,7 +215,7 @@ export function ScrollModal() {
                     <div key={grp.label} className="rounded-xl bg-ink-deep/90 p-4">
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-sm font-bold text-parchment">{grp.title}</h3>
-                        <span className="font-mono text-[10px] text-ink-muted">{grp.comment}</span>
+                        <span className="font-mono text-[11px] text-ink-muted">{grp.comment}</span>
                       </div>
                       <div className="mt-2.5 flex flex-wrap gap-2">
                         {grp.items.map((item) => (
@@ -239,7 +239,7 @@ export function ScrollModal() {
                     <div key={grp.label} className="rounded-xl bg-ink-deep/90 p-4">
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-sm font-bold text-parchment">{grp.title}</h3>
-                        <span className="font-mono text-[10px] text-ink-muted">{grp.comment}</span>
+                        <span className="font-mono text-[11px] text-ink-muted">{grp.comment}</span>
                       </div>
                       <div className="mt-2.5 flex flex-wrap gap-2">
                         {grp.items.map((item) => (
@@ -284,7 +284,7 @@ export function ScrollModal() {
                   </div>
 
                   <div>
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-gold">
                       Technology Stack
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
@@ -478,11 +478,11 @@ export function ScrollModal() {
               {/* 10. ROOSTER — Hackathon Wins & DSA Metrics */}
               {spec.id === "rooster" && (
                 <div className="space-y-4">
-                  <div className="grid grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-3">
                     {data.achievements.map((m) => (
                       <div key={m.label} className="rounded-xl bg-ink-deep/90 p-3 text-center">
                         <p className="font-mono text-sm font-bold text-jade-bright">{m.value}</p>
-                        <p className="mt-0.5 font-mono text-[10px] text-ink-muted">{m.label}</p>
+                        <p className="mt-0.5 font-mono text-[11px] text-ink-muted">{m.label}</p>
                       </div>
                     ))}
                   </div>
@@ -566,7 +566,7 @@ export function ScrollModal() {
                     <button
                       type="button"
                       onClick={copyEmail}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-gold/40 bg-ink-elevated px-2.5 py-1 font-mono text-[10px] font-semibold text-gold hover:border-gold"
+                      className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-lg border border-gold/40 bg-ink-elevated px-2.5 py-1 font-mono text-[11px] font-semibold text-gold transition-colors duration-300 ease-bento hover:border-gold"
                     >
                       {copied ? <Check size={11} /> : <Copy size={11} />}
                       {copied ? "Copied" : "Copy"}
@@ -611,7 +611,7 @@ export function ScrollModal() {
                     onSubmit={handleContactSubmit}
                     className="space-y-2.5 rounded-xl bg-ink-deep/90 p-4"
                   >
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-jade">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-jade">
                       Send Message
                     </p>
                     <input
@@ -620,7 +620,7 @@ export function ScrollModal() {
                       placeholder="Your Name"
                       value={formState.name}
                       onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment placeholder:text-ink-muted/60"
+                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment outline-none transition-colors duration-300 ease-bento placeholder:text-ink-muted/60 focus:border-gold"
                     />
                     <input
                       type="email"
@@ -628,7 +628,7 @@ export function ScrollModal() {
                       placeholder="Your Email"
                       value={formState.email}
                       onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment placeholder:text-ink-muted/60"
+                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment outline-none transition-colors duration-300 ease-bento placeholder:text-ink-muted/60 focus:border-gold"
                     />
                     <textarea
                       required
@@ -636,11 +636,11 @@ export function ScrollModal() {
                       placeholder="Project idea or opportunity..."
                       value={formState.message}
                       onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment placeholder:text-ink-muted/60"
+                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment outline-none transition-colors duration-300 ease-bento placeholder:text-ink-muted/60 focus:border-gold"
                     />
                     <button
                       type="submit"
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-jade px-4 py-2 font-mono text-xs font-bold text-ink-void transition hover:brightness-110"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-jade px-4 py-2 font-mono text-xs font-bold text-ink-void transition duration-300 ease-bento hover:brightness-110"
                     >
                       <Send size={13} />
                       {sentNotice ? "Mail Client Opened!" : "Send Email"}
@@ -657,7 +657,7 @@ export function ScrollModal() {
               <button
                 type="button"
                 onClick={() => stepModal(-1)}
-                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-ink-muted transition hover:bg-ink-elevated hover:text-parchment"
+                className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2.5 py-1 text-ink-muted transition duration-300 ease-bento hover:bg-ink-elevated hover:text-parchment"
               >
                 <ChevronLeft size={14} /> Prev
               </button>
@@ -667,7 +667,7 @@ export function ScrollModal() {
               <button
                 type="button"
                 onClick={() => stepModal(1)}
-                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-ink-muted transition hover:bg-ink-elevated hover:text-parchment"
+                className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2.5 py-1 text-ink-muted transition duration-300 ease-bento hover:bg-ink-elevated hover:text-parchment"
               >
                 Next <ChevronRight size={14} />
               </button>

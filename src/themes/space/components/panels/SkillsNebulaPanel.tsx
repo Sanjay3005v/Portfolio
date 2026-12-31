@@ -52,8 +52,8 @@ export function SkillsNebulaPanel({ onClose }: { onClose: () => void }) {
           <div className="absolute inset-11 rounded-full border border-cyan/20" />
 
           {/* Nebula Core */}
-          <div className="z-10 flex h-24 w-24 flex-col items-center justify-center rounded-full border border-violet/50 bg-hud-panel/95 p-2 text-center shadow-[0_0_28px_rgba(167,139,250,0.35)]">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-violet">
+          <div className="z-10 flex h-24 w-24 flex-col items-center justify-center rounded-full border border-violet/50 bg-hud-panel/95 p-2 text-center ">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-violet">
               {activeGroup.label.replace("_", " ")}
             </span>
             <span className="mt-1 font-mono text-[11px] font-semibold text-ds-text">
@@ -82,7 +82,7 @@ export function SkillsNebulaPanel({ onClose }: { onClose: () => void }) {
                   left: `calc(50% + ${x}px - 20px)`,
                   top: `calc(50% + ${y}px - 20px)`,
                   borderColor: isSelected ? color : "rgba(30,58,95,0.9)",
-                  boxShadow: isSelected ? `0 0 18px ${color}80` : undefined,
+                  boxShadow: isSelected ? `0 0 0 3px ${color}26` : undefined,
                 }}
                 className="absolute z-20 flex h-10 w-10 items-center justify-center rounded-full border bg-hud-panel transition-colors"
               >
@@ -125,7 +125,7 @@ export function SkillsNebulaPanel({ onClose }: { onClose: () => void }) {
               key={group.label}
               type="button"
               onClick={() => setSelectedLabel(group.label)}
-              className={`rounded-lg border p-3 text-left transition ${
+              className={`rounded-lg border p-3 text-left transition duration-300 ease-bento ${
                 group.label === selectedLabel
                   ? "border-cyan/60 bg-hud-inset"
                   : "border-hud-border/70 bg-hud-inset/50 hover:border-cyan/35"
@@ -138,7 +138,7 @@ export function SkillsNebulaPanel({ onClose }: { onClose: () => void }) {
                   </span>
                   {group.label.replace("_", " ")}
                 </span>
-                <span className="font-mono text-[10px] text-text-dim">
+                <span className="font-mono text-[11px] text-text-dim">
                   {group.items.length}
                 </span>
               </div>

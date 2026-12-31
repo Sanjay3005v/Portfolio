@@ -24,7 +24,7 @@ export function HighScoreLevelPanel({ onClose }: { onClose: () => void }) {
             key={a.label}
             className="border-2 border-arcade-border bg-arcade-inset p-3 text-center"
           >
-            <p className="font-pixel text-[8px] text-pixel-dim">
+            <p className="font-pixel text-[10px] text-pixel-dim">
               RANK #{idx + 1}
             </p>
             <p className="mt-1 font-pixel text-sm text-pixel-green">{a.value}</p>
@@ -42,7 +42,7 @@ export function HighScoreLevelPanel({ onClose }: { onClose: () => void }) {
         href={profile.links.github}
         target="_blank"
         rel="noreferrer"
-        className="mt-2.5 block border-2 border-arcade-border bg-arcade-inset transition hover:border-pixel-cyan"
+        className="mt-2.5 block border-2 border-arcade-border bg-arcade-inset transition-colors duration-300 ease-bento hover:border-pixel-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pixel-gold"
       >
         <img
           loading="lazy"
@@ -55,7 +55,7 @@ export function HighScoreLevelPanel({ onClose }: { onClose: () => void }) {
         href={profile.links.github}
         target="_blank"
         rel="noreferrer"
-        className="mt-2.5 block border-2 border-arcade-border bg-arcade-inset transition hover:border-pixel-cyan"
+        className="mt-2.5 block border-2 border-arcade-border bg-arcade-inset transition-colors duration-300 ease-bento hover:border-pixel-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pixel-gold"
       >
         <img
           loading="lazy"
@@ -66,13 +66,13 @@ export function HighScoreLevelPanel({ onClose }: { onClose: () => void }) {
       </a>
 
       <h3 className="mt-6 flex items-center gap-2 font-pixel text-[10px] text-pixel-gold">
-        <Code2 size={14} /> LEETCODE SCOREBOARD
+        <Code2 size={14} aria-hidden="true" /> LEETCODE SCOREBOARD
       </h3>
       <a
         href={profile.links.leetcode}
         target="_blank"
         rel="noreferrer"
-        className="mt-2.5 block border-2 border-arcade-border bg-arcade-inset transition hover:border-pixel-gold"
+        className="mt-2.5 block border-2 border-arcade-border bg-arcade-inset transition-colors duration-300 ease-bento hover:border-pixel-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pixel-gold"
       >
         <img
           loading="lazy"

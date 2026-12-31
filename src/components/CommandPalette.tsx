@@ -308,7 +308,7 @@ export function CommandPalette({
                 type="button"
                 onClick={onClose}
                 aria-label="Close command palette"
-                className="rounded p-1 text-ds-text-dim hover:bg-ds-elevated hover:text-ds-text"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-ds-text-dim transition-colors duration-300 ease-bento hover:bg-ds-elevated hover:text-ds-text"
               >
                 <X size={14} />
               </button>
@@ -327,7 +327,7 @@ export function CommandPalette({
                       key={item.id}
                       type="button"
                       onClick={item.action}
-                      className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left transition hover:bg-ds-elevated"
+                      className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left transition-colors duration-300 ease-bento hover:bg-ds-elevated"
                     >
                       <span className="flex min-w-0 items-center gap-2.5 text-xs font-medium text-ds-text">
                         <Icon size={15} className="shrink-0 text-cyan" />
@@ -337,7 +337,7 @@ export function CommandPalette({
                             : item.label}
                         </span>
                       </span>
-                      <span className="shrink-0 rounded bg-ds-inset px-2 py-0.5 font-mono text-[10px] text-ds-text-dim">
+                      <span className="shrink-0 rounded bg-ds-inset px-2 py-0.5 font-mono text-[11px] text-ds-text-dim">
                         {item.category}
                       </span>
                     </button>

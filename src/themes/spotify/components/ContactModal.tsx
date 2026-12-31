@@ -41,7 +41,7 @@ export function ContactModal({ onClose, onOpenResume }: ContactModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close contact dialog"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-[#242424] text-[#b3b3b3] transition hover:bg-[#333333] hover:text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-[#242424] text-[#b3b3b3] transition duration-300 ease-bento hover:bg-[#333333] hover:text-white"
           >
             <X size={16} />
           </button>
@@ -58,7 +58,7 @@ export function ContactModal({ onClose, onOpenResume }: ContactModalProps) {
             <button
               type="button"
               onClick={copyEmail}
-              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white transition hover:bg-white/20"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white transition duration-300 ease-bento hover:bg-white/20"
             >
               {copied ? <Check size={12} className="text-[#1ed760]" /> : <Copy size={12} />}
               {copied ? "Copied" : "Copy"}
@@ -76,7 +76,7 @@ export function ContactModal({ onClose, onOpenResume }: ContactModalProps) {
             href={profile.links.linkedin}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-center gap-2 rounded-full bg-[#1f1f1f] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#2a2a2a]"
+            className="flex items-center justify-center gap-2 rounded-full bg-[#1f1f1f] px-4 py-2.5 text-sm font-bold text-white transition duration-300 ease-bento hover:bg-[#2a2a2a]"
           >
             <LinkedinIcon size={15} />
             LinkedIn
@@ -86,7 +86,7 @@ export function ContactModal({ onClose, onOpenResume }: ContactModalProps) {
             href={profile.links.github}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center justify-center gap-2 rounded-full bg-[#1f1f1f] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#2a2a2a]"
+            className="flex items-center justify-center gap-2 rounded-full bg-[#1f1f1f] px-4 py-2.5 text-sm font-bold text-white transition duration-300 ease-bento hover:bg-[#2a2a2a]"
           >
             <GithubIcon size={15} />
             GitHub
@@ -101,7 +101,7 @@ export function ContactModal({ onClose, onOpenResume }: ContactModalProps) {
               onClose()
               onOpenResume()
             }}
-            className="w-full rounded-full bg-[#1ed760] py-3 text-sm font-bold text-black transition hover:scale-[1.02] hover:bg-[#1fdf64]"
+            className="w-full rounded-full bg-[#1ed760] py-3 text-sm font-bold text-black transition duration-300 ease-bento hover:scale-[1.02] hover:bg-[#1fdf64]"
           >
             View / Download Resume
           </button>

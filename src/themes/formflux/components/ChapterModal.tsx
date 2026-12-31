@@ -138,7 +138,7 @@ export function ChapterModal() {
                   type="button"
                   onClick={() => stepEpisode(-1)}
                   title="Previous sculpture & chapter"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-light-outline-variant/70 hover:border-current dark:border-slate-700"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-light-outline-variant/70 transition-colors duration-300 ease-bento hover:border-current dark:border-slate-700"
                 >
                   <ChevronLeft size={15} />
                 </button>
@@ -146,7 +146,7 @@ export function ChapterModal() {
                   type="button"
                   onClick={() => stepEpisode(1)}
                   title="Next sculpture & chapter"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-light-outline-variant/70 hover:border-current dark:border-slate-700"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-light-outline-variant/70 transition-colors duration-300 ease-bento hover:border-current dark:border-slate-700"
                 >
                   <ChevronRight size={15} />
                 </button>
@@ -154,7 +154,7 @@ export function ChapterModal() {
                   type="button"
                   onClick={() => setChapterOpen(false)}
                   aria-label="Close chapter modal"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-light-outline-variant/70 hover:border-rose-400 hover:text-rose-400 dark:border-slate-700"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-light-outline-variant/70 transition-colors duration-300 ease-bento hover:border-rose-400 hover:text-rose-400 dark:border-slate-700"
                 >
                   <X size={16} />
                 </button>
@@ -162,7 +162,7 @@ export function ChapterModal() {
             </header>
 
             {/* Body */}
-            <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5">
+            <div className="flex-1 overflow-y-auto px-5 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] space-y-5">
               {ep.chapter.kind === "profile" && (
                 <>
                   <div className="rounded-xl border border-light-outline-variant/60 bg-light-surface-container-low/70 p-4 dark:border-slate-800 dark:bg-slate-900/60">
@@ -174,14 +174,14 @@ export function ChapterModal() {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-3">
                     {achievements.map((a) => (
                       <div
                         key={a.label}
                         className="rounded-xl border border-light-outline-variant/60 bg-light-surface-container-low/60 p-3 text-center dark:border-slate-800 dark:bg-slate-900/60"
                       >
-                        <p className="font-headline text-base font-bold text-rose-400">{a.value}</p>
-                        <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-light-on-surface-variant dark:text-slate-400">
+                        <p className="font-headline text-base font-bold text-rose-500 dark:text-rose-400">{a.value}</p>
+                        <p className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-light-on-surface-variant dark:text-slate-400">
                           {a.label}
                         </p>
                       </div>
@@ -242,9 +242,9 @@ export function ChapterModal() {
                           key={c.name}
                           className="rounded-xl border border-light-outline-variant/60 bg-light-surface-container-low/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/60"
                         >
-                          <div className="flex items-center gap-2 text-sky-400">
+                          <div className="flex items-center gap-2 text-sky-600 dark:text-sky-400">
                             <Award size={14} />
-                            <span className="font-mono text-[10px] font-bold uppercase">{c.year} CERTIFIED</span>
+                            <span className="font-mono text-[11px] font-bold uppercase">{c.year} CERTIFIED</span>
                           </div>
                           <p className="mt-1.5 text-xs font-semibold">{c.name}</p>
                         </div>
@@ -311,13 +311,13 @@ export function ChapterModal() {
                 <>
                   <div className="rounded-xl border border-amber-400/35 bg-amber-500/5 p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="rounded bg-amber-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-400">
+                      <span className="rounded bg-amber-500/20 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-600 dark:text-amber-400">
                         {project.tag} · {project.role}
                       </span>
                       <button
                         type="button"
                         onClick={() => setShowArch((v) => !v)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-amber-400/40 px-2.5 py-1 font-mono text-[11px] text-amber-400 hover:bg-amber-400/10"
+                        className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-amber-500/40 px-2.5 py-1 font-mono text-[11px] text-amber-600 transition-colors duration-300 ease-bento hover:bg-amber-400/10 dark:text-amber-400"
                       >
                         <Layers size={12} />
                         {showArch ? "Hide Architecture" : "View Architecture Diagram"}
@@ -331,7 +331,7 @@ export function ChapterModal() {
                       {project.tech.map((t) => (
                         <span
                           key={t}
-                          className="rounded border border-amber-400/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[10px] text-amber-400"
+                          className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[11px] text-amber-700 dark:text-amber-400"
                         >
                           {t}
                         </span>
@@ -478,7 +478,7 @@ export function ChapterModal() {
                         {p.tech.map((t) => (
                           <span
                             key={t}
-                            className="rounded border border-violet-400/30 bg-violet-500/10 px-2 py-0.5 font-mono text-[10px] text-violet-300"
+                            className="rounded border border-violet-500/30 bg-violet-500/10 px-2 py-0.5 font-mono text-[11px] text-violet-700 dark:text-violet-300"
                           >
                             {t}
                           </span>
@@ -501,7 +501,7 @@ export function ChapterModal() {
                           <span className="font-mono text-xs font-bold uppercase text-rose-400">
                             {grp.label}
                           </span>
-                          <span className="font-mono text-[10px] text-light-on-surface-variant dark:text-slate-400">
+                          <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-slate-400">
                             {grp.comment}
                           </span>
                         </div>
@@ -598,7 +598,7 @@ export function ChapterModal() {
                       />
                       <button
                         type="submit"
-                        className="inline-flex items-center gap-2 rounded-lg bg-rose-500 px-4 py-2 font-mono text-xs font-semibold text-white hover:bg-rose-400"
+                        className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-rose-500 px-4 py-2 font-mono text-xs font-semibold text-white transition-colors duration-300 ease-bento hover:bg-rose-400"
                       >
                         <Send size={13} />
                         {sentNotice ? "Mail Client Opened!" : "Send Signal"}

@@ -15,6 +15,7 @@ import {
 import { OS_APPS, getAppMeta, type OsAppId } from "./data/apps"
 import { OsWindow } from "./components/OsWindow"
 import { ThemeBoot } from "../../components/ThemeBoot"
+import { useInkTheme } from "../../ink/theme"
 import {
   AboutApp,
   AwardsApp,
@@ -47,6 +48,7 @@ type WindowState = {
 }
 
 export function App() {
+  const isLight = useInkTheme() === "light"
   const [booted, setBooted] = useState(false)
   const constraintsRef = useRef<HTMLDivElement | null>(null)
   const [zTop, setZTop] = useState(10)
@@ -118,23 +120,24 @@ export function App() {
       <div
         className="pointer-events-none absolute inset-0"
         style={{
-          background:
-            "radial-gradient(circle at 20% 20%, rgba(56,189,248,0.16) 0%, rgba(56,189,248,0.06) 24%, transparent 48%), radial-gradient(circle at 80% 75%, rgba(129,140,248,0.16) 0%, rgba(129,140,248,0.06) 24%, transparent 48%), linear-gradient(135deg, #060914 0%, #070c1b 35%, #091024 68%, #0b142d 100%)",
+          background: isLight
+            ? "radial-gradient(circle at 20% 20%, rgba(14,165,233,0.16) 0%, rgba(14,165,233,0.05) 26%, transparent 50%), radial-gradient(circle at 80% 75%, rgba(99,102,241,0.14) 0%, rgba(99,102,241,0.04) 26%, transparent 50%), linear-gradient(135deg, #eef4fc 0%, #e7effb 45%, #dfe9f8 100%)"
+            : "radial-gradient(circle at 20% 20%, rgba(56,189,248,0.16) 0%, rgba(56,189,248,0.06) 24%, transparent 48%), radial-gradient(circle at 80% 75%, rgba(129,140,248,0.16) 0%, rgba(129,140,248,0.06) 24%, transparent 48%), linear-gradient(135deg, #060914 0%, #070c1b 35%, #091024 68%, #0b142d 100%)",
         }}
       />
 
       {/* Top Menu Bar */}
-      <header className="relative z-30 flex items-center justify-between bg-ds-surface/85 px-4 py-1.5 font-mono text-xs backdrop-blur-md">
-        <div className="flex items-center gap-4">
-          <span className="font-bold text-sky-400">SanjayOS</span>
-          <span className="hidden text-ds-text-dim sm:inline">
+      <header className="relative z-30 flex items-center justify-between border-b border-ds-border/70 bg-ds-surface/85 px-4 py-2 font-mono text-xs backdrop-blur-md">
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="font-bold text-cyan">SanjayOS</span>
+          <span className="hidden truncate text-ds-text-dim sm:inline">
             {activeWin ? getAppMeta(activeWin.id).title : "Desktop"}
           </span>
         </div>
 
-        <div className="flex items-center gap-3 text-ds-text-dim">
-          <span className="hidden items-center gap-1 text-[11px] text-emerald-400 sm:inline-flex">
-            <Wifi size={12} /> Connected
+        <div className="flex shrink-0 items-center gap-3 text-ds-text-dim">
+          <span className="hidden items-center gap-1.5 text-[11px] text-emerald-600 dark:text-emerald-400 sm:inline-flex">
+            <Wifi size={12} aria-hidden="true" /> Connected
           </span>
           <span className="text-[11px]">{clock}</span>
         </div>
@@ -143,7 +146,7 @@ export function App() {
       {/* Desktop Canvas */}
       <div ref={constraintsRef} className="relative flex-1 overflow-hidden">
         {/* Desktop Icons */}
-        <div className="absolute left-3 top-3 z-10 grid grid-flow-col grid-rows-6 gap-1.5 sm:gap-2">
+        <div className="relative z-10 grid grid-cols-3 gap-2 p-3 sm:absolute sm:left-3 sm:top-3 sm:grid-flow-col sm:grid-cols-none sm:grid-rows-6 sm:gap-2 sm:p-0">
           {OS_APPS.map((app) => {
             const Icon = APP_ICONS[app.id]
             return (
@@ -154,15 +157,15 @@ export function App() {
                 dragConstraints={constraintsRef}
                 type="button"
                 onClick={() => openOrFocus(app.id)}
-                className="group flex w-20 cursor-grab flex-col items-center gap-1 rounded-lg p-2 text-center transition hover:bg-white/10 active:cursor-grabbing"
+                className="group flex w-full cursor-grab flex-col items-center gap-1.5 rounded-xl p-2 text-center transition-colors duration-300 ease-bento hover:bg-ds-surface/55 active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan sm:w-20"
               >
                 <div
-                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-ds-border/80 bg-ds-surface/85 shadow-md transition group-hover:scale-105"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl border border-ds-border/80 bg-ds-surface/90 shadow-md transition-transform duration-300 ease-bento group-hover:scale-105 sm:h-10 sm:w-10"
                   style={{ color: app.accent }}
                 >
                   <Icon size={20} />
                 </div>
-                <span className="w-full truncate font-mono text-[10px] text-ds-text drop-shadow">
+                <span className="w-full truncate font-mono text-[11px] text-ds-text">
                   {app.title}
                 </span>
               </motion.button>
@@ -206,8 +209,8 @@ export function App() {
       </div>
 
       {/* Bottom Dock */}
-      <footer className="relative z-30 flex justify-center px-3 pb-3">
-        <div className="flex max-w-full items-center gap-1.5 overflow-x-auto rounded-2xl border border-ds-border bg-ds-surface/85 px-3 py-2 shadow-[var(--ds-shadow-surface)] backdrop-blur-xl">
+      <footer className="relative z-30 flex justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="flex max-w-full items-center gap-1.5 overflow-x-auto rounded-2xl border border-ds-border bg-ds-surface/88 px-3 py-2 shadow-[var(--ds-shadow-surface)] backdrop-blur-xl">
           {OS_APPS.map((app) => {
             const Icon = APP_ICONS[app.id]
             const isOpen = windows.some((w) => w.id === app.id)
@@ -217,7 +220,8 @@ export function App() {
                 type="button"
                 onClick={() => openOrFocus(app.id)}
                 title={app.title}
-                className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-ds-border/60 bg-ds-inset/90 transition hover:-translate-y-1.5 hover:border-slate-500"
+                aria-label={`Open ${app.title}`}
+                className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-ds-border/70 bg-ds-inset/90 transition-[transform,border-color] duration-300 ease-bento hover:-translate-y-1 hover:border-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
                 style={{ color: app.accent }}
               >
                 <Icon size={18} />

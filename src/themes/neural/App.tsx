@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent, type KeyboardEvent } from "react"
 import { AnimatePresence, Reorder, motion, useReducedMotion } from "framer-motion"
 import {
+  ArrowUp,
   Award,
   Brain,
   Briefcase,
@@ -8,12 +9,13 @@ import {
   Code2,
   Copy,
   ExternalLink,
+  FileText,
+  GraduationCap,
   GripVertical,
   Mail,
   Phone,
-  Rocket,
   Search,
-  Sparkles,
+  Trophy,
 } from "lucide-react"
 import { profile, highlights, achievements, trainings, activities } from "../../data/profile"
 import { skillGroups } from "../../data/skills"
@@ -23,6 +25,7 @@ import { experience, education, certifications, hackathons } from "../../data/ex
 import { ArchitectureDiagram } from "../../components/ArchitectureDiagram"
 import { ThemeBoot } from "../../components/ThemeBoot"
 import { GitHubIcon, LinkedInIcon } from "../git/components/icons"
+import "./neural.css"
 
 type NodeKey =
   | "bio"
@@ -34,15 +37,15 @@ type NodeKey =
   | "stats"
   | "contact"
 
-const VECTOR_TOPICS: { id: NodeKey; label: string; score: string; color: string }[] = [
-  { id: "flagship", label: ".NET 10 Architecture", score: "0.96", color: "#2dd4bf" },
-  { id: "projects", label: "AI / Multi-LLM RAG", score: "0.95", color: "#fbbf24" },
-  { id: "skills", label: "Tech Stack Vectors", score: "0.94", color: "#c084fc" },
-  { id: "bio", label: "Commander Synopsis", score: "0.93", color: "#38bdf8" },
-  { id: "career", label: "Hexaware & Academy", score: "0.92", color: "#60a5fa" },
-  { id: "awards", label: "Certs & Hackathons", score: "0.91", color: "#f472b6" },
-  { id: "stats", label: "GitHub & LeetCode", score: "0.90", color: "#34d399" },
-  { id: "contact", label: "Direct Contact", score: "0.89", color: "#fb7185" },
+const VECTOR_TOPICS: { id: NodeKey; label: string; file: string; score: string }[] = [
+  { id: "flagship", label: ".NET 10 Architecture", file: "pet-insurance.md", score: "0.96" },
+  { id: "projects", label: "AI / Multi-LLM RAG", file: "side-projects.md", score: "0.95" },
+  { id: "skills", label: "Tech Stack Vectors", file: "skills.json", score: "0.94" },
+  { id: "bio", label: "Commander Synopsis", file: "profile.md", score: "0.93" },
+  { id: "career", label: "Hexaware & Academy", file: "career.md", score: "0.92" },
+  { id: "awards", label: "Certs & Hackathons", file: "awards.md", score: "0.91" },
+  { id: "stats", label: "GitHub & LeetCode", file: "stats.json", score: "0.90" },
+  { id: "contact", label: "Direct Contact", file: "contact.vcf", score: "0.89" },
 ]
 
 const SUGGESTIONS = [
@@ -51,6 +54,8 @@ const SUGGESTIONS = [
   "Certifications & hackathon wins?",
   "LeetCode & GitHub stats?",
 ]
+
+const EASE = [0.22, 1, 0.36, 1] as const
 
 function runRagQuery(q: string): { prompt: string; answer: string; cited: NodeKey[]; score: string } {
   const lower = q.toLowerCase()
@@ -98,6 +103,12 @@ function runRagQuery(q: string): { prompt: string; answer: string; cited: NodeKe
   }
 }
 
+const label = "font-mono text-xs text-[var(--n-faint)]"
+const cardTitle = "text-sm font-medium text-[var(--n-ink)]"
+const body = "text-sm leading-6 text-[var(--n-dim)]"
+const linkBtn =
+  "nrl-focus inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-[var(--n-line)] bg-[var(--n-raised)] px-3 text-sm text-[var(--n-ink)] transition-colors duration-300 ease-bento hover:border-[var(--n-line-strong)] active:translate-y-px"
+
 export function App() {
   const reduced = useReducedMotion()
   const [booted, setBooted] = useState(false)
@@ -120,6 +131,7 @@ export function App() {
   }, [ragResult, reduced])
 
   const displayStream = reduced ? ragResult.answer : streamedText
+  const streaming = displayStream.length < ragResult.answer.length
 
   function ask(text: string) {
     if (!text.trim()) return
@@ -139,46 +151,125 @@ export function App() {
     setTimeout(() => setCopied(null), 1600)
   }
 
+  function onTopicKey(e: KeyboardEvent<HTMLLIElement>, id: NodeKey) {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault()
+      setSelected(id)
+    }
+  }
+
   const getTopic = (id: NodeKey) => VECTOR_TOPICS.find((t) => t.id === id) ?? VECTOR_TOPICS[0]
+  const active = getTopic(selected)
 
   return (
-    <div className="relative min-h-svh bg-[var(--neural-bg)] text-[var(--neural-ink)]">
+    <div className="nrl relative min-h-svh">
       <AnimatePresence>
         {!booted && <ThemeBoot variant="neural" onDone={() => setBooted(true)} />}
       </AnimatePresence>
-      <div
-        className="pointer-events-none fixed right-1/4 top-0 h-[520px] w-[580px] rounded-full"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(147,51,234,0.22) 0%, rgba(147,51,234,0.11) 28%, rgba(147,51,234,0.03) 54%, transparent 74%)",
-        }}
-      />
 
-      <div className="relative z-10 mx-auto grid max-w-[1400px] grid-cols-1 gap-5 p-4 lg:grid-cols-[270px_1fr]">
-        {/* Left AI Vector Index Sidebar */}
-        <aside className="flex flex-col gap-3 rounded-2xl border border-purple-500/25 bg-[var(--neural-panel)] p-4 shadow-[var(--ds-shadow-violet)] backdrop-blur-xl">
-          <div className="flex items-center gap-2.5 pb-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-500/20 text-purple-300">
-              <Brain size={18} />
-            </div>
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-widest text-purple-300">
-                SANJAY-RAG
-              </p>
-              <p className="text-xs font-bold text-[var(--neural-ink)]">Vector Knowledge</p>
+      <header className="sticky top-0 z-20 border-b border-[var(--n-line)] bg-[var(--n-bg)]/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1240px] items-center justify-between gap-3 px-4 py-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[var(--n-line-strong)] text-[var(--n-accent)]">
+              <Brain size={16} aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium">sanjay-rag</p>
+              <p className="truncate font-mono text-xs text-[var(--n-faint)]">Vector Knowledge</p>
             </div>
           </div>
-
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--neural-muted)]">
-            Indexed Embeddings ({topics.length}) · Drag to reorder
+          <p className="flex shrink-0 items-center gap-2 font-mono text-xs text-[var(--n-dim)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--n-good)]" aria-hidden="true" />
+            {topics.length} documents indexed
           </p>
+        </div>
+      </header>
 
-          <Reorder.Group
-            axis="y"
-            values={topics}
-            onReorder={setTopics}
-            className="flex flex-col gap-1.5"
+      <main className="mx-auto grid max-w-[1240px] grid-cols-1 gap-4 px-4 pb-24 pt-4 lg:grid-cols-[300px_minmax(0,1fr)] lg:grid-rows-[auto_auto_1fr] lg:gap-6 lg:pt-6">
+        {/* Query */}
+        <section aria-label="Ask" className="nrl-panel p-3 sm:p-4 lg:col-start-2 lg:row-start-1">
+          <form
+            onSubmit={handleSubmit}
+            className="flex items-center gap-2 rounded-xl border border-[var(--n-line-strong)] bg-[var(--n-bg)] py-1.5 pl-3 pr-1.5 transition-colors duration-300 ease-bento focus-within:border-[var(--n-accent)]"
           >
+            <Search size={16} className="shrink-0 text-[var(--n-faint)]" aria-hidden="true" />
+            <label htmlFor="nrl-q" className="sr-only">Ask about Sanjay</label>
+            <input
+              id="nrl-q"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Ask about his .NET, AI/RAG work or career"
+              className="min-w-0 flex-1 bg-transparent py-1.5 text-sm text-[var(--n-ink)] outline-none placeholder:text-[var(--n-faint)]"
+            />
+            <button
+              type="submit"
+              aria-label="Ask AI"
+              className="nrl-focus inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--n-accent)] px-3 text-sm font-semibold text-[var(--n-accent-ink)] transition-[opacity,transform] duration-300 ease-bento hover:opacity-90 active:scale-[0.98]"
+            >
+              <span className="hidden sm:inline">Ask AI</span>
+              <ArrowUp size={15} aria-hidden="true" className="sm:hidden" />
+            </button>
+          </form>
+
+          <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible">
+            {SUGGESTIONS.map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => {
+                  setQuery(s)
+                  ask(s)
+                }}
+                className="nrl-focus shrink-0 rounded-lg border border-[var(--n-line)] px-3 py-2 text-xs text-[var(--n-dim)] transition-colors duration-300 ease-bento hover:border-[var(--n-line-strong)] hover:text-[var(--n-ink)] active:translate-y-px"
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* Answer */}
+        <section aria-live="polite" aria-label="Answer" className="nrl-panel p-4 sm:p-5 lg:col-start-2 lg:row-start-2">
+          <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+            <h1 className="min-w-0 text-base font-medium text-[var(--n-ink)] [text-wrap:balance]">
+              {ragResult.prompt}
+            </h1>
+            <span className="shrink-0 rounded-md border border-[var(--n-line)] px-2 py-1 font-mono text-xs text-[var(--n-dim)]">
+              top match <span className="text-[var(--n-good)]">{ragResult.score}</span> cosine
+            </span>
+          </div>
+          <p className="mt-3 text-sm leading-7 text-[var(--n-ink)] [text-wrap:pretty]">
+            {displayStream}
+            {streaming && <span className="nrl-caret" aria-hidden="true" />}
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--n-line)] pt-3">
+            <span className={label}>Sources</span>
+            {ragResult.cited.map((id, i) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setSelected(id)}
+                aria-pressed={selected === id}
+                className={`nrl-focus inline-flex min-h-8 items-center gap-2 rounded-md border px-2 py-1 text-xs transition-colors duration-300 ease-bento active:translate-y-px ${
+                  selected === id
+                    ? "border-[var(--n-accent)] bg-[var(--n-accent-soft)] text-[var(--n-ink)]"
+                    : "border-[var(--n-line)] text-[var(--n-dim)] hover:border-[var(--n-line-strong)] hover:text-[var(--n-ink)]"
+                }`}
+              >
+                <span className="font-mono text-[var(--n-faint)]">{i + 1}</span>
+                {getTopic(id).label}
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* Index */}
+        <aside className="nrl-panel self-start p-3 lg:sticky lg:top-20 lg:col-start-1 lg:row-span-3 lg:row-start-1">
+          <div className="flex items-baseline justify-between px-1 pb-2">
+            <h2 className="text-sm font-medium">Index</h2>
+            <span className={label}>drag to reorder</span>
+          </div>
+          <Reorder.Group axis="y" values={topics} onReorder={setTopics} className="flex flex-col gap-1">
             {topics.map((t) => {
               const isAct = selected === t.id
               const isCited = ragResult.cited.includes(t.id)
@@ -187,124 +278,68 @@ export function App() {
                   key={t.id}
                   value={t}
                   onClick={() => setSelected(t.id)}
-                  className={`flex cursor-grab items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition active:cursor-grabbing ${
+                  onKeyDown={(e) => onTopicKey(e, t.id)}
+                  tabIndex={0}
+                  aria-current={isAct ? "true" : undefined}
+                  className={`nrl-focus group cursor-grab select-none rounded-lg border px-2.5 py-2 transition-colors duration-300 ease-bento active:cursor-grabbing ${
                     isAct
-                      ? "border-purple-400 bg-purple-500/20 text-[var(--neural-ink)]"
-                      : isCited
-                        ? "border-purple-500/40 bg-purple-950/40 text-purple-200"
-                        : "border-transparent bg-[var(--neural-inset)] text-[var(--neural-muted)] hover:bg-purple-950/30 hover:text-[var(--neural-ink)]"
+                      ? "border-[var(--n-line-strong)] bg-[var(--n-raised)]"
+                      : "border-transparent hover:bg-[var(--n-raised)]"
                   }`}
                 >
-                  <span className="flex items-center gap-2 text-xs font-medium">
-                    <GripVertical size={12} className="shrink-0 opacity-45" />
-                    <span
-                      className="h-2 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: t.color }}
-                    />
-                    {t.label}
-                  </span>
-                  <span className="font-mono text-[10px] opacity-70">{t.score}</span>
+                  <div className="flex items-center gap-2">
+                    <GripVertical size={14} className="shrink-0 text-[var(--n-faint)] opacity-60 transition-opacity duration-300 ease-bento group-hover:opacity-100" aria-hidden="true" />
+                    <span className={`min-w-0 flex-1 truncate text-sm ${isAct ? "text-[var(--n-ink)]" : "text-[var(--n-dim)]"}`}>
+                      {t.label}
+                    </span>
+                    {isCited && (
+                      <span className="shrink-0 rounded border border-[var(--n-line)] px-1.5 font-mono text-[11px] text-[var(--n-dim)]">cited</span>
+                    )}
+                    <span className="shrink-0 font-mono text-xs tabular-nums text-[var(--n-faint)]">{t.score}</span>
+                  </div>
+                  <div className="mt-1.5 flex items-center gap-2 pl-[22px]">
+                    <span className="min-w-0 flex-1 truncate font-mono text-[11px] text-[var(--n-faint)]">{t.file}</span>
+                    <div className="nrl-bar w-16 shrink-0" data-active={isAct}>
+                      <span style={{ width: `${Number(t.score) * 100}%` }} />
+                    </div>
+                  </div>
                 </Reorder.Item>
               )
             })}
           </Reorder.Group>
         </aside>
 
-        {/* Main Copilot Workspace */}
-        <div className="flex flex-col gap-4">
-          {/* Prompt Input Bar */}
-          <div className="rounded-2xl border border-purple-500/30 bg-[var(--neural-panel)] p-4 backdrop-blur-xl">
-            <form onSubmit={handleSubmit} className="flex items-center gap-2.5">
-              <Search size={16} className="shrink-0 text-purple-300" />
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Ask Sanjay-RAG anything about his .NET, AI/RAG, or career..."
-                className="min-w-0 flex-1 rounded bg-transparent px-1.5 py-0.5 font-mono text-xs text-[var(--neural-ink)] placeholder:text-[var(--neural-muted)] sm:text-sm"
-              />
-              <button
-                type="submit"
-                className="shrink-0 rounded-xl bg-purple-500 px-4 py-2 font-mono text-xs font-semibold text-[var(--neural-ink)] transition hover:bg-purple-400"
-              >
-                Ask AI
-              </button>
-            </form>
-
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {SUGGESTIONS.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => {
-                    setQuery(s)
-                    ask(s)
-                  }}
-                  className="rounded-full border border-purple-500/30 bg-purple-950/40 px-3 py-1 font-mono text-[10px] text-purple-200 transition hover:border-purple-400 hover:bg-purple-500/25"
-                >
-                  {s}
-                </button>
-              ))}
+        {/* Source document */}
+        <AnimatePresence mode="wait">
+          <motion.section
+            key={selected}
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+            transition={{ duration: 0.3, ease: EASE }}
+            className="nrl-panel overflow-hidden lg:col-start-2 lg:row-start-3"
+          >
+            <div className="flex items-center gap-2 border-b border-[var(--n-line)] px-4 py-2.5 sm:px-5">
+              <FileText size={14} className="shrink-0 text-[var(--n-faint)]" aria-hidden="true" />
+              <span className="min-w-0 flex-1 truncate font-mono text-xs text-[var(--n-dim)]">{active.file}</span>
+              <span className="shrink-0 font-mono text-xs tabular-nums text-[var(--n-faint)]">{active.score}</span>
             </div>
-          </div>
 
-          {/* Streaming Answer Bubble */}
-          <div className="rounded-2xl border border-purple-500/35 bg-[var(--neural-panel)] p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="flex items-center gap-1.5 font-mono text-xs font-semibold text-purple-300">
-                <Sparkles size={14} /> Query: "{ragResult.prompt}"
-              </span>
-              <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] text-emerald-300">
-                COSINE {ragResult.score}
-              </span>
-            </div>
-            <p className="mt-3 text-xs leading-relaxed text-[var(--neural-ink)] sm:text-sm">
-              {displayStream}
-              {displayStream.length < ragResult.answer.length && (
-                <span className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse bg-purple-400" />
-              )}
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-1.5">
-              <span className="font-mono text-[10px] text-[var(--neural-muted)]">Citations:</span>
-              {ragResult.cited.map((id) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setSelected(id)}
-                  className="rounded-full border border-purple-400/40 bg-purple-500/20 px-2.5 py-0.5 font-mono text-[10px] text-purple-200 hover:bg-purple-500/35"
-                >
-                  [{getTopic(id).label}]
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Active Cited Source Card */}
-          <AnimatePresence mode="wait">
-            <motion.section
-              key={selected}
-              initial={reduced ? undefined : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduced ? undefined : { opacity: 0, y: -6 }}
-              transition={{ duration: 0.18 }}
-              className="ds-fade-group rounded-2xl border border-purple-500/25 bg-[var(--neural-panel)] p-5 shadow-[var(--ds-shadow-violet)]"
-            >
-              <p className="mb-3 font-mono text-[10px] uppercase tracking-widest text-purple-300">
-                SOURCE DOCUMENT // {getTopic(selected).label}
-              </p>
-
+            <div className="p-4 sm:p-5">
               {selected === "bio" && (
-                <div className="space-y-3">
-                  <h2 className="text-xl font-bold text-[var(--neural-ink)]">{profile.name}</h2>
-                  <p className="font-mono text-xs text-sky-400">{profile.title}</p>
-                  <blockquote className="ds-quote rounded-xl bg-[var(--neural-inset)] p-3 font-mono text-xs text-purple-200">
-                    <mark className="ds-highlight bg-purple-500/25 text-purple-100">
-                      {profile.tagline}
-                    </mark>
+                <div className="space-y-4">
+                  <div>
+                    <h2 className="text-2xl font-semibold text-[var(--n-ink)]">{profile.name}</h2>
+                    <p className="mt-1 text-sm text-[var(--n-dim)]">{profile.title}</p>
+                  </div>
+                  <blockquote className="nrl-inset p-3 text-sm leading-6 text-[var(--n-ink)]">
+                    {profile.tagline}
                   </blockquote>
-                  <p className="text-xs leading-relaxed text-[var(--neural-muted)] sm:text-sm">{profile.synopsis}</p>
-                  <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                  <p className={body}>{profile.synopsis}</p>
+                  <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {highlights.map((h) => (
-                      <li key={h} className="rounded-lg border border-purple-500/20 bg-[var(--neural-inset)] px-3 py-1.5 text-xs text-[var(--neural-muted)]">
+                      <li key={h} className="flex gap-2 text-sm leading-6 text-[var(--n-dim)]">
+                        <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-[var(--n-accent)]" aria-hidden="true" />
                         {h}
                       </li>
                     ))}
@@ -313,15 +348,13 @@ export function App() {
               )}
 
               {selected === "skills" && (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                   {skillGroups.map((g) => (
-                    <div key={g.label} className="rounded-xl border border-purple-500/25 bg-[var(--neural-inset)] p-3">
-                      <h3 className="font-mono text-xs font-semibold uppercase text-purple-300">
-                        {g.label.replace("_", " ")}
-                      </h3>
+                    <div key={g.label} className="nrl-inset p-3">
+                      <h3 className="font-mono text-xs text-[var(--n-faint)]">{g.label.replace("_", " ")}</h3>
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {g.items.map((i) => (
-                          <span key={i} className="rounded-md bg-purple-950/60 px-2 py-0.5 font-mono text-[11px] text-[var(--neural-ink)]">
+                          <span key={i} className="rounded-md border border-[var(--n-line)] bg-[var(--n-panel)] px-2 py-0.5 text-xs text-[var(--n-ink)]">
                             {i}
                           </span>
                         ))}
@@ -333,16 +366,14 @@ export function App() {
 
               {selected === "flagship" && (
                 <div className="space-y-4">
-                  <h2 className="text-lg font-bold text-[var(--neural-ink)]">{project.name}</h2>
-                  <p className="text-xs leading-relaxed text-[var(--neural-muted)]">{project.description}</p>
+                  <h2 className="text-xl font-semibold text-[var(--n-ink)] [text-wrap:balance]">{project.name}</h2>
+                  <p className={body}>{project.description}</p>
                   <ArchitectureDiagram variant="neural" />
                   <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                     {project.diffs.map((d) => (
-                      <div key={d.label} className="rounded-xl border border-purple-500/20 bg-[var(--neural-inset)] p-3">
-                        <p className="flex items-center gap-1.5 text-xs font-semibold text-teal-300">
-                          <Rocket size={12} /> {d.label}
-                        </p>
-                        <p className="mt-1 text-xs text-[var(--neural-muted)]">{d.detail}</p>
+                      <div key={d.label} className="nrl-inset p-3">
+                        <p className={cardTitle}>{d.label}</p>
+                        <p className="mt-1 text-sm leading-6 text-[var(--n-dim)]">{d.detail}</p>
                       </div>
                     ))}
                   </div>
@@ -352,21 +383,19 @@ export function App() {
               {selected === "projects" && (
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   {sideProjects.map((p) => (
-                    <div key={p.name} className="rounded-xl border border-purple-500/25 bg-[var(--neural-inset)] p-3.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-sm font-bold text-[var(--neural-ink)]">{p.name}</h3>
-                        <div className="flex gap-2">
-                          <a href={p.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-sky-400">
-                            <GitHubIcon size={12} /> Code
+                    <div key={p.name} className="nrl-inset flex flex-col p-3.5">
+                      <h3 className={cardTitle}>{p.name}</h3>
+                      <p className="mt-1.5 flex-1 text-sm leading-6 text-[var(--n-dim)]">{p.description}</p>
+                      <div className="mt-3 flex gap-2">
+                        <a href={p.github} target="_blank" rel="noreferrer" className={linkBtn}>
+                          <GitHubIcon size={14} /> Code
+                        </a>
+                        {p.live && (
+                          <a href={p.live} target="_blank" rel="noreferrer" className={linkBtn}>
+                            <ExternalLink size={14} aria-hidden="true" /> Live
                           </a>
-                          {p.live && (
-                            <a href={p.live} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-teal-400">
-                              <ExternalLink size={12} /> Live
-                            </a>
-                          )}
-                        </div>
+                        )}
                       </div>
-                      <p className="mt-1.5 text-xs text-[var(--neural-muted)]">{p.description}</p>
                     </div>
                   ))}
                 </div>
@@ -375,102 +404,109 @@ export function App() {
               {selected === "career" && (
                 <div className="space-y-3">
                   {experience.map((e) => (
-                    <div key={e.company} className="rounded-xl border border-purple-500/25 bg-[var(--neural-inset)] p-3.5">
-                      <p className="flex items-center gap-1.5 text-sm font-bold text-[var(--neural-ink)]">
-                        <Briefcase size={14} className="text-sky-400" /> {e.company}
+                    <div key={e.company} className="nrl-inset p-3.5">
+                      <p className={`flex items-center gap-2 ${cardTitle}`}>
+                        <Briefcase size={14} className="text-[var(--n-faint)]" aria-hidden="true" /> {e.company}
                       </p>
-                      <p className="font-mono text-xs text-teal-300">{e.role} · {e.period}</p>
-                      <p className="mt-1.5 text-xs text-[var(--neural-muted)]">{e.summary}</p>
+                      <p className="mt-0.5 font-mono text-xs text-[var(--n-dim)]">{e.role} · {e.period}</p>
+                      <p className="mt-2 text-sm leading-6 text-[var(--n-dim)]">{e.summary}</p>
                     </div>
                   ))}
-                  <div className="rounded-xl border border-purple-500/25 bg-[var(--neural-inset)] p-3.5">
-                    <p className="text-sm font-bold text-[var(--neural-ink)]">{education.college}</p>
-                    <p className="text-xs text-[var(--neural-muted)]">{education.degree}</p>
-                    <p className="mt-1 font-mono text-xs text-emerald-300">{education.cgpa} · {education.grades}</p>
+                  <div className="nrl-inset p-3.5">
+                    <p className={`flex items-center gap-2 ${cardTitle}`}>
+                      <GraduationCap size={14} className="text-[var(--n-faint)]" aria-hidden="true" /> {education.college}
+                    </p>
+                    <p className="mt-0.5 text-sm text-[var(--n-dim)]">{education.degree}</p>
+                    <p className="mt-1 font-mono text-xs text-[var(--n-good)]">{education.cgpa} · {education.grades}</p>
                   </div>
-                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                  <ul className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
                     {trainings.concat(activities).map((t) => (
-                      <p key={t} className="rounded-lg border border-purple-500/20 bg-[var(--neural-inset)] px-3 py-1.5 text-xs text-[var(--neural-muted)]">
+                      <li key={t} className="flex gap-2 text-sm leading-6 text-[var(--n-dim)]">
+                        <span className="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-[var(--n-faint)]" aria-hidden="true" />
                         {t}
-                      </p>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
               )}
 
               {selected === "awards" && (
-                <div className="space-y-2.5">
+                <div className="space-y-2">
                   {hackathons.map((h) => (
-                    <div key={`${h.name}-${h.year}`} className="flex items-center justify-between rounded-xl border border-amber-400/35 bg-amber-400/10 p-3">
-                      <span className="text-xs font-semibold text-[var(--neural-ink)]">{h.name} — {h.result}</span>
-                      <span className="font-mono text-xs text-amber-300">{h.year}</span>
+                    <div key={`${h.name}-${h.year}`} className="nrl-inset flex items-center justify-between gap-3 p-3">
+                      <span className="flex min-w-0 items-center gap-2 text-sm text-[var(--n-ink)]">
+                        <Trophy size={14} className="shrink-0 text-[var(--n-warn)]" aria-hidden="true" />
+                        {h.name} — {h.result}
+                      </span>
+                      <span className="shrink-0 font-mono text-xs text-[var(--n-dim)]">{h.year}</span>
                     </div>
                   ))}
                   {certifications.map((c) => (
-                    <div key={c.name} className="flex items-center justify-between rounded-xl border border-purple-500/25 bg-[var(--neural-inset)] p-3">
-                      <span className="flex items-center gap-2 text-xs text-[var(--neural-ink)]">
-                        <Award size={14} className="text-pink-400" /> {c.name}
+                    <div key={c.name} className="nrl-inset flex items-center justify-between gap-3 p-3">
+                      <span className="flex min-w-0 items-center gap-2 text-sm text-[var(--n-ink)]">
+                        <Award size={14} className="shrink-0 text-[var(--n-faint)]" aria-hidden="true" /> {c.name}
                       </span>
-                      <span className="font-mono text-[11px] text-sky-400">{c.year}</span>
+                      <span className="shrink-0 font-mono text-xs text-[var(--n-dim)]">{c.year}</span>
                     </div>
                   ))}
                 </div>
               )}
 
               {selected === "stats" && (
-                <div className="space-y-3">
-                  <div className="grid grid-cols-3 gap-2">
+                <div className="space-y-4">
+                  <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                     {achievements.map((a) => (
-                      <div key={a.label} className="rounded-xl border border-purple-500/25 bg-[var(--neural-inset)] p-2.5 text-center">
-                        <p className="font-mono text-sm font-bold text-emerald-400">{a.value}</p>
-                        <p className="font-mono text-[10px] text-[var(--neural-muted)]">{a.label}</p>
+                      <div key={a.label} className="nrl-inset p-3">
+                        <dt className={label}>{a.label}</dt>
+                        <dd className="mt-1 text-xl font-semibold tabular-nums text-[var(--n-ink)]">{a.value}</dd>
                       </div>
                     ))}
-                  </div>
+                  </dl>
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                    <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=dark&bg_color=080414&hide_border=true&text_color=e2e8f0&icon_color=c084fc&title_color=e879f9`} alt="GitHub stats" className="w-full rounded-xl border border-purple-500/25" />
-                    <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full rounded-xl border border-purple-500/25" />
+                    <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=dark&bg_color=131318&hide_border=true&text_color=ececf1&icon_color=a78bfa&title_color=ececf1`} alt="GitHub stats" className="w-full rounded-lg border border-[var(--n-line)]" />
+                    <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full rounded-lg border border-[var(--n-line)]" />
                   </div>
                 </div>
               )}
 
               {selected === "contact" && (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between rounded-xl border border-purple-500/25 bg-[var(--neural-inset)] p-3">
-                    <span className="flex items-center gap-2 font-mono text-xs text-[var(--neural-ink)]">
-                      <Mail size={14} className="text-sky-400" /> {profile.links.email}
-                    </span>
-                    <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex items-center gap-1 rounded border border-purple-400/40 px-2 py-1 font-mono text-[10px]">
-                      {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
-                      {copied === "email" ? "Copied" : "Copy"}
-                    </button>
-                  </div>
-                  <div className="flex items-center justify-between rounded-xl border border-purple-500/25 bg-[var(--neural-inset)] p-3">
-                    <span className="flex items-center gap-2 font-mono text-xs text-[var(--neural-ink)]">
-                      <Phone size={14} className="text-teal-400" /> {profile.links.phone}
-                    </span>
-                    <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex items-center gap-1 rounded border border-purple-400/40 px-2 py-1 font-mono text-[10px]">
-                      {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
-                      {copied === "phone" ? "Copied" : "Copy"}
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2">
-                    <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-purple-500/25 bg-[var(--neural-inset)] p-2.5 font-mono text-xs hover:border-purple-400">
+                <div className="space-y-2">
+                  {[
+                    { key: "email", icon: <Mail size={14} aria-hidden="true" />, value: profile.links.email },
+                    { key: "phone", icon: <Phone size={14} aria-hidden="true" />, value: profile.links.phone },
+                  ].map((row) => (
+                    <div key={row.key} className="nrl-inset flex items-center justify-between gap-3 p-2 pl-3">
+                      <span className="flex min-w-0 items-center gap-2 text-sm text-[var(--n-ink)]">
+                        <span className="shrink-0 text-[var(--n-faint)]">{row.icon}</span>
+                        <span className="truncate font-mono">{row.value}</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => copy(row.key, row.value)}
+                        className="nrl-focus inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-md border border-[var(--n-line)] px-2.5 text-xs text-[var(--n-dim)] transition-colors duration-300 ease-bento hover:border-[var(--n-line-strong)] hover:text-[var(--n-ink)] active:translate-y-px"
+                      >
+                        {copied === row.key ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                        {copied === row.key ? "Copied" : "Copy"}
+                      </button>
+                    </div>
+                  ))}
+                  <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-3">
+                    <a href={profile.links.github} target="_blank" rel="noreferrer" className={linkBtn}>
                       <GitHubIcon size={14} /> GitHub
                     </a>
-                    <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-purple-500/25 bg-[var(--neural-inset)] p-2.5 font-mono text-xs hover:border-purple-400">
+                    <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className={linkBtn}>
                       <LinkedInIcon size={14} /> LinkedIn
                     </a>
-                    <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-purple-500/25 bg-[var(--neural-inset)] p-2.5 font-mono text-xs hover:border-amber-400">
-                      <Code2 size={14} /> LeetCode
+                    <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className={linkBtn}>
+                      <Code2 size={14} aria-hidden="true" /> LeetCode
                     </a>
                   </div>
                 </div>
               )}
-            </motion.section>
-          </AnimatePresence>
-        </div>
-      </div>
+            </div>
+          </motion.section>
+        </AnimatePresence>
+      </main>
     </div>
   )
 }

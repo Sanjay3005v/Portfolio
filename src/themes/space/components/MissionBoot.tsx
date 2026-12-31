@@ -52,7 +52,7 @@ export function MissionBoot({ onDone }: Props) {
     >
       <div className="hud-scanlines pointer-events-none absolute inset-0" />
 
-      <div className="relative w-full max-w-xl rounded-xl border border-cyan/35 bg-hud-panel/90 p-6 shadow-[0_0_50px_rgba(56,189,248,0.16)] sm:p-8">
+      <div className="relative w-full max-w-xl rounded-lg border border-hud-border bg-hud-panel/92 p-6 shadow-[var(--ds-shadow-surface)] sm:p-8">
         {/* Corner brackets */}
         <span className="absolute left-0 top-0 h-4 w-4 border-l-2 border-t-2 border-cyan" />
         <span className="absolute right-0 top-0 h-4 w-4 border-r-2 border-t-2 border-cyan" />
@@ -67,7 +67,7 @@ export function MissionBoot({ onDone }: Props) {
             </div>
             <div>
               <p className="font-mono text-xs tracking-widest text-cyan">
-                MISSION CONTROL // STARTUP
+                Mission control · startup
               </p>
               <h1 className="text-lg font-semibold tracking-tight text-text">
                 SANJAY-V STAR-CHART CONSOLE
@@ -78,7 +78,7 @@ export function MissionBoot({ onDone }: Props) {
           <button
             type="button"
             onClick={onDone}
-            className="rounded border border-hud-border bg-hud-inset px-2.5 py-1 font-mono text-[11px] text-text-dim transition hover:border-cyan hover:text-cyan"
+            className="rounded border border-hud-border bg-hud-inset px-2.5 py-1 font-mono text-[11px] text-text-dim transition duration-300 ease-bento hover:border-cyan hover:text-cyan"
           >
             SKIP [ESC]
           </button>

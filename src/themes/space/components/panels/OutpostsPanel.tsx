@@ -45,7 +45,7 @@ export function OutpostsPanel({ onClose }: { onClose: () => void }) {
           return (
             <div
               key={proj.name}
-              className="group rounded-xl border border-hud-border bg-hud-inset/80 p-4 transition hover:border-amber/55"
+              className="group rounded-xl border border-hud-border bg-hud-inset/80 p-4 transition duration-300 ease-bento hover:border-amber/55"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2.5">
@@ -53,7 +53,7 @@ export function OutpostsPanel({ onClose }: { onClose: () => void }) {
                     <Icon size={16} />
                   </div>
                   <div>
-                    <span className="font-mono text-[10px] text-amber/85">
+                    <span className="font-mono text-[11px] text-amber/85">
                       OUTPOST-0{idx + 1}
                     </span>
                     <h3 className="text-sm font-semibold text-ds-text">
@@ -67,7 +67,7 @@ export function OutpostsPanel({ onClose }: { onClose: () => void }) {
                     href={proj.github}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 rounded border border-hud-border bg-hud-panel px-2 py-1 font-mono text-[11px] text-ds-text-dim transition hover:border-cyan hover:text-cyan"
+                    className="inline-flex items-center gap-1 rounded border border-hud-border bg-hud-panel px-2 py-1 font-mono text-[11px] text-ds-text-dim transition duration-300 ease-bento hover:border-cyan hover:text-cyan"
                   >
                     <GitHubIcon size={12} /> Code
                   </a>
@@ -76,7 +76,7 @@ export function OutpostsPanel({ onClose }: { onClose: () => void }) {
                       href={proj.live}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded border border-teal/40 bg-teal/15 px-2 py-1 font-mono text-[11px] text-teal transition hover:bg-teal/25"
+                      className="inline-flex items-center gap-1 rounded border border-teal/40 bg-teal/15 px-2 py-1 font-mono text-[11px] text-teal transition duration-300 ease-bento hover:bg-teal/25"
                     >
                       <ExternalLink size={12} /> Live
                     </a>

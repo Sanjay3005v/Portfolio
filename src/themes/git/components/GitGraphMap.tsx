@@ -84,7 +84,7 @@ export function GitGraphMap({
         <button
           type="button"
           onClick={resetNodes}
-          className="absolute right-2 top-2 z-10 rounded border border-border bg-bg-elevated px-2 py-0.5 font-mono text-[10px] text-accent-teal hover:border-accent-teal"
+          className="absolute right-2 top-2 z-10 rounded border border-border bg-bg-elevated px-2 py-0.5 font-mono text-xs text-accent-teal transition-colors duration-300 ease-bento hover:border-accent-teal"
         >
           reset graph
         </button>
@@ -157,14 +157,13 @@ export function GitGraphMap({
                 fill={isActive ? color : "var(--color-bg-elevated)"}
                 stroke={color}
                 strokeWidth={2}
-                className="pointer-events-none transition-all duration-300"
-                filter={isActive ? "url(#glow)" : undefined}
+                className="pointer-events-none transition-[fill] duration-300 ease-bento"
               />
               <text
                 x={n.x}
                 y={n.y + r + 16}
                 textAnchor="middle"
-                fontSize={10.5}
+                fontSize={11}
                 className="pointer-events-none font-mono"
                 fill={isActive ? "var(--color-text)" : "var(--color-text-dim)"}
               >
@@ -174,7 +173,7 @@ export function GitGraphMap({
                 x={n.x}
                 y={n.y + r + 29}
                 textAnchor="middle"
-                fontSize={10}
+                fontSize={10.5}
                 className="pointer-events-none font-mono"
                 fill={isActive ? color : "var(--color-text-dim)"}
               >

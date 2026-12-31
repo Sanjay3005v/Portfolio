@@ -25,11 +25,11 @@ export function ClassicView() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <InkThemeToggle className="h-9 w-9 rounded-lg border border-slate-300 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" />
+            <InkThemeToggle className="h-9 w-9 rounded-lg border border-slate-300 bg-white text-slate-800 transition-colors duration-300 ease-bento hover:border-rose-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" />
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-900"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs transition-colors duration-300 ease-bento hover:border-rose-500 dark:border-slate-700 dark:bg-slate-900"
             >
               <Search size={13} /> <span className="hidden sm:inline">Ctrl+K</span>
             </button>
@@ -38,14 +38,14 @@ export function ClassicView() {
               onClick={() =>
                 window.dispatchEvent(new CustomEvent("switch-portfolio-theme", { detail: null }))
               }
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-900"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs transition-colors duration-300 ease-bento hover:border-rose-500 dark:border-slate-700 dark:bg-slate-900"
             >
               <Layers size={13} /> Switch Version
             </button>
             <button
               type="button"
               onClick={() => setClassicView(false)}
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-rose-500/60 bg-rose-500/15 px-4 font-mono text-xs font-bold text-rose-500 hover:bg-rose-500/25"
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-rose-500/60 bg-rose-500/15 px-4 font-mono text-xs font-bold text-rose-600 transition-colors duration-300 ease-bento hover:bg-rose-500/25 dark:text-rose-400"
             >
               <Box size={14} /> Return to FORM//FLUX 3D
             </button>

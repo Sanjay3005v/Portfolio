@@ -135,7 +135,7 @@ export function StoneModal() {
                   </span>
                   <div className="min-w-0">
                     <p
-                      className="truncate font-mono text-[10px] font-bold uppercase tracking-widest"
+                      className="truncate font-mono text-[11px] font-bold uppercase tracking-widest"
                       style={{ color: spec.glowColor }}
                     >
                       {spec.name} · {spec.socketLabel}
@@ -153,7 +153,7 @@ export function StoneModal() {
                   type="button"
                   onClick={closeStone}
                   aria-label="Close stone chapter"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-border bg-ink-elevated text-ink-muted transition hover:border-gold hover:text-gold"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-ink-border bg-ink-elevated text-ink-muted transition duration-300 ease-bento hover:border-gold hover:text-gold"
                 >
                   <X size={15} />
                 </button>
@@ -177,7 +177,7 @@ export function StoneModal() {
                             }
                           : undefined
                       }
-                      className={`rounded-lg border px-3 py-1.5 font-mono text-[11px] font-semibold transition ${
+                      className={`rounded-lg border px-3 py-1.5 font-mono text-[11px] font-semibold transition duration-300 ease-bento ${
                         active
                           ? ""
                           : "border-ink-border/70 bg-ink-panel/70 text-ink-muted hover:text-parchment"
@@ -202,7 +202,7 @@ export function StoneModal() {
                   </div>
                   <p className="leading-relaxed text-ink-text">{data.synopsis}</p>
                   <div className="space-y-2">
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-gold">
                       Core Highlights
                     </p>
                     <ul className="space-y-1.5">
@@ -228,7 +228,7 @@ export function StoneModal() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-sm font-bold text-parchment">{grp.title}</h3>
-                        <span className="font-mono text-[10px] text-ink-muted">{grp.comment}</span>
+                        <span className="font-mono text-[11px] text-ink-muted">{grp.comment}</span>
                       </div>
                       <div className="mt-2.5 flex flex-wrap gap-2">
                         {grp.items.map((item) => (
@@ -296,7 +296,7 @@ export function StoneModal() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-sm font-bold text-parchment">{grp.title}</h3>
-                        <span className="font-mono text-[10px] text-ink-muted">{grp.comment}</span>
+                        <span className="font-mono text-[11px] text-ink-muted">{grp.comment}</span>
                       </div>
                       <div className="mt-2.5 flex flex-wrap gap-2">
                         {grp.items.map((item) => (
@@ -424,14 +424,14 @@ export function StoneModal() {
               {/* 4. REALITY STONE — Hackathons & Metrics + Live Coding Profiles */}
               {spec.id === "reality" && tabIdx === 0 && (
                 <div className="space-y-4">
-                  <div className="grid grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-3">
                     {data.achievements.map((m) => (
                       <div
                         key={m.label}
                         className="rounded-xl border border-ink-border/70 bg-ink-deep/90 p-3 text-center"
                       >
-                        <p className="font-mono text-sm font-bold text-red-400">{m.value}</p>
-                        <p className="mt-0.5 font-mono text-[10px] text-ink-muted">{m.label}</p>
+                        <p className="font-mono text-sm font-bold text-red-600 dark:text-red-400">{m.value}</p>
+                        <p className="mt-0.5 font-mono text-[11px] text-ink-muted">{m.label}</p>
                       </div>
                     ))}
                   </div>
@@ -580,12 +580,12 @@ export function StoneModal() {
                 <div className="space-y-3.5">
                   <div className="flex items-center justify-between gap-2 rounded-xl bg-ink-deep/90 p-3.5">
                     <span className="flex min-w-0 items-center gap-2 truncate font-mono text-xs text-parchment">
-                      <Mail size={14} className="shrink-0 text-orange-300" /> {data.links.email}
+                      <Mail size={14} className="shrink-0 text-orange-600 dark:text-orange-300" /> {data.links.email}
                     </span>
                     <button
                       type="button"
                       onClick={copyEmail}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-orange-300/40 bg-ink-elevated px-2.5 py-1 font-mono text-[10px] font-semibold text-orange-200 hover:border-orange-300"
+                      className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-lg border border-orange-500/40 bg-ink-elevated px-2.5 py-1 font-mono text-[11px] font-semibold text-orange-700 dark:text-orange-200 transition-colors duration-300 ease-bento hover:border-orange-400"
                     >
                       {copied ? <Check size={11} /> : <Copy size={11} />}
                       {copied ? "Copied" : "Copy"}
@@ -630,7 +630,7 @@ export function StoneModal() {
                     onSubmit={handleContactSubmit}
                     className="space-y-2.5 rounded-xl bg-ink-deep/90 p-4"
                   >
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-orange-300">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-orange-700 dark:text-orange-300">
                       Send Message
                     </p>
                     <input
@@ -639,7 +639,7 @@ export function StoneModal() {
                       placeholder="Your Name"
                       value={formState.name}
                       onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment placeholder:text-ink-muted/60"
+                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment outline-none transition-colors duration-300 ease-bento placeholder:text-ink-muted/60 focus:border-gold"
                     />
                     <input
                       type="email"
@@ -647,7 +647,7 @@ export function StoneModal() {
                       placeholder="Your Email"
                       value={formState.email}
                       onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment placeholder:text-ink-muted/60"
+                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment outline-none transition-colors duration-300 ease-bento placeholder:text-ink-muted/60 focus:border-gold"
                     />
                     <textarea
                       required
@@ -655,11 +655,11 @@ export function StoneModal() {
                       placeholder="Project idea or opportunity..."
                       value={formState.message}
                       onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment placeholder:text-ink-muted/60"
+                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment outline-none transition-colors duration-300 ease-bento placeholder:text-ink-muted/60 focus:border-gold"
                     />
                     <button
                       type="submit"
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-gold px-4 py-2 font-mono text-xs font-bold text-ink-void transition hover:brightness-110"
+                      className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-gold px-4 py-2 font-mono text-xs font-bold text-ink-void transition duration-300 ease-bento hover:brightness-110"
                     >
                       <Send size={13} />
                       {sentNotice ? "Mail Client Opened!" : "Send Email"}
@@ -670,11 +670,11 @@ export function StoneModal() {
             </div>
 
             {/* Footer Prev / Next Stone Switcher */}
-            <div className="flex items-center justify-between border-t border-ink-border/80 bg-ink-deep/92 px-4 py-2.5 font-mono text-xs">
+            <div className="flex items-center justify-between border-t border-ink-border/80 bg-ink-deep/92 px-4 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] font-mono text-xs">
               <button
                 type="button"
                 onClick={() => stepStone(-1)}
-                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-ink-muted transition hover:bg-ink-elevated hover:text-parchment"
+                className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2.5 py-1 text-ink-muted transition duration-300 ease-bento hover:bg-ink-elevated hover:text-parchment"
               >
                 <ChevronLeft size={14} /> Prev Stone
               </button>
@@ -684,7 +684,7 @@ export function StoneModal() {
               <button
                 type="button"
                 onClick={() => stepStone(1)}
-                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-ink-muted transition hover:bg-ink-elevated hover:text-parchment"
+                className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2.5 py-1 text-ink-muted transition duration-300 ease-bento hover:bg-ink-elevated hover:text-parchment"
               >
                 Next Stone <ChevronRight size={14} />
               </button>

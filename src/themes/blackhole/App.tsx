@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react"
+import "./blackhole.css"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import {
   Atom,
@@ -67,14 +68,47 @@ const ORBIT_SHELLS = [
   { shell: 3, rx: 285, ry: 225, tiltDeg: 72, color: "#f472b6" },
 ]
 
-function getElectronPos(e: ElectronSpec, angleRad: number) {
+function getElectronPos(e: ElectronSpec, angleRad: number, portrait: boolean) {
   const rad = (e.tiltDeg * Math.PI) / 180
   const lx = e.rx * Math.cos(angleRad)
   const ly = e.ry * Math.sin(angleRad)
-  return {
-    x: CX + lx * Math.cos(rad) - ly * Math.sin(rad),
-    y: CY + lx * Math.sin(rad) + ly * Math.cos(rad),
-  }
+  const x = CX + lx * Math.cos(rad) - ly * Math.sin(rad)
+  const y = CY + lx * Math.sin(rad) + ly * Math.cos(rad)
+  // Portrait screens rotate the atom 90deg and stretch it so the shells fill a tall screen.
+  return portrait ? { x: CX - (y - CY), y: CY + (x - CX) * PORTRAIT_STRETCH } : { x, y }
+}
+
+const PORTRAIT_STRETCH = 1.35
+
+function shellTransform(tiltDeg: number, portrait: boolean) {
+  if (!portrait) return `rotate(${tiltDeg} ${CX} ${CY})`
+  return `translate(${CX} ${CY}) scale(1 ${PORTRAIT_STRETCH}) rotate(${tiltDeg + 90}) translate(${-CX} ${-CY})`
+}
+
+// Landscape keeps the original stage; portrait swaps to a tall stage sized to the rotated shells.
+const LANDSCAPE_VIEW = { x: 0, y: 0, w: 1200, h: 720 }
+const PORTRAIT_VIEW = { x: CX - 380, y: CY - 750, w: 760, h: 1500 }
+const LABEL_HALF_W = 56
+const MIN_LABEL_PX = 11
+
+function useStageGeometry(svgRef: RefObject<SVGSVGElement | null>) {
+  const [size, setSize] = useState({ w: 1200, h: 720 })
+  useEffect(() => {
+    const el = svgRef.current
+    if (!el) return
+    const sync = () => setSize({ w: el.clientWidth || 1200, h: el.clientHeight || 720 })
+    sync()
+    const ro = new ResizeObserver(sync)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [svgRef])
+
+  const portrait = size.h > size.w
+  const view = portrait ? PORTRAIT_VIEW : LANDSCAPE_VIEW
+  const pxPerUnit = Math.min(size.w / view.w, size.h / view.h)
+  // Scale node chrome up when the stage shrinks so sub-labels never render under 11px.
+  const nodeScale = Math.min(2.6, Math.max(1, MIN_LABEL_PX / (9 * pxPerUnit)))
+  return { portrait, view, pxPerUnit, nodeScale }
 }
 
 function GargantuaCanvas({ paused }: { paused: boolean }) {
@@ -302,6 +336,9 @@ export function App() {
   const [timeSec, setTimeSec] = useState(0)
   const [copied, setCopied] = useState<string | null>(null)
 
+  const svgRef = useRef<SVGSVGElement | null>(null)
+  const { portrait, view, pxPerUnit, nodeScale } = useStageGeometry(svgRef)
+
   const pauseOrbit = !booted || paused || hovered || Boolean(reduced)
 
   useEffect(() => {
@@ -330,9 +367,9 @@ export function App() {
     () =>
       ELECTRONS.map((e) => ({
         spec: e,
-        ...getElectronPos(e, e.phase + timeSec * e.speed),
+        ...getElectronPos(e, e.phase + timeSec * e.speed, portrait),
       })),
-    [timeSec],
+    [timeSec, portrait],
   )
 
   const activeSpec = ELECTRONS.find((e) => e.id === activeId) ?? null
@@ -359,15 +396,16 @@ export function App() {
           <span className="font-mono text-xs font-semibold text-[var(--bh-ink)]">
             {profile.name}
           </span>
-          <span className="hidden font-mono text-[10px] text-orange-400 sm:inline">
-            // SINGULARITY ATOM
+          <span className="hidden font-mono text-xs text-[var(--bh-muted)] sm:inline">
+            Singularity atom
           </span>
         </div>
 
         <button
           type="button"
           onClick={() => setPaused((p) => !p)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-ds-border bg-[var(--bh-panel)] px-3 py-1.5 font-mono text-[11px] text-[var(--bh-ink)] backdrop-blur-md transition hover:border-orange-400 hover:text-orange-400"
+          aria-pressed={paused}
+          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-ds-border bg-[var(--bh-panel)] px-3.5 font-mono text-xs text-[var(--bh-ink)] backdrop-blur-md transition-colors duration-300 ease-bento hover:border-orange-400 hover:text-orange-400 active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400"
         >
           {paused ? <Play size={12} /> : <Pause size={12} />}
           <span>{paused ? "Resume Orbit" : "Pause Orbit"}</span>
@@ -376,7 +414,8 @@ export function App() {
 
       {/* Fullscreen Atomic Electron Shells & Clickable Nodes */}
       <svg
-        viewBox="0 0 1200 720"
+        ref={svgRef}
+        viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`}
         className="relative z-10 h-full w-full select-none"
         role="img"
         aria-label="Black hole singularity with revolving atomic electron portfolio nodes"
@@ -399,7 +438,8 @@ export function App() {
             cy={CY}
             rx={o.rx}
             ry={o.ry}
-            transform={`rotate(${o.tiltDeg} ${CX} ${CY})`}
+            transform={shellTransform(o.tiltDeg, portrait)}
+            vectorEffect="non-scaling-stroke"
             fill="none"
             stroke={o.color}
             strokeWidth="1.2"
@@ -411,35 +451,33 @@ export function App() {
         {/* Event Horizon Center Label */}
         <text
           x={CX}
-          y={CY - 2}
+          y={CY}
           textAnchor="middle"
+          dominantBaseline="middle"
           fill="#fed7aa"
-          fontSize="10"
-          fontWeight="700"
-          className="pointer-events-none font-mono tracking-widest"
-        >
-          SANJAY V
-        </text>
-        <text
-          x={CX}
-          y={CY + 12}
-          textAnchor="middle"
-          fill="#94a3b8"
-          fontSize="7.5"
+          fontSize={MIN_LABEL_PX / pxPerUnit}
+          fontWeight="600"
           className="pointer-events-none font-mono"
         >
-          CLICK ELECTRON
+          {profile.name}
         </text>
 
         {/* Revolving Electron Nodes */}
         {positions.map(({ spec, x, y }) => {
           const isAct = spec.id === activeId
+          const halfW = LABEL_HALF_W * nodeScale
+          const labelX = Math.min(view.x + view.w - halfW - 4, Math.max(view.x + halfW + 4, x))
+          const labelDx = (labelX - x) / nodeScale
           return (
             <g
               key={spec.id}
-              transform={`translate(${x}, ${y})`}
-              onMouseEnter={() => setHovered(true)}
-              onMouseLeave={() => setHovered(false)}
+              transform={`translate(${x}, ${y}) scale(${nodeScale})`}
+              onPointerEnter={(e) => {
+                if (e.pointerType === "mouse") setHovered(true)
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType === "mouse") setHovered(false)
+              }}
               onClick={() => setActiveId(spec.id)}
               role="button"
               tabIndex={0}
@@ -450,60 +488,52 @@ export function App() {
                 }
               }}
               aria-label={`Open ${spec.label}`}
-              className="cursor-pointer rounded focus-visible:outline-2 focus-visible:outline-orange-400"
+              aria-pressed={isAct}
+              className="bh-node cursor-pointer outline-none"
             >
+              <circle r="22" fill="transparent" />
               <circle
-                r={isAct ? 28 : 20}
+                r={isAct ? 26 : 18}
                 fill={spec.color}
-                opacity={isAct ? 0.3 : 0.15}
-                filter="url(#atom-glow)"
+                opacity={isAct ? 0.3 : 0.14}
+                filter={isAct ? "url(#atom-glow)" : undefined}
               />
               <circle
                 r={isAct ? 13 : 10}
                 fill="#050711"
                 stroke={spec.color}
                 strokeWidth={isAct ? 3 : 2}
-                filter="url(#atom-glow)"
               />
               <circle r="4.2" fill="#ffffff" />
+              <circle className="bh-node-ring" r="17" fill="none" stroke="#fed7aa" strokeWidth="1.5" />
 
-              <rect
-                x="-52"
-                y="15"
-                width="104"
-                height="24"
-                rx="6"
-                fill="rgba(3, 5, 12, 0.85)"
-                stroke={isAct ? spec.color : "rgba(255,255,255,0.18)"}
-                strokeWidth="1"
-              />
-              <text
-                y="26"
-                textAnchor="middle"
-                fill="#ffffff"
-                fontSize="9.5"
-                fontWeight="700"
-                className="font-sans"
-              >
-                {spec.label}
-              </text>
-              <text
-                y="35"
-                textAnchor="middle"
-                fill={spec.color}
-                fontSize="7.5"
-                className="font-mono"
-              >
-                {spec.sub}
-              </text>
+              <g transform={`translate(${labelDx}, 0)`}>
+                <rect
+                  x={-LABEL_HALF_W}
+                  y="16"
+                  width={LABEL_HALF_W * 2}
+                  height="28"
+                  rx="6"
+                  fill="rgba(3, 5, 12, 0.86)"
+                  stroke={isAct ? spec.color : "rgba(255,255,255,0.18)"}
+                  strokeWidth="1"
+                />
+                <text y="28.5" textAnchor="middle" fill="#ffffff" fontSize="10" fontWeight="600" className="font-sans">
+                  {spec.label}
+                </text>
+                <text y="39.5" textAnchor="middle" fill={spec.color} fontSize="9" className="font-mono">
+                  {spec.sub}
+                </text>
+              </g>
             </g>
           )
         })}
       </svg>
 
       {!activeSpec && (
-        <div className={`pointer-events-none fixed bottom-4 left-4 z-20 rounded-full border px-3.5 py-1.5 font-mono text-[11px] backdrop-blur-md ${isLight ? "border-orange-600/35 bg-[var(--bh-panel)] text-orange-700" : "border-orange-400/30 bg-black/70 text-orange-200"}`}>
-          Hover to pause orbit · Click any revolving electron to inspect
+        <div className={`pointer-events-none fixed bottom-4 left-4 z-20 max-w-[calc(100vw-2rem)] truncate rounded-full border px-3.5 py-1.5 font-mono text-xs backdrop-blur-md ${isLight ? "border-orange-600/35 bg-[var(--bh-panel)] text-orange-700" : "border-orange-400/30 bg-black/70 text-orange-200"}`}>
+          <span className="md:hidden">Tap a node to open it</span>
+          <span className="hidden md:inline">Hover a node to pause the orbit, click it to open</span>
         </div>
       )}
 
@@ -515,24 +545,21 @@ export function App() {
             initial={reduced ? { opacity: 0 } : { opacity: 0, y: -18, x: 18, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, x: 0, scale: 1 }}
             exit={reduced ? { opacity: 0 } : { opacity: 0, y: -14, x: 14, scale: 0.96 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="ds-fade-group fixed right-4 top-14 z-30 flex max-h-[calc(100svh-5.5rem)] w-[min(92vw,520px)] flex-col overflow-hidden rounded-2xl border border-orange-400/40 bg-[var(--bh-panel)] shadow-[var(--ds-shadow-orange)] backdrop-blur-xl"
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="ds-fade-group fixed inset-x-3 top-16 z-30 flex max-h-[calc(100svh-12rem)] flex-col overflow-hidden rounded-2xl border border-orange-400/40 bg-[var(--bh-panel)] shadow-[var(--ds-shadow-orange)] backdrop-blur-xl sm:inset-x-auto sm:right-4 sm:w-[min(92vw,520px)] md:max-h-[calc(100svh-5.5rem)]"
           >
-            <div className="flex items-center justify-between bg-[var(--bh-inset)] px-4 py-3">
-              <div>
-                <p
-                  className="font-mono text-[10px] uppercase tracking-widest"
-                  style={{ color: activeSpec.color }}
-                >
-                  ORBITAL SHELL {activeSpec.shell + 1} // {activeSpec.sub}
+            <div className="flex items-center justify-between gap-3 bg-[var(--bh-inset)] px-4 py-3">
+              <div className="min-w-0">
+                <p className="truncate font-mono text-xs" style={{ color: activeSpec.color }}>
+                  Shell {activeSpec.shell + 1} · {activeSpec.sub}
                 </p>
-                <h2 className="text-base font-bold text-[var(--bh-ink)]">{activeSpec.label}</h2>
+                <h2 className="text-base font-semibold text-[var(--bh-ink)]">{activeSpec.label}</h2>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveId(null)}
                 aria-label="Close panel"
-                className="flex h-7 w-7 items-center justify-center rounded-lg border border-ds-border bg-[var(--bh-inset)] text-[var(--bh-muted)] transition hover:border-orange-400 hover:text-orange-300"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-ds-border bg-[var(--bh-inset)] text-[var(--bh-muted)] transition-colors duration-300 ease-bento hover:border-orange-400 hover:text-orange-300 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400"
               >
                 <X size={14} />
               </button>
@@ -541,10 +568,10 @@ export function App() {
             <div className="flex-1 overflow-y-auto p-4 sm:p-5">
               {activeSpec.id === "bio" && (
                 <div className="space-y-3">
-                  <h3 className="text-lg font-bold text-sky-300">{profile.name}</h3>
-                  <p className="font-mono text-xs text-orange-300">{profile.title}</p>
-                  <blockquote className="ds-quote rounded-xl bg-[var(--bh-inset)] p-3 font-mono text-xs text-amber-200">
-                    <mark className="ds-highlight bg-orange-400/18 text-amber-200">
+                  <h3 className="text-lg font-bold text-sky-700 dark:text-sky-300">{profile.name}</h3>
+                  <p className="font-mono text-xs text-orange-700 dark:text-orange-300">{profile.title}</p>
+                  <blockquote className="ds-quote rounded-xl bg-[var(--bh-inset)] p-3 font-mono text-xs text-amber-900 dark:text-amber-200">
+                    <mark className="ds-highlight bg-orange-500/18 text-amber-900 dark:text-amber-200">
                       {profile.tagline}
                     </mark>
                   </blockquote>
@@ -563,12 +590,12 @@ export function App() {
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {skillGroups.map((g) => (
                     <div key={g.label} className="rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3">
-                      <p className="font-mono text-xs font-semibold uppercase text-violet-300">
+                      <p className="font-mono text-xs font-semibold uppercase text-violet-700 dark:text-violet-300">
                         {g.label.replace("_", " ")}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {g.items.map((i) => (
-                          <span key={i} className="rounded bg-[var(--bh-inset)] px-2 py-0.5 font-mono text-[11px] text-[var(--bh-ink)]">
+                          <span key={i} className="rounded border border-ds-border/60 bg-[var(--bh-panel)] px-2 py-0.5 font-mono text-[11px] text-[var(--bh-ink)]">
                             {i}
                           </span>
                         ))}
@@ -580,13 +607,13 @@ export function App() {
 
               {activeSpec.id === "flagship" && (
                 <div className="space-y-4">
-                  <h3 className="text-base font-bold text-orange-300">{project.name}</h3>
+                  <h3 className="text-base font-bold text-orange-700 dark:text-orange-300">{project.name}</h3>
                   <p className="text-xs leading-relaxed text-[var(--bh-muted)]">{project.description}</p>
                   <ArchitectureDiagram variant="blackhole" />
                   <div className="space-y-2">
                     {project.diffs.map((d) => (
                       <div key={d.label} className="rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3">
-                        <p className="font-mono text-xs font-semibold text-orange-300">{d.label}</p>
+                        <p className="font-mono text-xs font-semibold text-orange-700 dark:text-orange-300">{d.label}</p>
                         <p className="mt-1 text-xs text-[var(--bh-muted)]">{d.detail}</p>
                       </div>
                     ))}
@@ -601,11 +628,11 @@ export function App() {
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-sm font-bold text-[var(--bh-ink)]">{p.name}</h3>
                         <div className="flex gap-2">
-                          <a href={p.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-amber-300">
+                          <a href={p.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-amber-700 dark:text-amber-300">
                             <GitHubIcon size={12} /> Code
                           </a>
                           {p.live && (
-                            <a href={p.live} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-sky-300">
+                            <a href={p.live} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-sky-700 dark:text-sky-300">
                               <ExternalLink size={12} /> Live
                             </a>
                           )}
@@ -622,14 +649,14 @@ export function App() {
                   {experience.map((e) => (
                     <div key={e.company} className="rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3.5">
                       <p className="text-sm font-bold text-[var(--bh-ink)]">{e.company}</p>
-                      <p className="font-mono text-xs text-emerald-300">{e.role} · {e.period}</p>
+                      <p className="font-mono text-xs text-emerald-700 dark:text-emerald-300">{e.role} · {e.period}</p>
                       <p className="mt-1.5 text-xs text-[var(--bh-muted)]">{e.summary}</p>
                     </div>
                   ))}
                   <div className="rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3.5">
                     <p className="text-sm font-bold text-[var(--bh-ink)]">{education.college}</p>
                     <p className="text-xs text-[var(--bh-muted)]">{education.degree}</p>
-                    <p className="mt-1 font-mono text-xs text-emerald-300">{education.cgpa} · {education.grades}</p>
+                    <p className="mt-1 font-mono text-xs text-emerald-700 dark:text-emerald-300">{education.cgpa} · {education.grades}</p>
                   </div>
                   {trainings.concat(activities).map((t) => (
                     <p key={t} className="rounded-lg border border-ds-border/60 bg-[var(--bh-inset)] px-3 py-1.5 text-xs text-[var(--bh-muted)]">
@@ -642,17 +669,17 @@ export function App() {
               {activeSpec.id === "awards" && (
                 <div className="space-y-3">
                   {hackathons.map((h) => (
-                    <div key={`${h.name}-${h.year}`} className="flex justify-between rounded-xl border border-orange-400/35 bg-orange-400/10 p-3">
-                      <span className="text-xs font-bold text-orange-200">{h.name} — {h.result}</span>
-                      <span className="font-mono text-xs text-orange-300">{h.year}</span>
+                    <div key={`${h.name}-${h.year}`} className="flex justify-between gap-2 rounded-xl border border-orange-500/35 bg-orange-500/12 p-3">
+                      <span className="text-xs font-bold text-orange-900 dark:text-orange-200">{h.name} — {h.result}</span>
+                      <span className="shrink-0 font-mono text-xs text-orange-700 dark:text-orange-300">{h.year}</span>
                     </div>
                   ))}
                   {certifications.map((c) => (
-                    <div key={c.name} className="flex justify-between rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3">
+                    <div key={c.name} className="flex justify-between gap-2 rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3">
                       <span className="flex items-center gap-2 text-xs text-[var(--bh-ink)]">
-                        <Award size={14} className="text-pink-400" /> {c.name}
+                        <Award size={14} className="shrink-0 text-pink-600 dark:text-pink-400" /> {c.name}
                       </span>
-                      <span className="font-mono text-xs text-sky-300">{c.year}</span>
+                      <span className="shrink-0 font-mono text-xs text-sky-700 dark:text-sky-300">{c.year}</span>
                     </div>
                   ))}
                 </div>
@@ -660,11 +687,11 @@ export function App() {
 
               {activeSpec.id === "telemetry" && (
                 <div className="space-y-3">
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
                     {achievements.map((a) => (
                       <div key={a.label} className="rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-2.5 text-center">
-                        <p className="font-mono text-sm font-bold text-orange-300">{a.value}</p>
-                        <p className="font-mono text-[10px] text-[var(--bh-muted)]">{a.label}</p>
+                        <p className="font-mono text-sm font-bold text-orange-700 dark:text-orange-300">{a.value}</p>
+                        <p className="font-mono text-[11px] text-[var(--bh-muted)]">{a.label}</p>
                       </div>
                     ))}
                   </div>
@@ -675,24 +702,24 @@ export function App() {
 
               {activeSpec.id === "contact" && (
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3">
-                    <span className="flex items-center gap-2 font-mono text-xs"><Mail size={14} className="text-orange-300" /> {profile.links.email}</span>
-                    <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex items-center gap-1 rounded border border-orange-400/40 px-2.5 py-1 font-mono text-[10px]">
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3">
+                    <span className="flex min-w-0 items-center gap-2 font-mono text-xs"><Mail size={14} className="shrink-0 text-orange-600 dark:text-orange-300" /> <span className="truncate">{profile.links.email}</span></span>
+                    <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded border border-orange-500/40 px-2.5 py-1 font-mono text-[11px] transition-colors duration-300 ease-bento hover:bg-orange-500/10">
                       {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
                       {copied === "email" ? "Copied" : "Copy"}
                     </button>
                   </div>
-                  <div className="flex items-center justify-between rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3">
-                    <span className="flex items-center gap-2 font-mono text-xs"><Phone size={14} className="text-sky-300" /> {profile.links.phone}</span>
-                    <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex items-center gap-1 rounded border border-sky-400/40 px-2.5 py-1 font-mono text-[10px]">
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3">
+                    <span className="flex min-w-0 items-center gap-2 font-mono text-xs"><Phone size={14} className="shrink-0 text-sky-600 dark:text-sky-300" /> <span className="truncate">{profile.links.phone}</span></span>
+                    <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded border border-sky-500/40 px-2.5 py-1 font-mono text-[11px] transition-colors duration-300 ease-bento hover:bg-orange-500/10">
                       {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
                       {copied === "phone" ? "Copied" : "Copy"}
                     </button>
                   </div>
-                  <div className="grid grid-cols-3 gap-2">
-                    <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-2.5 font-mono text-xs hover:border-orange-400"><GitHubIcon size={14} /> GitHub</a>
-                    <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-2.5 font-mono text-xs hover:border-orange-400"><LinkedInIcon size={14} /> LinkedIn</a>
-                    <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-2.5 font-mono text-xs hover:border-sky-400"><Code2 size={14} /> LeetCode</a>
+                  <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
+                    <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-2.5 font-mono text-xs transition-colors duration-300 ease-bento hover:border-orange-400"><GitHubIcon size={14} /> GitHub</a>
+                    <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-2.5 font-mono text-xs transition-colors duration-300 ease-bento hover:border-orange-400"><LinkedInIcon size={14} /> LinkedIn</a>
+                    <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-2.5 font-mono text-xs transition-colors duration-300 ease-bento hover:border-sky-400"><Code2 size={14} /> LeetCode</a>
                   </div>
                 </div>
               )}

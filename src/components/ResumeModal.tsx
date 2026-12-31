@@ -18,7 +18,7 @@ export function ResumeModal({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3 py-1.5 font-mono text-xs font-semibold text-white transition hover:bg-slate-700"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-md bg-slate-900 px-3 py-1.5 font-mono text-xs font-semibold text-white transition-colors duration-300 ease-bento hover:bg-slate-700"
             >
               <Printer size={13} /> Print / Save PDF
             </button>
@@ -26,7 +26,7 @@ export function ResumeModal({ onClose }: { onClose: () => void }) {
               type="button"
               onClick={onClose}
               aria-label="Close resume preview"
-              className="rounded-md border border-slate-300 bg-white p-1.5 text-slate-600 hover:bg-slate-200"
+              className="flex h-9 w-9 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-600 transition-colors duration-300 ease-bento hover:bg-slate-200"
             >
               <X size={15} />
             </button>

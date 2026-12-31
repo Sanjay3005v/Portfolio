@@ -120,7 +120,7 @@ export function AlienDataModal() {
                 <div className="flex min-w-0 items-center gap-3">
                   <AlienSilhouetteBadge alien={spec} version={watchVersion} size="lg" active />
                   <div className="min-w-0">
-                    <p className="truncate font-mono text-[10px] font-bold uppercase tracking-widest text-omni-neon">
+                    <p className="truncate font-mono text-[11px] font-bold uppercase tracking-widest text-omni-neon">
                       DNA #{spec.code} · {specMeta?.name ?? spec.alienName} ({specMeta?.species ?? spec.species})
                     </p>
                     <h2
@@ -137,7 +137,7 @@ export function AlienDataModal() {
                   onClick={() => detransform(false)}
                   aria-label="De-transform and return to watch"
                   title="De-transform (Esc)"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-border bg-ink-elevated text-ink-muted transition hover:border-omni-neon hover:text-omni-neon"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-ink-border bg-ink-elevated text-ink-muted transition duration-300 ease-bento hover:border-omni-neon hover:text-omni-neon"
                 >
                   <X size={15} />
                 </button>
@@ -156,7 +156,7 @@ export function AlienDataModal() {
                   </div>
                   <p className="leading-relaxed text-ink-text">{data.synopsis}</p>
                   <div className="space-y-2">
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-omni-neon">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-omni-neon">
                       Core Highlights
                     </p>
                     <ul className="space-y-1.5">
@@ -183,7 +183,7 @@ export function AlienDataModal() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-sm font-bold text-parchment">{grp.title}</h3>
-                        <span className="font-mono text-[10px] text-ink-muted">{grp.comment}</span>
+                        <span className="font-mono text-[11px] text-ink-muted">{grp.comment}</span>
                       </div>
                       <div className="mt-2.5 flex flex-wrap gap-2">
                         {grp.items.map((item) => (
@@ -210,7 +210,7 @@ export function AlienDataModal() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-sm font-bold text-parchment">{grp.title}</h3>
-                        <span className="font-mono text-[10px] text-ink-muted">{grp.comment}</span>
+                        <span className="font-mono text-[11px] text-ink-muted">{grp.comment}</span>
                       </div>
                       <div className="mt-2.5 flex flex-wrap gap-2">
                         {grp.items.map((item) => (
@@ -255,7 +255,7 @@ export function AlienDataModal() {
                   </div>
 
                   <div>
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-omni-neon">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-omni-neon">
                       Technology Stack
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
@@ -461,14 +461,14 @@ export function AlienDataModal() {
               {/* 10. CANNONBOLT — Hackathon Wins & DSA Metrics */}
               {spec.id === "cannonbolt" && (
                 <div className="space-y-4">
-                  <div className="grid grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-3">
                     {data.achievements.map((m) => (
                       <div
                         key={m.label}
                         className="rounded-xl border border-ink-border/70 bg-ink-deep/90 p-3 text-center"
                       >
                         <p className="font-mono text-sm font-bold text-omni-neon">{m.value}</p>
-                        <p className="mt-0.5 font-mono text-[10px] text-ink-muted">{m.label}</p>
+                        <p className="mt-0.5 font-mono text-[11px] text-ink-muted">{m.label}</p>
                       </div>
                     ))}
                   </div>
@@ -552,7 +552,7 @@ export function AlienDataModal() {
                     <button
                       type="button"
                       onClick={copyEmail}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-omni-neon/40 bg-ink-elevated px-2.5 py-1 font-mono text-[10px] font-semibold text-omni-neon hover:border-omni-neon"
+                      className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-lg border border-omni-neon/40 bg-ink-elevated px-2.5 py-1 font-mono text-[11px] font-semibold text-omni-neon transition-colors duration-300 ease-bento hover:border-omni-neon"
                     >
                       {copied ? <Check size={11} /> : <Copy size={11} />}
                       {copied ? "Copied" : "Copy"}
@@ -597,7 +597,7 @@ export function AlienDataModal() {
                     onSubmit={handleContactSubmit}
                     className="space-y-2.5 rounded-xl bg-ink-deep/90 p-4"
                   >
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-jade">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-jade">
                       Send Message
                     </p>
                     <input
@@ -606,7 +606,7 @@ export function AlienDataModal() {
                       placeholder="Your Name"
                       value={formState.name}
                       onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment placeholder:text-ink-muted/60"
+                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment outline-none transition-colors duration-300 ease-bento placeholder:text-ink-muted/60 focus:border-omni-neon"
                     />
                     <input
                       type="email"
@@ -614,7 +614,7 @@ export function AlienDataModal() {
                       placeholder="Your Email"
                       value={formState.email}
                       onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment placeholder:text-ink-muted/60"
+                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment outline-none transition-colors duration-300 ease-bento placeholder:text-ink-muted/60 focus:border-omni-neon"
                     />
                     <textarea
                       required
@@ -622,11 +622,11 @@ export function AlienDataModal() {
                       placeholder="Project idea or opportunity..."
                       value={formState.message}
                       onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment placeholder:text-ink-muted/60"
+                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment outline-none transition-colors duration-300 ease-bento placeholder:text-ink-muted/60 focus:border-omni-neon"
                     />
                     <button
                       type="submit"
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-jade px-4 py-2 font-mono text-xs font-bold text-ink-void transition hover:bg-omni-neon"
+                      className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-jade px-4 py-2 font-mono text-xs font-bold text-ink-void transition duration-300 ease-bento hover:bg-omni-neon"
                     >
                       <Send size={13} />
                       {sentNotice ? "Mail Client Opened!" : "Send Email"}
@@ -641,7 +641,7 @@ export function AlienDataModal() {
               <button
                 type="button"
                 onClick={() => switchTransformedAlien(-1)}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-ink-muted transition hover:bg-ink-elevated hover:text-parchment"
+                className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 py-1 text-ink-muted transition duration-300 ease-bento hover:bg-ink-elevated hover:text-parchment"
               >
                 <ChevronLeft size={14} /> Prev
               </button>
@@ -650,7 +650,7 @@ export function AlienDataModal() {
                 <button
                   type="button"
                   onClick={() => detransform(true)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-omni-neon/40 bg-jade/15 px-2.5 py-1 text-[11px] font-semibold text-omni-neon transition hover:bg-jade/25"
+                  className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-omni-neon/40 bg-jade/15 px-2.5 py-1 text-[11px] font-semibold text-omni-neon transition duration-300 ease-bento hover:bg-jade/25"
                 >
                   <RotateCcw size={12} /> Re-dial
                 </button>
@@ -662,7 +662,7 @@ export function AlienDataModal() {
               <button
                 type="button"
                 onClick={() => switchTransformedAlien(1)}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-ink-muted transition hover:bg-ink-elevated hover:text-parchment"
+                className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 py-1 text-ink-muted transition duration-300 ease-bento hover:bg-ink-elevated hover:text-parchment"
               >
                 Next <ChevronRight size={14} />
               </button>

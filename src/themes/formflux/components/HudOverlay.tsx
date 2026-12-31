@@ -55,7 +55,7 @@ export function HudOverlay() {
       {/* Top Studio Header */}
       <header className="flex flex-wrap items-center justify-between gap-2.5">
         {/* Studio Plaque */}
-        <div className="pointer-events-auto flex items-center gap-3 rounded-xl border border-light-outline-variant/60 bg-light-surface-container-lowest/85 px-3.5 py-2 backdrop-blur-md dark:border-slate-700/70 dark:bg-[#070a14]/82">
+        <div className="pointer-events-auto flex min-w-0 max-w-full items-center gap-3 rounded-xl border border-light-outline-variant/60 bg-light-surface-container-lowest/85 px-3.5 py-2 backdrop-blur-md dark:border-slate-700/70 dark:bg-[#070a14]/82">
           <div
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border font-mono text-xs font-bold"
             style={{
@@ -67,18 +67,18 @@ export function HudOverlay() {
             {"//"}
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2">
               <span className="font-mono text-xs font-bold tracking-widest text-light-on-surface dark:text-slate-100">
                 FORM//FLUX
               </span>
               <span
-                className="font-mono text-[10px] font-semibold uppercase tracking-wider"
+                className="truncate font-mono text-[11px] font-semibold uppercase tracking-wider"
                 style={{ color: ep.accentHex }}
               >
                 {ep.code} // {ep.title}
               </span>
             </div>
-            <p className="truncate font-mono text-[10px] text-light-on-surface-variant dark:text-slate-400">
+            <p className="truncate font-mono text-[11px] text-light-on-surface-variant dark:text-slate-400">
               {glyphCount > 0 ? `${glyphCount.toLocaleString()} GLYPHS` : "INITIALIZING"} ·{" "}
               {uiTime.toFixed(1)}s / {duration.toFixed(0)}s · {ep.chapter.badge}
             </p>
@@ -97,7 +97,7 @@ export function HudOverlay() {
               playKeyTick(muted, 2)
             }}
             title="Cycle character shader mode (Auto / Light-Ramp .:=+*#%@ / Source Code)"
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-light-outline-variant/60 bg-light-surface-container-lowest/85 px-2.5 font-mono text-[11px] text-light-on-surface backdrop-blur-md transition hover:border-current dark:border-slate-700/70 dark:bg-[#070a14]/82 dark:text-slate-200"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-light-outline-variant/60 bg-light-surface-container-lowest/85 px-2.5 font-mono text-[11px] text-light-on-surface backdrop-blur-md transition duration-300 ease-bento hover:border-current dark:border-slate-700/70 dark:bg-[#070a14]/82 dark:text-slate-200"
           >
             <Code2 size={13} style={{ color: ep.accentHex }} />
             <span>{rampLabel}</span>
@@ -107,7 +107,7 @@ export function HudOverlay() {
             type="button"
             onClick={toggleCodeRibbon}
             title="Toggle Live Typing Code Terminal"
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-light-outline-variant/60 bg-light-surface-container-lowest/85 px-2.5 font-mono text-[11px] text-light-on-surface backdrop-blur-md transition hover:border-current dark:border-slate-700/70 dark:bg-[#070a14]/82 dark:text-slate-200"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-light-outline-variant/60 bg-light-surface-container-lowest/85 px-2.5 font-mono text-[11px] text-light-on-surface backdrop-blur-md transition duration-300 ease-bento hover:border-current dark:border-slate-700/70 dark:bg-[#070a14]/82 dark:text-slate-200"
           >
             <Terminal size={13} />
             <span className="hidden sm:inline">{codeRibbonOpen ? "Hide Code" : "Show Code"}</span>
@@ -118,17 +118,19 @@ export function HudOverlay() {
             onClick={toggleMuted}
             title={muted ? "Enable typing SFX" : "Mute typing SFX"}
             aria-label={muted ? "Enable typing SFX" : "Mute typing SFX"}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-light-outline-variant/60 bg-light-surface-container-lowest/85 text-light-on-surface backdrop-blur-md transition hover:border-current dark:border-slate-700/70 dark:bg-[#070a14]/82 dark:text-slate-200"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-light-outline-variant/60 bg-light-surface-container-lowest/85 text-light-on-surface backdrop-blur-md transition duration-300 ease-bento hover:border-current dark:border-slate-700/70 dark:bg-[#070a14]/82 dark:text-slate-200"
           >
             {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
           </button>
 
-          <InkThemeToggle className="h-8 w-8 rounded-lg border border-light-outline-variant/60 bg-light-surface-container-lowest/85 text-light-on-surface backdrop-blur-md hover:border-current dark:border-slate-700/70 dark:bg-[#070a14]/82 dark:text-slate-200" />
+          <InkThemeToggle className="h-9 w-9 rounded-lg border border-light-outline-variant/60 bg-light-surface-container-lowest/85 text-light-on-surface backdrop-blur-md hover:border-current dark:border-slate-700/70 dark:bg-[#070a14]/82 dark:text-slate-200" />
 
           <button
             type="button"
             onClick={() => setClassicView(true)}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-light-outline-variant/60 bg-light-surface-container-lowest/85 px-2.5 font-mono text-[11px] text-light-on-surface backdrop-blur-md transition hover:border-current dark:border-slate-700/70 dark:bg-[#070a14]/82 dark:text-slate-200"
+            title="Classic Resume View"
+            aria-label="Classic Resume View"
+            className="inline-flex h-9 min-w-9 justify-center items-center gap-1.5 rounded-lg border border-light-outline-variant/60 bg-light-surface-container-lowest/85 px-2.5 font-mono text-[11px] text-light-on-surface backdrop-blur-md transition duration-300 ease-bento hover:border-current dark:border-slate-700/70 dark:bg-[#070a14]/82 dark:text-slate-200"
           >
             <BookOpen size={13} />
             <span className="hidden sm:inline">Classic View</span>
@@ -158,7 +160,7 @@ export function HudOverlay() {
                   {activeCue.fnName}
                 </span>
                 <span
-                  className="hidden sm:inline-block rounded px-1.5 py-0.5 font-mono text-[10px]"
+                  className="hidden sm:inline-block rounded px-1.5 py-0.5 font-mono text-[11px]"
                   style={{ color: ep.accentHex, backgroundColor: `${ep.accentHex}18` }}
                 >
                   {activeCue.status}
@@ -166,7 +168,7 @@ export function HudOverlay() {
               </div>
 
               {/* Playback & Scrubber */}
-              <div className="flex items-center gap-2">
+              <div className="flex min-w-0 items-center gap-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -174,7 +176,8 @@ export function HudOverlay() {
                     playKeyTick(muted, 0)
                   }}
                   title={playing ? "Pause sculpture timeline" : "Play sculpture timeline"}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded border border-light-outline-variant/60 text-light-on-surface hover:border-current dark:border-slate-700 dark:text-slate-200"
+                  aria-label={playing ? "Pause sculpture timeline" : "Play sculpture timeline"}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-light-outline-variant/60 text-light-on-surface hover:border-current dark:border-slate-700 dark:text-slate-200"
                 >
                   {playing ? <Pause size={11} /> : <Play size={11} />}
                 </button>
@@ -185,7 +188,8 @@ export function HudOverlay() {
                     playKeyTick(muted, 3)
                   }}
                   title="Replay code assembly from 0.0s"
-                  className="inline-flex h-6 items-center gap-1 rounded border border-light-outline-variant/60 px-1.5 font-mono text-[10px] text-light-on-surface hover:border-current dark:border-slate-700 dark:text-slate-200"
+                  aria-label="Replay code assembly"
+                  className="inline-flex h-8 min-w-8 justify-center items-center gap-1 rounded-md border border-light-outline-variant/60 px-1.5 font-mono text-[11px] text-light-on-surface hover:border-current dark:border-slate-700 dark:text-slate-200"
                 >
                   <RotateCcw size={10} />
                   <span className="hidden sm:inline">Replay</span>
@@ -204,7 +208,7 @@ export function HudOverlay() {
               </div>
             </div>
 
-            <pre className="mt-2 overflow-x-auto font-mono text-[10.5px] leading-snug text-light-on-surface-variant dark:text-slate-300">
+            <pre className="mt-2 overflow-x-auto font-mono text-[11px] leading-snug text-light-on-surface-variant dark:text-slate-300">
               {activeCue.codeLines.join("\n")}
             </pre>
           </div>
@@ -236,7 +240,7 @@ export function HudOverlay() {
                         }
                       : undefined
                   }
-                  className={`flex shrink-0 items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left transition ${
+                  className={`flex shrink-0 items-center gap-2 rounded-lg border px-2.5 py-1.5 text-left transition duration-300 ease-bento ${
                     active
                       ? "text-light-on-surface dark:text-white"
                       : "border-transparent text-light-on-surface-variant hover:border-light-outline-variant/70 hover:text-light-on-surface dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-200"
@@ -250,10 +254,10 @@ export function HudOverlay() {
                     }}
                   />
                   <div className="leading-tight">
-                    <div className="font-mono text-[10px] font-bold">
+                    <div className="font-mono text-[11px] font-bold">
                       {item.code} {item.title}
                     </div>
-                    <div className="font-mono text-[9.5px] opacity-75">{item.chapterTitle}</div>
+                    <div className="font-mono text-[11px] opacity-75">{item.chapterTitle}</div>
                   </div>
                 </button>
               )
@@ -273,11 +277,11 @@ export function HudOverlay() {
                 backgroundColor: `${ep.accentHex}24`,
                 color: ep.accentHex,
               }}
-              className="inline-flex h-9 flex-1 lg:flex-initial items-center justify-center gap-2 rounded-xl border px-3.5 font-mono text-xs font-bold backdrop-blur-md transition hover:brightness-110"
+              className="inline-flex h-9 min-w-0 flex-1 lg:flex-initial items-center justify-center gap-2 rounded-xl border px-3.5 font-mono text-xs font-bold backdrop-blur-md transition duration-300 ease-bento hover:brightness-110"
             >
-              <Eye size={14} />
-              <span>{chapterOpen ? "Hide Data" : `Inspect ${ep.chapter.title.split("—")[0].trim()}`}</span>
-              <Sparkles size={12} />
+              <Eye size={14} className="shrink-0" />
+              <span className="truncate">{chapterOpen ? "Hide Data" : `Inspect ${ep.chapter.title.split("—")[0].trim()}`}</span>
+              <Sparkles size={12} className="shrink-0" />
             </button>
 
             <div className="flex items-center gap-1.5">
@@ -285,7 +289,8 @@ export function HudOverlay() {
                 type="button"
                 onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
                 title="Command Palette (Ctrl+K)"
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-light-outline-variant/60 bg-light-surface-container-lowest/90 px-3 font-mono text-[11px] text-light-on-surface backdrop-blur-md transition hover:border-current dark:border-slate-700/80 dark:bg-[#070a14]/88 dark:text-slate-200"
+                aria-label="Search portfolio"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-light-outline-variant/60 bg-light-surface-container-lowest/90 px-3 font-mono text-[11px] text-light-on-surface backdrop-blur-md transition duration-300 ease-bento hover:border-current dark:border-slate-700/80 dark:bg-[#070a14]/88 dark:text-slate-200"
               >
                 <Search size={12} />
                 <span className="hidden sm:inline">Ctrl+K</span>
@@ -297,10 +302,11 @@ export function HudOverlay() {
                   window.dispatchEvent(new CustomEvent("switch-portfolio-theme", { detail: null }))
                 }
                 title="Switch portfolio version"
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-light-outline-variant/60 bg-light-surface-container-lowest/90 px-3 font-mono text-[11px] text-light-on-surface backdrop-blur-md transition hover:border-current dark:border-slate-700/80 dark:bg-[#070a14]/88 dark:text-slate-200"
+                aria-label="Switch portfolio version"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-light-outline-variant/60 bg-light-surface-container-lowest/90 px-3 font-mono text-[11px] text-light-on-surface backdrop-blur-md transition duration-300 ease-bento hover:border-current dark:border-slate-700/80 dark:bg-[#070a14]/88 dark:text-slate-200"
               >
                 <Layers size={13} />
-                <span>Switch Version</span>
+                <span className="hidden sm:inline">Switch Version</span>
               </button>
             </div>
           </div>

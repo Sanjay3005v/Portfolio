@@ -1,11 +1,11 @@
 import { Suspense, lazy, useEffect, useState } from "react"
 import "./data/portfolioStore"
 import { DEFAULT_LANDING_THEME } from "./data/landingTheme"
-import { Layers, Search } from "lucide-react"
 import { VersionSelector, type ThemeId } from "./components/VersionSelector"
 import { CommandPalette } from "./components/CommandPalette"
 import { ResumeModal } from "./components/ResumeModal"
-import { InkCanvasHost, InkThemeToggle } from "./ink/InkThemeToggle"
+import { ThemeDock } from "./components/ThemeDock"
+import { InkCanvasHost } from "./ink/InkThemeToggle"
 
 const GitThemeApp = lazy(() => import("./themes/git/App"))
 const SpaceThemeApp = lazy(() => import("./themes/space/App"))
@@ -144,29 +144,11 @@ function App() {
           </Suspense>
 
           {theme !== "ben10" && theme !== "gauntlet" && theme !== "formflux" && theme !== "spotify" && (
-            <div className="fixed bottom-16 right-4 z-50 flex items-center gap-2">
-              {theme !== "zodiac" && (
-                <InkThemeToggle className="h-8 w-8 rounded-full border border-ds-border bg-ds-surface/92 text-ds-text shadow-[var(--ds-shadow-surface)] backdrop-blur hover:border-cyan hover:text-cyan" />
-              )}
-              <button
-                type="button"
-                onClick={() => setPaletteOpen(true)}
-                title="Command Palette (Ctrl+K)"
-                className="flex items-center gap-1.5 rounded-full border border-ds-border bg-ds-surface/92 px-3 py-1.5 font-mono text-[11px] text-ds-text shadow-[var(--ds-shadow-surface)] backdrop-blur transition hover:border-violet-400 hover:text-violet-300"
-              >
-                <Search size={12} />
-                <span className="hidden sm:inline">Ctrl+K</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setTheme(null)}
-                title="Switch portfolio version"
-                className="flex items-center gap-1.5 rounded-full border border-ds-border bg-ds-surface/92 px-3 py-1.5 font-mono text-[11px] text-ds-text shadow-[var(--ds-shadow-surface)] backdrop-blur transition hover:border-cyan hover:text-cyan"
-              >
-                <Layers size={13} />
-                <span>Switch Version</span>
-              </button>
-            </div>
+            <ThemeDock
+              theme={theme}
+              onSwitchVersion={() => setTheme(null)}
+              onOpenPalette={() => setPaletteOpen(true)}
+            />
           )}
         </>
       )}
