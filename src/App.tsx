@@ -58,7 +58,7 @@ function writeThemeToUrl(id: ThemeId | null) {
 }
 
 function App() {
-  const [theme, setThemeState] = useState<ThemeId | null>(readThemeFromUrl)
+  const [theme, setThemeState] = useState<ThemeId | null>(() => readThemeFromUrl() ?? "formflux")
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [resumeOpen, setResumeOpen] = useState(false)
 
