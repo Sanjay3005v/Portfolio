@@ -17,7 +17,7 @@ import {
   Trophy,
   X,
 } from "lucide-react"
-import portfolioData from "../data/portfolio.json"
+import { liveJsonPortfolioData as portfolioData } from "../../../data/portfolioStore"
 import { INFINITY_STONES, getStoneSpec } from "../data/gauntlet"
 import { useGauntletStore } from "../store/useGauntletStore"
 import type { PortfolioData } from "../types/portfolio"

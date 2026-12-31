@@ -1,7 +1,7 @@
 import { useRef } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { ChevronLeft, ChevronRight, FileText, Sparkles, Volume2, VolumeX } from "lucide-react"
-import portfolioData from "../data/portfolio.json"
+import { liveJsonPortfolioData as portfolioData } from "../../../data/portfolioStore"
 import { PORTFOLIO_NODES, getPortfolioNode } from "../data/zodiac"
 import { useVaultStore } from "../store/useVaultStore"
 import { InkThemeToggle } from "../../../ink/InkThemeToggle"

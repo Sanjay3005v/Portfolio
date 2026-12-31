@@ -1,4 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from "react"
+import "./data/portfolioStore"
+import { DEFAULT_LANDING_THEME } from "./data/landingTheme"
 import { Layers, Search } from "lucide-react"
 import { VersionSelector, type ThemeId } from "./components/VersionSelector"
 import { CommandPalette } from "./components/CommandPalette"
@@ -40,9 +42,9 @@ const VALID_THEMES = new Set<ThemeId>([
 ])
 
 function readThemeFromUrl(): ThemeId | null {
-  if (typeof window === "undefined") return null
+  if (typeof window === "undefined") return DEFAULT_LANDING_THEME
   const param = new URLSearchParams(window.location.search).get("theme") as ThemeId | null
-  return param && VALID_THEMES.has(param) ? param : null
+  return param && VALID_THEMES.has(param) ? param : DEFAULT_LANDING_THEME
 }
 
 function writeThemeToUrl(id: ThemeId | null) {

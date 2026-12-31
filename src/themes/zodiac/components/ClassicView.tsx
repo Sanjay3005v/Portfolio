@@ -1,5 +1,5 @@
 import { Award, Box, ExternalLink, GraduationCap, Mail, Phone, Trophy } from "lucide-react"
-import portfolioData from "../data/portfolio.json"
+import { liveJsonPortfolioData as portfolioData } from "../../../data/portfolioStore"
 import type { PortfolioData } from "../types/portfolio"
 import { useVaultStore } from "../store/useVaultStore"
 import { InkThemeToggle } from "../../../ink/InkThemeToggle"

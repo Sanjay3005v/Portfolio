@@ -22,6 +22,7 @@ import {
   Server,
   ShieldCheck,
   Shuffle,
+  SlidersHorizontal,
   Sparkles,
   Terminal,
   TrainFront,
@@ -29,6 +30,8 @@ import {
   Zap,
 } from "lucide-react"
 import { profile } from "../data/profile"
+import { usePortfolioConfig } from "../data/portfolioStore"
+import { RemixStudio, type RemixWorldOption } from "./RemixStudio"
 import { ResumeModal } from "./ResumeModal"
 import { InkThemeToggle } from "../ink/InkThemeToggle"
 
@@ -1090,12 +1093,14 @@ function detectViewportTier(): ViewportTier {
 
 export function VersionSelector({ onSelect, onOpenPalette }: Props) {
   const reduced = useReducedMotion()
+  const { customized } = usePortfolioConfig()
   const [{ order, layouts }] = useState(createRandomizedLayouts)
   const [tier, setTier] = useState<ViewportTier>(detectViewportTier)
   const [worldFilter, setWorldFilter] = useState<WorldFilter>("all")
   const [skillFilter, setSkillFilter] = useState<"all" | SkillCategory>("all")
   const [selectedSkillId, setSelectedSkillId] = useState<string>(SKILLS[0].id)
   const [resumeOpen, setResumeOpen] = useState(false)
+  const [remixOpen, setRemixOpen] = useState(false)
 
   useEffect(() => {
     const mqLg = window.matchMedia("(min-width: 1024px)")
@@ -1128,6 +1133,25 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
     }))
   }, [order, layouts, worldFilter, tier])
 
+  const remixWorlds = useMemo<RemixWorldOption[]>(
+    () =>
+      WORLD_CARDS.map((w) => ({
+        id: w.id,
+        title: w.title,
+        subtitle: w.description,
+        tag: w.footerLabel,
+      })),
+    [],
+  )
+
+  const initials =
+    profile.name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? "")
+      .join("") || "PV"
+
   function pickRandom() {
     const pick = WORLD_CARDS[Math.floor(Math.random() * WORLD_CARDS.length)]
     onSelect(pick.id)
@@ -1155,6 +1179,16 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
     })
   }
 
+  if (remixOpen) {
+    return (
+      <RemixStudio
+        onClose={() => setRemixOpen(false)}
+        onLaunchTheme={onSelect}
+        worlds={remixWorlds}
+      />
+    )
+  }
+
   return (
     <div className="min-h-screen bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased selection:bg-dark-primary-container selection:text-dark-on-primary-container">
       {resumeOpen && <ResumeModal onClose={() => setResumeOpen(false)} />}
@@ -1165,7 +1199,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
           {/* Identity */}
           <div className="flex items-center gap-gutter-sm sm:gap-gutter-md">
             <div className="w-8 h-8 sm:w-9 sm:h-9 rounded bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container flex items-center justify-center font-headline text-title-md shrink-0">
-              SV
+              {initials}
             </div>
             <div className="flex flex-col">
               <span className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface leading-tight">
@@ -1186,6 +1220,18 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
             >
               <Shuffle size={15} aria-hidden="true" />
               <span className="font-label text-label-sm sm:text-label-lg">Surprise Me</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setRemixOpen(true)}
+              className="inline-flex items-center justify-center gap-gutter-xs sm:gap-gutter-sm px-gutter-sm sm:px-gutter-md py-gutter-xs sm:py-gutter-sm rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-120"
+            >
+              <SlidersHorizontal size={15} className="text-light-primary dark:text-dark-primary" aria-hidden="true" />
+              <span className="font-label text-label-sm sm:text-label-lg">Remix Studio</span>
+              {customized && (
+                <span className="w-2 h-2 rounded-full bg-emerald-500" title="Custom Remix Active" />
+              )}
             </button>
 
             <button
@@ -1365,6 +1411,43 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
               </motion.a>
             )
           })}
+        </section>
+
+        {/* Dedicated Remix Studio Callout */}
+        <section
+          aria-label="Remix Studio"
+          className="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md sm:p-gutter-lg flex flex-col md:flex-row md:items-center justify-between gap-gutter-md"
+        >
+          <div className="flex flex-col gap-1.5 max-w-2xl">
+            <div className="flex items-center gap-2">
+              <SlidersHorizontal
+                size={18}
+                className="text-light-primary dark:text-dark-primary shrink-0"
+                aria-hidden="true"
+              />
+              <h2 className="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">
+                Want this portfolio with your own details?
+              </h2>
+              {customized && (
+                <span className="px-2 py-0.5 rounded-sm font-bento-mono text-[11px] bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                  CUSTOMIZED
+                </span>
+              )}
+            </div>
+            <p className="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+              Open <strong className="text-light-on-surface dark:text-dark-on-surface">Remix Studio</strong> to swap in your name, bio, skills, flagship architecture, side projects, and career — preview live across all 15 worlds and download a ready-to-deploy code ZIP.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setRemixOpen(true)}
+            className="inline-flex items-center justify-center gap-2 px-gutter-lg py-gutter-sm rounded bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container font-label text-label-md hover:opacity-90 shrink-0 transition-opacity"
+          >
+            <SlidersHorizontal size={16} aria-hidden="true" />
+            <span>{customized ? "Continue Editing in Remix Studio" : "Open Remix Studio"}</span>
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </button>
         </section>
 
         {/* Interactive Skills Matrix Bento View */}

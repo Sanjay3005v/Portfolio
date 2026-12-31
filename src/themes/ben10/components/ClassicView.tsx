@@ -1,5 +1,5 @@
 import { Award, ExternalLink, GraduationCap, Layers, Mail, Phone, Search, Trophy, Watch } from "lucide-react"
-import portfolioData from "../data/portfolio.json"
+import { liveJsonPortfolioData as portfolioData } from "../../../data/portfolioStore"
 import type { PortfolioData } from "../types/portfolio"
 import { useOmnitrixStore } from "../store/useOmnitrixStore"
 import { InkThemeToggle } from "../../../ink/InkThemeToggle"

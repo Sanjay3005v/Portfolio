@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { BookOpen, FileText, Layers, Search, Sparkles, Volume2, VolumeX, X } from "lucide-react"
-import portfolioData from "../data/portfolio.json"
+import { liveJsonPortfolioData as portfolioData } from "../../../data/portfolioStore"
 import { INFINITY_STONES, getStoneSpec, type StoneId } from "../data/gauntlet"
 import { useGauntletStore } from "../store/useGauntletStore"
 import { InkThemeToggle } from "../../../ink/InkThemeToggle"

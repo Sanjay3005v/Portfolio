@@ -18,7 +18,7 @@ import {
   Trophy,
   X,
 } from "lucide-react"
-import portfolioData from "../data/portfolio.json"
+import { liveJsonPortfolioData as portfolioData } from "../../../data/portfolioStore"
 import { OMNITRIX_ALIENS, getAlienDisplayMeta, getAlienSpec } from "../data/omnitrix"
 import { useOmnitrixStore } from "../store/useOmnitrixStore"
 import type { PortfolioData } from "../types/portfolio"
