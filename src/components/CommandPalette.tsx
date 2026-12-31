@@ -11,6 +11,7 @@ import {
   GitBranch,
   Layers,
   Monitor,
+  Music,
   Newspaper,
   Rocket,
   Search,
@@ -211,6 +212,17 @@ export function CommandPalette({
         icon: Code2,
         action: () => {
           onSelectTheme("formflux")
+          onClose()
+        },
+      },
+      {
+        id: "theme-spotify",
+        label: "Switch to Spotify Web Player",
+        category: "Theme",
+        keywords: "spotify music player playlist wrapped desktop mobile",
+        icon: Music,
+        action: () => {
+          onSelectTheme("spotify")
           onClose()
         },
       },
