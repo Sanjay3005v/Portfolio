@@ -18,6 +18,7 @@ const BlackHoleThemeApp = lazy(() => import("./themes/blackhole/App"))
 const ZodiacThemeApp = lazy(() => import("./themes/zodiac/App"))
 const Ben10ThemeApp = lazy(() => import("./themes/ben10/App"))
 const GauntletThemeApp = lazy(() => import("./themes/gauntlet/App"))
+const FormFluxThemeApp = lazy(() => import("./themes/formflux/App"))
 
 const VALID_THEMES = new Set<ThemeId>([
   "git",
@@ -33,6 +34,7 @@ const VALID_THEMES = new Set<ThemeId>([
   "zodiac",
   "ben10",
   "gauntlet",
+  "formflux",
 ])
 
 function readThemeFromUrl(): ThemeId | null {
@@ -133,9 +135,10 @@ function App() {
             {theme === "zodiac" && <ZodiacThemeApp />}
             {theme === "ben10" && <Ben10ThemeApp />}
             {theme === "gauntlet" && <GauntletThemeApp />}
+            {theme === "formflux" && <FormFluxThemeApp />}
           </Suspense>
 
-          {theme !== "ben10" && theme !== "gauntlet" && (
+          {theme !== "ben10" && theme !== "gauntlet" && theme !== "formflux" && (
             <div className="fixed bottom-16 right-4 z-50 flex items-center gap-2">
               {theme !== "zodiac" && (
                 <InkThemeToggle className="h-8 w-8 rounded-full border border-ds-border bg-ds-surface/92 text-ds-text shadow-[var(--ds-shadow-surface)] backdrop-blur hover:border-cyan hover:text-cyan" />

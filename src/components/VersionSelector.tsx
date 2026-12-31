@@ -5,6 +5,7 @@ import {
   BarChart3,
   Brain,
   CloudCheck,
+  Code2,
   Database,
   FileText,
   Gamepad2,
@@ -44,6 +45,7 @@ export type ThemeId =
   | "zodiac"
   | "ben10"
   | "gauntlet"
+  | "formflux"
 
 type Props = {
   onSelect: (id: ThemeId) => void
@@ -93,36 +95,37 @@ type SkillItem = {
 }
 
 const WORLD_FILTERS: { id: WorldFilter; label: string; icon?: ReactNode }[] = [
-  { id: "all", label: "All Worlds (13)" },
+  { id: "all", label: "All Worlds (14)" },
   { id: "dev", label: "Dev & AI", icon: <Terminal size={14} aria-hidden="true" /> },
   { id: "cosmic", label: "Cosmic & Sci-Fi", icon: <Orbit size={14} aria-hidden="true" /> },
   { id: "playful", label: "Pop & Editorial", icon: <Gamepad2 size={14} aria-hidden="true" /> },
 ]
 
 // Exact zero-gap mosaic blueprints per viewport tier and card count.
-const SM_BLUEPRINTS_13: MosaicBlueprint[] = [
+const SM_BLUEPRINTS_14: MosaicBlueprint[] = [
   {
     cols: 2,
-    rows: 9,
+    rows: 10,
     slots: [
       { c: 1, r: 1, w: 2, h: 1 },
       { c: 1, r: 2, w: 1, h: 2 },
       { c: 2, r: 2, w: 1, h: 1 },
       { c: 2, r: 3, w: 1, h: 1 },
-      { c: 1, r: 4, w: 1, h: 1 },
-      { c: 2, r: 4, w: 1, h: 1 },
-      { c: 1, r: 5, w: 2, h: 1 },
+      { c: 1, r: 4, w: 2, h: 1 },
+      { c: 1, r: 5, w: 1, h: 1 },
+      { c: 2, r: 5, w: 1, h: 1 },
       { c: 1, r: 6, w: 1, h: 1 },
       { c: 2, r: 6, w: 1, h: 2 },
       { c: 1, r: 7, w: 1, h: 1 },
       { c: 1, r: 8, w: 2, h: 1 },
       { c: 1, r: 9, w: 1, h: 1 },
       { c: 2, r: 9, w: 1, h: 1 },
+      { c: 1, r: 10, w: 2, h: 1 },
     ],
   },
   {
     cols: 2,
-    rows: 9,
+    rows: 10,
     slots: [
       { c: 1, r: 1, w: 1, h: 1 },
       { c: 2, r: 1, w: 1, h: 2 },
@@ -136,12 +139,13 @@ const SM_BLUEPRINTS_13: MosaicBlueprint[] = [
       { c: 2, r: 7, w: 1, h: 1 },
       { c: 1, r: 8, w: 2, h: 1 },
       { c: 1, r: 9, w: 1, h: 1 },
-      { c: 2, r: 9, w: 1, h: 1 },
+      { c: 2, r: 9, w: 1, h: 2 },
+      { c: 1, r: 10, w: 1, h: 1 },
     ],
   },
 ]
 
-const MD_BLUEPRINTS_13: MosaicBlueprint[] = [
+const MD_BLUEPRINTS_14: MosaicBlueprint[] = [
   {
     cols: 4,
     rows: 5,
@@ -153,7 +157,8 @@ const MD_BLUEPRINTS_13: MosaicBlueprint[] = [
       { c: 2, r: 2, w: 1, h: 1 },
       { c: 4, r: 2, w: 1, h: 2 },
       { c: 2, r: 3, w: 2, h: 1 },
-      { c: 1, r: 4, w: 2, h: 1 },
+      { c: 1, r: 4, w: 1, h: 1 },
+      { c: 2, r: 4, w: 1, h: 1 },
       { c: 3, r: 4, w: 1, h: 2 },
       { c: 4, r: 4, w: 1, h: 1 },
       { c: 1, r: 5, w: 1, h: 1 },
@@ -174,7 +179,8 @@ const MD_BLUEPRINTS_13: MosaicBlueprint[] = [
       { c: 2, r: 3, w: 1, h: 1 },
       { c: 4, r: 3, w: 1, h: 2 },
       { c: 1, r: 4, w: 1, h: 2 },
-      { c: 2, r: 4, w: 2, h: 1 },
+      { c: 2, r: 4, w: 1, h: 1 },
+      { c: 3, r: 4, w: 1, h: 1 },
       { c: 2, r: 5, w: 1, h: 1 },
       { c: 3, r: 5, w: 1, h: 1 },
       { c: 4, r: 5, w: 1, h: 1 },
@@ -182,7 +188,7 @@ const MD_BLUEPRINTS_13: MosaicBlueprint[] = [
   },
 ]
 
-const LG_BLUEPRINTS_13: MosaicBlueprint[] = [
+const LG_BLUEPRINTS_14: MosaicBlueprint[] = [
   {
     cols: 6,
     rows: 4,
@@ -199,17 +205,19 @@ const LG_BLUEPRINTS_13: MosaicBlueprint[] = [
       { c: 2, r: 3, w: 1, h: 1 },
       { c: 4, r: 3, w: 2, h: 1 },
       { c: 2, r: 4, w: 2, h: 1 },
-      { c: 4, r: 4, w: 3, h: 1 },
+      { c: 4, r: 4, w: 2, h: 1 },
+      { c: 6, r: 4, w: 1, h: 1 },
     ],
   },
   {
     cols: 6,
     rows: 4,
     slots: [
-      { c: 1, r: 1, w: 2, h: 2 },
+      { c: 1, r: 1, w: 2, h: 1 },
       { c: 3, r: 1, w: 2, h: 1 },
       { c: 5, r: 1, w: 1, h: 2 },
       { c: 6, r: 1, w: 1, h: 1 },
+      { c: 1, r: 2, w: 2, h: 1 },
       { c: 3, r: 2, w: 1, h: 2 },
       { c: 4, r: 2, w: 1, h: 1 },
       { c: 6, r: 2, w: 1, h: 2 },
@@ -221,28 +229,9 @@ const LG_BLUEPRINTS_13: MosaicBlueprint[] = [
       { c: 5, r: 4, w: 2, h: 1 },
     ],
   },
-  {
-    cols: 6,
-    rows: 4,
-    slots: [
-      { c: 1, r: 1, w: 1, h: 2 },
-      { c: 2, r: 1, w: 2, h: 1 },
-      { c: 4, r: 1, w: 2, h: 2 },
-      { c: 6, r: 1, w: 1, h: 1 },
-      { c: 2, r: 2, w: 1, h: 1 },
-      { c: 3, r: 2, w: 1, h: 2 },
-      { c: 6, r: 2, w: 1, h: 2 },
-      { c: 1, r: 3, w: 2, h: 1 },
-      { c: 4, r: 3, w: 1, h: 2 },
-      { c: 5, r: 3, w: 1, h: 1 },
-      { c: 1, r: 4, w: 1, h: 1 },
-      { c: 2, r: 4, w: 2, h: 1 },
-      { c: 5, r: 4, w: 2, h: 1 },
-    ],
-  },
 ]
 
-const SM_BLUEPRINTS_5: MosaicBlueprint[] = [
+const SM_BLUEPRINTS_6: MosaicBlueprint[] = [
   {
     cols: 2,
     rows: 4,
@@ -251,12 +240,13 @@ const SM_BLUEPRINTS_5: MosaicBlueprint[] = [
       { c: 1, r: 2, w: 1, h: 2 },
       { c: 2, r: 2, w: 1, h: 1 },
       { c: 2, r: 3, w: 1, h: 1 },
-      { c: 1, r: 4, w: 2, h: 1 },
+      { c: 1, r: 4, w: 1, h: 1 },
+      { c: 2, r: 4, w: 1, h: 1 },
     ],
   },
 ]
 
-const MD_BLUEPRINTS_5: MosaicBlueprint[] = [
+const MD_BLUEPRINTS_6: MosaicBlueprint[] = [
   {
     cols: 4,
     rows: 2,
@@ -264,21 +254,23 @@ const MD_BLUEPRINTS_5: MosaicBlueprint[] = [
       { c: 1, r: 1, w: 2, h: 1 },
       { c: 3, r: 1, w: 1, h: 2 },
       { c: 4, r: 1, w: 1, h: 1 },
-      { c: 1, r: 2, w: 2, h: 1 },
+      { c: 1, r: 2, w: 1, h: 1 },
+      { c: 2, r: 2, w: 1, h: 1 },
       { c: 4, r: 2, w: 1, h: 1 },
     ],
   },
 ]
 
-const LG_BLUEPRINTS_5: MosaicBlueprint[] = [
+const LG_BLUEPRINTS_6: MosaicBlueprint[] = [
   {
     cols: 6,
     rows: 2,
     slots: [
-      { c: 1, r: 1, w: 2, h: 1 },
-      { c: 3, r: 1, w: 2, h: 2 },
+      { c: 1, r: 1, w: 2, h: 2 },
+      { c: 3, r: 1, w: 2, h: 1 },
       { c: 5, r: 1, w: 2, h: 1 },
-      { c: 1, r: 2, w: 2, h: 1 },
+      { c: 3, r: 2, w: 1, h: 1 },
+      { c: 4, r: 2, w: 1, h: 1 },
       { c: 5, r: 2, w: 2, h: 1 },
     ],
   },
@@ -752,6 +744,33 @@ const WORLD_CARDS: WorldCardConfig[] = [
       </div>
     ),
   },
+  {
+    id: "formflux",
+    title: "FORM//FLUX",
+    category: "dev",
+    description: "Code that types itself into 6 animated 3D ASCII sculptures.",
+    footerLabel: "RENDER GLYPHS",
+    footerColorClass: "text-world-magenta",
+    headerBadge: "?theme=formflux",
+    icon: <Code2 size={16} className="text-world-magenta shrink-0" aria-hidden="true" />,
+    renderVisual: (compact, tall) => (
+      <div
+        className={`relative overflow-hidden rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border border-light-outline-variant dark:border-dark-outline-variant px-2.5 py-1.5 flex items-center justify-between gap-2 ${visualBoxSize(tall)}`}
+      >
+        <div className="flex flex-col font-bento-mono text-[9px] leading-[1.05] text-world-magenta select-none">
+          <span>..:=+*#%@</span>
+          <span>def pose(t):</span>
+          <span>{"  {rose}"}</span>
+        </div>
+        {!compact && (
+          <div className="flex flex-col items-end font-bento-mono text-[10px] text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            <span className="text-light-on-surface dark:text-dark-on-surface">6 SCULPTURES</span>
+            <span className="text-[9px] opacity-80">GLSL GLYPHS</span>
+          </div>
+        )}
+      </div>
+    ),
+  },
 ]
 
 const SKILL_FILTERS: { id: "all" | SkillCategory; label: string }[] = [
@@ -962,14 +981,14 @@ function createRandomizedLayouts(): { order: WorldCardConfig[]; layouts: FilterL
     order: shuffleArray(WORLD_CARDS),
     layouts: {
       all: {
-        sm: buildRandomizedSlots(SM_BLUEPRINTS_13),
-        md: buildRandomizedSlots(MD_BLUEPRINTS_13),
-        lg: buildRandomizedSlots(LG_BLUEPRINTS_13),
+        sm: buildRandomizedSlots(SM_BLUEPRINTS_14),
+        md: buildRandomizedSlots(MD_BLUEPRINTS_14),
+        lg: buildRandomizedSlots(LG_BLUEPRINTS_14),
       },
       dev: {
-        sm: buildRandomizedSlots(SM_BLUEPRINTS_5),
-        md: buildRandomizedSlots(MD_BLUEPRINTS_5),
-        lg: buildRandomizedSlots(LG_BLUEPRINTS_5),
+        sm: buildRandomizedSlots(SM_BLUEPRINTS_6),
+        md: buildRandomizedSlots(MD_BLUEPRINTS_6),
+        lg: buildRandomizedSlots(LG_BLUEPRINTS_6),
       },
       cosmic: {
         sm: buildRandomizedSlots(SM_BLUEPRINTS_4),
@@ -1132,7 +1151,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
               Choose Your Portfolio Version
             </h1>
             <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
-              Thirteen interactive worlds, one portfolio. Share direct{" "}
+              Fourteen interactive worlds, one portfolio. Share direct{" "}
               <code className="font-bento-mono text-mono-sm px-gutter-xs py-gutter-xs rounded-sm bg-light-surface-container dark:bg-dark-surface-container text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant">
                 ?theme=
               </code>{" "}
@@ -1432,7 +1451,7 @@ export function VersionSelector({ onSelect, onOpenPalette }: Props) {
                       UI Systems &amp; WebGL
                     </span>
                     <span className="font-bento-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface">
-                      13 WORLDS
+                      14 WORLDS
                     </span>
                   </div>
                   <div className="h-1.5 w-full rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden">

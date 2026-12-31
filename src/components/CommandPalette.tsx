@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion"
 import {
   Atom,
   Brain,
+  Code2,
   Copy,
   FileText,
   Gamepad2,
@@ -199,6 +200,17 @@ export function CommandPalette({
         icon: Gem,
         action: () => {
           onSelectTheme("gauntlet")
+          onClose()
+        },
+      },
+      {
+        id: "theme-formflux",
+        label: "Switch to FORM//FLUX (3D Code Sculptures)",
+        category: "Theme",
+        keywords: "formflux code ascii 3d sculptures rose butterfly watch cherry astronaut bouquet",
+        icon: Code2,
+        action: () => {
+          onSelectTheme("formflux")
           onClose()
         },
       },
