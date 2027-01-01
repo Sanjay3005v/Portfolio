@@ -26,23 +26,25 @@ import { sideProjects } from "../../../data/sideProjects"
 import { experience, certifications, hackathons, education } from "../../../data/experience"
 import { GitHubIcon, LinkedInIcon } from "../../git/components/icons"
 import { ArchitectureDiagram } from "../../../components/ArchitectureDiagram"
+import { TelemetryCardImg } from "../../../components/TelemetryCards"
+import { copyTextSafe } from "../../../utils/clipboard"
 import { OS_APPS, type OsAppId } from "../data/apps"
 
 export function AboutApp() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3 pb-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-sky-400/40 bg-sky-400/15 text-sky-400">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-cyan/40 bg-cyan/15 text-cyan">
           <User size={22} />
         </div>
         <div>
           <h1 className="text-xl font-bold text-ds-text">{profile.name}</h1>
-          <p className="font-mono text-xs text-teal-400">{profile.title}</p>
+          <p className="font-mono text-xs text-teal">{profile.title}</p>
         </div>
       </div>
 
-      <blockquote className="ds-quote rounded-lg bg-ds-inset/70 p-3 font-mono text-xs leading-relaxed text-amber-300">
-        <mark className="ds-highlight bg-amber-300/14 text-amber-200">
+      <blockquote className="ds-quote rounded-lg bg-ds-inset/70 p-3 font-mono text-xs leading-relaxed text-amber">
+        <mark className="ds-highlight bg-amber/15 text-amber">
           {profile.tagline}
         </mark>
       </blockquote>
@@ -51,20 +53,20 @@ export function AboutApp() {
         {profile.synopsis}
       </p>
 
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
         {achievements.map((a) => (
           <div
             key={a.label}
             className="rounded-lg border border-ds-border bg-ds-inset/80 p-2.5 text-center"
           >
-            <p className="font-mono text-sm font-bold text-sky-400">{a.value}</p>
-            <p className="mt-0.5 font-mono text-[10px] text-ds-text-dim">{a.label}</p>
+            <p className="font-mono text-sm font-bold text-cyan">{a.value}</p>
+            <p className="mt-0.5 font-mono text-[11px] text-ds-text-dim">{a.label}</p>
           </div>
         ))}
       </div>
 
       <div>
-        <h3 className="flex items-center gap-1.5 font-mono text-xs font-semibold text-teal-400">
+        <h3 className="flex items-center gap-1.5 font-mono text-xs font-semibold text-teal">
           <Sparkles size={13} /> Highlights
         </h3>
         <ul className="mt-2 space-y-1.5">
@@ -91,10 +93,10 @@ export function SkillsApp() {
           className="rounded-lg border border-ds-border bg-ds-inset/75 p-3"
         >
           <div className="flex items-center justify-between gap-2">
-            <h3 className="font-mono text-xs font-semibold uppercase text-violet-400">
+            <h3 className="font-mono text-xs font-semibold uppercase text-violet">
               {g.label.replace("_", " ")}
             </h3>
-            <span className="font-mono text-[10px] text-ds-text-dim">{g.comment}</span>
+            <span className="font-mono text-[11px] text-ds-text-dim">{g.comment}</span>
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {g.items.map((item) => (
@@ -119,10 +121,10 @@ export function FlagshipApp() {
     <div className="space-y-4">
       <div>
         <div className="flex items-center gap-2">
-          <span className="rounded bg-teal-400/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-teal-400">
+          <span className="rounded bg-teal/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-teal">
             {project.tag}
           </span>
-          <span className="font-mono text-xs text-amber-300">{project.role}</span>
+          <span className="font-mono text-xs text-amber">{project.role}</span>
         </div>
         <h2 className="mt-2 text-lg font-bold text-ds-text">{project.name}</h2>
         <p className="mt-2 text-xs leading-relaxed text-ds-text-dim">
@@ -134,7 +136,7 @@ export function FlagshipApp() {
         {project.tech.map((t) => (
           <span
             key={t}
-            className="rounded border border-teal-500/30 bg-teal-500/10 px-2 py-0.5 font-mono text-[11px] text-teal-300"
+            className="rounded border border-teal/35 bg-teal/10 px-2 py-0.5 font-mono text-[11px] text-teal"
           >
             {t}
           </span>
@@ -154,10 +156,11 @@ export function FlagshipApp() {
               <button
                 type="button"
                 onClick={() => setOpenIdx(isOpen ? null : i)}
-                className="flex w-full items-center justify-between px-3 py-2 text-left text-xs font-semibold text-slate-100"
+                aria-expanded={isOpen}
+                className="flex min-h-10 w-full items-center justify-between px-3 py-2 text-left text-xs font-semibold text-ds-text transition-colors duration-300 ease-bento hover:bg-ds-elevated/40"
               >
                 <span className="flex items-center gap-2">
-                  <Rocket size={12} className="text-teal-400" />
+                  <Rocket size={12} className="shrink-0 text-teal" />
                   {d.label}
                 </span>
                 {isOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
@@ -185,7 +188,7 @@ export function ProjectsApp() {
         >
           <div>
             <div className="flex items-center gap-2">
-              <FolderOpen size={14} className="text-amber-400" />
+              <FolderOpen size={14} className="shrink-0 text-amber" />
               <h3 className="text-sm font-semibold text-ds-text">{p.name}</h3>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-ds-text-dim">
@@ -195,7 +198,7 @@ export function ProjectsApp() {
               {p.tech.map((t) => (
                 <span
                   key={t}
-                  className="rounded bg-ds-surface px-1.5 py-0.5 font-mono text-[10px] text-sky-300"
+                  className="rounded bg-ds-surface px-1.5 py-0.5 font-mono text-[11px] text-cyan"
                 >
                   {t}
                 </span>
@@ -208,7 +211,7 @@ export function ProjectsApp() {
               href={p.github}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded border border-ds-border bg-ds-surface px-2 py-1 font-mono text-[11px] text-ds-text hover:border-sky-400 hover:text-sky-400"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded border border-ds-border bg-ds-surface px-2.5 py-1 font-mono text-xs text-ds-text transition-colors duration-300 ease-bento hover:border-cyan hover:text-cyan"
             >
               <GitHubIcon size={12} /> GitHub
             </a>
@@ -217,7 +220,7 @@ export function ProjectsApp() {
                 href={p.live}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 rounded border border-teal-500/40 bg-teal-500/15 px-2 py-1 font-mono text-[11px] text-teal-300 hover:bg-teal-500/25"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded border border-teal/40 bg-teal/15 px-2.5 py-1 font-mono text-xs text-teal transition-colors duration-300 ease-bento hover:bg-teal/25"
               >
                 <ExternalLink size={12} /> Live
               </a>
@@ -233,7 +236,7 @@ export function CareerApp() {
   return (
     <div className="space-y-4">
       <div>
-        <h3 className="flex items-center gap-1.5 font-mono text-xs font-semibold text-sky-400">
+        <h3 className="flex items-center gap-1.5 font-mono text-xs font-semibold text-cyan">
           <Briefcase size={13} /> Experience
         </h3>
         {experience.map((e) => (
@@ -243,27 +246,27 @@ export function CareerApp() {
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-sm font-bold text-ds-text">{e.company}</p>
-              <span className="font-mono text-[11px] text-teal-400">{e.period}</span>
+              <span className="font-mono text-[11px] text-teal">{e.period}</span>
             </div>
-            <p className="font-mono text-xs text-sky-300">{e.role}</p>
+            <p className="font-mono text-xs text-cyan">{e.role}</p>
             <p className="mt-2 text-xs leading-relaxed text-ds-text-dim">{e.summary}</p>
           </div>
         ))}
       </div>
 
       <div>
-        <h3 className="flex items-center gap-1.5 font-mono text-xs font-semibold text-violet-400">
+        <h3 className="flex items-center gap-1.5 font-mono text-xs font-semibold text-violet">
           <GraduationCap size={13} /> Education
         </h3>
         <div className="mt-2 rounded-lg border border-ds-border bg-ds-inset/80 p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-bold text-ds-text">{education.college}</p>
-            <span className="font-mono text-[11px] text-amber-300">{education.year}</span>
+            <span className="font-mono text-[11px] text-amber">{education.year}</span>
           </div>
           <p className="mt-1 text-xs text-ds-text-dim">{education.degree}</p>
           <p className="font-mono text-[11px] text-ds-text-dim">{education.university}</p>
           <div className="mt-2.5 flex flex-wrap gap-2">
-            <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-xs text-emerald-300">
+            <span className="rounded bg-emerald/15 px-2 py-0.5 font-mono text-xs text-emerald">
               {education.cgpa}
             </span>
             <span className="rounded bg-ds-surface px-2 py-0.5 font-mono text-xs text-ds-text-dim">
@@ -274,12 +277,12 @@ export function CareerApp() {
       </div>
 
       <div>
-        <h3 className="font-mono text-xs font-semibold text-amber-400">Trainings</h3>
+        <h3 className="font-mono text-xs font-semibold text-amber">Trainings</h3>
         <ul className="mt-1.5 space-y-1.5">
           {trainings.map((t) => (
             <li
               key={t}
-              className="rounded border border-ds-border bg-slate-950/60 px-3 py-1.5 text-xs text-ds-text-dim"
+              className="rounded border border-ds-border bg-ds-inset/75 px-3 py-1.5 text-xs text-ds-text-dim"
             >
               {t}
             </li>
@@ -288,12 +291,12 @@ export function CareerApp() {
       </div>
 
       <div>
-        <h3 className="font-mono text-xs font-semibold text-teal-400">Activities</h3>
+        <h3 className="font-mono text-xs font-semibold text-teal">Activities</h3>
         <ul className="mt-1.5 space-y-1.5">
           {activities.map((a) => (
             <li
               key={a}
-              className="rounded border border-ds-border bg-slate-950/60 px-3 py-1.5 text-xs text-ds-text-dim"
+              className="rounded border border-ds-border bg-ds-inset/75 px-3 py-1.5 text-xs text-ds-text-dim"
             >
               {a}
             </li>
@@ -308,27 +311,27 @@ export function AwardsApp() {
   return (
     <div className="space-y-4">
       <div>
-        <h3 className="flex items-center gap-1.5 font-mono text-xs font-semibold text-amber-400">
+        <h3 className="flex items-center gap-1.5 font-mono text-xs font-semibold text-amber">
           <Trophy size={13} /> Hackathon Wins
         </h3>
         <div className="mt-2 space-y-2">
           {hackathons.map((h) => (
             <div
               key={`${h.name}-${h.year}`}
-              className="flex items-center justify-between rounded-lg border border-amber-400/30 bg-amber-400/10 p-3"
+              className="flex items-center justify-between rounded-lg border border-amber/35 bg-amber/10 p-3"
             >
               <div>
                 <p className="text-sm font-semibold text-ds-text">{h.name}</p>
-                <p className="font-mono text-xs text-amber-300">{h.result}</p>
+                <p className="font-mono text-xs text-amber">{h.result}</p>
               </div>
-              <span className="font-mono text-xs font-bold text-amber-300">{h.year}</span>
+              <span className="font-mono text-xs font-bold text-amber">{h.year}</span>
             </div>
           ))}
         </div>
       </div>
 
       <div>
-        <h3 className="flex items-center gap-1.5 font-mono text-xs font-semibold text-pink-400">
+        <h3 className="flex items-center gap-1.5 font-mono text-xs font-semibold text-rose">
           <Award size={13} /> Certifications
         </h3>
         <div className="mt-2 space-y-2">
@@ -338,7 +341,7 @@ export function AwardsApp() {
               className="flex items-center justify-between gap-2 rounded-lg border border-ds-border bg-ds-inset/80 p-3"
             >
               <p className="text-xs font-medium text-ds-text">{c.name}</p>
-              <span className="shrink-0 font-mono text-[11px] text-sky-400">{c.year}</span>
+              <span className="shrink-0 font-mono text-[11px] text-cyan">{c.year}</span>
             </div>
           ))}
         </div>
@@ -350,7 +353,7 @@ export function AwardsApp() {
 export function MonitorApp() {
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2 font-mono text-xs text-emerald-400">
+      <div className="flex items-center gap-2 font-mono text-xs text-emerald">
         <Activity size={14} /> LIVE DEVELOPER TELEMETRY
       </div>
 
@@ -358,13 +361,13 @@ export function MonitorApp() {
         href={profile.links.github}
         target="_blank"
         rel="noreferrer"
-        className="block overflow-hidden rounded-lg border border-ds-border bg-slate-950 transition hover:border-emerald-400"
+        className="block overflow-hidden rounded-lg border border-ds-border bg-ds-inset transition-colors duration-300 ease-bento hover:border-emerald"
       >
-        <img
-          loading="lazy"
-          src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=dark&bg_color=090d16&hide_border=true&text_color=e2e8f0&icon_color=34d399&title_color=38bdf8`}
-          alt="GitHub stats for sanjay3005v"
+        <TelemetryCardImg
+          kind="github-stats"
+          alt={`GitHub stats for ${profile.githubUsername}`}
           className="w-full"
+          fallbackClassName="p-3 text-xs text-ds-text"
         />
       </a>
 
@@ -372,13 +375,13 @@ export function MonitorApp() {
         href={profile.links.leetcode}
         target="_blank"
         rel="noreferrer"
-        className="block overflow-hidden rounded-lg border border-ds-border bg-slate-950 transition hover:border-sky-400"
+        className="block overflow-hidden rounded-lg border border-ds-border bg-ds-inset transition-colors duration-300 ease-bento hover:border-cyan"
       >
-        <img
-          loading="lazy"
-          src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&extension=activity`}
-          alt="LeetCode stats for Sanjay-V"
+        <TelemetryCardImg
+          kind="leetcode"
+          alt={`LeetCode stats for ${profile.leetcodeUsername}`}
           className="w-full"
+          fallbackClassName="p-3 text-xs text-ds-text"
         />
       </a>
     </div>
@@ -388,56 +391,56 @@ export function MonitorApp() {
 export function ContactApp() {
   const [copied, setCopied] = useState<string | null>(null)
 
-  function copy(key: string, val: string) {
-    navigator.clipboard?.writeText(val)
-    setCopied(key)
+  async function copy(key: string, val: string) {
+    const ok = await copyTextSafe(val)
+    setCopied(ok ? key : `err:${key}`)
     setTimeout(() => setCopied(null), 1600)
   }
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between rounded-lg border border-ds-border bg-ds-inset/80 p-3">
+      <div className="flex items-center justify-between gap-2 rounded-lg border border-ds-border bg-ds-inset/80 p-3">
         <a
           href={`mailto:${profile.links.email}`}
-          className="flex min-w-0 items-center gap-2 font-mono text-xs text-ds-text hover:text-sky-400"
+          className="flex min-w-0 items-center gap-2 font-mono text-xs text-ds-text transition-colors duration-300 ease-bento hover:text-cyan"
         >
-          <Mail size={15} className="shrink-0 text-sky-400" />
+          <Mail size={15} className="shrink-0 text-cyan" />
           <span className="truncate">{profile.links.email}</span>
         </a>
         <button
           type="button"
           onClick={() => copy("email", profile.links.email)}
-          className="inline-flex items-center gap-1 rounded border border-ds-border bg-ds-surface px-2 py-1 font-mono text-[10px] text-ds-text-dim"
+          className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded border border-ds-border bg-ds-surface px-2.5 py-1 font-mono text-[11px] text-ds-text-dim transition-colors duration-300 ease-bento hover:border-cyan hover:text-cyan"
         >
           {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
-          {copied === "email" ? "Copied" : "Copy"}
+          {copied === "email" ? "Copied" : copied === "err:email" ? "Blocked" : "Copy"}
         </button>
       </div>
 
-      <div className="flex items-center justify-between rounded-lg border border-ds-border bg-ds-inset/80 p-3">
+      <div className="flex items-center justify-between gap-2 rounded-lg border border-ds-border bg-ds-inset/80 p-3">
         <a
           href={`tel:${profile.links.phone.replace(/\s+/g, "")}`}
-          className="flex min-w-0 items-center gap-2 font-mono text-xs text-ds-text hover:text-teal-400"
+          className="flex min-w-0 items-center gap-2 font-mono text-xs text-ds-text transition-colors duration-300 ease-bento hover:text-teal"
         >
-          <Phone size={15} className="shrink-0 text-teal-400" />
+          <Phone size={15} className="shrink-0 text-teal" />
           <span className="truncate">{profile.links.phone}</span>
         </a>
         <button
           type="button"
           onClick={() => copy("phone", profile.links.phone)}
-          className="inline-flex items-center gap-1 rounded border border-ds-border bg-ds-surface px-2 py-1 font-mono text-[10px] text-ds-text-dim"
+          className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded border border-ds-border bg-ds-surface px-2.5 py-1 font-mono text-[11px] text-ds-text-dim transition-colors duration-300 ease-bento hover:border-teal hover:text-teal"
         >
           {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
-          {copied === "phone" ? "Copied" : "Copy"}
+          {copied === "phone" ? "Copied" : copied === "err:phone" ? "Blocked" : "Copy"}
         </button>
       </div>
 
-      <div className="grid grid-cols-3 gap-2 pt-2">
+      <div className="grid grid-cols-1 gap-2 pt-2 min-[420px]:grid-cols-3">
         <a
           href={profile.links.github}
           target="_blank"
           rel="noreferrer"
-          className="flex items-center justify-center gap-1.5 rounded-lg border border-ds-border bg-slate-950 p-2.5 font-mono text-xs text-ds-text hover:border-sky-400 hover:text-sky-400"
+          className="flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-ds-border bg-ds-inset p-2.5 font-mono text-xs text-ds-text transition-colors duration-300 ease-bento hover:border-cyan hover:text-cyan"
         >
           <GitHubIcon size={14} /> GitHub
         </a>
@@ -445,7 +448,7 @@ export function ContactApp() {
           href={profile.links.linkedin}
           target="_blank"
           rel="noreferrer"
-          className="flex items-center justify-center gap-1.5 rounded-lg border border-ds-border bg-slate-950 p-2.5 font-mono text-xs text-ds-text hover:border-sky-400 hover:text-sky-400"
+          className="flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-ds-border bg-ds-inset p-2.5 font-mono text-xs text-ds-text transition-colors duration-300 ease-bento hover:border-cyan hover:text-cyan"
         >
           <LinkedInIcon size={14} /> LinkedIn
         </a>
@@ -453,7 +456,7 @@ export function ContactApp() {
           href={profile.links.leetcode}
           target="_blank"
           rel="noreferrer"
-          className="flex items-center justify-center gap-1.5 rounded-lg border border-ds-border bg-slate-950 p-2.5 font-mono text-xs text-ds-text hover:border-amber-400 hover:text-amber-400"
+          className="flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-ds-border bg-ds-inset p-2.5 font-mono text-xs text-ds-text transition-colors duration-300 ease-bento hover:border-amber hover:text-amber"
         >
           <Code2 size={14} /> LeetCode
         </a>
@@ -528,20 +531,21 @@ export function TerminalApp({ onOpenApp }: { onOpenApp: (id: OsAppId) => void })
 
   return (
     <div className="flex h-full flex-col font-mono text-xs">
-      <div className="flex-1 space-y-1.5 overflow-y-auto rounded-lg border border-ds-border bg-slate-950 p-3 text-ds-text-dim">
+      <div className="flex-1 space-y-1.5 overflow-y-auto rounded-lg border border-ds-border bg-ds-inset p-3 text-ds-text-dim">
         {lines.map((l, i) => (
-          <p key={i} className={l.startsWith("$") ? "text-emerald-400" : ""}>
+          <p key={i} className={l.startsWith("$") ? "text-emerald" : ""}>
             {l}
           </p>
         ))}
       </div>
-      <form onSubmit={submit} className="mt-2 flex items-center gap-2 rounded-lg border border-ds-border bg-slate-950 px-3 py-2">
-        <Terminal size={13} className="text-emerald-400" />
+      <form onSubmit={submit} className="mt-2 flex items-center gap-2 rounded-lg border border-ds-border bg-ds-inset px-3 py-2 focus-within:border-cyan">
+        <Terminal size={13} className="shrink-0 text-emerald" />
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="open flagship | neofetch | ls"
-          className="min-w-0 flex-1 rounded bg-transparent px-1 text-ds-text placeholder:text-ds-text-dim"
+          aria-label="SanjayOS terminal command"
+          className="min-w-0 flex-1 rounded bg-transparent px-1 text-ds-text focus-visible:outline-2 focus-visible:outline-cyan placeholder:text-ds-text-dim"
         />
       </form>
     </div>
