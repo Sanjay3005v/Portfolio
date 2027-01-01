@@ -61,7 +61,7 @@ export function WarpOverlay({ active }: { active: boolean }) {
               WARP JUMP ENGAGED
             </p>
             <p className="mt-0.5 font-mono text-[11px] text-cyan">
-              VELOCITY: WARP FACTOR 9.9 // ALL SYSTEMS NOMINAL
+              Warp factor 9.9 · all systems nominal
             </p>
           </motion.div>
         </motion.div>

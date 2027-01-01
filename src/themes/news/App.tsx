@@ -9,7 +9,6 @@ import {
   Copy,
   GripVertical,
   Mail,
-  Newspaper,
   Phone,
 } from "lucide-react"
 import { profile, highlights, achievements, trainings, activities } from "../../data/profile"
@@ -18,7 +17,10 @@ import { project } from "../../data/project"
 import { sideProjects } from "../../data/sideProjects"
 import { experience, education, certifications, hackathons } from "../../data/experience"
 import { ArchitectureDiagram } from "../../components/ArchitectureDiagram"
+import { TelemetryCardImg } from "../../components/TelemetryCards"
+import { copyTextSafe } from "../../utils/clipboard"
 import { GitHubIcon, LinkedInIcon } from "../git/components/icons"
+import "./news.css"
 
 type PageItem = { id: "front" | "wire" | "career" | "scores" | "letters"; label: string }
 
@@ -37,6 +39,13 @@ function moveItem<T>(list: T[], fromIdx: number, toIdx: number): T[] {
   next.splice(toIdx, 0, moved)
   return next
 }
+
+const kicker = "font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[var(--news-accent)]"
+const sectionHead = "nws-serif text-2xl font-bold leading-8 text-[var(--news-ink)]"
+const storyBody = "text-sm leading-6 text-[var(--news-ink)]"
+const meta = "font-mono text-xs text-[var(--news-muted)]"
+const inkButton =
+  "nws-focus inline-flex min-h-10 items-center justify-center gap-1.5 border border-[var(--news-ink)] px-3 font-mono text-xs font-semibold text-[var(--news-ink)] transition-colors duration-300 ease-bento hover:bg-[var(--news-ink)] hover:text-[var(--news-paper)] active:translate-y-px disabled:pointer-events-none disabled:opacity-30"
 
 function EditorialStoryBox({
   id,
@@ -75,20 +84,21 @@ function EditorialStoryBox({
         onDrop(id)
       }}
       onDragEnd={onDragEnd}
-      className={`${spanClass} border bg-[var(--news-paper)] p-4 transition ${
-        isOver
-          ? "border-2 border-dashed border-[#991b1b] bg-[var(--news-card)]"
-          : isDragging
-            ? "border-[#991b1b] opacity-60"
-            : "border-[var(--news-border)]/30"
-      }`}
+      data-over={isOver}
+      data-dragging={isDragging}
+      className={`nws-story ${spanClass}`}
     >
-      <div className="mb-2 flex cursor-grab items-center justify-between border-b border-[var(--news-border)]/15 pb-1 font-mono text-[10px] uppercase text-[var(--news-muted)] active:cursor-grabbing">
-        <span className="flex items-center gap-1">
-          <GripVertical size={12} /> Drag story anywhere
-        </span>
-        {isOver && <span className="font-bold text-[var(--news-accent)]">DROP HERE</span>}
-      </div>
+      <div className="nws-hairline mb-3" aria-hidden="true" />
+      <span
+        title="Drag to rearrange this story"
+        aria-hidden="true"
+        className="nws-handle absolute right-0 top-3 flex h-8 w-6 cursor-grab items-center justify-center text-[var(--news-muted)] active:cursor-grabbing"
+      >
+        <GripVertical size={14} />
+      </span>
+      {isOver && (
+        <span className="absolute right-7 top-4 font-mono text-xs text-[var(--news-accent)]">Drop here</span>
+      )}
       {children}
     </div>
   )
@@ -104,14 +114,12 @@ export function App() {
   const [dragId, setDragId] = useState<string | null>(null)
   const [overId, setOverId] = useState<string | null>(null)
   const [todayStr] = useState(() =>
-    new Date()
-      .toLocaleDateString("en-US", {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
-      .toUpperCase(),
+    new Date().toLocaleDateString("en-US", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    }),
   )
 
   // 2D broadsheet section orders (horizontal + vertical grid)
@@ -129,9 +137,9 @@ export function App() {
     setPageIdx(nextIdx)
   }
 
-  function copy(key: string, val: string) {
-    navigator.clipboard?.writeText(val)
-    setCopied(key)
+  async function copy(key: string, val: string) {
+    const ok = await copyTextSafe(val)
+    setCopied(ok ? key : `err:${key}`)
     setTimeout(() => setCopied(null), 1600)
   }
 
@@ -169,129 +177,110 @@ export function App() {
   }
 
   return (
-    <div className="min-h-svh bg-[var(--news-bg)] px-3 py-6 text-[var(--news-ink)] sm:px-6">
+    <div className="nws min-h-svh bg-[var(--news-bg)] px-2 pb-24 pt-4 text-[var(--news-ink)] sm:px-6 sm:pt-8">
       <div
-        className="mx-auto max-w-6xl border-2 border-[var(--news-border)] bg-[var(--news-paper)] p-5 shadow-[var(--ds-shadow-ink)] sm:p-8"
+        className="mx-auto max-w-6xl border border-[var(--news-border)] bg-[var(--news-paper)] px-4 py-5 shadow-[var(--ds-shadow-ink)] sm:px-8 sm:py-8"
         style={{ perspective: "2000px" }}
       >
-        {/* Masthead with Today's Date */}
-        <header className="border-b-2 border-[var(--news-border)] pb-4 text-center">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 font-mono text-[10px] uppercase tracking-widest text-[var(--news-muted)]">
+        {/* Masthead */}
+        <header>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-mono text-xs text-[var(--news-muted)]">
             <span>{todayStr}</span>
-            <span className="flex items-center gap-1.5 font-bold text-[var(--news-accent)]">
-              <Newspaper size={12} /> SPECIAL ENGINEERING EDITION
+            <span className="hidden font-semibold uppercase tracking-[0.14em] text-[var(--news-accent)] md:inline">
+              Special Engineering Edition
             </span>
-            <span>VOL. XXVI · PAGE {pageIdx + 1} OF {pages.length}</span>
+            <span>Vol. XXVI · Page {pageIdx + 1} of {pages.length}</span>
           </div>
 
-          <h1
-            className="mt-4 text-4xl font-black tracking-tight text-[var(--news-ink)] sm:text-6xl"
-            style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
-          >
-            THE SANJAY TIMES
+          <div className="nws-thick mt-3" aria-hidden="true" />
+          <h1 className="nws-serif py-3 text-center text-5xl font-bold leading-none tracking-tight text-[var(--news-ink)] [text-wrap:balance] sm:py-4 sm:text-7xl lg:text-8xl">
+            The Sanjay Times
           </h1>
-          <p className="mt-2 font-mono text-xs uppercase tracking-widest text-[var(--news-muted)]">
-            {profile.name} — {profile.title} · Drag stories horizontally or vertically to rearrange
-          </p>
+          <div className="nws-double" aria-hidden="true" />
 
-          {/* Draggable Page Tabs + Prev / Next Turn Controls */}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--news-border)]/30 pt-3">
-            <button
-              type="button"
-              disabled={pageIdx === 0}
-              onClick={() => goTo(pageIdx - 1)}
-              className="inline-flex items-center gap-1 border border-[var(--news-border)] bg-[var(--news-card)] px-2.5 py-1 font-mono text-[11px] font-bold disabled:opacity-35 hover:bg-[#1c1917] hover:text-white"
-            >
-              <ChevronLeft size={13} /> Prev Page
-            </button>
+          <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 py-2 text-center font-mono text-xs text-[var(--news-muted)]">
+            <span>{profile.name}</span>
+            <span aria-hidden="true">·</span>
+            <span>{profile.title}</span>
+            <span className="text-[var(--news-accent)] md:hidden">· Engineering Edition</span>
+          </div>
+          <div className="nws-hairline" aria-hidden="true" />
 
+          {/* Section index */}
+          <nav aria-label="Sections" className="flex flex-col gap-3 py-3 md:flex-row md:items-center md:justify-between">
             <Reorder.Group
               axis="x"
               values={pages}
               onReorder={setPages}
-              className="flex flex-wrap justify-center gap-1.5"
+              className="order-1 flex flex-wrap items-center gap-x-1 gap-y-1 md:order-2 md:justify-center"
             >
-              {pages.map((p, idx) => (
-                <Reorder.Item
-                  key={p.id}
-                  value={p}
-                  onClick={() => goTo(idx)}
-                  className={`inline-flex cursor-grab items-center gap-1 border px-2.5 py-1 font-mono text-[10px] font-bold transition active:cursor-grabbing ${
-                    pageIdx === idx
-                      ? "border-[#991b1b] bg-[#991b1b] text-white"
-                      : "border-[var(--news-border)]/40 bg-[var(--news-card)] text-[var(--news-ink)] hover:border-[var(--news-border)]"
-                  }`}
-                >
-                  <GripVertical size={10} className="opacity-60" />
-                  <span>
-                    P{idx + 1} · {p.label}
-                  </span>
-                </Reorder.Item>
-              ))}
+              {pages.map((p, idx) => {
+                const active = pageIdx === idx
+                return (
+                  <Reorder.Item
+                    key={p.id}
+                    value={p}
+                    title="Click to open, drag to reorder"
+                    className="select-none"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => goTo(idx)}
+                      aria-current={active ? "page" : undefined}
+                      className={`nws-focus flex min-h-11 sm:min-h-10 cursor-pointer items-center gap-1.5 px-2 text-sm transition-colors duration-300 ease-bento ${
+                        active
+                          ? "text-[var(--news-ink)] underline decoration-[var(--news-accent)] decoration-2 underline-offset-[6px]"
+                          : "text-[var(--news-muted)] hover:text-[var(--news-ink)]"
+                      }`}
+                    >
+                      <span className="font-mono text-xs text-[var(--news-accent)]">{String.fromCharCode(65 + idx)}</span>
+                      <span className="nws-serif font-semibold">{p.label}</span>
+                    </button>
+                  </Reorder.Item>
+                )
+              })}
             </Reorder.Group>
 
-            <button
-              type="button"
-              disabled={pageIdx === pages.length - 1}
-              onClick={() => goTo(pageIdx + 1)}
-              className="inline-flex items-center gap-1 border border-[var(--news-border)] bg-[var(--news-card)] px-2.5 py-1 font-mono text-[11px] font-bold disabled:opacity-35 hover:bg-[#1c1917] hover:text-white"
-            >
-              Next Page <ChevronRight size={13} />
-            </button>
-          </div>
+            <div className="order-2 flex items-center justify-between gap-2 md:contents">
+              <button
+                type="button"
+                disabled={pageIdx === 0}
+                onClick={() => goTo(pageIdx - 1)}
+                className={`${inkButton} md:order-1`}
+              >
+                <ChevronLeft size={14} aria-hidden="true" /> Previous
+              </button>
+              <button
+                type="button"
+                disabled={pageIdx === pages.length - 1}
+                onClick={() => goTo(pageIdx + 1)}
+                className={`${inkButton} md:order-3`}
+              >
+                Next <ChevronRight size={14} aria-hidden="true" />
+              </button>
+            </div>
+          </nav>
+          <div className="nws-thick" aria-hidden="true" />
         </header>
 
-        {/* Center-Folded Broadsheet Spread */}
-        <div
-          className="relative mt-6 overflow-hidden"
-          style={{ perspective: "2000px", transformStyle: "preserve-3d" }}
-        >
-          <div
-            className="pointer-events-none absolute inset-y-0 left-1/2 z-20 hidden w-10 -translate-x-1/2 lg:block"
-            style={{
-              background:
-                "linear-gradient(to right, rgba(28,25,23,0) 0%, rgba(28,25,23,0.02) 22%, rgba(28,25,23,0.08) 38%, rgba(28,25,23,0.20) 50%, rgba(28,25,23,0.08) 62%, rgba(28,25,23,0.02) 78%, rgba(28,25,23,0) 100%)",
-            }}
-          />
-
+        {/* Page spread */}
+        <div className="relative mt-5 overflow-hidden sm:mt-6" style={{ perspective: "2000px", transformStyle: "preserve-3d" }}>
           <AnimatePresence mode="wait" custom={direction}>
             <motion.div
               key={currentPage.id}
               custom={direction}
-              initial={
-                reduced
-                  ? { opacity: 0 }
-                  : {
-                      opacity: 0.2,
-                      rotateY: direction > 0 ? -90 : 90,
-                      scaleX: 0.94,
-                    }
-              }
+              initial={reduced ? { opacity: 0 } : { opacity: 0.2, rotateY: direction > 0 ? -90 : 90, scaleX: 0.94 }}
               animate={{ opacity: 1, rotateY: 0, scaleX: 1 }}
-              exit={
-                reduced
-                  ? { opacity: 0 }
-                  : {
-                      opacity: 0.15,
-                      rotateY: direction > 0 ? 90 : -90,
-                      scaleX: 0.94,
-                    }
-              }
-              transition={{ duration: 0.52, ease: [0.32, 0.72, 0, 1] }}
-              style={{
-                transformOrigin: "center center",
-                backfaceVisibility: "hidden",
-              }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0.15, rotateY: direction > 0 ? 90 : -90, scaleX: 0.94 }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              style={{ transformOrigin: "center center", backfaceVisibility: "hidden" }}
               className="ds-fade-group relative bg-[var(--news-paper)]"
             >
-              {/* PAGE 1: FRONT PAGE (Asymmetric Multi-Column 2D Editorial Grid) */}
+              {/* PAGE 1: FRONT PAGE */}
               {currentPage.id === "front" && (
-                <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+                <div className="grid grid-cols-1 gap-x-8 gap-y-6 lg:grid-cols-12">
                   {frontOrder.map((sec) => {
-                    const spanClass =
-                      sec === "lead"
-                        ? "lg:col-span-7 lg:row-span-2"
-                        : "lg:col-span-5"
+                    const spanClass = sec === "lead" ? "lg:col-span-7 lg:row-span-2" : "lg:col-span-5"
                     return (
                       <EditorialStoryBox
                         key={sec}
@@ -301,90 +290,70 @@ export function App() {
                         onDrop={(t) => handleDropString(frontOrder, setFrontOrder, t)}
                       >
                         {sec === "lead" && (
-                          <article className="space-y-4">
-                            <span className="inline-block bg-[#991b1b] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-widest text-white">
-                              FRONT PAGE FEATURE · {project.tag}
-                            </span>
-                            <h2
-                              className="text-2xl font-extrabold leading-tight text-[var(--news-ink)] sm:text-3xl"
-                              style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
-                            >
+                          <article className="space-y-4 pr-6">
+                            <p className={kicker}>Front page feature · {project.tag}</p>
+                            <h2 className="nws-serif text-3xl font-bold leading-9 text-[var(--news-ink)] [text-wrap:balance] sm:text-4xl sm:leading-10">
                               {project.name}
                             </h2>
-                            <p className="font-mono text-xs text-[var(--news-muted)]">
-                              By {profile.name}, {project.role} · Stack: {project.tech.slice(0, 6).join(", ")}
+                            <p className={meta}>
+                              By {profile.name}, {project.role} · {project.tech.slice(0, 6).join(", ")}
                             </p>
-                            <p className="text-sm leading-relaxed text-[var(--news-ink)]">
-                              {project.description}
-                            </p>
+                            <p className={`nws-dropcap ${storyBody} [text-wrap:pretty]`}>{project.description}</p>
 
                             <ArchitectureDiagram variant="news" />
 
-                            <div className="space-y-2 pt-2">
-                              <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--news-accent)]">
-                                Engineering Dispatches
-                              </p>
-                              {project.diffs.map((d, i) => {
-                                const isOpen = openIdx === i
-                                return (
-                                  <div key={d.label} className="border border-[var(--news-border)]/40 bg-[var(--news-card)]">
-                                    <button
-                                      type="button"
-                                      onClick={() => setOpenIdx(isOpen ? null : i)}
-                                      className="flex w-full items-center justify-between px-3 py-2 text-left text-xs font-bold text-[var(--news-ink)]"
-                                    >
-                                      <span>{d.label}</span>
-                                      <span className="font-mono text-xs">{isOpen ? "−" : "+"}</span>
-                                    </button>
-                                    {isOpen && (
-                                      <div className="border-t border-[var(--news-border)]/20 px-3 py-2 text-xs leading-relaxed text-[var(--news-muted)]">
-                                        {d.detail}
-                                      </div>
-                                    )}
-                                  </div>
-                                )
-                              })}
+                            <div className="pt-2">
+                              <p className={`${kicker} mb-2`}>Engineering dispatches</p>
+                              <div className="divide-y divide-[var(--nws-rule)] border border-[var(--nws-rule)]">
+                                {project.diffs.map((d, i) => {
+                                  const isOpen = openIdx === i
+                                  return (
+                                    <div key={d.label}>
+                                      <button
+                                        type="button"
+                                        onClick={() => setOpenIdx(isOpen ? null : i)}
+                                        aria-expanded={isOpen}
+                                        className="nws-focus flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm font-semibold text-[var(--news-ink)] transition-colors duration-300 ease-bento hover:bg-[var(--news-card)]"
+                                      >
+                                        <span>{d.label}</span>
+                                        <span className="font-mono text-base leading-none text-[var(--news-muted)]" aria-hidden="true">
+                                          {isOpen ? "−" : "+"}
+                                        </span>
+                                      </button>
+                                      {isOpen && (
+                                        <p className="px-3 pb-3 text-sm leading-6 text-[var(--news-muted)]">{d.detail}</p>
+                                      )}
+                                    </div>
+                                  )
+                                })}
+                              </div>
                             </div>
                           </article>
                         )}
 
                         {sec === "editor" && (
-                          <aside className="border border-[var(--news-border)] bg-[var(--news-card)] p-4">
-                            <h3
-                              className="border-b border-[var(--news-border)] pb-1.5 text-xl font-bold"
-                              style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
-                            >
-                              Editor's Profile
-                            </h3>
-                            <p className="mt-2.5 text-xs leading-relaxed text-[var(--news-muted)]">
-                              {profile.synopsis}
-                            </p>
-                            <ul className="mt-3 space-y-1.5 border-t border-[var(--news-border)]/20 pt-2.5">
+                          <aside className="pr-6">
+                            <h3 className={sectionHead}>Editor's Profile</h3>
+                            <p className={`mt-2 ${storyBody} text-[var(--news-muted)]`}>{profile.synopsis}</p>
+                            <ul className="mt-3 divide-y divide-[var(--nws-rule)]">
                               {highlights.slice(0, 6).map((h) => (
-                                <li key={h} className="text-xs text-[var(--news-ink)]">
-                                  • {h}
-                                </li>
+                                <li key={h} className="py-1.5 text-sm leading-6 text-[var(--news-ink)]">{h}</li>
                               ))}
                             </ul>
                           </aside>
                         )}
 
                         {sec === "quickstats" && (
-                          <div className="border border-[var(--news-border)] bg-[var(--news-card)] p-4">
-                            <h3
-                              className="border-b border-[var(--news-border)] pb-1.5 text-lg font-bold"
-                              style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
-                            >
-                              At A Glance
-                            </h3>
-                            <div className="mt-3 grid grid-cols-3 gap-2">
+                          <div className="pr-6">
+                            <h3 className={sectionHead}>At A Glance</h3>
+                            <dl className="mt-3 grid grid-cols-3 divide-x divide-[var(--nws-rule)] border border-[var(--nws-rule)]">
                               {achievements.map((a) => (
-                                <div key={a.label} className="border border-[var(--news-border)]/40 bg-[var(--news-paper)] p-2 text-center">
-                                  <p className="font-mono text-sm font-bold text-[var(--news-accent)]">{a.value}</p>
-                                  <p className="font-mono text-[9px] uppercase text-[var(--news-muted)]">{a.label}</p>
+                                <div key={a.label} className="px-2 py-3 text-center">
+                                  <dd className="nws-serif text-xl font-bold leading-7 text-[var(--news-accent)]">{a.value}</dd>
+                                  <dt className="mt-1 text-xs leading-4 text-[var(--news-muted)]">{a.label}</dt>
                                 </div>
                               ))}
-                            </div>
+                            </dl>
                           </div>
                         )}
                       </EditorialStoryBox>
@@ -393,21 +362,14 @@ export function App() {
                 </div>
               )}
 
-              {/* PAGE 2: THE BUILD WIRE (Asymmetric 12-Col Multi-Story Grid) */}
+              {/* PAGE 2: THE BUILD WIRE */}
               {currentPage.id === "wire" && (
                 <div>
-                  <h2
-                    className="mb-4 border-b-2 border-[var(--news-border)] pb-2 text-2xl font-extrabold uppercase"
-                    style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
-                  >
-                    The Build Wire — Drag Stories Across Columns &amp; Rows
-                  </h2>
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
+                  <h2 className="nws-serif mb-1 text-3xl font-bold leading-9">The Build Wire</h2>
+                  <p className={`${meta} mb-4`}>Shipped side projects, filed from the workshop.</p>
+                  <div className="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-12">
                     {wireItems.map((p, idx) => {
-                      const spanClass =
-                        idx === 0 || idx === 3
-                          ? "md:col-span-7"
-                          : "md:col-span-5"
+                      const spanClass = idx === 0 || idx === 3 ? "md:col-span-7" : "md:col-span-5"
                       return (
                         <EditorialStoryBox
                           key={p.name}
@@ -416,36 +378,21 @@ export function App() {
                           {...dragProps}
                           onDrop={handleDropWire}
                         >
-                          <div className="flex items-center justify-between gap-2 border-b border-[var(--news-border)]/20 pb-1.5">
-                            <span className="font-mono text-[10px] font-bold uppercase text-[var(--news-accent)]">
-                              DISPATCH #{idx + 1}
-                            </span>
-                            <div className="flex gap-3 font-mono text-[11px] font-bold">
-                              <a href={p.github} target="_blank" rel="noreferrer" className="text-[var(--news-accent)] underline">
-                                GitHub
+                          <div className="pr-6">
+                            <p className={kicker}>Dispatch no. {idx + 1}</p>
+                            <h3 className="nws-serif mt-1.5 text-xl font-bold leading-7 text-[var(--news-ink)] [text-wrap:balance]">{p.name}</h3>
+                            <p className="mt-2 text-sm leading-6 text-[var(--news-muted)] [text-wrap:pretty]">{p.description}</p>
+                            <p className="mt-3 font-mono text-xs leading-5 text-[var(--news-muted)]">{p.tech.join(" · ")}</p>
+                            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+                              <a href={p.github} target="_blank" rel="noreferrer" className="nws-focus inline-flex min-h-10 items-center font-mono text-xs font-semibold text-[var(--news-accent)] underline underline-offset-4 transition-opacity duration-300 ease-bento hover:opacity-75">
+                                Read the source on GitHub
                               </a>
                               {p.live && (
-                                <a href={p.live} target="_blank" rel="noreferrer" className="text-[var(--news-ink)] underline">
-                                  Live Demo
+                                <a href={p.live} target="_blank" rel="noreferrer" className="nws-focus inline-flex min-h-10 items-center font-mono text-xs font-semibold text-[var(--news-ink)] underline underline-offset-4 transition-opacity duration-300 ease-bento hover:opacity-75">
+                                  Live demo
                                 </a>
                               )}
                             </div>
-                          </div>
-                          <h3
-                            className="mt-2.5 text-lg font-bold text-[var(--news-ink)]"
-                            style={{ fontFamily: '"Playfair Display", Georgia, serif' }}
-                          >
-                            {p.name}
-                          </h3>
-                          <p className="mt-1.5 text-xs leading-relaxed text-[var(--news-muted)]">
-                            {p.description}
-                          </p>
-                          <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[var(--news-border)]/15 pt-2.5">
-                            {p.tech.map((t) => (
-                              <span key={t} className="border border-[var(--news-border)]/30 bg-[var(--news-card)] px-2 py-0.5 font-mono text-[10px]">
-                                {t}
-                              </span>
-                            ))}
                           </div>
                         </EditorialStoryBox>
                       )
@@ -454,91 +401,73 @@ export function App() {
                 </div>
               )}
 
-              {/* PAGE 3: CAREER & ACADEMY (Multi-Column Broadsheet Grid) */}
+              {/* PAGE 3: CAREER & ACADEMY */}
               {currentPage.id === "career" && (
-                <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-                  {careerOrder.map((sec) => {
-                    const spanClass =
-                      sec === "industry" || sec === "academy"
-                        ? "lg:col-span-6"
-                        : "lg:col-span-6"
-                    return (
-                      <EditorialStoryBox
-                        key={sec}
-                        id={sec}
-                        spanClass={spanClass}
-                        {...dragProps}
-                        onDrop={(t) => handleDropString(careerOrder, setCareerOrder, t)}
-                      >
+                <div className="grid grid-cols-1 gap-x-8 gap-y-6 lg:grid-cols-12">
+                  {careerOrder.map((sec) => (
+                    <EditorialStoryBox
+                      key={sec}
+                      id={sec}
+                      spanClass="lg:col-span-6"
+                      {...dragProps}
+                      onDrop={(t) => handleDropString(careerOrder, setCareerOrder, t)}
+                    >
+                      <div className="pr-6">
                         {sec === "industry" && (
                           <div className="space-y-3">
-                            <h2 className="border-b-2 border-[var(--news-border)] pb-1 text-xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
-                              Industry Appointments
-                            </h2>
+                            <h2 className={sectionHead}>Industry Appointments</h2>
                             {experience.map((e) => (
-                              <div key={e.company} className="border border-[var(--news-border)] bg-[var(--news-card)] p-4">
-                                <p className="text-lg font-bold">{e.company}</p>
-                                <p className="font-mono text-xs font-bold text-[var(--news-accent)]">{e.role} · {e.period}</p>
-                                <p className="mt-2 text-xs leading-relaxed text-[var(--news-muted)]">{e.summary}</p>
+                              <div key={e.company}>
+                                <p className="nws-serif text-lg font-bold leading-7">{e.company}</p>
+                                <p className="font-mono text-xs font-semibold text-[var(--news-accent)]">{e.role} · {e.period}</p>
+                                <p className={`mt-2 ${storyBody} text-[var(--news-muted)]`}>{e.summary}</p>
                               </div>
                             ))}
                           </div>
                         )}
                         {sec === "academy" && (
-                          <div className="space-y-3">
-                            <h2 className="border-b-2 border-[var(--news-border)] pb-1 text-xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
-                              Academic Gazette
-                            </h2>
-                            <div className="border border-[var(--news-border)] bg-[var(--news-card)] p-4">
-                              <p className="text-base font-bold">{education.college}</p>
-                              <p className="mt-1 text-xs text-[var(--news-muted)]">{education.degree}</p>
-                              <p className="mt-0.5 font-mono text-xs text-[var(--news-muted)]">{education.university} · {education.year}</p>
-                              <p className="mt-3 inline-block border border-[var(--news-border)] bg-[var(--news-bg)] px-3 py-1 font-mono text-xs font-bold text-[var(--news-accent)]">
-                                {education.cgpa} · {education.grades}
-                              </p>
-                            </div>
+                          <div className="space-y-2">
+                            <h2 className={sectionHead}>Academic Gazette</h2>
+                            <p className="nws-serif text-lg font-bold leading-7">{education.college}</p>
+                            <p className="text-sm leading-6 text-[var(--news-muted)]">{education.degree}</p>
+                            <p className={meta}>{education.university} · {education.year}</p>
+                            <p className="inline-block border border-[var(--news-ink)] px-3 py-1 font-mono text-xs font-semibold text-[var(--news-accent)]">
+                              {education.cgpa} · {education.grades}
+                            </p>
                           </div>
                         )}
                         {sec === "trainings" && (
-                          <div className="space-y-2">
-                            <h3 className="border-b border-[var(--news-border)] pb-1 text-lg font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
-                              Specialized Trainings
-                            </h3>
-                            <ul className="space-y-1.5 text-xs text-[var(--news-ink)]">
+                          <div>
+                            <h3 className={sectionHead}>Specialized Trainings</h3>
+                            <ul className="mt-2 divide-y divide-[var(--nws-rule)]">
                               {trainings.map((t) => (
-                                <li key={t} className="border border-[var(--news-border)]/25 bg-[var(--news-card)] p-2.5">{t}</li>
+                                <li key={t} className="py-2 text-sm leading-6">{t}</li>
                               ))}
                             </ul>
                           </div>
                         )}
                         {sec === "activities" && (
-                          <div className="space-y-2">
-                            <h3 className="border-b border-[var(--news-border)] pb-1 text-lg font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
-                              Field Activities
-                            </h3>
-                            <ul className="space-y-1.5 text-xs text-[var(--news-ink)]">
+                          <div>
+                            <h3 className={sectionHead}>Field Activities</h3>
+                            <ul className="mt-2 divide-y divide-[var(--nws-rule)]">
                               {activities.map((a) => (
-                                <li key={a} className="border border-[var(--news-border)]/25 bg-[var(--news-card)] p-2.5">{a}</li>
+                                <li key={a} className="py-2 text-sm leading-6">{a}</li>
                               ))}
                             </ul>
                           </div>
                         )}
-                      </EditorialStoryBox>
-                    )
-                  })}
+                      </div>
+                    </EditorialStoryBox>
+                  ))}
                 </div>
               )}
 
-              {/* PAGE 4: BOX SCORES & CLASSIFIEDS (Asymmetric 12-Col Grid) */}
+              {/* PAGE 4: BOX SCORES & CLASSIFIEDS */}
               {currentPage.id === "scores" && (
-                <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+                <div className="grid grid-cols-1 gap-x-8 gap-y-6 lg:grid-cols-12">
                   {scoresOrder.map((sec) => {
                     const spanClass =
-                      sec === "classifieds"
-                        ? "lg:col-span-8"
-                        : sec === "boxscores"
-                          ? "lg:col-span-4"
-                          : "lg:col-span-6"
+                      sec === "classifieds" ? "lg:col-span-8" : sec === "boxscores" ? "lg:col-span-4" : "lg:col-span-6"
                     return (
                       <EditorialStoryBox
                         key={sec}
@@ -547,77 +476,75 @@ export function App() {
                         {...dragProps}
                         onDrop={(t) => handleDropString(scoresOrder, setScoresOrder, t)}
                       >
-                        {sec === "boxscores" && (
-                          <div className="space-y-3">
-                            <h2 className="border-b-2 border-[var(--news-border)] pb-1 text-xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
-                              Box Scores
-                            </h2>
-                            <div className="grid grid-cols-1 gap-2">
-                              {achievements.map((a) => (
-                                <div key={a.label} className="flex items-center justify-between border border-[var(--news-border)] bg-[var(--news-card)] px-3 py-2">
-                                  <span className="font-mono text-[10px] uppercase text-[var(--news-muted)]">{a.label}</span>
-                                  <span className="font-mono text-sm font-bold text-[var(--news-accent)]">{a.value}</span>
-                                </div>
-                              ))}
+                        <div className="pr-6">
+                          {sec === "boxscores" && (
+                            <div>
+                              <h2 className={sectionHead}>Box Scores</h2>
+                              <table className="mt-2 w-full border-collapse font-mono text-sm">
+                                <tbody>
+                                  {achievements.map((a) => (
+                                    <tr key={a.label} className="border-b border-[var(--nws-rule)] last:border-b-0">
+                                      <th scope="row" className="py-2 text-left text-xs font-normal text-[var(--news-muted)]">{a.label}</th>
+                                      <td className="py-2 text-right font-semibold text-[var(--news-accent)]">{a.value}</td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
                             </div>
-                          </div>
-                        )}
-                        {sec === "hackathons" && (
-                          <div className="space-y-2.5">
-                            <h2 className="border-b-2 border-[var(--news-border)] pb-1 text-xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
-                              Hackathon Honors
-                            </h2>
-                            {hackathons.map((h) => (
-                              <div key={`${h.name}-${h.year}`} className="flex justify-between border border-[var(--news-border)] bg-[var(--news-card)] px-3 py-2.5 text-xs font-bold">
-                                <span>{h.name} — {h.result}</span>
-                                <span className="font-mono text-[var(--news-accent)]">{h.year}</span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                        {sec === "certs" && (
-                          <div className="space-y-2">
-                            <h2 className="border-b-2 border-[var(--news-border)] pb-1 text-xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
-                              Certified Clearances
-                            </h2>
-                            {certifications.map((c) => (
-                              <div key={c.name} className="flex items-center justify-between border border-[var(--news-border)]/40 bg-[var(--news-card)] px-3 py-2 text-xs">
-                                <span className="flex items-center gap-2 font-medium">
-                                  <Award size={13} className="text-[var(--news-accent)]" /> {c.name}
-                                </span>
-                                <span className="font-mono text-xs font-bold">{c.year}</span>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                        {sec === "classifieds" && (
-                          <div className="space-y-3">
-                            <h2 className="border-b-2 border-[var(--news-border)] pb-1 text-xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
-                              Tech Classifieds
-                            </h2>
-                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                              {skillGroups.map((g) => (
-                                <div key={g.label} className="border border-[var(--news-border)] bg-[var(--news-card)] p-2.5">
-                                  <p className="font-mono text-[10px] font-bold uppercase text-[var(--news-accent)]">
-                                    {g.label.replace("_", " ")}
-                                  </p>
-                                  <p className="mt-1 font-mono text-xs font-semibold text-[var(--news-ink)]">
-                                    {g.items.join(" · ")}
-                                  </p>
-                                </div>
-                              ))}
+                          )}
+                          {sec === "hackathons" && (
+                            <div>
+                              <h2 className={sectionHead}>Hackathon Honors</h2>
+                              <ul className="mt-2 divide-y divide-[var(--nws-rule)]">
+                                {hackathons.map((h) => (
+                                  <li key={`${h.name}-${h.year}`} className="flex justify-between gap-3 py-2 text-sm font-semibold leading-6">
+                                    <span>{h.name} — {h.result}</span>
+                                    <span className="shrink-0 font-mono text-xs leading-6 text-[var(--news-accent)]">{h.year}</span>
+                                  </li>
+                                ))}
+                              </ul>
                             </div>
-                          </div>
-                        )}
+                          )}
+                          {sec === "certs" && (
+                            <div>
+                              <h2 className={sectionHead}>Certified Clearances</h2>
+                              <ul className="mt-2 divide-y divide-[var(--nws-rule)]">
+                                {certifications.map((c) => (
+                                  <li key={c.name} className="flex items-start justify-between gap-3 py-2 text-sm leading-6">
+                                    <span className="flex items-start gap-2">
+                                      <Award size={14} className="mt-1 shrink-0 text-[var(--news-accent)]" aria-hidden="true" /> {c.name}
+                                    </span>
+                                    <span className="shrink-0 font-mono text-xs leading-6 font-semibold">{c.year}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                          {sec === "classifieds" && (
+                            <div>
+                              <h2 className={sectionHead}>Tech Classifieds</h2>
+                              <div className="mt-3 grid grid-cols-1 gap-px border border-[var(--nws-rule)] bg-[var(--nws-rule)] sm:grid-cols-2 lg:grid-cols-3">
+                                {skillGroups.map((g) => (
+                                  <div key={g.label} className="bg-[var(--news-paper)] p-3">
+                                    <p className="font-mono text-xs font-semibold uppercase tracking-[0.1em] text-[var(--news-accent)]">
+                                      {g.label.replace("_", " ")}
+                                    </p>
+                                    <p className="mt-1 text-sm leading-6 text-[var(--news-ink)]">{g.items.join(" · ")}</p>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
                       </EditorialStoryBox>
                     )
                   })}
                 </div>
               )}
 
-              {/* PAGE 5: LETTERS & TELEMETRY (Horizontal Side-by-Side Spread) */}
+              {/* PAGE 5: LETTERS & TELEMETRY */}
               {currentPage.id === "letters" && (
-                <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+                <div className="grid grid-cols-1 gap-x-8 gap-y-6 lg:grid-cols-12">
                   {lettersOrder.map((sec) => (
                     <EditorialStoryBox
                       key={sec}
@@ -626,57 +553,54 @@ export function App() {
                       {...dragProps}
                       onDrop={(t) => handleDropString(lettersOrder, setLettersOrder, t)}
                     >
-                      {sec === "contact" ? (
-                        <div className="space-y-3">
-                          <h2 className="border-b-2 border-[var(--news-border)] pb-1.5 text-2xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
-                            Letters to the Editor // Contact
-                          </h2>
-                          <p className="text-xs leading-relaxed text-[var(--news-muted)]">
-                            Available for Fullstack .NET, React, Angular, and AI/RAG engineering opportunities.
-                          </p>
-                          <div className="flex items-center justify-between border border-[var(--news-border)] bg-[var(--news-card)] px-4 py-3">
-                            <span className="flex items-center gap-2 font-mono text-xs font-semibold">
-                              <Mail size={14} /> {profile.links.email}
-                            </span>
-                            <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex items-center gap-1 border border-[var(--news-border)] px-2.5 py-1 font-mono text-[10px] font-bold">
-                              {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
-                              {copied === "email" ? "Copied" : "Copy"}
-                            </button>
+                      <div className="pr-6">
+                        {sec === "contact" ? (
+                          <div className="space-y-3">
+                            <h2 className={sectionHead}>Letters to the Editor</h2>
+                            <p className="text-sm leading-6 text-[var(--news-muted)]">
+                              Available for Fullstack .NET, React, Angular, and AI/RAG engineering opportunities.
+                            </p>
+                            <div className="divide-y divide-[var(--nws-rule)] border border-[var(--nws-rule)]">
+                              {[
+                                { key: "email", icon: <Mail size={14} aria-hidden="true" />, value: profile.links.email },
+                                { key: "phone", icon: <Phone size={14} aria-hidden="true" />, value: profile.links.phone },
+                              ].map((row) => (
+                                <div key={row.key} className="flex items-center justify-between gap-3 py-1.5 pl-3 pr-1.5">
+                                  <span className="flex min-w-0 items-center gap-2 font-mono text-sm">
+                                    <span className="shrink-0 text-[var(--news-muted)]">{row.icon}</span>
+                                    <span className="truncate">{row.value}</span>
+                                  </span>
+                                  <button type="button" onClick={() => copy(row.key, row.value)} className={inkButton}>
+                                    {copied === row.key ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+                                    {copied === row.key ? "Copied" : "Copy"}
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                            <div className="grid grid-cols-1 gap-2 pt-1 sm:grid-cols-3">
+                              <a href={profile.links.github} target="_blank" rel="noreferrer" className={inkButton}>
+                                <GitHubIcon size={14} /> GitHub
+                              </a>
+                              <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className={inkButton}>
+                                <LinkedInIcon size={14} /> LinkedIn
+                              </a>
+                              <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className={inkButton}>
+                                <Code2 size={14} aria-hidden="true" /> LeetCode
+                              </a>
+                            </div>
                           </div>
-                          <div className="flex items-center justify-between border border-[var(--news-border)] bg-[var(--news-card)] px-4 py-3">
-                            <span className="flex items-center gap-2 font-mono text-xs font-semibold">
-                              <Phone size={14} /> {profile.links.phone}
-                            </span>
-                            <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex items-center gap-1 border border-[var(--news-border)] px-2.5 py-1 font-mono text-[10px] font-bold">
-                              {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
-                              {copied === "phone" ? "Copied" : "Copy"}
-                            </button>
-                          </div>
-                          <div className="grid grid-cols-3 gap-2 pt-1">
-                            <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[var(--news-border)] bg-[var(--news-card)] px-3 py-2.5 font-mono text-xs font-bold hover:bg-[#1c1917] hover:text-white">
-                              <GitHubIcon size={14} /> GitHub
+                        ) : (
+                          <div className="space-y-3">
+                            <h2 className={sectionHead}>Live Wire Telemetry</h2>
+                            <a href={profile.links.github} target="_blank" rel="noreferrer" className="nws-focus block border border-[var(--nws-rule)] bg-white p-1.5">
+                              <TelemetryCardImg kind="github-stats" alt="GitHub stats" className="w-full" fallbackClassName="p-2 text-xs text-slate-900" />
                             </a>
-                            <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[var(--news-border)] bg-[var(--news-card)] px-3 py-2.5 font-mono text-xs font-bold hover:bg-[#1c1917] hover:text-white">
-                              <LinkedInIcon size={14} /> LinkedIn
-                            </a>
-                            <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 border border-[var(--news-border)] bg-[var(--news-card)] px-3 py-2.5 font-mono text-xs font-bold hover:bg-[#1c1917] hover:text-white">
-                              <Code2 size={14} /> LeetCode
+                            <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="nws-focus block border border-[var(--nws-rule)] bg-white p-1.5">
+                              <TelemetryCardImg kind="leetcode" alt="LeetCode stats" className="w-full" fallbackClassName="p-2 text-xs text-slate-900" />
                             </a>
                           </div>
-                        </div>
-                      ) : (
-                        <div className="space-y-3">
-                          <h2 className="border-b-2 border-[var(--news-border)] pb-1.5 text-2xl font-bold" style={{ fontFamily: '"Playfair Display", Georgia, serif' }}>
-                            Live Wire Telemetry
-                          </h2>
-                          <a href={profile.links.github} target="_blank" rel="noreferrer" className="block border border-[var(--news-border)] bg-[var(--news-card)] p-1.5">
-                            <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=default&hide_border=true`} alt="GitHub stats" className="w-full" />
-                          </a>
-                          <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="block border border-[var(--news-border)] bg-[var(--news-card)] p-1.5">
-                            <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=light&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full" />
-                          </a>
-                        </div>
-                      )}
+                        )}
+                      </div>
                     </EditorialStoryBox>
                   ))}
                 </div>
@@ -684,27 +608,23 @@ export function App() {
             </motion.div>
           </AnimatePresence>
 
-          {/* Bottom Dog-Ear Page-Turn Corners */}
-          <div className="mt-6 flex items-center justify-between border-t border-[var(--news-border)]/25 pt-3">
+          {/* Page turn footer */}
+          <div className="nws-hairline mt-8" aria-hidden="true" />
+          <div className="flex flex-col gap-2 pb-16 pt-3 sm:flex-row sm:items-center sm:justify-between md:pb-0">
             {pageIdx > 0 ? (
-              <button
-                type="button"
-                onClick={() => goTo(pageIdx - 1)}
-                className="inline-flex items-center gap-1.5 border border-[var(--news-border)] bg-[var(--news-bg)] px-3 py-1.5 font-mono text-[11px] font-bold text-[var(--news-ink)] transition hover:bg-[#1c1917] hover:text-white"
-              >
-                <ChevronLeft size={13} /> Flip Back ({pages[pageIdx - 1].label})
+              <button type="button" onClick={() => goTo(pageIdx - 1)} className={inkButton}>
+                <ChevronLeft size={14} aria-hidden="true" /> Back to {pages[pageIdx - 1].label}
               </button>
             ) : (
-              <span />
+              <span className="hidden sm:block" />
             )}
-
             {pageIdx < pages.length - 1 && (
               <button
                 type="button"
                 onClick={() => goTo(pageIdx + 1)}
-                className="inline-flex items-center gap-1.5 border border-[var(--news-border)] bg-[var(--news-bg)] px-3 py-1.5 font-mono text-[11px] font-bold text-[var(--news-ink)] shadow-[-3px_-3px_0_rgba(28,25,23,0.18)] transition hover:bg-[#991b1b] hover:text-white"
+                className={`${inkButton} hover:border-[var(--news-accent)] hover:bg-[var(--news-accent)] hover:text-white`}
               >
-                Turn to {pages[pageIdx + 1].label} <ChevronRight size={13} />
+                Continued on {pages[pageIdx + 1].label} <ChevronRight size={14} aria-hidden="true" />
               </button>
             )}
           </div>

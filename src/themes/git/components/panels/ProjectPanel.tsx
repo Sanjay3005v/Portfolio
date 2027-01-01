@@ -43,7 +43,7 @@ export function ProjectPanel() {
                 onClick={() => setOpenIdx(isOpen ? null : i)}
                 className="flex w-full items-start gap-2 px-3 py-2 text-left text-sm hover:bg-bg-inset"
               >
-                <span className="mt-0.5 text-accent-green">{isOpen ? "âˆ’" : "+"}</span>
+                <span className="mt-0.5 text-accent-green">{isOpen ? "−" : "+"}</span>
                 <span className="font-semibold text-accent-teal">{d.label}</span>
               </button>
               {isOpen && (
