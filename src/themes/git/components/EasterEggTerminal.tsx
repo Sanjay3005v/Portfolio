@@ -14,18 +14,18 @@ function getResponse(raw: string, navigate: (id: NodeId) => void): string[] {
     case "help":
       return [
         "available commands:",
-        "  whoami        â€” who you're looking at",
-        "  ls            â€” list sections",
+        "  whoami        — who you're looking at",
+        "  ls            — list sections",
         "  cd <section>  — jump to a section (hero, skills, project, sideprojects, experience, certifications, livestats, contact)",
         "  git checkout <theme> — switch theme (space, arcade, os, selector)",
         "  sudo make-coffee",
         "  git blame",
         "  clear",
         "",
-        "psst â€” there's also a classic konami code hidden on this page.",
+        "psst — there's also a classic konami code hidden on this page.",
       ]
     case "whoami":
-      return [profile.name + " â€” " + profile.title]
+      return [profile.name + " — " + profile.title]
     case "ls":
       return ["hero  skills  project  sideprojects  experience  certifications  livestats  contact"]
     case "sudo make-coffee":
@@ -76,7 +76,7 @@ function getResponse(raw: string, navigate: (id: NodeId) => void): string[] {
         }
         return [`cd: no such section: ${target}`]
       }
-      return [`command not found: ${cmd} â€” try 'help'`]
+      return [`command not found: ${cmd} — try 'help'`]
     }
   }
 }
@@ -103,14 +103,14 @@ export function EasterEggTerminal({ navigate }: { navigate: (id: NodeId) => void
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-40 w-[min(360px,calc(100vw-2rem))]">
+    <div className="fixed bottom-4 left-4 z-40 w-[min(360px,calc(100vw-5.5rem))]">
       <AnimatePresence>
         {open && (
           <motion.div
             initial={{ opacity: 0, y: 12, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.97 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="ds-fade-group mb-2 flex h-72 flex-col overflow-hidden rounded-lg border border-border bg-bg-elevated shadow-[0_18px_40px_-10px_rgba(24,24,28,0.8)]"
           >
             <div className="flex items-center justify-between bg-bg-inset px-3 py-1.5 text-xs text-text-dim">
@@ -149,7 +149,8 @@ export function EasterEggTerminal({ navigate }: { navigate: (id: NodeId) => void
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="ml-auto flex items-center gap-2 rounded-full border border-border bg-bg-elevated px-4 py-2 text-xs text-text-dim shadow-lg transition hover:border-accent-teal hover:text-accent-teal"
+        aria-expanded={open}
+        className="mr-auto flex h-10 items-center gap-2 rounded-full border border-border bg-bg-elevated px-4 text-xs text-text-dim shadow-lg transition-colors duration-300 ease-bento hover:border-accent-teal hover:text-accent-teal active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-teal"
       >
         <TerminalSquare size={14} />
         {open ? "close terminal" : "open terminal"}

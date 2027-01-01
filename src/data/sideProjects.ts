@@ -1,6 +1,6 @@
 export type SideProject = {
   name: string
-  icon: "mindset" | "rag" | "bank" | "chat" | "gift" | "audio"
+  icon: "mindset" | "rag" | "bank" | "chat" | "gift" | "audio" | "map"
   description: string
   tech: string[]
   github: string
@@ -59,5 +59,14 @@ export const sideProjects: SideProject[] = [
       "Native Android app for ultra-low latency, multi-device synchronized audio playback over local Wi-Fi — one phone streams, multiple phones play back within a 5–10ms sync budget.",
     tech: ["Android", "Kotlin"],
     github: "https://github.com/Sanjay3005v/SyncCast",
+  },
+  {
+    name: "Travel Timeline Tracker",
+    icon: "map",
+    description:
+      "Privacy-first browser app that turns Google Timeline.json exports into an interactive HTML5 Canvas world & India map with animated montage playback, distance odometer, and travel stats.",
+    tech: ["JavaScript", "HTML5 Canvas", "CSS"],
+    github: "https://github.com/Sanjay3005v/Travel-Timeline-Tracker",
+    live: "https://travel-timeline-tracker.vercel.app",
   },
 ]

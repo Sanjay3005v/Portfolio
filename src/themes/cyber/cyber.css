@@ -1,0 +1,76 @@
+.tron {
+  --tron-cyan: #22e4ff;
+  --tron-orange: #ff9a3c;
+  --tron-line: rgba(34, 228, 255, 0.22);
+  --tron-line-strong: rgba(34, 228, 255, 0.55);
+  --tron-trace: #123447;
+  --tron-node-fill: #03060c;
+  --tron-label: #8aa4b8;
+  --tron-label-active: #ffffff;
+  --tron-on-accent: #031016;
+  --tron-glow: 0 0 18px rgba(34, 228, 255, 0.28);
+}
+
+html[data-theme="light"] .tron {
+  --tron-cyan: #00809a;
+  --tron-orange: #b8540a;
+  --tron-line: rgba(0, 110, 135, 0.22);
+  --tron-line-strong: rgba(0, 110, 135, 0.5);
+  --tron-trace: #c9d9e4;
+  --tron-node-fill: #ffffff;
+  --tron-label: #4a5b6c;
+  --tron-label-active: #0b1320;
+  --tron-on-accent: #ffffff;
+  --tron-glow: none;
+}
+
+/* HUD frame: hairline border plus four corner brackets instead of a glowing outline */
+.tron-frame {
+  position: relative;
+  border: 1px solid var(--tron-line);
+}
+
+.tron-frame::before,
+.tron-frame::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  border-color: var(--tron-cyan);
+  border-style: solid;
+}
+
+.tron-frame::before {
+  top: -1px;
+  left: -1px;
+  border-width: 2px 0 0 2px;
+}
+
+.tron-frame::after {
+  bottom: -1px;
+  right: -1px;
+  border-width: 0 2px 2px 0;
+}
+
+.tron-frame--accent::before,
+.tron-frame--accent::after {
+  border-color: var(--tron-orange);
+}
+
+.tron-strip {
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
+}
+
+.tron-strip::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .tron-strip {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
