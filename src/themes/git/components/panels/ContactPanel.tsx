@@ -16,7 +16,7 @@ export function ContactPanel() {
     <Panel filename="contact.sh" icon={<Send size={14} />} accent="var(--color-accent-yellow)" nodeKey="contact">
       <TypedComment text="// HEAD -> contact" />
       <p className="mt-3 text-sm text-text">
-        <span className="text-accent-teal">$</span> echo "thanks for exploring the graph â€” let's build something."
+        <span className="text-accent-teal">$</span> echo "thanks for exploring the graph — let's build something."
       </p>
 
       <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -26,7 +26,7 @@ export function ContactPanel() {
             href={href}
             target={href.startsWith("mailto") || href.startsWith("tel") ? undefined : "_blank"}
             rel="noreferrer"
-            className="group flex items-center gap-3 rounded border border-border bg-bg-inset px-4 py-3 transition hover:-translate-y-0.5 hover:border-accent-yellow hover:shadow-[0_0_14px_var(--color-accent-yellow)]"
+            className="group flex items-center gap-3 rounded border border-border bg-bg-inset px-4 py-3 transition-[transform,border-color,box-shadow] duration-300 ease-bento hover:-translate-y-0.5 hover:border-accent-yellow hover:shadow-[0_0_14px_var(--color-accent-yellow)]"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-bg-elevated text-accent-yellow">
               <Icon size={16} />
@@ -39,7 +39,7 @@ export function ContactPanel() {
         ))}
       </div>
 
-      <p className="mt-6 text-xs text-text-dim">// psst â€” there's a terminal in the corner. try typing `help`.</p>
+      <p className="mt-6 text-xs text-text-dim">// psst — there's a terminal in the corner. try typing `help`.</p>
     </Panel>
   )
 }

@@ -8,6 +8,7 @@ import {
   Mail,
   Phone,
 } from "lucide-react"
+import { copyTextSafe } from "../../../../utils/clipboard"
 import { PixelPanel } from "../PixelPanel"
 import { GitHubIcon, LinkedInIcon } from "../icons"
 import { getLevel } from "../../data/worldMap"
@@ -17,9 +18,9 @@ export function ContinueLevelPanel({ onClose }: { onClose: () => void }) {
   const level = getLevel("continue")
   const [copied, setCopied] = useState<string | null>(null)
 
-  function copyValue(key: string, value: string) {
-    navigator.clipboard?.writeText(value)
-    setCopied(key)
+  async function copyValue(key: string, value: string) {
+    const ok = await copyTextSafe(value)
+    setCopied(ok ? key : `err:${key}`)
     setTimeout(() => setCopied(null), 1800)
   }
 
@@ -43,17 +44,17 @@ export function ContinueLevelPanel({ onClose }: { onClose: () => void }) {
         <div className="flex items-center justify-between gap-2 border-2 border-arcade-border bg-arcade-inset p-3">
           <a
             href={`mailto:${profile.links.email}`}
-            className="flex min-w-0 items-center gap-2.5 font-mono text-xs text-pixel-cream hover:text-pixel-gold sm:text-sm"
+            className="flex min-w-0 items-center gap-2.5 font-mono text-xs text-pixel-cream transition-colors duration-300 ease-bento hover:text-pixel-gold sm:text-sm"
           >
-            <Mail size={16} className="shrink-0 text-pixel-gold" />
+            <Mail size={16} className="shrink-0 text-pixel-gold" aria-hidden="true" />
             <span className="truncate">{profile.links.email}</span>
           </a>
           <button
             type="button"
             onClick={() => copyValue("email", profile.links.email)}
-            className="pixel-btn inline-flex shrink-0 items-center gap-1 bg-arcade-panel px-2.5 py-1 font-pixel text-[8px] text-pixel-cyan"
+            className="pixel-btn inline-flex min-h-9 shrink-0 items-center gap-1.5 bg-arcade-panel px-2.5 py-1 font-pixel text-[10px] text-pixel-cyan transition-[color,border-color,transform] duration-300 ease-bento hover:border-pixel-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pixel-gold"
           >
-            {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
+            {copied === "email" ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
             {copied === "email" ? "COPIED" : "COPY"}
           </button>
         </div>
@@ -61,17 +62,17 @@ export function ContinueLevelPanel({ onClose }: { onClose: () => void }) {
         <div className="flex items-center justify-between gap-2 border-2 border-arcade-border bg-arcade-inset p-3">
           <a
             href={`tel:${profile.links.phone.replace(/\s+/g, "")}`}
-            className="flex min-w-0 items-center gap-2.5 font-mono text-xs text-pixel-cream hover:text-pixel-green sm:text-sm"
+            className="flex min-w-0 items-center gap-2.5 font-mono text-xs text-pixel-cream transition-colors duration-300 ease-bento hover:text-pixel-green sm:text-sm"
           >
-            <Phone size={16} className="shrink-0 text-pixel-green" />
+            <Phone size={16} className="shrink-0 text-pixel-green" aria-hidden="true" />
             <span className="truncate">{profile.links.phone}</span>
           </a>
           <button
             type="button"
             onClick={() => copyValue("phone", profile.links.phone)}
-            className="pixel-btn inline-flex shrink-0 items-center gap-1 bg-arcade-panel px-2.5 py-1 font-pixel text-[8px] text-pixel-green"
+            className="pixel-btn inline-flex min-h-9 shrink-0 items-center gap-1.5 bg-arcade-panel px-2.5 py-1 font-pixel text-[10px] text-pixel-green transition-[color,border-color,transform] duration-300 ease-bento hover:border-pixel-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pixel-gold"
           >
-            {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
+            {copied === "phone" ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
             {copied === "phone" ? "COPIED" : "COPY"}
           </button>
         </div>
@@ -83,36 +84,36 @@ export function ContinueLevelPanel({ onClose }: { onClose: () => void }) {
           href={profile.links.github}
           target="_blank"
           rel="noreferrer"
-          className="pixel-btn flex items-center justify-between bg-arcade-inset p-3 font-pixel text-[9px] text-pixel-cream hover:border-pixel-cyan hover:text-pixel-cyan"
+          className="pixel-btn flex min-h-11 items-center justify-between bg-arcade-inset p-3 font-pixel text-[10px] text-pixel-cream transition-[color,border-color,transform] duration-300 ease-bento hover:border-pixel-cyan hover:text-pixel-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pixel-gold"
         >
           <span className="flex items-center gap-2">
             <GitHubIcon size={14} /> GITHUB
           </span>
-          <ExternalLink size={12} />
+          <ExternalLink size={12} aria-hidden="true" />
         </a>
 
         <a
           href={profile.links.linkedin}
           target="_blank"
           rel="noreferrer"
-          className="pixel-btn flex items-center justify-between bg-arcade-inset p-3 font-pixel text-[9px] text-pixel-cream hover:border-pixel-cyan hover:text-pixel-cyan"
+          className="pixel-btn flex min-h-11 items-center justify-between bg-arcade-inset p-3 font-pixel text-[10px] text-pixel-cream transition-[color,border-color,transform] duration-300 ease-bento hover:border-pixel-cyan hover:text-pixel-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pixel-gold"
         >
           <span className="flex items-center gap-2">
             <LinkedInIcon size={14} /> LINKEDIN
           </span>
-          <ExternalLink size={12} />
+          <ExternalLink size={12} aria-hidden="true" />
         </a>
 
         <a
           href={profile.links.leetcode}
           target="_blank"
           rel="noreferrer"
-          className="pixel-btn flex items-center justify-between bg-arcade-inset p-3 font-pixel text-[9px] text-pixel-cream hover:border-pixel-gold hover:text-pixel-gold"
+          className="pixel-btn flex min-h-11 items-center justify-between bg-arcade-inset p-3 font-pixel text-[10px] text-pixel-cream transition-[color,border-color,transform] duration-300 ease-bento hover:border-pixel-gold hover:text-pixel-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pixel-gold"
         >
           <span className="flex items-center gap-2">
-            <Code2 size={14} /> LEETCODE
+            <Code2 size={14} aria-hidden="true" /> LEETCODE
           </span>
-          <ExternalLink size={12} />
+          <ExternalLink size={12} aria-hidden="true" />
         </a>
       </div>
     </PixelPanel>

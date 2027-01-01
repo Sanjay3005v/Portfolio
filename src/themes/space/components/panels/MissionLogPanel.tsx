@@ -48,7 +48,7 @@ export function MissionLogPanel({ onClose }: { onClose: () => void }) {
         </div>
         <div className="mt-2.5 flex items-center gap-2 font-mono text-[11px] text-text-dim">
           <Wrench size={12} className="text-cyan" />
-          <span>Tools: {project.tools.join(" Â· ")}</span>
+          <span>Tools: {project.tools.join(" · ")}</span>
         </div>
       </div>
 
@@ -72,7 +72,7 @@ export function MissionLogPanel({ onClose }: { onClose: () => void }) {
                 <button
                   type="button"
                   onClick={() => setOpenIdx(isOpen ? null : idx)}
-                  className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition hover:bg-hud-panel/70"
+                  className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition duration-300 ease-bento hover:bg-hud-panel/70"
                 >
                   <div className="flex items-center gap-2.5">
                     <span className="font-mono text-[11px] text-teal">

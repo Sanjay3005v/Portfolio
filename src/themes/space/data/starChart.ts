@@ -1,3 +1,5 @@
+import { sideProjects } from "../../../data/sideProjects"
+
 export type SectorId =
   | "home"
   | "skills"
@@ -88,7 +90,7 @@ export const STAR_NODES: StarNode[] = [
     color: "#fbbf24",
     glow: "rgba(251, 191, 36, 0.5)",
     kind: "station",
-    subtitle: "6 GitHub Builds",
+    subtitle: `${sideProjects.length} GitHub Builds`,
   },
   {
     id: "station",
