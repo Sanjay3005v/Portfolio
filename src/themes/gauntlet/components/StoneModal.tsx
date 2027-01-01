@@ -17,18 +17,20 @@ import {
   Trophy,
   X,
 } from "lucide-react"
-import { liveJsonPortfolioData as portfolioData } from "../../../data/portfolioStore"
+import { getJsonPortfolioSnapshot, usePortfolioConfig } from "../../../data/portfolioStore"
 import { INFINITY_STONES, getStoneSpec } from "../data/gauntlet"
 import { useGauntletStore } from "../store/useGauntletStore"
 import type { PortfolioData } from "../types/portfolio"
-
-const data = portfolioData as PortfolioData
+import { TelemetryCardImg } from "../../../components/TelemetryCards"
+import { copyTextSafe } from "../../../utils/clipboard"
 
 /**
  * Infinity Stone Portfolio Chapter Modal:
  * Each of the 6 Infinity Stones reveals 2 combined portfolio sections via clean chapter tabs.
  */
 export function StoneModal() {
+  const { config } = usePortfolioConfig()
+  const data = getJsonPortfolioSnapshot(config) as PortfolioData
   const reduced = useReducedMotion()
   const activeStoneId = useGauntletStore((s) => s.activeStoneId)
   const tabIdx = useGauntletStore((s) => s.activeTab)
@@ -36,7 +38,8 @@ export function StoneModal() {
   const stepStone = useGauntletStore((s) => s.stepStone)
   const closeStone = useGauntletStore((s) => s.closeStone)
 
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState<"idle" | "copied" | "error">("idle")
+  const [msgCopied, setMsgCopied] = useState<"idle" | "copied" | "error">("idle")
   const [formState, setFormState] = useState({ name: "", email: "", message: "" })
   const [sentNotice, setSentNotice] = useState(false)
   const sheetTouchY = useRef<number | null>(null)
@@ -54,10 +57,17 @@ export function StoneModal() {
   const spec = activeStoneId ? getStoneSpec(activeStoneId) : null
   const activeIdx = spec ? INFINITY_STONES.findIndex((s) => s.id === spec.id) : 0
 
-  function copyEmail() {
-    void navigator.clipboard?.writeText(data.links.email)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1800)
+  async function copyEmail() {
+    const ok = await copyTextSafe(data.links.email)
+    setCopied(ok ? "copied" : "error")
+    setTimeout(() => setCopied("idle"), 2000)
+  }
+
+  async function copyDraftMessage() {
+    const draft = `To: ${data.links.email}\nFrom: ${formState.name || "Visitor"} (${formState.email || "no-email"})\n\n${formState.message}`
+    const ok = await copyTextSafe(draft)
+    setMsgCopied(ok ? "copied" : "error")
+    setTimeout(() => setMsgCopied("idle"), 2200)
   }
 
   function handleContactSubmit(e: FormEvent) {
@@ -74,8 +84,8 @@ export function StoneModal() {
   const backendGroups = data.skillGroups.filter((g) =>
     ["languages", "database", "cloud", "api_tools"].includes(g.label),
   )
-  const frontendAiGroups = data.skillGroups.filter((g) =>
-    ["frontend", "ai_skills", "soft_skills"].includes(g.label),
+  const frontendAiGroups = data.skillGroups.filter(
+    (g) => !["languages", "database", "cloud", "api_tools"].includes(g.label),
   )
 
   return (
@@ -462,19 +472,19 @@ export function StoneModal() {
                     <Flame size={12} /> Live Coding Profiles
                   </p>
                   <div className="overflow-hidden rounded-xl border border-ink-border bg-ink-deep p-2">
-                    <img
-                      src={`https://leetcard.jacoblin.cool/${data.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&ext=heatmap`}
+                    <TelemetryCardImg
+                      kind="leetcode"
                       alt="LeetCode live stats"
                       className="w-full rounded-lg"
-                      loading="lazy"
+                      fallbackClassName="rounded-lg bg-ink-panel p-3 text-xs text-parchment"
                     />
                   </div>
                   <div className="overflow-hidden rounded-xl border border-ink-border bg-ink-deep p-2">
-                    <img
-                      src={`https://github-readme-stats.vercel.app/api?username=${data.githubUsername}&show_icons=true&theme=tokyonight&hide_border=true`}
+                    <TelemetryCardImg
+                      kind="github-stats"
                       alt="GitHub live stats"
                       className="w-full rounded-lg"
-                      loading="lazy"
+                      fallbackClassName="rounded-lg bg-ink-panel p-3 text-xs text-parchment"
                     />
                   </div>
                 </div>
@@ -585,10 +595,10 @@ export function StoneModal() {
                     <button
                       type="button"
                       onClick={copyEmail}
-                      className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-lg border border-orange-500/40 bg-ink-elevated px-2.5 py-1 font-mono text-[11px] font-semibold text-orange-700 dark:text-orange-200 transition-colors duration-300 ease-bento hover:border-orange-400"
+                      className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-orange-500/40 bg-ink-elevated px-2.5 py-1 font-mono text-[11px] font-semibold text-orange-700 dark:text-orange-200 transition-colors duration-300 ease-bento hover:border-orange-400"
                     >
-                      {copied ? <Check size={11} /> : <Copy size={11} />}
-                      {copied ? "Copied" : "Copy"}
+                      {copied === "copied" ? <Check size={11} /> : <Copy size={11} />}
+                      {copied === "copied" ? "Copied" : copied === "error" ? "Blocked" : "Copy"}
                     </button>
                   </div>
 
@@ -636,34 +646,47 @@ export function StoneModal() {
                     <input
                       type="text"
                       required
+                      aria-label="Your Name"
                       placeholder="Your Name"
                       value={formState.name}
                       onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment outline-none transition-colors duration-300 ease-bento placeholder:text-ink-muted/60 focus:border-gold"
+                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment transition-colors duration-300 ease-bento placeholder:text-ink-muted/60 focus:border-gold focus-visible:outline-2 focus-visible:outline-gold"
                     />
                     <input
                       type="email"
                       required
+                      aria-label="Your Email"
                       placeholder="Your Email"
                       value={formState.email}
                       onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment outline-none transition-colors duration-300 ease-bento placeholder:text-ink-muted/60 focus:border-gold"
+                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment transition-colors duration-300 ease-bento placeholder:text-ink-muted/60 focus:border-gold focus-visible:outline-2 focus-visible:outline-gold"
                     />
                     <textarea
                       required
+                      aria-label="Message"
                       rows={3}
                       placeholder="Project idea or opportunity..."
                       value={formState.message}
                       onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment outline-none transition-colors duration-300 ease-bento placeholder:text-ink-muted/60 focus:border-gold"
+                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment transition-colors duration-300 ease-bento placeholder:text-ink-muted/60 focus:border-gold focus-visible:outline-2 focus-visible:outline-gold"
                     />
-                    <button
-                      type="submit"
-                      className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-gold px-4 py-2 font-mono text-xs font-bold text-ink-void transition duration-300 ease-bento hover:brightness-110"
-                    >
-                      <Send size={13} />
-                      {sentNotice ? "Mail Client Opened!" : "Send Email"}
-                    </button>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="submit"
+                        className="inline-flex min-h-11 sm:min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-gold px-4 py-2 font-mono text-xs font-bold text-ink-void transition duration-300 ease-bento hover:brightness-110"
+                      >
+                        <Send size={13} />
+                        {sentNotice ? "Mail App Triggered" : "Open Mail App"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={copyDraftMessage}
+                        className="inline-flex min-h-11 sm:min-h-9 items-center justify-center gap-1 rounded-lg border border-gold/40 bg-ink-elevated px-3 py-2 font-mono text-xs font-semibold text-gold transition hover:border-gold"
+                      >
+                        {msgCopied === "copied" ? <Check size={12} /> : <Copy size={12} />}
+                        {msgCopied === "copied" ? "Draft Copied" : msgCopied === "error" ? "Blocked" : "Copy Draft"}
+                      </button>
+                    </div>
                   </form>
                 </div>
               )}

@@ -26,6 +26,8 @@ import { sideProjects } from "../../../data/sideProjects"
 import { experience, certifications, hackathons, education } from "../../../data/experience"
 import { GitHubIcon, LinkedInIcon } from "../../git/components/icons"
 import { ArchitectureDiagram } from "../../../components/ArchitectureDiagram"
+import { TelemetryCardImg } from "../../../components/TelemetryCards"
+import { copyTextSafe } from "../../../utils/clipboard"
 import { OS_APPS, type OsAppId } from "../data/apps"
 
 export function AboutApp() {
@@ -359,13 +361,13 @@ export function MonitorApp() {
         href={profile.links.github}
         target="_blank"
         rel="noreferrer"
-        className="block overflow-hidden rounded-lg border border-ds-border bg-[#090d16] transition-colors duration-300 ease-bento hover:border-emerald"
+        className="block overflow-hidden rounded-lg border border-ds-border bg-ds-inset transition-colors duration-300 ease-bento hover:border-emerald"
       >
-        <img
-          loading="lazy"
-          src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=dark&bg_color=090d16&hide_border=true&text_color=e2e8f0&icon_color=34d399&title_color=38bdf8`}
-          alt="GitHub stats for sanjay3005v"
+        <TelemetryCardImg
+          kind="github-stats"
+          alt={`GitHub stats for ${profile.githubUsername}`}
           className="w-full"
+          fallbackClassName="p-3 text-xs text-ds-text"
         />
       </a>
 
@@ -373,13 +375,13 @@ export function MonitorApp() {
         href={profile.links.leetcode}
         target="_blank"
         rel="noreferrer"
-        className="block overflow-hidden rounded-lg border border-ds-border bg-[#090d16] transition-colors duration-300 ease-bento hover:border-cyan"
+        className="block overflow-hidden rounded-lg border border-ds-border bg-ds-inset transition-colors duration-300 ease-bento hover:border-cyan"
       >
-        <img
-          loading="lazy"
-          src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&extension=activity`}
-          alt="LeetCode stats for Sanjay-V"
+        <TelemetryCardImg
+          kind="leetcode"
+          alt={`LeetCode stats for ${profile.leetcodeUsername}`}
           className="w-full"
+          fallbackClassName="p-3 text-xs text-ds-text"
         />
       </a>
     </div>
@@ -389,9 +391,9 @@ export function MonitorApp() {
 export function ContactApp() {
   const [copied, setCopied] = useState<string | null>(null)
 
-  function copy(key: string, val: string) {
-    navigator.clipboard?.writeText(val)
-    setCopied(key)
+  async function copy(key: string, val: string) {
+    const ok = await copyTextSafe(val)
+    setCopied(ok ? key : `err:${key}`)
     setTimeout(() => setCopied(null), 1600)
   }
 
@@ -408,10 +410,10 @@ export function ContactApp() {
         <button
           type="button"
           onClick={() => copy("email", profile.links.email)}
-          className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded border border-ds-border bg-ds-surface px-2.5 py-1 font-mono text-[11px] text-ds-text-dim transition-colors duration-300 ease-bento hover:border-cyan hover:text-cyan"
+          className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded border border-ds-border bg-ds-surface px-2.5 py-1 font-mono text-[11px] text-ds-text-dim transition-colors duration-300 ease-bento hover:border-cyan hover:text-cyan"
         >
           {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
-          {copied === "email" ? "Copied" : "Copy"}
+          {copied === "email" ? "Copied" : copied === "err:email" ? "Blocked" : "Copy"}
         </button>
       </div>
 
@@ -426,10 +428,10 @@ export function ContactApp() {
         <button
           type="button"
           onClick={() => copy("phone", profile.links.phone)}
-          className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded border border-ds-border bg-ds-surface px-2.5 py-1 font-mono text-[11px] text-ds-text-dim transition-colors duration-300 ease-bento hover:border-teal hover:text-teal"
+          className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded border border-ds-border bg-ds-surface px-2.5 py-1 font-mono text-[11px] text-ds-text-dim transition-colors duration-300 ease-bento hover:border-teal hover:text-teal"
         >
           {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
-          {copied === "phone" ? "Copied" : "Copy"}
+          {copied === "phone" ? "Copied" : copied === "err:phone" ? "Blocked" : "Copy"}
         </button>
       </div>
 
@@ -543,7 +545,7 @@ export function TerminalApp({ onOpenApp }: { onOpenApp: (id: OsAppId) => void })
           onChange={(e) => setInput(e.target.value)}
           placeholder="open flagship | neofetch | ls"
           aria-label="SanjayOS terminal command"
-          className="min-w-0 flex-1 rounded bg-transparent px-1 text-ds-text outline-none placeholder:text-ds-text-dim"
+          className="min-w-0 flex-1 rounded bg-transparent px-1 text-ds-text focus-visible:outline-2 focus-visible:outline-cyan placeholder:text-ds-text-dim"
         />
       </form>
     </div>

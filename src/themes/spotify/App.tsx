@@ -100,11 +100,16 @@ export default function SpotifyThemeApp() {
     return () => stopAmbientPulse()
   }, [isPlaying, muted, volume])
 
-  // Spacebar play/pause when not typing
+  // Spacebar play/pause when not typing or focusing interactive controls/dialogs
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
-      const tag = (e.target as HTMLElement | null)?.tagName
-      if (tag === "INPUT" || tag === "TEXTAREA") return
+      if (
+        e.target instanceof Element &&
+        e.target.closest("button, a, select, input, textarea, [role='dialog'], [role='menu'], [role='listbox']")
+      ) {
+        return
+      }
+      if (document.querySelector('[role="dialog"]')) return
       if (e.code === "Space") {
         e.preventDefault()
         setIsPlaying((v) => !v)

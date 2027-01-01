@@ -111,7 +111,7 @@ export function App() {
                   type="button"
                   onClick={() => handleSelect(lvl.id)}
                   aria-current={isActive ? "page" : undefined}
-                  className={`pixel-btn inline-flex h-9 shrink-0 items-center px-3 font-pixel text-[10px] transition-[color,background-color,border-color,transform] duration-300 ease-bento focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pixel-gold ${
+                  className={`pixel-btn inline-flex h-11 sm:h-9 shrink-0 items-center px-3 font-pixel text-[10px] transition-[color,background-color,border-color,transform] duration-300 ease-bento focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pixel-gold ${
                     isActive
                       ? "border-pixel-gold bg-pixel-gold/20 text-pixel-gold"
                       : "bg-arcade-inset text-pixel-dim hover:border-pixel-cyan hover:text-pixel-cyan"
@@ -129,7 +129,7 @@ export function App() {
               type="button"
               onClick={() => setSfxEnabled((v) => !v)}
               aria-pressed={sfxEnabled}
-              className={`pixel-btn inline-flex h-9 items-center gap-1.5 px-2.5 font-pixel text-[10px] transition-[color,background-color,border-color,transform] duration-300 ease-bento focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pixel-gold ${
+              className={`pixel-btn inline-flex h-11 sm:h-9 items-center gap-1.5 px-2.5 font-pixel text-[10px] transition-[color,background-color,border-color,transform] duration-300 ease-bento focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pixel-gold ${
                 sfxEnabled
                   ? "border-pixel-gold bg-pixel-gold/15 text-pixel-gold"
                   : "bg-arcade-inset text-pixel-dim hover:text-pixel-cream"
@@ -143,7 +143,7 @@ export function App() {
               type="button"
               onClick={() => setCrtEnabled((v) => !v)}
               aria-pressed={crtEnabled}
-              className={`pixel-btn inline-flex h-9 items-center gap-1.5 px-2.5 font-pixel text-[10px] transition-[color,background-color,border-color,transform] duration-300 ease-bento focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pixel-gold ${
+              className={`pixel-btn inline-flex h-11 sm:h-9 items-center gap-1.5 px-2.5 font-pixel text-[10px] transition-[color,background-color,border-color,transform] duration-300 ease-bento focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pixel-gold ${
                 crtEnabled
                   ? "border-pixel-green bg-pixel-green/15 text-pixel-green"
                   : "bg-arcade-inset text-pixel-dim hover:text-pixel-cream"
@@ -157,7 +157,7 @@ export function App() {
       </header>
 
       {/* Main World Map + Level Panel */}
-      <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-3 p-3 pb-20 sm:gap-4 sm:p-5 sm:pb-20 lg:flex-row lg:items-stretch lg:pb-5">
+      <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-3 p-3 pb-24 sm:gap-4 sm:p-5 sm:pb-24 lg:flex-row lg:items-stretch lg:pb-5">
         <div
           className={`transition-[height] duration-500 ease-bento ${
             panelOpen

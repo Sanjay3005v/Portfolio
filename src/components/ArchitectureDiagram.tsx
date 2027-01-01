@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { createPortal } from "react-dom"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { Maximize2, Play, Square, X } from "lucide-react"
+import { usePortfolioConfig } from "../data/portfolioStore"
 
 export type DiagramVariant =
   | "git"
@@ -14,6 +15,7 @@ export type DiagramVariant =
   | "news"
   | "yggdrasil"
   | "blackhole"
+  | "formflux"
 
 type ArchNode = {
   id: string
@@ -283,6 +285,21 @@ const STYLES: Record<
     subgraphStroke: "rgba(251, 146, 60, 0.25)",
     detailBox: "rounded-xl border border-orange-500/35 bg-[var(--bh-panel)] p-3.5 text-[var(--bh-ink)]",
   },
+  formflux: {
+    box: "rounded-xl border border-violet-500/30 bg-violet-500/[0.06] p-4",
+    modalBg: "border-violet-500/40 bg-ds-surface text-ds-text",
+    title: "font-mono text-xs font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-300",
+    btn: "rounded-lg border border-violet-500/35 bg-violet-500/10 text-violet-700 dark:text-violet-300 hover:border-violet-400",
+    nodeFill: "var(--color-ds-surface)",
+    nodeStroke: "rgba(139, 92, 246, 0.38)",
+    activeStroke: "#8b5cf6",
+    text: "var(--color-ds-text)",
+    subText: "#7c3aed",
+    chipFill: "var(--color-ds-inset)",
+    edge: "#8b5cf6",
+    subgraphStroke: "rgba(139, 92, 246, 0.25)",
+    detailBox: "rounded-xl border border-violet-500/30 bg-ds-surface/90 p-3.5 text-ds-text",
+  },
 }
 
 type DiagramContentProps = {
@@ -302,10 +319,19 @@ function DiagramContent({
   activeId,
   simulating,
   reduced,
+  projectName,
+  projectTag,
+  projectDescription,
+  projectTech,
   onSelectNode,
   onToggleSimulate,
   onToggleExpand,
-}: DiagramContentProps) {
+}: DiagramContentProps & {
+  projectName: string
+  projectTag: string
+  projectDescription: string
+  projectTech: string[]
+}) {
   const s = STYLES[variant]
   const active = ARCH_NODES.find((n) => n.id === activeId) ?? ARCH_NODES[0]
   const getNode = (id: string) => ARCH_NODES.find((n) => n.id === id) ?? ARCH_NODES[0]
@@ -314,9 +340,11 @@ function DiagramContent({
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className={s.title}>Mermaid Clean Architecture // Pet Insurance Microservice</p>
-          <p className="mt-0.5 font-mono text-[10px] opacity-70">
-            Click any node to inspect layer · Simulate live request flow
+          <p className={s.title}>
+            System Architecture // {projectName} ({projectTag})
+          </p>
+          <p className="mt-0.5 font-mono text-[10px] opacity-75">
+            {projectTech.slice(0, 4).join(" · ")} — Click any node to inspect layer
           </p>
         </div>
 
@@ -536,12 +564,18 @@ function DiagramContent({
         <p className="mt-1.5 text-xs leading-relaxed opacity-90 sm:text-sm">
           {active.detail}
         </p>
+        {!projectName.toLowerCase().includes("pet insurance") && (
+          <p className="mt-2 border-t border-current/15 pt-2 font-mono text-[11px] opacity-80">
+            Active Project Context: {projectName} — {projectDescription}
+          </p>
+        )}
       </div>
     </>
   )
 }
 
 export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVariant }) {
+  const { config } = usePortfolioConfig()
   const reduced = useReducedMotion()
   const [activeId, setActiveId] = useState("services")
   const [simulating, setSimulating] = useState(false)
@@ -583,6 +617,10 @@ export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVaria
           activeId={activeId}
           simulating={simulating}
           reduced={reduced}
+          projectName={config.project.name}
+          projectTag={config.project.tag}
+          projectDescription={config.project.description}
+          projectTech={config.project.tech}
           onSelectNode={handleSelectNode}
           onToggleSimulate={() => setSimulating((v) => !v)}
           onToggleExpand={setExpanded}
@@ -613,6 +651,10 @@ export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVaria
                     activeId={activeId}
                     simulating={simulating}
                     reduced={reduced}
+                    projectName={config.project.name}
+                    projectTag={config.project.tag}
+                    projectDescription={config.project.description}
+                    projectTech={config.project.tech}
                     onSelectNode={handleSelectNode}
                     onToggleSimulate={() => setSimulating((v) => !v)}
                     onToggleExpand={setExpanded}

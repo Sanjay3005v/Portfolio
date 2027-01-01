@@ -18,29 +18,30 @@ import {
   Trophy,
   X,
 } from "lucide-react"
-import {
-  achievements,
-  activities,
-  highlights,
-  profile,
-  softSkills,
-  trainings,
-} from "../../../data/profile"
-import {
-  certifications,
-  education,
-  experience,
-  hackathons,
-} from "../../../data/experience"
-import { project } from "../../../data/project"
-import { sideProjects } from "../../../data/sideProjects"
-import { skillGroups } from "../../../data/skills"
+import { usePortfolioConfig } from "../../../data/portfolioStore"
+import { copyTextSafe } from "../../../utils/clipboard"
 import { ArchitectureDiagram } from "../../../components/ArchitectureDiagram"
 import { EPISODE_LIST, instantiateEpisode } from "../episodes"
 import { useFormFluxStore } from "../store/useFormFluxStore"
 import { playEpisodeChime } from "../audio/soundEngine"
 
 export function ChapterModal() {
+  const { config } = usePortfolioConfig()
+  const {
+    achievements,
+    activities,
+    highlights,
+    profile,
+    softSkills,
+    trainings,
+    certifications,
+    education,
+    experience,
+    hackathons,
+    project,
+    sideProjects,
+    skillGroups,
+  } = config
   const reduced = useReducedMotion()
   const episodeId = useFormFluxStore((s) => s.episodeId)
   const chapterOpen = useFormFluxStore((s) => s.chapterOpen)
@@ -48,7 +49,8 @@ export function ChapterModal() {
   const setChapterOpen = useFormFluxStore((s) => s.setChapterOpen)
   const setEpisode = useFormFluxStore((s) => s.setEpisode)
 
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState<"idle" | "copied" | "error">("idle")
+  const [msgCopied, setMsgCopied] = useState<"idle" | "copied" | "error">("idle")
   const [showArch, setShowArch] = useState(false)
   const [formState, setFormState] = useState({ name: "", email: "", message: "" })
   const [sentNotice, setSentNotice] = useState(false)
@@ -72,10 +74,17 @@ export function ChapterModal() {
     playEpisodeChime(muted, 392 + nextIdx * 44)
   }
 
-  function copyEmail() {
-    void navigator.clipboard?.writeText(profile.links.email)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1800)
+  async function copyEmail() {
+    const ok = await copyTextSafe(profile.links.email)
+    setCopied(ok ? "copied" : "error")
+    setTimeout(() => setCopied("idle"), 2000)
+  }
+
+  async function copyDraftMessage() {
+    const draft = `To: ${profile.links.email}\nFrom: ${formState.name || "Visitor"} (${formState.email || "no-email"})\n\n${formState.message}`
+    const ok = await copyTextSafe(draft)
+    setMsgCopied(ok ? "copied" : "error")
+    setTimeout(() => setMsgCopied("idle"), 2200)
   }
 
   function handleContactSubmit(e: FormEvent) {
@@ -86,7 +95,7 @@ export function ChapterModal() {
     )
     window.open(`mailto:${profile.links.email}?subject=${subject}&body=${body}`, "_self")
     setSentNotice(true)
-    setTimeout(() => setSentNotice(false), 2400)
+    setTimeout(() => setSentNotice(false), 2600)
   }
 
   return (
@@ -180,7 +189,7 @@ export function ChapterModal() {
                         key={a.label}
                         className="rounded-xl border border-light-outline-variant/60 bg-light-surface-container-low/60 p-3 text-center dark:border-slate-800 dark:bg-slate-900/60"
                       >
-                        <p className="font-headline text-base font-bold text-rose-500 dark:text-rose-400">{a.value}</p>
+                        <p className="font-headline text-base font-bold text-rose-700 dark:text-rose-400">{a.value}</p>
                         <p className="mt-0.5 font-mono text-[11px] uppercase tracking-wider text-light-on-surface-variant dark:text-slate-400">
                           {a.label}
                         </p>
@@ -198,7 +207,7 @@ export function ChapterModal() {
                           key={h}
                           className="flex items-start gap-2.5 text-xs leading-relaxed text-light-on-surface dark:text-slate-300"
                         >
-                          <Sparkles size={13} className="mt-0.5 shrink-0 text-rose-400" />
+                          <Sparkles size={13} className="mt-0.5 shrink-0 text-rose-700 dark:text-rose-400" />
                           <span>{h}</span>
                         </li>
                       ))}
@@ -209,7 +218,7 @@ export function ChapterModal() {
                     {softSkills.map((s) => (
                       <span
                         key={s}
-                        className="rounded-full border border-rose-400/35 bg-rose-500/10 px-3 py-1 font-mono text-[11px] text-rose-400"
+                        className="rounded-full border border-rose-500/35 bg-rose-500/10 px-3 py-1 font-mono text-[11px] text-rose-800 dark:text-rose-300"
                       >
                         {s}
                       </span>
@@ -220,10 +229,10 @@ export function ChapterModal() {
 
               {ep.chapter.kind === "ai" && (
                 <>
-                  <div className="rounded-xl border border-sky-400/30 bg-sky-500/5 p-4">
+                  <div className="rounded-xl border border-sky-500/30 bg-sky-500/5 p-4">
                     <div className="flex items-center gap-2">
-                      <Brain size={16} className="text-sky-400" />
-                      <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-sky-400">
+                      <Brain size={16} className="text-sky-700 dark:text-sky-400" />
+                      <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-sky-800 dark:text-sky-400">
                         AI, RAG & Agentic Architecture
                       </h3>
                     </div>
@@ -242,7 +251,7 @@ export function ChapterModal() {
                           key={c.name}
                           className="rounded-xl border border-light-outline-variant/60 bg-light-surface-container-low/70 p-3.5 dark:border-slate-800 dark:bg-slate-900/60"
                         >
-                          <div className="flex items-center gap-2 text-sky-600 dark:text-sky-400">
+                          <div className="flex items-center gap-2 text-sky-700 dark:text-sky-400">
                             <Award size={14} />
                             <span className="font-mono text-[11px] font-bold uppercase">{c.year} CERTIFIED</span>
                           </div>
@@ -260,7 +269,7 @@ export function ChapterModal() {
                         (item) => (
                           <span
                             key={item}
-                            className="rounded-md border border-sky-400/30 bg-sky-500/10 px-2.5 py-1 font-mono text-[11px] text-sky-400"
+                            className="rounded-md border border-sky-500/30 bg-sky-500/10 px-2.5 py-1 font-mono text-[11px] text-sky-800 dark:text-sky-300"
                           >
                             {item}
                           </span>
@@ -283,7 +292,7 @@ export function ChapterModal() {
                                 href={p.live}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1 text-sky-400 hover:underline"
+                                className="inline-flex items-center gap-1 text-sky-700 hover:underline dark:text-sky-400"
                               >
                                 Live <ExternalLink size={11} />
                               </a>
@@ -292,7 +301,7 @@ export function ChapterModal() {
                               href={p.github}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1 text-light-on-surface-variant hover:text-sky-400 dark:text-slate-400"
+                              className="inline-flex items-center gap-1 text-light-on-surface-variant hover:text-sky-700 dark:text-slate-400 dark:hover:text-sky-400"
                             >
                               Code <ExternalLink size={11} />
                             </a>
@@ -309,15 +318,15 @@ export function ChapterModal() {
 
               {ep.chapter.kind === "flagship" && (
                 <>
-                  <div className="rounded-xl border border-amber-400/35 bg-amber-500/5 p-4">
+                  <div className="rounded-xl border border-amber-500/35 bg-amber-500/5 p-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="rounded bg-amber-500/20 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-600 dark:text-amber-400">
+                      <span className="rounded bg-amber-500/20 px-2 py-0.5 font-mono text-[11px] font-bold text-amber-800 dark:text-amber-300">
                         {project.tag} · {project.role}
                       </span>
                       <button
                         type="button"
                         onClick={() => setShowArch((v) => !v)}
-                        className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-amber-500/40 px-2.5 py-1 font-mono text-[11px] text-amber-600 transition-colors duration-300 ease-bento hover:bg-amber-400/10 dark:text-amber-400"
+                        className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-amber-500/40 px-2.5 py-1 font-mono text-[11px] text-amber-800 transition-colors duration-300 ease-bento hover:bg-amber-400/10 dark:text-amber-300"
                       >
                         <Layers size={12} />
                         {showArch ? "Hide Architecture" : "View Architecture Diagram"}
@@ -331,7 +340,7 @@ export function ChapterModal() {
                       {project.tech.map((t) => (
                         <span
                           key={t}
-                          className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[11px] text-amber-700 dark:text-amber-400"
+                          className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[11px] text-amber-800 dark:text-amber-300"
                         >
                           {t}
                         </span>
@@ -340,9 +349,7 @@ export function ChapterModal() {
                   </div>
 
                   {showArch && (
-                    <div className="overflow-hidden rounded-xl border border-amber-400/30 bg-[#050812] p-2">
-                      <ArchitectureDiagram />
-                    </div>
+                    <ArchitectureDiagram variant="formflux" />
                   )}
 
                   <div className="space-y-2.5">
@@ -351,7 +358,7 @@ export function ChapterModal() {
                         key={d.label}
                         className="rounded-xl border border-light-outline-variant/60 bg-light-surface-container-low/60 p-3 dark:border-slate-800 dark:bg-slate-900/60"
                       >
-                        <p className="font-mono text-[11px] font-bold text-amber-400">{d.label}</p>
+                        <p className="font-mono text-[11px] font-bold text-amber-800 dark:text-amber-300">{d.label}</p>
                         <p className="mt-1 text-xs leading-relaxed text-light-on-surface-variant dark:text-slate-300">
                           {d.detail}
                         </p>
@@ -366,13 +373,13 @@ export function ChapterModal() {
                   {experience.map((exp) => (
                     <div
                       key={exp.company}
-                      className="rounded-xl border border-violet-400/30 bg-violet-500/5 p-4"
+                      className="rounded-xl border border-violet-500/30 bg-violet-500/5 p-4"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 className="font-headline text-base font-bold">{exp.company}</h3>
-                        <span className="font-mono text-[11px] text-violet-300">{exp.period}</span>
+                        <span className="font-mono text-[11px] text-violet-700 dark:text-violet-300">{exp.period}</span>
                       </div>
-                      <p className="font-mono text-xs text-violet-400">{exp.role}</p>
+                      <p className="font-mono text-xs text-violet-800 dark:text-violet-400">{exp.role}</p>
                       <p className="mt-2 text-xs leading-relaxed text-light-on-surface-variant dark:text-slate-300">
                         {exp.summary}
                       </p>
@@ -380,7 +387,7 @@ export function ChapterModal() {
                   ))}
 
                   <div className="rounded-xl border border-light-outline-variant/60 bg-light-surface-container-low/60 p-4 dark:border-slate-800 dark:bg-slate-900/60">
-                    <div className="flex items-center gap-2 text-violet-300">
+                    <div className="flex items-center gap-2 text-violet-700 dark:text-violet-300">
                       <GraduationCap size={16} />
                       <h3 className="font-mono text-xs font-bold uppercase tracking-wider">Education</h3>
                     </div>
@@ -388,7 +395,7 @@ export function ChapterModal() {
                     <p className="mt-0.5 text-xs text-light-on-surface-variant dark:text-slate-400">
                       {education.college} · {education.university}
                     </p>
-                    <div className="mt-2 flex flex-wrap gap-2 font-mono text-[11px] text-violet-300">
+                    <div className="mt-2 flex flex-wrap gap-2 font-mono text-[11px] text-violet-700 dark:text-violet-300">
                       <span>{education.year}</span>
                       <span>·</span>
                       <span>{education.cgpa}</span>
@@ -399,14 +406,14 @@ export function ChapterModal() {
 
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="rounded-xl border border-light-outline-variant/60 bg-light-surface-container-low/60 p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
-                      <h4 className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-violet-300">
+                      <h4 className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-violet-700 dark:text-violet-300">
                         <Trophy size={13} /> Hackathons
                       </h4>
                       <ul className="mt-2 space-y-1.5 text-xs">
                         {hackathons.map((h) => (
                           <li key={`${h.name}-${h.year}`} className="flex justify-between gap-2">
                             <span>{h.name}</span>
-                            <span className="font-mono text-violet-300">
+                            <span className="font-mono text-violet-700 dark:text-violet-300">
                               {h.result} ({h.year})
                             </span>
                           </li>
@@ -415,13 +422,13 @@ export function ChapterModal() {
                     </div>
 
                     <div className="rounded-xl border border-light-outline-variant/60 bg-light-surface-container-low/60 p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
-                      <h4 className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-violet-300">
+                      <h4 className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-violet-700 dark:text-violet-300">
                         <Award size={13} /> Certifications
                       </h4>
                       <ul className="mt-2 space-y-1.5 text-xs">
                         {certifications.map((c) => (
                           <li key={c.name} className="leading-snug">
-                            {c.name} <span className="font-mono text-violet-300">({c.year})</span>
+                            {c.name} <span className="font-mono text-violet-700 dark:text-violet-300">({c.year})</span>
                           </li>
                         ))}
                       </ul>
@@ -456,7 +463,7 @@ export function ChapterModal() {
                               href={p.live}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1 text-violet-400 hover:underline"
+                              className="inline-flex items-center gap-1 text-violet-700 hover:underline dark:text-violet-400"
                             >
                               Live <ExternalLink size={11} />
                             </a>
@@ -465,7 +472,7 @@ export function ChapterModal() {
                             href={p.github}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-light-on-surface-variant hover:text-violet-400 dark:text-slate-400"
+                            className="inline-flex items-center gap-1 text-light-on-surface-variant hover:text-violet-700 dark:text-slate-400 dark:hover:text-violet-400"
                           >
                             GitHub <ExternalLink size={11} />
                           </a>
@@ -498,7 +505,7 @@ export function ChapterModal() {
                         className="rounded-xl border border-light-outline-variant/60 bg-light-surface-container-low/60 p-3.5 dark:border-slate-800 dark:bg-slate-900/60"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-xs font-bold uppercase text-rose-400">
+                          <span className="font-mono text-xs font-bold uppercase text-rose-700 dark:text-rose-400">
                             {grp.label}
                           </span>
                           <span className="font-mono text-[11px] text-light-on-surface-variant dark:text-slate-400">
@@ -519,23 +526,27 @@ export function ChapterModal() {
                     ))}
                   </div>
 
-                  <div className="rounded-xl border border-rose-400/35 bg-rose-500/5 p-4 space-y-3">
+                  <div className="rounded-xl border border-rose-500/35 bg-rose-500/5 p-4 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-rose-400">
+                      <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-rose-700 dark:text-rose-400">
                         Direct Signal
                       </h3>
                       <div className="flex flex-wrap items-center gap-2">
                         <button
                           type="button"
                           onClick={copyEmail}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-rose-400/40 px-2.5 py-1 font-mono text-[11px] text-rose-400 hover:bg-rose-400/10"
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-rose-500/40 px-2.5 py-1 font-mono text-[11px] text-rose-700 hover:bg-rose-500/10 dark:text-rose-400"
                         >
-                          {copied ? <Check size={12} /> : <Copy size={12} />}
-                          {copied ? "Copied Email" : profile.links.email}
+                          {copied === "copied" ? <Check size={12} /> : <Copy size={12} />}
+                          {copied === "copied"
+                            ? "Copied Email"
+                            : copied === "error"
+                              ? "Copy Blocked"
+                              : profile.links.email}
                         </button>
                         <a
                           href={`tel:${profile.links.phone.replace(/\s+/g, "")}`}
-                          className="inline-flex items-center gap-1 rounded-lg border border-light-outline-variant/60 px-2.5 py-1 font-mono text-[11px] dark:border-slate-700"
+                          className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-light-outline-variant/60 px-2.5 py-1 font-mono text-[11px] dark:border-slate-700"
                         >
                           <Phone size={11} /> {profile.links.phone}
                         </a>
@@ -547,7 +558,7 @@ export function ChapterModal() {
                         href={profile.links.github}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-light-outline-variant/60 px-3 py-1.5 hover:border-rose-400 dark:border-slate-700"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-light-outline-variant/60 px-3 py-1.5 hover:border-rose-500 dark:border-slate-700"
                       >
                         <GitBranch size={12} /> GitHub
                       </a>
@@ -555,7 +566,7 @@ export function ChapterModal() {
                         href={profile.links.linkedin}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-light-outline-variant/60 px-3 py-1.5 hover:border-rose-400 dark:border-slate-700"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-light-outline-variant/60 px-3 py-1.5 hover:border-rose-500 dark:border-slate-700"
                       >
                         <ExternalLink size={12} /> LinkedIn
                       </a>
@@ -563,7 +574,7 @@ export function ChapterModal() {
                         href={profile.links.leetcode}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-light-outline-variant/60 px-3 py-1.5 hover:border-rose-400 dark:border-slate-700"
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-light-outline-variant/60 px-3 py-1.5 hover:border-rose-500 dark:border-slate-700"
                       >
                         <Code2 size={12} /> LeetCode
                       </a>
@@ -574,35 +585,52 @@ export function ChapterModal() {
                         <input
                           type="text"
                           required
+                          aria-label="Your Name"
                           placeholder="Your Name"
                           value={formState.name}
                           onChange={(e) => setFormState((s) => ({ ...s, name: e.target.value }))}
-                          className="rounded-lg border border-light-outline-variant/70 bg-transparent px-3 py-2 text-xs outline-none focus:border-rose-400 dark:border-slate-700"
+                          className="rounded-lg border border-light-outline-variant/70 bg-transparent px-3 py-2 text-xs focus:border-rose-500 focus-visible:outline-2 focus-visible:outline-rose-500 dark:border-slate-700"
                         />
                         <input
                           type="email"
                           required
+                          aria-label="Your Email"
                           placeholder="Your Email"
                           value={formState.email}
                           onChange={(e) => setFormState((s) => ({ ...s, email: e.target.value }))}
-                          className="rounded-lg border border-light-outline-variant/70 bg-transparent px-3 py-2 text-xs outline-none focus:border-rose-400 dark:border-slate-700"
+                          className="rounded-lg border border-light-outline-variant/70 bg-transparent px-3 py-2 text-xs focus:border-rose-500 focus-visible:outline-2 focus-visible:outline-rose-500 dark:border-slate-700"
                         />
                       </div>
                       <textarea
                         rows={3}
                         required
-                        placeholder="Message for Sanjay V..."
+                        aria-label="Message"
+                        placeholder={`Message for ${profile.name}...`}
                         value={formState.message}
                         onChange={(e) => setFormState((s) => ({ ...s, message: e.target.value }))}
-                        className="w-full rounded-lg border border-light-outline-variant/70 bg-transparent px-3 py-2 text-xs outline-none focus:border-rose-400 dark:border-slate-700"
+                        className="w-full rounded-lg border border-light-outline-variant/70 bg-transparent px-3 py-2 text-xs focus:border-rose-500 focus-visible:outline-2 focus-visible:outline-rose-500 dark:border-slate-700"
                       />
-                      <button
-                        type="submit"
-                        className="inline-flex min-h-9 items-center gap-2 rounded-lg bg-rose-500 px-4 py-2 font-mono text-xs font-semibold text-white transition-colors duration-300 ease-bento hover:bg-rose-400"
-                      >
-                        <Send size={13} />
-                        {sentNotice ? "Mail Client Opened!" : "Send Signal"}
-                      </button>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="submit"
+                          className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-rose-600 px-4 py-2 font-mono text-xs font-semibold text-white transition-colors duration-300 ease-bento hover:bg-rose-500 sm:min-h-9"
+                        >
+                          <Send size={13} />
+                          {sentNotice ? "Mail App Triggered" : "Open Mail App"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={copyDraftMessage}
+                          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-rose-500/40 px-3 py-2 font-mono text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-500/10 dark:text-rose-300 sm:min-h-9"
+                        >
+                          {msgCopied === "copied" ? <Check size={13} /> : <Copy size={13} />}
+                          {msgCopied === "copied"
+                            ? "Draft Copied"
+                            : msgCopied === "error"
+                              ? "Copy Blocked"
+                              : "Copy Message"}
+                        </button>
+                      </div>
                     </form>
                   </div>
                 </>

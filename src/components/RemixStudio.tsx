@@ -31,6 +31,7 @@ import {
 } from "../data/portfolioStore"
 import type { SideProject } from "../data/sideProjects"
 import { buildPortfolioKitZip, generateExportFiles } from "../remix/codeGenerator"
+import { copyTextSafe } from "../utils/clipboard"
 
 export interface RemixWorldOption {
   id: ThemeId
@@ -75,7 +76,7 @@ const ICON_OPTIONS: Array<{ value: SideProject["icon"]; label: string }> = [
 ]
 
 const INPUT_CLASS =
-  "w-full rounded bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:border-light-primary dark:focus:border-dark-primary transition-colors"
+  "w-full min-h-11 sm:min-h-0 rounded bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-3 py-2 font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:border-light-primary dark:focus:border-dark-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary transition-colors"
 
 const LABEL_CLASS =
   "block font-bento-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mb-1"
@@ -119,11 +120,14 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
   }
 
   async function copyText(id: string, text: string) {
-    try {
-      await navigator.clipboard.writeText(text)
+    const ok = await copyTextSafe(text)
+    if (ok) {
       markCopied(id)
-    } catch {
-      // Clipboard fallback ignored if blocked
+    } else {
+      setCopiedId(`err:${id}`)
+      window.setTimeout(() => {
+        setCopiedId((curr) => (curr === `err:${id}` ? null : curr))
+      }, 2500)
     }
   }
 
@@ -207,7 +211,7 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
+              className="inline-flex min-h-11 items-center gap-gutter-xs rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-gutter-xs text-light-on-surface transition-colors hover:bg-light-surface-container dark:border-dark-outline-variant dark:bg-dark-surface-container-low dark:text-dark-on-surface dark:hover:bg-dark-surface-container sm:min-h-0"
             >
               <ArrowLeft size={15} aria-hidden="true" />
               <span className="font-label text-label-sm sm:text-label-md">Back to Hub</span>
@@ -241,7 +245,7 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                 aria-label="Choose world to preview"
                 value={previewWorld}
                 onChange={(e) => setPreviewWorld(e.target.value as ThemeId)}
-                className="bg-transparent px-2.5 py-1.5 font-bento-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none"
+                className="min-h-11 bg-transparent px-2.5 py-1.5 font-bento-mono text-mono-sm text-light-on-surface focus-visible:outline-2 focus-visible:outline-light-primary dark:text-dark-on-surface dark:focus-visible:outline-dark-primary sm:min-h-0"
               >
                 {worlds.map((w) => (
                   <option key={w.id} value={w.id} className="bg-light-surface dark:bg-dark-surface">
@@ -252,7 +256,7 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
               <button
                 type="button"
                 onClick={() => onLaunchTheme(previewWorld)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 border-l border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-primary dark:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
+                className="inline-flex min-h-11 items-center gap-1 border-l border-light-outline-variant px-2.5 py-1.5 font-label text-label-sm text-light-primary transition-colors hover:bg-light-surface-container dark:border-dark-outline-variant dark:text-dark-primary dark:hover:bg-dark-surface-container sm:min-h-0"
               >
                 <span>Preview</span>
                 <ExternalLink size={13} aria-hidden="true" />
@@ -262,17 +266,23 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
             <button
               type="button"
               onClick={handleCopyShareUrl}
-              className="inline-flex items-center gap-1.5 px-gutter-sm py-1.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container dark:hover:bg-dark-surface-container transition-colors"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-1.5 font-label text-label-sm text-light-on-surface transition-colors hover:bg-light-surface-container dark:border-dark-outline-variant dark:bg-dark-surface-container-low dark:text-dark-on-surface dark:hover:bg-dark-surface-container sm:min-h-0"
             >
               {copiedId === "share-url" ? <Check size={14} /> : <Link2 size={14} />}
-              <span>{copiedId === "share-url" ? "Link Copied" : "Share Remix Link"}</span>
+              <span>
+                {copiedId === "share-url"
+                  ? "Link Copied"
+                  : copiedId === "err:share-url"
+                    ? "Copy Blocked"
+                    : "Share Remix Link"}
+              </span>
             </button>
 
             <button
               type="button"
               onClick={handleReset}
               disabled={!customized}
-              className="inline-flex items-center gap-1.5 px-gutter-sm py-1.5 rounded bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:border-red-500/50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded border border-light-outline-variant bg-light-surface-container-low px-gutter-sm py-1.5 font-label text-label-sm text-light-on-surface transition-colors hover:border-red-500/50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-dark-outline-variant dark:bg-dark-surface-container-low dark:text-dark-on-surface sm:min-h-0"
             >
               <RotateCcw size={14} />
               <span>{confirmReset ? "Click Again to Reset" : "Reset"}</span>
@@ -281,7 +291,7 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
             <button
               type="button"
               onClick={handleDownloadZip}
-              className="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container font-label text-label-sm hover:opacity-90 transition-opacity"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded bg-light-primary px-gutter-md py-1.5 font-label text-label-sm text-light-on-primary transition-opacity hover:opacity-90 dark:bg-dark-primary-container dark:text-dark-on-primary-container sm:min-h-0"
             >
               <Download size={14} />
               <span>Download Kit (.ZIP)</span>
@@ -295,7 +305,7 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
         <aside className="lg:col-span-3 flex flex-col gap-gutter-sm">
           <nav
             aria-label="Remix sections"
-            className="rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-2 flex flex-row lg:flex-col gap-1 overflow-x-auto"
+            className="flex flex-nowrap gap-1 overflow-x-auto rounded-md border border-light-outline-variant bg-light-surface-container-low p-2 sm:flex-wrap sm:overflow-visible lg:flex-col dark:border-dark-outline-variant dark:bg-dark-surface-container-low"
           >
             {TABS.map((tab) => {
               const Icon = tab.icon
@@ -307,8 +317,8 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                   onClick={() => setActiveTab(tab.id)}
                   className={
                     active
-                      ? "flex items-center gap-2.5 px-3 py-2.5 rounded bg-light-primary dark:bg-dark-primary-container text-light-on-primary dark:text-dark-on-primary-container font-label text-label-md whitespace-nowrap text-left transition-colors"
-                      : "flex items-center gap-2.5 px-3 py-2.5 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container dark:hover:bg-dark-surface-container hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md whitespace-nowrap text-left transition-colors"
+                      ? "flex min-h-11 shrink-0 items-center gap-2.5 whitespace-nowrap rounded bg-light-primary px-3 py-2 text-left font-label text-label-md text-light-on-primary transition-colors dark:bg-dark-primary-container dark:text-dark-on-primary-container sm:min-h-0 sm:py-2.5"
+                      : "flex min-h-11 shrink-0 items-center gap-2.5 whitespace-nowrap rounded px-3 py-2 text-left font-label text-label-md text-light-on-surface-variant transition-colors hover:bg-light-surface-container hover:text-light-on-surface dark:text-dark-on-surface-variant dark:hover:bg-dark-surface-container dark:hover:text-dark-on-surface sm:min-h-0 sm:py-2.5"
                   }
                 >
                   <Icon size={16} aria-hidden="true" />
@@ -354,8 +364,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
                 <div>
-                  <label className={LABEL_CLASS}>FULL NAME</label>
+                  <label htmlFor="remix-full-name" className={LABEL_CLASS}>FULL NAME</label>
                   <input
+                    id="remix-full-name"
                     className={INPUT_CLASS}
                     value={config.profile.name}
                     onChange={(e) =>
@@ -367,8 +378,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                   />
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>ROLE / HEADLINE</label>
+                  <label htmlFor="remix-role" className={LABEL_CLASS}>ROLE / HEADLINE</label>
                   <input
+                    id="remix-role"
                     className={INPUT_CLASS}
                     value={config.profile.title}
                     onChange={(e) =>
@@ -382,8 +394,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
               </div>
 
               <div>
-                <label className={LABEL_CLASS}>ONE-LINE TAGLINE</label>
+                <label htmlFor="remix-tagline" className={LABEL_CLASS}>ONE-LINE TAGLINE</label>
                 <input
+                  id="remix-tagline"
                   className={INPUT_CLASS}
                   value={config.profile.tagline}
                   onChange={(e) =>
@@ -396,8 +409,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
               </div>
 
               <div>
-                <label className={LABEL_CLASS}>BIO / SYNOPSIS</label>
+                <label htmlFor="remix-synopsis" className={LABEL_CLASS}>BIO / SYNOPSIS</label>
                 <textarea
+                  id="remix-synopsis"
                   rows={4}
                   className={INPUT_CLASS}
                   value={config.profile.synopsis}
@@ -412,8 +426,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant">
                 <div>
-                  <label className={LABEL_CLASS}>EMAIL</label>
+                  <label htmlFor="remix-email" className={LABEL_CLASS}>EMAIL</label>
                   <input
+                    id="remix-email"
                     className={INPUT_CLASS}
                     value={config.profile.links.email}
                     onChange={(e) =>
@@ -428,8 +443,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                   />
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>PHONE</label>
+                  <label htmlFor="remix-phone" className={LABEL_CLASS}>PHONE</label>
                   <input
+                    id="remix-phone"
                     className={INPUT_CLASS}
                     value={config.profile.links.phone}
                     onChange={(e) =>
@@ -444,8 +460,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                   />
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>GITHUB URL</label>
+                  <label htmlFor="remix-github-url" className={LABEL_CLASS}>GITHUB URL</label>
                   <input
+                    id="remix-github-url"
                     className={INPUT_CLASS}
                     value={config.profile.links.github}
                     onChange={(e) =>
@@ -460,8 +477,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                   />
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>LINKEDIN URL</label>
+                  <label htmlFor="remix-linkedin-url" className={LABEL_CLASS}>LINKEDIN URL</label>
                   <input
+                    id="remix-linkedin-url"
                     className={INPUT_CLASS}
                     value={config.profile.links.linkedin}
                     onChange={(e) =>
@@ -476,8 +494,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                   />
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>LEETCODE URL</label>
+                  <label htmlFor="remix-leetcode-url" className={LABEL_CLASS}>LEETCODE URL</label>
                   <input
+                    id="remix-leetcode-url"
                     className={INPUT_CLASS}
                     value={config.profile.links.leetcode}
                     onChange={(e) =>
@@ -493,8 +512,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                 </div>
                 <div className="grid grid-cols-2 gap-gutter-sm">
                   <div>
-                    <label className={LABEL_CLASS}>GITHUB HANDLE</label>
+                    <label htmlFor="remix-gh-handle" className={LABEL_CLASS}>GITHUB HANDLE</label>
                     <input
+                      id="remix-gh-handle"
                       className={INPUT_CLASS}
                       value={config.profile.githubUsername}
                       onChange={(e) =>
@@ -506,8 +526,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                     />
                   </div>
                   <div>
-                    <label className={LABEL_CLASS}>LEETCODE HANDLE</label>
+                    <label htmlFor="remix-lc-handle" className={LABEL_CLASS}>LEETCODE HANDLE</label>
                     <input
+                      id="remix-lc-handle"
                       className={INPUT_CLASS}
                       value={config.profile.leetcodeUsername}
                       onChange={(e) =>
@@ -572,6 +593,7 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                         </button>
                       </div>
                       <input
+                        aria-label={`Metric ${idx + 1} value`}
                         className={INPUT_CLASS}
                         placeholder="Value (e.g. 200 days)"
                         value={item.value}
@@ -585,6 +607,7 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                         }
                       />
                       <input
+                        aria-label={`Metric ${idx + 1} label`}
                         className={INPUT_CLASS}
                         placeholder="Label (e.g. LeetCode streak)"
                         value={item.label}
@@ -624,6 +647,7 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                   {config.highlights.map((hl, idx) => (
                     <div key={idx} className="flex items-center gap-2">
                       <input
+                        aria-label={`Profile highlight ${idx + 1}`}
                         className={INPUT_CLASS}
                         value={hl}
                         onChange={(e) =>
@@ -658,8 +682,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                   Soft Skills, Trainings &amp; Activities
                 </h2>
                 <div>
-                  <label className={LABEL_CLASS}>SOFT SKILLS (COMMA SEPARATED)</label>
+                  <label htmlFor="remix-soft-skills" className={LABEL_CLASS}>SOFT SKILLS (COMMA SEPARATED)</label>
                   <input
+                    id="remix-soft-skills"
                     className={INPUT_CLASS}
                     value={config.softSkills.join(", ")}
                     onChange={(e) =>
@@ -668,8 +693,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                   />
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>TRAININGS (ONE PER LINE)</label>
+                  <label htmlFor="remix-trainings" className={LABEL_CLASS}>TRAININGS (ONE PER LINE)</label>
                   <textarea
+                    id="remix-trainings"
                     rows={3}
                     className={INPUT_CLASS}
                     value={config.trainings.join("\n")}
@@ -685,8 +711,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                   />
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>ACTIVITIES (ONE PER LINE)</label>
+                  <label htmlFor="remix-activities" className={LABEL_CLASS}>ACTIVITIES (ONE PER LINE)</label>
                   <textarea
+                    id="remix-activities"
                     rows={3}
                     className={INPUT_CLASS}
                     value={config.activities.join("\n")}
@@ -741,6 +768,7 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <input
+                        aria-label={`Skill group ${idx + 1} key`}
                         className={INPUT_CLASS}
                         placeholder="Group key (e.g. languages)"
                         value={group.label}
@@ -768,6 +796,7 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                       </button>
                     </div>
                     <input
+                      aria-label={`Skill group ${idx + 1} comment`}
                       className={INPUT_CLASS}
                       placeholder="Comment (e.g. // things I think in)"
                       value={group.comment}
@@ -781,8 +810,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                       }
                     />
                     <div>
-                      <label className={LABEL_CLASS}>SKILLS (COMMA SEPARATED)</label>
+                      <label htmlFor={`remix-skill-items-${idx}`} className={LABEL_CLASS}>SKILLS (COMMA SEPARATED)</label>
                       <input
+                        id={`remix-skill-items-${idx}`}
                         className={INPUT_CLASS}
                         value={group.items.join(", ")}
                         onChange={(e) =>
@@ -814,8 +844,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
                 <div className="sm:col-span-2">
-                  <label className={LABEL_CLASS}>PROJECT NAME</label>
+                  <label htmlFor="remix-proj-name" className={LABEL_CLASS}>PROJECT NAME</label>
                   <input
+                    id="remix-proj-name"
                     className={INPUT_CLASS}
                     value={config.project.name}
                     onChange={(e) =>
@@ -827,8 +858,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                   />
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>BADGE TAG</label>
+                  <label htmlFor="remix-proj-tag" className={LABEL_CLASS}>BADGE TAG</label>
                   <input
+                    id="remix-proj-tag"
                     className={INPUT_CLASS}
                     value={config.project.tag}
                     onChange={(e) =>
@@ -843,8 +875,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
                 <div>
-                  <label className={LABEL_CLASS}>YOUR ROLE</label>
+                  <label htmlFor="remix-proj-role" className={LABEL_CLASS}>YOUR ROLE</label>
                   <input
+                    id="remix-proj-role"
                     className={INPUT_CLASS}
                     value={config.project.role}
                     onChange={(e) =>
@@ -856,8 +889,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                   />
                 </div>
                 <div>
-                  <label className={LABEL_CLASS}>TOOLS (COMMA SEPARATED)</label>
+                  <label htmlFor="remix-proj-tools" className={LABEL_CLASS}>TOOLS (COMMA SEPARATED)</label>
                   <input
+                    id="remix-proj-tools"
                     className={INPUT_CLASS}
                     value={config.project.tools.join(", ")}
                     onChange={(e) =>
@@ -871,8 +905,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
               </div>
 
               <div>
-                <label className={LABEL_CLASS}>TECH STACK (COMMA SEPARATED)</label>
+                <label htmlFor="remix-proj-tech" className={LABEL_CLASS}>TECH STACK (COMMA SEPARATED)</label>
                 <input
+                  id="remix-proj-tech"
                   className={INPUT_CLASS}
                   value={config.project.tech.join(", ")}
                   onChange={(e) =>
@@ -885,8 +920,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
               </div>
 
               <div>
-                <label className={LABEL_CLASS}>PROJECT DESCRIPTION</label>
+                <label htmlFor="remix-proj-desc" className={LABEL_CLASS}>PROJECT DESCRIPTION</label>
                 <textarea
+                  id="remix-proj-desc"
                   rows={4}
                   className={INPUT_CLASS}
                   value={config.project.description}
@@ -931,6 +967,7 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                   >
                     <div className="flex items-center gap-2">
                       <input
+                        aria-label={`Module ${idx + 1} label`}
                         className={INPUT_CLASS}
                         value={diff.label}
                         onChange={(e) =>
@@ -963,6 +1000,7 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                       </button>
                     </div>
                     <textarea
+                      aria-label={`Module ${idx + 1} detail`}
                       rows={2}
                       className={INPUT_CLASS}
                       value={diff.detail}
@@ -1045,8 +1083,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
                       <div className="sm:col-span-2">
-                        <label className={LABEL_CLASS}>NAME</label>
+                        <label htmlFor={`remix-sp-name-${idx}`} className={LABEL_CLASS}>NAME</label>
                         <input
+                          id={`remix-sp-name-${idx}`}
                           className={INPUT_CLASS}
                           value={sp.name}
                           onChange={(e) =>
@@ -1060,8 +1099,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                         />
                       </div>
                       <div>
-                        <label className={LABEL_CLASS}>ICON STYLE</label>
+                        <label htmlFor={`remix-sp-icon-${idx}`} className={LABEL_CLASS}>ICON STYLE</label>
                         <select
+                          id={`remix-sp-icon-${idx}`}
                           className={INPUT_CLASS}
                           value={sp.icon}
                           onChange={(e) =>
@@ -1085,8 +1125,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                     </div>
 
                     <div>
-                      <label className={LABEL_CLASS}>DESCRIPTION</label>
+                      <label htmlFor={`remix-sp-desc-${idx}`} className={LABEL_CLASS}>DESCRIPTION</label>
                       <textarea
+                        id={`remix-sp-desc-${idx}`}
                         rows={2}
                         className={INPUT_CLASS}
                         value={sp.description}
@@ -1103,8 +1144,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
                       <div>
-                        <label className={LABEL_CLASS}>TECH (COMMA SEPARATED)</label>
+                        <label htmlFor={`remix-sp-tech-${idx}`} className={LABEL_CLASS}>TECH (COMMA SEPARATED)</label>
                         <input
+                          id={`remix-sp-tech-${idx}`}
                           className={INPUT_CLASS}
                           value={sp.tech.join(", ")}
                           onChange={(e) =>
@@ -1118,8 +1160,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                         />
                       </div>
                       <div>
-                        <label className={LABEL_CLASS}>GITHUB REPO URL</label>
+                        <label htmlFor={`remix-sp-gh-${idx}`} className={LABEL_CLASS}>GITHUB REPO URL</label>
                         <input
+                          id={`remix-sp-gh-${idx}`}
                           className={INPUT_CLASS}
                           value={sp.github}
                           onChange={(e) =>
@@ -1133,8 +1176,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                         />
                       </div>
                       <div>
-                        <label className={LABEL_CLASS}>LIVE URL (OPTIONAL)</label>
+                        <label htmlFor={`remix-sp-live-${idx}`} className={LABEL_CLASS}>LIVE URL (OPTIONAL)</label>
                         <input
+                          id={`remix-sp-live-${idx}`}
                           className={INPUT_CLASS}
                           placeholder="https://..."
                           value={sp.live ?? ""}
@@ -1194,6 +1238,7 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                   >
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       <input
+                        aria-label={`Experience ${idx + 1} company`}
                         className={INPUT_CLASS}
                         placeholder="Company"
                         value={exp.company}
@@ -1207,6 +1252,7 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                         }
                       />
                       <input
+                        aria-label={`Experience ${idx + 1} role`}
                         className={INPUT_CLASS}
                         placeholder="Role"
                         value={exp.role}
@@ -1221,6 +1267,7 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                       />
                       <div className="flex items-center gap-2">
                         <input
+                          aria-label={`Experience ${idx + 1} period`}
                           className={INPUT_CLASS}
                           placeholder="Period"
                           value={exp.period}
@@ -1249,6 +1296,7 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                       </div>
                     </div>
                     <textarea
+                      aria-label={`Experience ${idx + 1} summary`}
                       rows={2}
                       className={INPUT_CLASS}
                       value={exp.summary}
@@ -1292,6 +1340,7 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                   {config.certifications.map((c, idx) => (
                     <div key={idx} className="flex items-center gap-2">
                       <input
+                        aria-label={`Certification ${idx + 1} name`}
                         className={INPUT_CLASS}
                         value={c.name}
                         onChange={(e) =>
@@ -1304,7 +1353,8 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                         }
                       />
                       <input
-                        className="w-20 rounded bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-2 py-2 font-bento-mono text-mono-sm"
+                        aria-label={`Certification ${idx + 1} year`}
+                        className="w-20 min-h-11 sm:min-h-0 rounded bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant px-2 py-2 font-bento-mono text-mono-sm focus-visible:outline-2 focus-visible:outline-light-primary dark:focus-visible:outline-dark-primary"
                         value={c.year}
                         onChange={(e) =>
                           patch((prev) => ({
@@ -1354,6 +1404,7 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                   {config.hackathons.map((h, idx) => (
                     <div key={idx} className="grid grid-cols-12 gap-1.5 items-center">
                       <input
+                        aria-label={`Hackathon ${idx + 1} name`}
                         className={`col-span-6 ${INPUT_CLASS}`}
                         value={h.name}
                         onChange={(e) =>
@@ -1366,6 +1417,7 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                         }
                       />
                       <input
+                        aria-label={`Hackathon ${idx + 1} result`}
                         className={`col-span-3 ${INPUT_CLASS}`}
                         value={h.result}
                         onChange={(e) =>
@@ -1378,6 +1430,7 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                         }
                       />
                       <input
+                        aria-label={`Hackathon ${idx + 1} year`}
                         className={`col-span-2 ${INPUT_CLASS}`}
                         value={h.year}
                         onChange={(e) =>
@@ -1414,8 +1467,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
                   <div className="sm:col-span-2">
-                    <label className={LABEL_CLASS}>DEGREE</label>
+                    <label htmlFor="remix-edu-degree" className={LABEL_CLASS}>DEGREE</label>
                     <input
+                      id="remix-edu-degree"
                       className={INPUT_CLASS}
                       value={config.education.degree}
                       onChange={(e) =>
@@ -1427,8 +1481,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                     />
                   </div>
                   <div>
-                    <label className={LABEL_CLASS}>COLLEGE / SCHOOL</label>
+                    <label htmlFor="remix-edu-college" className={LABEL_CLASS}>COLLEGE / SCHOOL</label>
                     <input
+                      id="remix-edu-college"
                       className={INPUT_CLASS}
                       value={config.education.college}
                       onChange={(e) =>
@@ -1440,8 +1495,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                     />
                   </div>
                   <div>
-                    <label className={LABEL_CLASS}>UNIVERSITY / LOCATION</label>
+                    <label htmlFor="remix-edu-university" className={LABEL_CLASS}>UNIVERSITY / LOCATION</label>
                     <input
+                      id="remix-edu-university"
                       className={INPUT_CLASS}
                       value={config.education.university}
                       onChange={(e) =>
@@ -1453,8 +1509,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                     />
                   </div>
                   <div>
-                    <label className={LABEL_CLASS}>YEARS</label>
+                    <label htmlFor="remix-edu-years" className={LABEL_CLASS}>YEARS</label>
                     <input
+                      id="remix-edu-years"
                       className={INPUT_CLASS}
                       value={config.education.year}
                       onChange={(e) =>
@@ -1467,8 +1524,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className={LABEL_CLASS}>CGPA / GPA</label>
+                      <label htmlFor="remix-edu-cgpa" className={LABEL_CLASS}>CGPA / GPA</label>
                       <input
+                        id="remix-edu-cgpa"
                         className={INPUT_CLASS}
                         value={config.education.cgpa}
                         onChange={(e) =>
@@ -1480,8 +1538,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                       />
                     </div>
                     <div>
-                      <label className={LABEL_CLASS}>SCHOOLING / NOTES</label>
+                      <label htmlFor="remix-edu-grades" className={LABEL_CLASS}>SCHOOLING / NOTES</label>
                       <input
+                        id="remix-edu-grades"
                         className={INPUT_CLASS}
                         value={config.education.grades}
                         onChange={(e) =>
@@ -1525,8 +1584,9 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md pt-2 border-t border-light-outline-variant dark:border-dark-outline-variant">
                   <div>
-                    <label className={LABEL_CLASS}>DEFAULT LANDING WORLD ON DEPLOY</label>
+                    <label htmlFor="remix-default-landing" className={LABEL_CLASS}>DEFAULT LANDING WORLD ON DEPLOY</label>
                     <select
+                      id="remix-default-landing"
                       className={INPUT_CLASS}
                       value={defaultLanding}
                       onChange={(e) => setDefaultLanding(e.target.value as LandingThemeChoice)}
@@ -1562,6 +1622,7 @@ export function RemixStudio({ onClose, onLaunchTheme, worlds }: Props) {
                         ref={fileInputRef}
                         type="file"
                         accept="application/json,.json"
+                        aria-label="Import JSON preset file"
                         className="hidden"
                         onChange={(e) => {
                           handleImportJson(e.target.files?.[0])

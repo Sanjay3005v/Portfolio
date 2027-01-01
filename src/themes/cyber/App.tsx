@@ -19,7 +19,9 @@ import { project } from "../../data/project"
 import { sideProjects } from "../../data/sideProjects"
 import { experience, education, certifications, hackathons } from "../../data/experience"
 import { ArchitectureDiagram } from "../../components/ArchitectureDiagram"
+import { TelemetryCardImg } from "../../components/TelemetryCards"
 import { ThemeBoot } from "../../components/ThemeBoot"
+import { copyTextSafe } from "../../utils/clipboard"
 import { GitHubIcon, LinkedInIcon } from "../git/components/icons"
 import "./cyber.css"
 
@@ -212,9 +214,9 @@ export function App() {
   const compact = scale < 0.55
   const labelFont = Math.max(12.5, 11 / scale)
 
-  function copy(key: string, val: string) {
-    navigator.clipboard?.writeText(val)
-    setCopied(key)
+  async function copy(key: string, val: string) {
+    const ok = await copyTextSafe(val)
+    setCopied(ok ? key : `err:${key}`)
     setTimeout(() => setCopied(null), 1600)
   }
 
@@ -549,8 +551,10 @@ export function App() {
                     </div>
                   ))}
                 </div>
-                <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=dark&bg_color=05010d&hide_border=true&text_color=e2e8f0&icon_color=22e4ff&title_color=ff9a3c`} alt="GitHub stats" className="w-full border border-[var(--tron-line)]" />
-                <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full border border-[var(--tron-line)]" />
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  <TelemetryCardImg kind="github-stats" alt="GitHub stats" className="w-full border border-[var(--tron-line)]" fallbackClassName="border border-[var(--tron-line)] bg-[var(--cyber-header)] p-3 text-xs text-[var(--cyber-ink)]" />
+                  <TelemetryCardImg kind="leetcode" alt="LeetCode stats" className="w-full border border-[var(--tron-line)]" fallbackClassName="border border-[var(--tron-line)] bg-[var(--cyber-header)] p-3 text-xs text-[var(--cyber-ink)]" />
+                </div>
               </div>
             )}
 

@@ -23,7 +23,9 @@ import { project } from "../../data/project"
 import { sideProjects } from "../../data/sideProjects"
 import { experience, education, certifications, hackathons } from "../../data/experience"
 import { ArchitectureDiagram } from "../../components/ArchitectureDiagram"
+import { TelemetryCardImg } from "../../components/TelemetryCards"
 import { ThemeBoot } from "../../components/ThemeBoot"
+import { copyTextSafe } from "../../utils/clipboard"
 import { GitHubIcon, LinkedInIcon } from "../git/components/icons"
 import "./neural.css"
 
@@ -145,9 +147,9 @@ export function App() {
     ask(query)
   }
 
-  function copy(key: string, val: string) {
-    navigator.clipboard?.writeText(val)
-    setCopied(key)
+  async function copy(key: string, val: string) {
+    const ok = await copyTextSafe(val)
+    setCopied(ok ? key : `err:${key}`)
     setTimeout(() => setCopied(null), 1600)
   }
 
@@ -199,19 +201,20 @@ export function App() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Ask about his .NET, AI/RAG work or career"
-              className="min-w-0 flex-1 bg-transparent py-1.5 text-sm text-[var(--n-ink)] outline-none placeholder:text-[var(--n-faint)]"
+              aria-label="Ask about Sanjay's engineering background"
+              className="min-w-0 flex-1 rounded px-1 py-1.5 text-sm text-[var(--n-ink)] placeholder:text-[var(--n-faint)] focus-visible:outline-2 focus-visible:outline-[var(--n-accent)]"
             />
             <button
               type="submit"
               aria-label="Ask AI"
-              className="nrl-focus inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--n-accent)] px-3 text-sm font-semibold text-[var(--n-accent-ink)] transition-[opacity,transform] duration-300 ease-bento hover:opacity-90 active:scale-[0.98]"
+              className="nrl-focus inline-flex h-11 sm:h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[var(--n-accent)] px-3.5 text-sm font-semibold text-[var(--n-accent-ink)] transition-[opacity,transform] duration-300 ease-bento hover:opacity-90 active:scale-[0.98]"
             >
               <span className="hidden sm:inline">Ask AI</span>
               <ArrowUp size={15} aria-hidden="true" className="sm:hidden" />
             </button>
           </form>
 
-          <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible">
+          <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,transparent,black_12px,black_calc(100%-12px),transparent)] [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:[mask-image:none]">
             {SUGGESTIONS.map((s) => (
               <button
                 key={s}
@@ -220,7 +223,7 @@ export function App() {
                   setQuery(s)
                   ask(s)
                 }}
-                className="nrl-focus shrink-0 rounded-lg border border-[var(--n-line)] px-3 py-2 text-xs text-[var(--n-dim)] transition-colors duration-300 ease-bento hover:border-[var(--n-line-strong)] hover:text-[var(--n-ink)] active:translate-y-px"
+                className="nrl-focus min-h-11 sm:min-h-0 shrink-0 rounded-lg border border-[var(--n-line)] px-3 py-2 text-xs text-[var(--n-dim)] transition-colors duration-300 ease-bento hover:border-[var(--n-line-strong)] hover:text-[var(--n-ink)] active:translate-y-px"
               >
                 {s}
               </button>
@@ -463,8 +466,8 @@ export function App() {
                     ))}
                   </dl>
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                    <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=dark&bg_color=131318&hide_border=true&text_color=ececf1&icon_color=a78bfa&title_color=ececf1`} alt="GitHub stats" className="w-full rounded-lg border border-[var(--n-line)]" />
-                    <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full rounded-lg border border-[var(--n-line)]" />
+                    <TelemetryCardImg kind="github-stats" alt="GitHub stats" className="w-full rounded-lg border border-[var(--n-line)]" fallbackClassName="rounded-lg border border-[var(--n-line)] p-3 text-xs text-[var(--n-ink)]" />
+                    <TelemetryCardImg kind="leetcode" alt="LeetCode stats" className="w-full rounded-lg border border-[var(--n-line)]" fallbackClassName="rounded-lg border border-[var(--n-line)] p-3 text-xs text-[var(--n-ink)]" />
                   </div>
                 </div>
               )}

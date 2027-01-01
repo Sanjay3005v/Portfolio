@@ -14,7 +14,11 @@ import {
   Play,
   RotateCcw,
   Trophy,
+  Volume2,
+  VolumeX,
 } from "lucide-react"
+import { TelemetryCardImg } from "../../components/TelemetryCards"
+import { copyTextSafe } from "../../utils/clipboard"
 import { profile, highlights, achievements, trainings, activities } from "../../data/profile"
 import { skillGroups } from "../../data/skills"
 import { project } from "../../data/project"
@@ -163,6 +167,11 @@ export function App() {
 
   const [activeId, setActiveId] = useState<StationId>("central")
   const [copied, setCopied] = useState<string | null>(null)
+  const [muted, setMuted] = useState(false)
+  const mutedRef = useRef(false)
+  useEffect(() => {
+    mutedRef.current = muted
+  }, [muted])
   const getSt = (id: StationId) => stations.find((s) => s.id === id) ?? stations[0]
   const active = getSt(activeId)
   const stationsRef = useRef(stations)
@@ -262,7 +271,7 @@ export function App() {
       } else {
         isTravelingRef.current = false
         setTrain(null)
-        playArrivalChime()
+        if (!mutedRef.current) playArrivalChime()
         const nextStop = queueRef.current.shift()
         if (nextStop) {
           setQueuedIds([...queueRef.current])
@@ -282,9 +291,9 @@ export function App() {
 
   const displayTrain = !reduced && train ? train : { x: active.x, y: active.y, angle: 0 }
 
-  function copy(key: string, val: string) {
-    navigator.clipboard?.writeText(val)
-    setCopied(key)
+  async function copy(key: string, val: string) {
+    const ok = await copyTextSafe(val)
+    setCopied(ok ? key : `err:${key}`)
     setTimeout(() => setCopied(null), 1600)
   }
   const scale = useRenderScale(svgRef)
@@ -342,9 +351,19 @@ export function App() {
             </div>
             <button
               type="button"
+              onClick={() => setMuted((m) => !m)}
+              aria-label={muted ? "Unmute station chime" : "Mute station chime"}
+              aria-pressed={muted}
+              className={`inline-flex min-h-11 sm:min-h-10 shrink-0 items-center justify-center rounded-md border border-[var(--metro-hairline)] px-2.5 text-xs font-semibold text-[var(--metro-ink)] hover:border-[var(--metro-muted)] active:translate-y-px ${motionBase} ${focusRing}`}
+            >
+              {muted ? <VolumeX size={15} aria-hidden="true" /> : <Volume2 size={15} aria-hidden="true" />}
+            </button>
+
+            <button
+              type="button"
               onClick={() => setLineTour((v) => !v)}
               aria-pressed={lineTour}
-              className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-md border px-3 text-xs font-semibold active:translate-y-px ${motionBase} ${focusRing} ${
+              className={`inline-flex min-h-11 sm:min-h-10 shrink-0 items-center gap-2 rounded-md border px-3 text-xs font-semibold active:translate-y-px ${motionBase} ${focusRing} ${
                 lineTour
                   ? "border-[#ffb020] bg-[#ffb020] text-[#0b0d12]"
                   : "border-[var(--metro-hairline)] text-[var(--metro-ink)] hover:border-[var(--metro-muted)]"
@@ -358,7 +377,7 @@ export function App() {
 
         {/* Line diagram, like the strip above train doors. Primary navigation on small screens. */}
         <nav aria-label="Stations" className="mx-auto max-w-6xl">
-          <ol ref={stripRef} className="metro-strip flex overflow-x-auto px-2 sm:px-4">
+          <ol ref={stripRef} className="metro-strip flex overflow-x-auto px-2 [mask-image:linear-gradient(to_right,transparent,black_12px,black_calc(100%-12px),transparent)] sm:px-4 sm:[mask-image:none]">
             {STATIONS.map((st, i) => {
               const isAct = st.id === activeId
               const isQueued = queuedIds.includes(st.id)
@@ -680,8 +699,8 @@ export function App() {
                   ))}
                 </div>
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                  <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=default&hide_border=true`} alt="GitHub stats" className="w-full rounded-lg border border-[var(--metro-hairline)]" />
-                  <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=light&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full rounded-lg border border-[var(--metro-hairline)]" />
+                  <TelemetryCardImg kind="github-stats" alt="GitHub stats" className="w-full rounded-lg border border-[var(--metro-hairline)]" fallbackClassName="rounded-lg border border-[var(--metro-hairline)] bg-[var(--metro-card)] p-3 text-xs text-[var(--metro-ink)]" />
+                  <TelemetryCardImg kind="leetcode" alt="LeetCode stats" className="w-full rounded-lg border border-[var(--metro-hairline)]" fallbackClassName="rounded-lg border border-[var(--metro-hairline)] bg-[var(--metro-card)] p-3 text-xs text-[var(--metro-ink)]" />
                 </div>
               </div>
             )}

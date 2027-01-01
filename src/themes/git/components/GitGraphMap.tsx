@@ -95,7 +95,8 @@ export function GitGraphMap({
         onPointerUp={() => onSvgPointerUp((id) => onSelect(id as NodeId))}
         viewBox={`0 0 ${graphWidth} ${graphHeight}`}
         className="h-auto w-full touch-none overflow-visible"
-        aria-hidden
+        role="img"
+        aria-label="Interactive Git commit history graph"
       >
         <defs>
           <filter id="glow" x="-200%" y="-200%" width="500%" height="500%">
@@ -127,9 +128,29 @@ export function GitGraphMap({
           return (
             <g
               key={n.id}
+              role="button"
+              tabIndex={0}
+              aria-label={`Inspect commit ${n.hash}: ${n.message}`}
+              aria-pressed={isActive}
               onPointerDown={(e) => onNodePointerDown(n.id, e)}
-              className="cursor-grab active:cursor-grabbing"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault()
+                  onSelect(n.id)
+                }
+              }}
+              className="cursor-grab outline-none active:cursor-grabbing [&:focus-visible_.git-focus-ring]:opacity-100"
             >
+              <circle
+                className="git-focus-ring pointer-events-none opacity-0"
+                cx={n.x}
+                cy={n.y}
+                r={r + 8}
+                fill="none"
+                stroke="var(--color-accent-blue)"
+                strokeWidth={2}
+                strokeDasharray="3 2"
+              />
               {isActive && (
                 <motion.circle
                   cx={n.x}

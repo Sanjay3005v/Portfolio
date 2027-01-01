@@ -17,6 +17,8 @@ import { project } from "../../data/project"
 import { sideProjects } from "../../data/sideProjects"
 import { experience, education, certifications, hackathons } from "../../data/experience"
 import { ArchitectureDiagram } from "../../components/ArchitectureDiagram"
+import { TelemetryCardImg } from "../../components/TelemetryCards"
+import { copyTextSafe } from "../../utils/clipboard"
 import { GitHubIcon, LinkedInIcon } from "../git/components/icons"
 import "./news.css"
 
@@ -135,9 +137,9 @@ export function App() {
     setPageIdx(nextIdx)
   }
 
-  function copy(key: string, val: string) {
-    navigator.clipboard?.writeText(val)
-    setCopied(key)
+  async function copy(key: string, val: string) {
+    const ok = await copyTextSafe(val)
+    setCopied(ok ? key : `err:${key}`)
     setTimeout(() => setCopied(null), 1600)
   }
 
@@ -218,24 +220,22 @@ export function App() {
                   <Reorder.Item
                     key={p.id}
                     value={p}
-                    onClick={() => goTo(idx)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault()
-                        goTo(idx)
-                      }
-                    }}
-                    tabIndex={0}
-                    aria-current={active ? "page" : undefined}
                     title="Click to open, drag to reorder"
-                    className={`nws-focus flex min-h-10 cursor-pointer select-none items-center gap-1.5 px-2 text-sm transition-colors duration-300 ease-bento active:cursor-grabbing ${
-                      active
-                        ? "text-[var(--news-ink)] underline decoration-[var(--news-accent)] decoration-2 underline-offset-[6px]"
-                        : "text-[var(--news-muted)] hover:text-[var(--news-ink)]"
-                    }`}
+                    className="select-none"
                   >
-                    <span className="font-mono text-xs text-[var(--news-accent)]">{String.fromCharCode(65 + idx)}</span>
-                    <span className="nws-serif font-semibold">{p.label}</span>
+                    <button
+                      type="button"
+                      onClick={() => goTo(idx)}
+                      aria-current={active ? "page" : undefined}
+                      className={`nws-focus flex min-h-11 sm:min-h-10 cursor-pointer items-center gap-1.5 px-2 text-sm transition-colors duration-300 ease-bento ${
+                        active
+                          ? "text-[var(--news-ink)] underline decoration-[var(--news-accent)] decoration-2 underline-offset-[6px]"
+                          : "text-[var(--news-muted)] hover:text-[var(--news-ink)]"
+                      }`}
+                    >
+                      <span className="font-mono text-xs text-[var(--news-accent)]">{String.fromCharCode(65 + idx)}</span>
+                      <span className="nws-serif font-semibold">{p.label}</span>
+                    </button>
                   </Reorder.Item>
                 )
               })}
@@ -593,10 +593,10 @@ export function App() {
                           <div className="space-y-3">
                             <h2 className={sectionHead}>Live Wire Telemetry</h2>
                             <a href={profile.links.github} target="_blank" rel="noreferrer" className="nws-focus block border border-[var(--nws-rule)] bg-white p-1.5">
-                              <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=default&hide_border=true`} alt="GitHub stats" className="w-full" />
+                              <TelemetryCardImg kind="github-stats" alt="GitHub stats" className="w-full" fallbackClassName="p-2 text-xs text-slate-900" />
                             </a>
                             <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="nws-focus block border border-[var(--nws-rule)] bg-white p-1.5">
-                              <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=light&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full" />
+                              <TelemetryCardImg kind="leetcode" alt="LeetCode stats" className="w-full" fallbackClassName="p-2 text-xs text-slate-900" />
                             </a>
                           </div>
                         )}
@@ -610,7 +610,7 @@ export function App() {
 
           {/* Page turn footer */}
           <div className="nws-hairline mt-8" aria-hidden="true" />
-          <div className="flex flex-col gap-2 pt-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-2 pb-16 pt-3 sm:flex-row sm:items-center sm:justify-between md:pb-0">
             {pageIdx > 0 ? (
               <button type="button" onClick={() => goTo(pageIdx - 1)} className={inkButton}>
                 <ChevronLeft size={14} aria-hidden="true" /> Back to {pages[pageIdx - 1].label}

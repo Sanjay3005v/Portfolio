@@ -8,6 +8,7 @@ import {
   Code2,
   Copy,
   ExternalLink,
+  FileText,
   Mail,
   Pause,
   Phone,
@@ -15,14 +16,12 @@ import {
   Sparkles,
   X,
 } from "lucide-react"
-import { profile, highlights, achievements, trainings, activities } from "../../data/profile"
-import { skillGroups } from "../../data/skills"
-import { project } from "../../data/project"
-import { sideProjects } from "../../data/sideProjects"
-import { experience, education, certifications, hackathons } from "../../data/experience"
+import { usePortfolioConfig } from "../../data/portfolioStore"
 import { ArchitectureDiagram } from "../../components/ArchitectureDiagram"
+import { TelemetryCardImg } from "../../components/TelemetryCards"
 import { ThemeBoot } from "../../components/ThemeBoot"
 import { useInkTheme } from "../../ink/theme"
+import { copyTextSafe } from "../../utils/clipboard"
 import { GitHubIcon, LinkedInIcon } from "../git/components/icons"
 import { YggdrasilMeshCanvas } from "./components/YggdrasilMeshCanvas"
 import {
@@ -80,10 +79,20 @@ function readViewport() {
 }
 
 export function App() {
+  const { config } = usePortfolioConfig()
+  const { profile, highlights, achievements, trainings, activities, skillGroups, project, sideProjects, experience, education, certifications, hackathons } =
+    config
   const reduced = useReducedMotion()
   const isLight = useInkTheme() === "light"
   const [booted, setBooted] = useState(false)
-  const realms = REALMS
+  const [classicView, setClassicView] = useState(false)
+  const realms = useMemo(
+    () =>
+      REALMS.map((r) =>
+        r.id === "nidavellir" ? { ...r, subtitle: `${sideProjects.length} Forged Builds` } : r,
+      ),
+    [sideProjects.length],
+  )
 
   const [activeId, setActiveId] = useState<RealmId | null>(null)
   const [tour, setTour] = useState(false)
@@ -214,10 +223,97 @@ export function App() {
 
   const displayOrb = !reduced && orb ? orb : { x: orbTarget.x, y: orbTarget.y }
 
-  function copy(key: string, val: string) {
-    navigator.clipboard?.writeText(val)
-    setCopied(key)
-    setTimeout(() => setCopied(null), 1600)
+  async function copy(key: string, val: string) {
+    const ok = await copyTextSafe(val)
+    setCopied(ok ? key : `err:${key}`)
+    setTimeout(() => setCopied(null), 1800)
+  }
+
+  if (classicView) {
+    return (
+      <div className="min-h-svh bg-[var(--ygg-bg)] px-4 pb-24 pt-6 text-[var(--ygg-ink)] sm:px-8">
+        <div className="mx-auto max-w-4xl space-y-6">
+          <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-400/35 bg-[var(--ygg-panel)] p-6">
+            <div>
+              <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+                YGGDRASIL // CLASSIC ARCHIVE
+              </p>
+              <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{profile.name}</h1>
+              <p className="font-mono text-sm text-amber-700 dark:text-amber-300">{profile.title}</p>
+              <p className="mt-1.5 text-xs text-[var(--ygg-muted)]">{profile.tagline}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setClassicView(false)}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-emerald-500/45 bg-emerald-500/15 px-4 font-mono text-xs font-semibold text-emerald-700 transition hover:bg-emerald-500/25 dark:text-emerald-300 sm:min-h-9"
+            >
+              <Sparkles size={14} /> Return to World Tree
+            </button>
+          </header>
+          <section className="rounded-2xl border border-emerald-400/25 bg-[var(--ygg-panel)] p-6 space-y-3">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+              About &amp; Metrics
+            </h2>
+            <p className="text-sm leading-relaxed text-[var(--ygg-muted)]">{profile.synopsis}</p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {achievements.map((a) => (
+                <div key={a.label} className="rounded-xl border border-ds-border/60 bg-[var(--ygg-inset)] p-3 text-center">
+                  <p className="font-mono text-base font-bold text-amber-700 dark:text-amber-300">{a.value}</p>
+                  <p className="font-mono text-[11px] text-[var(--ygg-muted)]">{a.label}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+          <section className="rounded-2xl border border-emerald-400/25 bg-[var(--ygg-panel)] p-6 space-y-4">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-amber-700 dark:text-amber-300">
+              Flagship Architecture — {project.name}
+            </h2>
+            <p className="text-xs leading-relaxed text-[var(--ygg-muted)]">{project.description}</p>
+            <ArchitectureDiagram variant="yggdrasil" />
+          </section>
+          <section className="rounded-2xl border border-emerald-400/25 bg-[var(--ygg-panel)] p-6 space-y-3">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+              Shipped Builds ({sideProjects.length})
+            </h2>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {sideProjects.map((p) => (
+                <div key={p.name} className="rounded-xl border border-ds-border/60 bg-[var(--ygg-inset)] p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold">{p.name}</h3>
+                    <a href={p.github} target="_blank" rel="noreferrer" className="font-mono text-[11px] text-amber-700 dark:text-amber-300">
+                      GitHub
+                    </a>
+                  </div>
+                  <p className="mt-1 text-xs text-[var(--ygg-muted)]">{p.description}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+          <section className="rounded-2xl border border-emerald-400/25 bg-[var(--ygg-panel)] p-6 space-y-3">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+              Skills, Experience &amp; Contact
+            </h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {skillGroups.map((g) => (
+                <div key={g.label} className="rounded-xl border border-ds-border/60 bg-[var(--ygg-inset)] p-3">
+                  <p className="font-mono text-xs font-bold uppercase">{g.label.replace("_", " ")}</p>
+                  <p className="mt-1 text-xs text-[var(--ygg-muted)]">{g.items.join(" · ")}</p>
+                </div>
+              ))}
+            </div>
+            {experience.map((e) => (
+              <div key={e.company} className="rounded-xl border border-ds-border/60 bg-[var(--ygg-inset)] p-3.5">
+                <p className="text-sm font-bold">{e.company} — {e.role}</p>
+                <p className="mt-1 text-xs text-[var(--ygg-muted)]">{e.summary}</p>
+              </div>
+            ))}
+            <p className="font-mono text-xs text-[var(--ygg-muted)]">
+              {education.degree} · {education.college} ({education.year}) · {profile.links.email}
+            </p>
+          </section>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -262,9 +358,20 @@ export function App() {
         <div className="flex items-center gap-2">
           <button
             type="button"
+            onClick={() => setClassicView(true)}
+            aria-label="Classic View"
+            title="Classic View"
+            className="inline-flex min-h-11 sm:h-9 sm:min-h-0 items-center gap-1.5 rounded-full border border-emerald-400/35 bg-[var(--ygg-panel)] px-3 font-mono text-[11px] font-semibold text-[var(--ygg-ink)] backdrop-blur-md transition hover:border-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+          >
+            <FileText size={12} aria-hidden="true" />
+            <span className="hidden sm:inline">Classic View</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setTour((v) => !v)}
             aria-pressed={tour}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3 font-mono text-[11px] font-semibold backdrop-blur-md transition-[color,background-color,border-color,transform] duration-300 ease-bento focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 ${
+            className={`inline-flex min-h-11 sm:h-9 sm:min-h-0 items-center gap-1.5 rounded-full border px-3 font-mono text-[11px] font-semibold backdrop-blur-md transition-[color,background-color,border-color,transform] duration-300 ease-bento focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 ${
               tour
                 ? "border-amber-500 bg-amber-500/20 text-amber-800 dark:border-amber-400 dark:text-amber-200 shadow-[0_0_12px_rgba(251,191,36,0.35)]"
                 : "border-emerald-400/35 bg-[var(--ygg-panel)] text-[var(--ygg-ink)] hover:border-emerald-400"
@@ -433,14 +540,14 @@ export function App() {
           {/* Mobile / Tablet Quick Realm Dock */}
           <nav
             aria-label="Realms"
-            className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-emerald-400/30 bg-[var(--ygg-panel)] px-2.5 py-2 backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
+            className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-emerald-400/30 bg-[var(--ygg-panel)] px-3 py-2 backdrop-blur-md [mask-image:linear-gradient(to_right,transparent,black_14px,black_calc(100%-14px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
           >
             {realms.map((r) => (
               <button
                 key={r.id}
                 type="button"
                 onClick={() => setActiveId(r.id)}
-                className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/25 bg-[var(--ygg-inset)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--ygg-ink)] transition-transform duration-300 ease-bento active:scale-95"
+                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/25 bg-[var(--ygg-inset)] px-3.5 py-1.5 font-mono text-[11px] font-semibold text-[var(--ygg-ink)] transition-transform duration-300 ease-bento active:scale-95"
               >
                 <span
                   className="h-2 w-2 rounded-full"
@@ -641,8 +748,18 @@ export function App() {
                       </div>
                     ))}
                   </div>
-                  <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=dark&bg_color=051210&hide_border=true&text_color=e2e8f0&icon_color=34d399&title_color=fbbf24`} alt="GitHub stats" className="w-full rounded-xl border border-ds-border/60" />
-                  <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full rounded-xl border border-ds-border/60" />
+                  <TelemetryCardImg
+                    kind="github-stats"
+                    alt="GitHub stats"
+                    className="w-full rounded-xl border border-ds-border/60"
+                    fallbackClassName="rounded-xl border border-ds-border/60 bg-[var(--ygg-inset)] p-3 text-xs text-[var(--ygg-ink)]"
+                  />
+                  <TelemetryCardImg
+                    kind="leetcode"
+                    alt="LeetCode stats"
+                    className="w-full rounded-xl border border-ds-border/60"
+                    fallbackClassName="rounded-xl border border-ds-border/60 bg-[var(--ygg-inset)] p-3 text-xs text-[var(--ygg-ink)]"
+                  />
                 </div>
               )}
 
@@ -650,16 +767,16 @@ export function App() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2 rounded-xl border border-teal-500/30 bg-[var(--ygg-inset)] p-3">
                     <span className="flex min-w-0 items-center gap-2 font-mono text-xs"><Mail size={14} className="shrink-0 text-amber-600 dark:text-amber-300" /> <span className="truncate">{profile.links.email}</span></span>
-                    <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded border border-amber-500/40 px-2.5 py-1 font-mono text-[11px] transition-colors duration-300 ease-bento hover:bg-amber-500/10">
+                    <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex min-h-11 sm:min-h-8 shrink-0 items-center gap-1 rounded border border-amber-500/40 px-2.5 py-1 font-mono text-[11px] transition-colors duration-300 ease-bento hover:bg-amber-500/10">
                       {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
-                      {copied === "email" ? "Copied" : "Copy"}
+                      {copied === "email" ? "Copied" : copied === "err:email" ? "Blocked" : "Copy"}
                     </button>
                   </div>
                   <div className="flex items-center justify-between gap-2 rounded-xl border border-teal-500/30 bg-[var(--ygg-inset)] p-3">
                     <span className="flex min-w-0 items-center gap-2 font-mono text-xs"><Phone size={14} className="shrink-0 text-emerald-600 dark:text-emerald-300" /> <span className="truncate">{profile.links.phone}</span></span>
-                    <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded border border-emerald-500/40 px-2.5 py-1 font-mono text-[11px] transition-colors duration-300 ease-bento hover:bg-emerald-500/10">
+                    <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex min-h-11 sm:min-h-8 shrink-0 items-center gap-1 rounded border border-emerald-500/40 px-2.5 py-1 font-mono text-[11px] transition-colors duration-300 ease-bento hover:bg-emerald-500/10">
                       {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
-                      {copied === "phone" ? "Copied" : "Copy"}
+                      {copied === "phone" ? "Copied" : copied === "err:phone" ? "Blocked" : "Copy"}
                     </button>
                   </div>
                   <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">

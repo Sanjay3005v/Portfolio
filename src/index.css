@@ -930,8 +930,10 @@ html[data-theme="light"] .gauntlet-panel-shadow {
   animation: bentoType 1.6s ease-in-out infinite;
 }
 
-.bento-mosaic-grid:has(.bento-mosaic-slot:hover) .bento-mosaic-slot:not(:hover) {
-  opacity: 0.68;
+@media (hover: hover) and (pointer: fine) {
+  .bento-mosaic-grid:has(.bento-mosaic-slot:hover) .bento-mosaic-slot:not(:hover) {
+    opacity: 0.68;
+  }
 }
 
 .bento-mosaic-slot {
@@ -988,4 +990,46 @@ html[data-theme="light"] .gauntlet-panel-shadow {
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+@media print {
+  @page {
+    size: auto;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  body > *:not([data-resume-print="true"]) {
+    display: none !important;
+  }
+
+  [data-resume-print="true"] {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+
+  [data-resume-print="true"] * {
+    overflow: visible !important;
+    max-height: none !important;
+    box-shadow: none !important;
+  }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { motion, useReducedMotion } from "framer-motion"
 import { Atom, Brain, Disc, Monitor, Newspaper, Sparkles, TrainFront } from "lucide-react"
+import { usePortfolioConfig } from "../data/portfolioStore"
 
 export type BootVariant = "os" | "neural" | "metro" | "cyber" | "news" | "yggdrasil" | "blackhole"
 
@@ -144,10 +145,31 @@ export function ThemeBoot({
   variant: BootVariant
   onDone: () => void
 }) {
+  const { config } = usePortfolioConfig()
+  const ownerName = config.profile.name
+  const firstName = ownerName.split(/\s+/)[0] || ownerName
+  const upperName = ownerName.toUpperCase()
+  const slugName = ownerName.toLowerCase().replace(/\s+/g, "-")
+
   const reduced = useReducedMotion()
   const c = CONFIG[variant]
+  const resolvedTitle =
+    variant === "os"
+      ? `${firstName}OS v2.6`
+      : variant === "neural"
+        ? `${upperName}-RAG // VECTOR CORE`
+        : variant === "metro"
+          ? `${upperName} METRO TRANSIT`
+          : variant === "news"
+            ? `THE ${upperName} TIMES`
+            : c.title
+  const resolvedLines =
+    variant === "os"
+      ? c.lines.map((l) => l.replace("sanjay-v", slugName))
+      : c.lines
+
   const Icon = c.icon
-  const [progress, setProgress] = useState(reduced ? 100 : 12)
+  const [progress, setProgress] = useState(reduced ? 100 : 24)
   const onDoneRef = useRef(onDone)
   useEffect(() => {
     onDoneRef.current = onDone
@@ -155,7 +177,7 @@ export function ThemeBoot({
 
   useEffect(() => {
     if (reduced) {
-      const t = setTimeout(() => onDoneRef.current(), 300)
+      const t = setTimeout(() => onDoneRef.current(), 200)
       return () => clearTimeout(t)
     }
 
@@ -165,14 +187,15 @@ export function ThemeBoot({
           clearInterval(iv)
           return 100
         }
-        return Math.min(100, p + 15)
+        return Math.min(100, p + 22)
       })
-    }, 180)
+    }, 95)
 
-    const finish = setTimeout(() => onDoneRef.current(), 1550)
+    const finish = setTimeout(() => onDoneRef.current(), 780)
 
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+        e.preventDefault()
         onDoneRef.current()
       }
     }
@@ -239,21 +262,21 @@ export function ThemeBoot({
               <p className={`font-mono text-[10px] font-bold uppercase tracking-widest ${c.accent}`}>
                 {c.subtitle}
               </p>
-              <h2 className={`text-base font-bold ${c.text}`}>{c.title}</h2>
+              <h2 className={`text-base font-bold ${c.text}`}>{resolvedTitle}</h2>
             </div>
           </div>
 
           <button
             type="button"
             onClick={() => onDoneRef.current()}
-            className={`cursor-pointer rounded border border-current px-2.5 py-1 font-mono text-[10px] font-bold opacity-85 transition hover:opacity-100 ${c.accent}`}
+            className={`min-h-11 cursor-pointer rounded border border-current px-3 py-1 font-mono text-[10px] font-bold opacity-85 transition hover:opacity-100 focus-visible:outline-2 focus-visible:outline-current sm:min-h-0 ${c.accent}`}
           >
             SKIP [ESC]
           </button>
         </div>
 
         <div className="mt-5 space-y-2 font-mono text-xs">
-          {c.lines.map((line, i) => {
+          {resolvedLines.map((line, i) => {
             const active = progress >= (i + 1) * 28
             return (
               <motion.p

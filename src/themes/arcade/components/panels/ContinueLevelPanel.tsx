@@ -8,6 +8,7 @@ import {
   Mail,
   Phone,
 } from "lucide-react"
+import { copyTextSafe } from "../../../../utils/clipboard"
 import { PixelPanel } from "../PixelPanel"
 import { GitHubIcon, LinkedInIcon } from "../icons"
 import { getLevel } from "../../data/worldMap"
@@ -17,9 +18,9 @@ export function ContinueLevelPanel({ onClose }: { onClose: () => void }) {
   const level = getLevel("continue")
   const [copied, setCopied] = useState<string | null>(null)
 
-  function copyValue(key: string, value: string) {
-    navigator.clipboard?.writeText(value)
-    setCopied(key)
+  async function copyValue(key: string, value: string) {
+    const ok = await copyTextSafe(value)
+    setCopied(ok ? key : `err:${key}`)
     setTimeout(() => setCopied(null), 1800)
   }
 

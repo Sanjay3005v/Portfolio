@@ -11,14 +11,12 @@ import {
   X,
   Zap,
 } from "lucide-react"
-import { liveJsonPortfolioData as portfolioData } from "../../../data/portfolioStore"
+import { getJsonPortfolioSnapshot, usePortfolioConfig } from "../../../data/portfolioStore"
 import { OMNITRIX_ALIENS, getAlienDisplayMeta, type OmnitrixVersion } from "../data/omnitrix"
 import { useOmnitrixStore } from "../store/useOmnitrixStore"
 import type { PortfolioData } from "../types/portfolio"
 import { AlienSilhouetteBadge, OmnitrixHourglassIcon } from "./AlienSilhouetteBadge"
 import { InkThemeToggle } from "../../../ink/InkThemeToggle"
-
-const data = portfolioData as PortfolioData
 
 const WATCH_VERSIONS: { id: OmnitrixVersion; label: string; tag: string }[] = [
   { id: "classic", label: "Classic OS", tag: "ORIGINAL" },
@@ -33,6 +31,8 @@ const WATCH_VERSIONS: { id: OmnitrixVersion; label: string; tag: string }[] = [
  * - Bottom (Selecting): Live Alien DNA Callout + Slam Dial / Transform CTA + 12-Alien Dial Strip
  */
 export function HudOverlay({ isMobile }: { isMobile: boolean }) {
+  const { config } = usePortfolioConfig()
+  const data = getJsonPortfolioSnapshot(config) as PortfolioData
   const watchVersion = useOmnitrixStore((s) => s.watchVersion)
   const phase = useOmnitrixStore((s) => s.phase)
   const selectedIndex = useOmnitrixStore((s) => s.selectedIndex)
@@ -104,19 +104,19 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
               onClick={toggleMuted}
               title={muted ? "Unmute Omnitrix SFX" : "Mute Omnitrix SFX"}
               aria-label={muted ? "Unmute Omnitrix SFX" : "Mute Omnitrix SFX"}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-ink-border bg-ink-panel/90 font-mono text-xs text-ink-text backdrop-blur-md transition duration-300 ease-bento hover:border-omni-neon hover:text-omni-neon sm:h-9 sm:w-9"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink-border bg-ink-panel/90 font-mono text-xs text-ink-text backdrop-blur-md transition duration-300 ease-bento hover:border-omni-neon hover:text-omni-neon sm:h-9 sm:w-9"
             >
               {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
             </button>
 
-            <InkThemeToggle className="h-8 w-8 rounded-full border border-ink-border bg-ink-panel/90 text-ink-text backdrop-blur-md hover:border-omni-neon hover:text-omni-neon sm:h-9 sm:w-9" />
+            <InkThemeToggle className="h-11 w-11 rounded-full border border-ink-border bg-ink-panel/90 text-ink-text backdrop-blur-md hover:border-omni-neon hover:text-omni-neon sm:h-9 sm:w-9" />
 
             <button
               type="button"
               onClick={() => setClassicView(true)}
               title="Classic Resume View"
               aria-label="Classic Resume View"
-              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-jade/55 bg-ink-panel/90 px-2.5 font-mono text-[11px] font-semibold text-jade-bright backdrop-blur-md transition duration-300 ease-bento hover:border-omni-neon hover:bg-jade/15 sm:h-9 sm:px-3 sm:text-xs"
+              className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-jade/55 bg-ink-panel/90 px-2.5 font-mono text-[11px] font-semibold text-jade-bright backdrop-blur-md transition duration-300 ease-bento hover:border-omni-neon hover:bg-jade/15 sm:h-9 sm:min-w-0 sm:px-3 sm:text-xs"
             >
               <FileText size={14} />
               <span className="hidden md:inline">Classic View</span>
@@ -127,7 +127,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
               onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
               title="Command Palette (Ctrl+K)"
               aria-label="Command Palette"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-ink-border bg-ink-panel/90 font-mono text-[11px] text-ink-text backdrop-blur-md transition duration-300 ease-bento hover:border-omni-neon hover:text-omni-neon sm:h-9 sm:w-9"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink-border bg-ink-panel/90 font-mono text-[11px] text-ink-text backdrop-blur-md transition duration-300 ease-bento hover:border-omni-neon hover:text-omni-neon sm:h-9 sm:w-9"
             >
               <Search size={14} />
             </button>
@@ -139,7 +139,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
               }
               title="Switch portfolio version"
               aria-label="Switch portfolio version"
-              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-ink-border bg-ink-panel/90 px-2.5 font-mono text-[11px] text-ink-text backdrop-blur-md transition duration-300 ease-bento hover:border-omni-neon hover:text-omni-neon sm:h-9 sm:px-3"
+              className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-ink-border bg-ink-panel/90 px-2.5 font-mono text-[11px] text-ink-text backdrop-blur-md transition duration-300 ease-bento hover:border-omni-neon hover:text-omni-neon sm:h-9 sm:min-w-0 sm:px-3"
             >
               <Layers size={14} />
               <span className="hidden sm:inline">Switch Version</span>

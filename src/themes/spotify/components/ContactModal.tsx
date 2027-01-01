@@ -1,5 +1,6 @@
 import { Check, Copy, ExternalLink, Mail, Phone, X } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { copyTextSafe } from "../../../utils/clipboard"
 import { SPOTIFY_STATS } from "../data/spotifyData"
 import { GithubIcon, LinkedinIcon } from "./SpotifyIcons"
 
@@ -9,17 +10,28 @@ interface ContactModalProps {
 }
 
 export function ContactModal({ onClose, onOpenResume }: ContactModalProps) {
-  const [copied, setCopied] = useState(false)
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle")
   const { profile } = SPOTIFY_STATS
 
-  function copyEmail() {
-    void navigator.clipboard.writeText(profile.links.email)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1800)
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") onClose()
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [onClose])
+
+  async function copyEmail() {
+    const ok = await copyTextSafe(profile.links.email)
+    setCopyState(ok ? "copied" : "error")
+    setTimeout(() => setCopyState("idle"), 2000)
   }
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Contact ${profile.name}`}
       className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
@@ -41,7 +53,7 @@ export function ContactModal({ onClose, onOpenResume }: ContactModalProps) {
             type="button"
             onClick={onClose}
             aria-label="Close contact dialog"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-[#242424] text-[#b3b3b3] transition duration-300 ease-bento hover:bg-[#333333] hover:text-white"
+            className="flex h-11 w-11 sm:h-8 sm:w-8 items-center justify-center rounded-full bg-[#242424] text-[#b3b3b3] transition duration-300 ease-bento hover:bg-[#333333] hover:text-white"
           >
             <X size={16} />
           </button>
@@ -60,8 +72,8 @@ export function ContactModal({ onClose, onOpenResume }: ContactModalProps) {
               onClick={copyEmail}
               className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-white transition duration-300 ease-bento hover:bg-white/20"
             >
-              {copied ? <Check size={12} className="text-[#1ed760]" /> : <Copy size={12} />}
-              {copied ? "Copied" : "Copy"}
+              {copyState === "copied" ? <Check size={12} className="text-[#1ed760]" /> : <Copy size={12} />}
+              {copyState === "copied" ? "Copied" : copyState === "error" ? "Blocked" : "Copy"}
             </button>
           </div>
 

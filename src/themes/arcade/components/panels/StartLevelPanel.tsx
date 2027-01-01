@@ -1,17 +1,19 @@
 import { Heart, Shield, Sparkles, User } from "lucide-react"
 import { PixelPanel } from "../PixelPanel"
 import { getLevel } from "../../data/worldMap"
-import { profile, highlights, achievements } from "../../../../data/profile"
-
-const STAT_BARS = [
-  { label: "HP // .NET & C#", pct: 95, color: "#4be36f" },
-  { label: "MP // AI & RAG", pct: 90, color: "#2ee6d6" },
-  { label: "DEX // REACT & ANGULAR", pct: 92, color: "#ffd541" },
-  { label: "INT // SQL & DSA", pct: 88, color: "#ff6ec7" },
-]
+import { usePortfolioConfig } from "../../../../data/portfolioStore"
 
 export function StartLevelPanel({ onClose }: { onClose: () => void }) {
+  const { config } = usePortfolioConfig()
+  const { profile, highlights, achievements, project, certifications, hackathons, sideProjects } = config
   const level = getLevel("start")
+
+  const verifiedBadges = [
+    { label: "FLAGSHIP", value: project.tag, color: "#4be36f" },
+    { label: "HACKATHONS", value: hackathons[0]?.result ?? `${hackathons.length} Wins`, color: "#ffd541" },
+    { label: "CERTIFIED", value: `${certifications.length} Verified`, color: "#2ee6d6" },
+    { label: "SHIPPED", value: `${sideProjects.length} Builds`, color: "#ff6ec7" },
+  ]
 
   return (
     <PixelPanel level={level} icon={<User size={16} />} onClose={onClose}>
@@ -21,7 +23,7 @@ export function StartLevelPanel({ onClose }: { onClose: () => void }) {
           <span className="font-pixel text-[10px] text-pixel-green">
             PLAYER 1 SELECTED
           </span>
-          <span className="font-pixel text-[10px] text-pixel-gold">LVL 26</span>
+          <span className="font-pixel text-[10px] text-pixel-gold">READY</span>
         </div>
         <h1 className="mt-2 font-pixel text-base text-pixel-cream sm:text-lg">
           {profile.name}
@@ -34,20 +36,19 @@ export function StartLevelPanel({ onClose }: { onClose: () => void }) {
         </blockquote>
       </div>
 
-      {/* HP / MP Stat Meters */}
-      <div className="mt-4 space-y-2.5">
-        {STAT_BARS.map((bar) => (
-          <div key={bar.label}>
-            <div className="flex justify-between gap-2 font-pixel text-[10px] text-pixel-cream">
-              <span className="truncate">{bar.label}</span>
-              <span className="shrink-0" style={{ color: bar.color }}>{bar.pct}/100</span>
-            </div>
-            <div className="mt-1 h-3 border-2 border-arcade-border bg-arcade-inset p-0.5">
-              <div
-                className="h-full"
-                style={{ width: `${bar.pct}%`, backgroundColor: bar.color }}
-              />
-            </div>
+      {/* Verified Engineering Credentials (no arbitrary percentages) */}
+      <div className="mt-4 grid grid-cols-2 gap-2.5">
+        {verifiedBadges.map((badge) => (
+          <div
+            key={badge.label}
+            className="border-2 border-arcade-border bg-arcade-inset px-3 py-2"
+          >
+            <p className="font-pixel text-[9px]" style={{ color: badge.color }}>
+              {badge.label}
+            </p>
+            <p className="mt-1 truncate font-mono text-xs font-bold text-pixel-cream">
+              {badge.value}
+            </p>
           </div>
         ))}
       </div>

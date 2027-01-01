@@ -160,7 +160,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
             <HomeIcon active={view.kind === "home"} size={22} />
           </button>
 
-          <div className="flex h-12 w-[260px] items-center rounded-full bg-[#1f1f1f] px-3.5 transition duration-300 ease-bento focus-within:ring-2 focus-within:ring-white hover:bg-[#2a2a2a] lg:w-[360px] xl:w-[440px]">
+          <div className="flex h-12 w-[220px] items-center rounded-full bg-[#1f1f1f] px-3.5 transition duration-300 ease-bento focus-within:ring-2 focus-within:ring-white hover:bg-[#2a2a2a] lg:w-[280px] xl:w-[330px]">
             <Search size={20} className="shrink-0 text-[#b3b3b3]" />
             <input
               type="text"
@@ -174,7 +174,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
               }}
               placeholder="What do you want to play?"
               aria-label="Search projects, skills, and experience"
-              className="w-full bg-transparent px-3 text-[14px] text-white placeholder-[#b3b3b3] focus:outline-none"
+              className="w-full rounded bg-transparent px-3 text-[14px] text-white placeholder-[#b3b3b3] focus-visible:outline-2 focus-visible:outline-white"
             />
             {searchQuery && (
               <button
@@ -201,8 +201,8 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 lg:gap-4">
-          <nav className="hidden items-center gap-4 lg:flex">
+        <div className="flex shrink-0 items-center gap-2 xl:gap-3">
+          <nav className="hidden items-center gap-3 xl:gap-4 lg:flex">
             <button
               type="button"
               onClick={() => setView({ kind: "collection", collectionId: "side-projects" })}
@@ -276,10 +276,22 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
 
           <button
             type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
+            title="Command Palette (Ctrl+K)"
+            aria-label="Command Palette (Ctrl+K)"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#727272] px-2.5 py-1.5 text-[12px] font-bold text-[#b3b3b3] transition duration-300 ease-bento hover:border-white hover:text-white"
+          >
+            <Search size={13} />
+            <span className="hidden xl:inline">Ctrl+K</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() =>
               window.dispatchEvent(new CustomEvent("switch-portfolio-theme", { detail: null }))
             }
             title="Switch portfolio version"
+            aria-label="Switch portfolio version"
             className="inline-flex items-center gap-1.5 rounded-full border border-[#727272] px-3 py-1.5 text-[12px] font-bold text-[#b3b3b3] transition duration-300 ease-bento hover:border-white hover:text-white"
           >
             <Layers size={14} />
@@ -290,7 +302,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
             type="button"
             onClick={onOpenContact}
             title="Sanjay V — Hire / Contact"
-            className="flex h-10 items-center gap-2 rounded-full bg-[#1f1f1f] pr-4 pl-1.5 text-[13px] font-bold text-white transition duration-300 ease-bento hover:scale-[1.03] hover:bg-[#2a2a2a]"
+            className="flex h-10 shrink-0 items-center gap-2 rounded-full bg-[#1f1f1f] pr-3.5 pl-1.5 text-[13px] font-bold text-white transition duration-300 ease-bento hover:scale-[1.03] hover:bg-[#2a2a2a]"
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1ed760] text-xs font-black text-black">
               S
@@ -699,7 +711,8 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
           <button
             type="button"
             onClick={() => setView({ kind: "collection", collectionId: currentTrack.albumId })}
-            className="shrink-0 transition duration-300 ease-bento hover:scale-105"
+            aria-label={`Open ${currentTrack.title} album`}
+            className="shrink-0 rounded transition duration-300 ease-bento hover:scale-105 focus-visible:outline-2 focus-visible:outline-white"
           >
             <CoverArt variant={currentTrack.coverVariant} size="md" />
           </button>
@@ -994,7 +1007,7 @@ function HomeContent({
               Your Year in Code
             </h2>
             <p className="mt-1 text-[12px] text-white/85">
-              350+ LeetCode · 200d streak · 2× 1st Place Hackathon
+              {SPOTIFY_STATS.achievements.map((a) => `${a.value} ${a.label}`).join(" · ")}
             </p>
           </div>
           <span className="relative z-10 shrink-0 rounded-full bg-white px-4 py-2 text-[12px] font-bold text-black transition duration-300 ease-bento group-hover:scale-105">
@@ -1211,11 +1224,16 @@ function HomeContent({
                 <span className="hidden text-[12px] text-[#b3b3b3] sm:inline">{track.plays}</span>
                 <button
                   type="button"
+                  aria-label={
+                    likedIds.has(track.id)
+                      ? `Remove ${track.title} from liked highlights`
+                      : `Like ${track.title}`
+                  }
                   onClick={(e) => {
                     e.stopPropagation()
                     onToggleLike(track.id)
                   }}
-                  className="text-[#1ed760]"
+                  className="text-[#1ed760] focus-visible:outline-2 focus-visible:outline-white"
                 >
                   {likedIds.has(track.id) ? (
                     <Check size={15} />

@@ -2,9 +2,12 @@ import { Code2, Crown } from "lucide-react"
 import { PixelPanel } from "../PixelPanel"
 import { GitHubIcon } from "../icons"
 import { getLevel } from "../../data/worldMap"
-import { profile, achievements } from "../../../../data/profile"
+import { usePortfolioConfig } from "../../../../data/portfolioStore"
+import { TelemetryCardImg } from "../../../../components/TelemetryCards"
 
 export function HighScoreLevelPanel({ onClose }: { onClose: () => void }) {
+  const { config } = usePortfolioConfig()
+  const { profile, achievements } = config
   const level = getLevel("highscore")
 
   return (
@@ -14,7 +17,7 @@ export function HighScoreLevelPanel({ onClose }: { onClose: () => void }) {
           ARCADE HIGH-SCORE TABLE
         </p>
         <p className="mt-1 font-mono text-xs text-pixel-dim">
-          LIVE GITHUB & LEETCODE TELEMETRY
+          LIVE GITHUB &amp; LEETCODE TELEMETRY
         </p>
       </div>
 
@@ -44,11 +47,11 @@ export function HighScoreLevelPanel({ onClose }: { onClose: () => void }) {
         rel="noreferrer"
         className="mt-2.5 block border-2 border-arcade-border bg-arcade-inset transition-colors duration-300 ease-bento hover:border-pixel-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pixel-gold"
       >
-        <img
-          loading="lazy"
-          src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=dark&bg_color=0a0c1d&hide_border=true&text_color=f7f4e8&icon_color=2ee6d6&title_color=ffd541`}
-          alt="GitHub stats for sanjay3005v"
+        <TelemetryCardImg
+          kind="github-stats"
+          alt={`GitHub stats for ${profile.githubUsername}`}
           className="w-full"
+          fallbackClassName="bg-arcade-inset p-3 text-xs text-pixel-cream"
         />
       </a>
       <a
@@ -57,11 +60,11 @@ export function HighScoreLevelPanel({ onClose }: { onClose: () => void }) {
         rel="noreferrer"
         className="mt-2.5 block border-2 border-arcade-border bg-arcade-inset transition-colors duration-300 ease-bento hover:border-pixel-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pixel-gold"
       >
-        <img
-          loading="lazy"
-          src={`https://github-readme-streak-stats.herokuapp.com/?user=${profile.githubUsername}&theme=dark&background=0a0c1d&border=3a4485&stroke=3a4485&ring=2ee6d6&fire=ff4757&currStreakLabel=ffd541`}
-          alt="GitHub streak for sanjay3005v"
+        <TelemetryCardImg
+          kind="github-streak"
+          alt={`GitHub streak for ${profile.githubUsername}`}
           className="w-full"
+          fallbackClassName="bg-arcade-inset p-3 text-xs text-pixel-cream"
         />
       </a>
 
@@ -74,11 +77,11 @@ export function HighScoreLevelPanel({ onClose }: { onClose: () => void }) {
         rel="noreferrer"
         className="mt-2.5 block border-2 border-arcade-border bg-arcade-inset transition-colors duration-300 ease-bento hover:border-pixel-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pixel-gold"
       >
-        <img
-          loading="lazy"
-          src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&extension=activity`}
-          alt="LeetCode stats for Sanjay-V"
+        <TelemetryCardImg
+          kind="leetcode"
+          alt={`LeetCode stats for ${profile.leetcodeUsername}`}
           className="w-full"
+          fallbackClassName="bg-arcade-inset p-3 text-xs text-pixel-cream"
         />
       </a>
     </PixelPanel>

@@ -9,6 +9,7 @@ import {
   Radio,
   Send,
 } from "lucide-react"
+import { copyTextSafe } from "../../../../utils/clipboard"
 import { HudPanel, TelemetryLabel } from "../HudPanel"
 import { GitHubIcon, LinkedInIcon } from "../icons"
 import { getNode } from "../../data/starChart"
@@ -18,9 +19,9 @@ export function SignalBeaconPanel({ onClose }: { onClose: () => void }) {
   const node = getNode("beacon")
   const [copied, setCopied] = useState<string | null>(null)
 
-  function copyValue(key: string, value: string) {
-    navigator.clipboard?.writeText(value)
-    setCopied(key)
+  async function copyValue(key: string, value: string) {
+    const ok = await copyTextSafe(value)
+    setCopied(ok ? key : `err:${key}`)
     setTimeout(() => setCopied(null), 1800)
   }
 

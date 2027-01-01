@@ -137,7 +137,7 @@ export function App() {
           <nav
             ref={navRef}
             aria-label="Star chart sectors"
-            className="relative order-last -mx-3 flex w-[calc(100%+1.5rem)] items-center gap-1 overflow-x-auto px-3 py-0.5 [mask-image:linear-gradient(to_right,transparent,black_12px,black_calc(100%-12px),transparent)] [scrollbar-width:none] sm:-mx-5 sm:w-[calc(100%+2.5rem)] sm:px-5 lg:order-none lg:mx-0 lg:w-auto lg:min-w-0 lg:flex-1 lg:px-3 [&::-webkit-scrollbar]:hidden"
+            className="relative order-last -mx-3 flex w-[calc(100%+1.5rem)] items-center gap-1 overflow-x-auto px-3 py-0.5 [mask-image:linear-gradient(to_right,transparent,black_12px,black_calc(100%-12px),transparent)] [scrollbar-width:none] sm:-mx-5 sm:w-[calc(100%+2.5rem)] sm:px-5 lg:order-none lg:mx-0 lg:w-auto lg:min-w-0 lg:flex-1 lg:flex-wrap lg:justify-center lg:overflow-visible lg:[mask-image:none] lg:px-2 [&::-webkit-scrollbar]:hidden"
           >
             {STAR_NODES.map((node) => {
               const isActive = node.id === activeId && panelOpen
@@ -147,7 +147,7 @@ export function App() {
                   type="button"
                   onClick={() => handleSelect(node.id)}
                   aria-current={isActive ? "true" : undefined}
-                  className={`relative inline-flex h-10 shrink-0 items-center gap-2 rounded-md px-3 font-mono text-xs lg:first:ml-auto lg:last:mr-auto transition-colors duration-300 ease-bento focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cyan active:translate-y-px lg:h-9 ${
+                  className={`relative inline-flex h-11 shrink-0 items-center gap-1.5 rounded-md px-2.5 font-mono text-[11px] transition-colors duration-300 ease-bento focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cyan active:translate-y-px lg:h-8 ${
                     isActive
                       ? "bg-hud-inset text-ds-text"
                       : "text-text-dim hover:bg-hud-inset/60 hover:text-ds-text"
@@ -172,7 +172,7 @@ export function App() {
               type="button"
               onClick={() => setAutopilot((a) => !a)}
               aria-pressed={autopilot}
-              className={`inline-flex h-10 items-center gap-2 rounded-md border px-3 font-mono text-xs transition-colors duration-300 ease-bento focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan active:translate-y-px lg:h-9 ${
+              className={`inline-flex h-11 items-center gap-2 rounded-md border px-3 font-mono text-xs transition-colors duration-300 ease-bento focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan active:translate-y-px lg:h-9 ${
                 autopilot
                   ? "border-amber/60 bg-amber/10 text-amber"
                   : "border-hud-border bg-hud-inset text-text-dim hover:border-cyan hover:text-cyan"

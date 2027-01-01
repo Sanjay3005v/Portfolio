@@ -1,12 +1,10 @@
 import { useState } from "react"
 import { BookOpen, FileText, Layers, Search, Sparkles, Volume2, VolumeX, X } from "lucide-react"
-import { liveJsonPortfolioData as portfolioData } from "../../../data/portfolioStore"
+import { getJsonPortfolioSnapshot, usePortfolioConfig } from "../../../data/portfolioStore"
 import { INFINITY_STONES, getStoneSpec, type StoneId } from "../data/gauntlet"
 import { useGauntletStore } from "../store/useGauntletStore"
 import { InkThemeToggle } from "../../../ink/InkThemeToggle"
 import type { PortfolioData } from "../types/portfolio"
-
-const data = portfolioData as PortfolioData
 
 const STONE_STYLES: Record<StoneId, { diamond: string; hoverBorder: string; activeBorder: string }> = {
   mind: {
@@ -48,6 +46,8 @@ const STONE_STYLES: Record<StoneId, { diamond: string; hoverBorder: string; acti
  * - Bottom Relic Altar: Lore alignment tablet, 6 Infinity Stones + SNAP dock, and Ctrl+K / Switch Version
  */
 export function HudOverlay() {
+  const { config } = usePortfolioConfig()
+  const data = getJsonPortfolioSnapshot(config) as PortfolioData
   const [tabletDismissed, setTabletDismissed] = useState(false)
 
   const activeStoneId = useGauntletStore((s) => s.activeStoneId)
@@ -114,18 +114,18 @@ export function HudOverlay() {
               onClick={toggleMuted}
               title={muted ? "Unmute Cosmic SFX" : "Mute Cosmic SFX"}
               aria-label={muted ? "Unmute Cosmic SFX" : "Mute Cosmic SFX"}
-              className="inline-flex items-center justify-center w-9 h-9 rounded border border-light-primary/40 dark:border-dark-primary/40 bg-light-surface-container-lowest/90 dark:bg-dark-surface-container-lowest/90 text-light-primary dark:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container backdrop-blur-md transition-colors ease-bento duration-300"
+              className="inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 rounded border border-light-primary/40 dark:border-dark-primary/40 bg-light-surface-container-lowest/90 dark:bg-dark-surface-container-lowest/90 text-light-primary dark:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container backdrop-blur-md transition-colors ease-bento duration-300"
             >
               {muted ? <VolumeX size={17} aria-hidden="true" /> : <Volume2 size={17} aria-hidden="true" />}
             </button>
 
-            <InkThemeToggle className="w-9 h-9 rounded border border-light-primary/40 dark:border-dark-primary/40 bg-light-surface-container-lowest/90 dark:bg-dark-surface-container-lowest/90 text-light-primary dark:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container backdrop-blur-md" />
+            <InkThemeToggle className="w-11 h-11 sm:w-9 sm:h-9 rounded border border-light-primary/40 dark:border-dark-primary/40 bg-light-surface-container-lowest/90 dark:bg-dark-surface-container-lowest/90 text-light-primary dark:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container backdrop-blur-md" />
           </div>
 
           <button
             type="button"
             onClick={() => setClassicView(true)}
-            className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded border border-light-primary/60 dark:border-dark-primary/60 bg-light-surface-container-lowest/90 dark:bg-dark-surface-container-lowest/90 text-light-primary dark:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container backdrop-blur-md transition-colors ease-bento duration-300"
+            className="inline-flex min-h-11 sm:min-h-0 items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded border border-light-primary/60 dark:border-dark-primary/60 bg-light-surface-container-lowest/90 dark:bg-dark-surface-container-lowest/90 text-light-primary dark:text-dark-primary hover:bg-light-surface-container dark:hover:bg-dark-surface-container backdrop-blur-md transition-colors ease-bento duration-300"
           >
             <BookOpen size={16} aria-hidden="true" />
             <span className="font-relic text-label-lg tracking-wider">Classic View</span>
@@ -219,7 +219,7 @@ export function HudOverlay() {
                     onFocus={() => setHoveredStone(stone.id)}
                     onBlur={() => setHoveredStone(null)}
                     title={`${stone.name} (${stone.socketLabel}) — ${stone.chapterTitle}`}
-                    className={`inline-flex items-center justify-center sm:justify-start gap-gutter-xs px-gutter-sm py-gutter-xs rounded border text-light-on-surface dark:text-dark-on-surface transition-colors ease-bento duration-300 ${
+                    className={`inline-flex min-h-11 sm:min-h-0 items-center justify-center sm:justify-start gap-gutter-xs px-gutter-sm py-gutter-xs rounded border text-light-on-surface dark:text-dark-on-surface transition-colors ease-bento duration-300 ${
                       isHovered
                         ? `${style.activeBorder} bg-light-surface-container dark:bg-dark-surface-container`
                         : isCollected
@@ -240,7 +240,7 @@ export function HudOverlay() {
                 type="button"
                 onClick={triggerSnap}
                 title="Snap the Infinity Gauntlet (S)"
-                className="col-span-2 sm:w-auto inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container border border-light-primary dark:border-dark-primary hover:opacity-90 active:scale-95 transition-all ease-bento duration-300"
+                className="col-span-2 sm:w-auto inline-flex min-h-11 sm:min-h-0 items-center justify-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container border border-light-primary dark:border-dark-primary hover:opacity-90 active:scale-95 transition-all ease-bento duration-300"
               >
                 <Sparkles size={15} aria-hidden="true" />
                 <span className="font-relic text-label-lg tracking-widest">SNAP</span>

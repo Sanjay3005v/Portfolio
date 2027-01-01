@@ -8,20 +8,19 @@ import {
   Code2,
   Copy,
   ExternalLink,
+  FileText,
   Mail,
   Pause,
   Play,
   Phone,
   X,
 } from "lucide-react"
-import { profile, highlights, achievements, trainings, activities } from "../../data/profile"
-import { skillGroups } from "../../data/skills"
-import { project } from "../../data/project"
-import { sideProjects } from "../../data/sideProjects"
-import { experience, education, certifications, hackathons } from "../../data/experience"
+import { usePortfolioConfig } from "../../data/portfolioStore"
 import { ArchitectureDiagram } from "../../components/ArchitectureDiagram"
+import { TelemetryCardImg } from "../../components/TelemetryCards"
 import { ThemeBoot } from "../../components/ThemeBoot"
 import { getTheme, useInkTheme } from "../../ink/theme"
+import { copyTextSafe } from "../../utils/clipboard"
 import { GitHubIcon, LinkedInIcon } from "../git/components/icons"
 
 type ElectronId =
@@ -327,19 +326,35 @@ function GargantuaCanvas({ paused }: { paused: boolean }) {
 }
 
 export function App() {
+  const { config } = usePortfolioConfig()
+  const { profile, highlights, achievements, trainings, activities, skillGroups, project, sideProjects, experience, education, certifications, hackathons } =
+    config
   const reduced = useReducedMotion()
   const isLight = useInkTheme() === "light"
   const [booted, setBooted] = useState(false)
+  const [classicView, setClassicView] = useState(false)
   const [activeId, setActiveId] = useState<ElectronId | null>(null)
   const [paused, setPaused] = useState(false)
   const [hovered, setHovered] = useState(false)
   const [timeSec, setTimeSec] = useState(0)
   const [copied, setCopied] = useState<string | null>(null)
 
+  const electrons = useMemo(
+    () =>
+      ELECTRONS.map((e) =>
+        e.id === "bio"
+          ? { ...e, sub: profile.name }
+          : e.id === "builds"
+            ? { ...e, sub: `${sideProjects.length} Projects` }
+            : e,
+      ),
+    [profile.name, sideProjects.length],
+  )
+
   const svgRef = useRef<SVGSVGElement | null>(null)
   const { portrait, view, pxPerUnit, nodeScale } = useStageGeometry(svgRef)
 
-  const pauseOrbit = !booted || paused || hovered || Boolean(reduced)
+  const pauseOrbit = !booted || paused || hovered || Boolean(reduced) || classicView
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -363,21 +378,117 @@ export function App() {
     return () => cancelAnimationFrame(raf)
   }, [pauseOrbit])
 
-  const positions = useMemo(
-    () =>
-      ELECTRONS.map((e) => ({
+  const positions = useMemo(() => {
+    const raw = electrons.map((e) => {
+      const pos = getElectronPos(e, e.phase + timeSec * e.speed, portrait)
+      // Push label radially outward from center to reduce mid-orbit label crossing
+      const vx = pos.x - CX
+      const vy = pos.y - CY
+      const dist = Math.hypot(vx, vy) || 1
+      return {
         spec: e,
-        ...getElectronPos(e, e.phase + timeSec * e.speed, portrait),
-      })),
-    [timeSec, portrait],
-  )
+        x: pos.x,
+        y: pos.y,
+        labelOffsetX: (vx / dist) * 18 * nodeScale,
+        labelOffsetY: vy < -20 ? -48 : 0,
+      }
+    })
+    return raw
+  }, [electrons, timeSec, portrait, nodeScale])
 
-  const activeSpec = ELECTRONS.find((e) => e.id === activeId) ?? null
+  const activeSpec = electrons.find((e) => e.id === activeId) ?? null
 
-  function copy(key: string, val: string) {
-    navigator.clipboard?.writeText(val)
-    setCopied(key)
-    setTimeout(() => setCopied(null), 1600)
+  async function copy(key: string, val: string) {
+    const ok = await copyTextSafe(val)
+    setCopied(ok ? key : `err:${key}`)
+    setTimeout(() => setCopied(null), 1800)
+  }
+
+  if (classicView) {
+    return (
+      <div className="min-h-svh bg-[var(--bh-bg)] px-4 pb-24 pt-6 text-[var(--bh-ink)] sm:px-8">
+        <div className="mx-auto max-w-4xl space-y-6">
+          <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-orange-400/35 bg-[var(--bh-panel)] p-6">
+            <div>
+              <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-orange-600 dark:text-orange-400">
+                BLACK HOLE ATOM // CLASSIC DOSSIER
+              </p>
+              <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{profile.name}</h1>
+              <p className="font-mono text-sm text-sky-700 dark:text-sky-300">{profile.title}</p>
+              <p className="mt-1.5 text-xs text-[var(--bh-muted)]">{profile.tagline}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setClassicView(false)}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-orange-500/45 bg-orange-500/15 px-4 font-mono text-xs font-semibold text-orange-700 transition hover:bg-orange-500/25 dark:text-orange-300 sm:min-h-9"
+            >
+              <Atom size={14} /> Return to Black Hole
+            </button>
+          </header>
+          <section className="rounded-2xl border border-orange-400/25 bg-[var(--bh-panel)] p-6 space-y-3">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-orange-600 dark:text-orange-400">
+              About &amp; Metrics
+            </h2>
+            <p className="text-sm leading-relaxed text-[var(--bh-muted)]">{profile.synopsis}</p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {achievements.map((a) => (
+                <div key={a.label} className="rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3 text-center">
+                  <p className="font-mono text-base font-bold text-orange-700 dark:text-orange-300">{a.value}</p>
+                  <p className="font-mono text-[11px] text-[var(--bh-muted)]">{a.label}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+          <section className="rounded-2xl border border-orange-400/25 bg-[var(--bh-panel)] p-6 space-y-4">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-orange-600 dark:text-orange-400">
+              Flagship Architecture — {project.name}
+            </h2>
+            <p className="text-xs leading-relaxed text-[var(--bh-muted)]">{project.description}</p>
+            <ArchitectureDiagram variant="blackhole" />
+          </section>
+          <section className="rounded-2xl border border-orange-400/25 bg-[var(--bh-panel)] p-6 space-y-3">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-orange-600 dark:text-orange-400">
+              Side Builds ({sideProjects.length})
+            </h2>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {sideProjects.map((p) => (
+                <div key={p.name} className="rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold">{p.name}</h3>
+                    <a href={p.github} target="_blank" rel="noreferrer" className="font-mono text-[11px] text-amber-700 dark:text-amber-300">
+                      GitHub
+                    </a>
+                  </div>
+                  <p className="mt-1 text-xs text-[var(--bh-muted)]">{p.description}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+          <section className="rounded-2xl border border-orange-400/25 bg-[var(--bh-panel)] p-6 space-y-3">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-orange-600 dark:text-orange-400">
+              Skills, Experience &amp; Contact
+            </h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {skillGroups.map((g) => (
+                <div key={g.label} className="rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3">
+                  <p className="font-mono text-xs font-bold uppercase">{g.label.replace("_", " ")}</p>
+                  <p className="mt-1 text-xs text-[var(--bh-muted)]">{g.items.join(" · ")}</p>
+                </div>
+              ))}
+            </div>
+            {experience.map((e) => (
+              <div key={e.company} className="rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3.5">
+                <p className="text-sm font-bold">{e.company} — {e.role}</p>
+                <p className="mt-1 text-xs text-[var(--bh-muted)]">{e.summary}</p>
+              </div>
+            ))}
+            <p className="font-mono text-xs text-[var(--bh-muted)]">
+              {education.degree} · {education.college} ({education.year}) · {profile.links.email}
+            </p>
+          </section>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -401,15 +512,28 @@ export function App() {
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setPaused((p) => !p)}
-          aria-pressed={paused}
-          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-ds-border bg-[var(--bh-panel)] px-3.5 font-mono text-xs text-[var(--bh-ink)] backdrop-blur-md transition-colors duration-300 ease-bento hover:border-orange-400 hover:text-orange-400 active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400"
-        >
-          {paused ? <Play size={12} /> : <Pause size={12} />}
-          <span>{paused ? "Resume Orbit" : "Pause Orbit"}</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setClassicView(true)}
+            aria-label="Classic View"
+            title="Classic View"
+            className="inline-flex min-h-11 sm:h-9 sm:min-h-0 items-center gap-1.5 rounded-full border border-ds-border bg-[var(--bh-panel)] px-3 font-mono text-xs text-[var(--bh-ink)] backdrop-blur-md transition-colors duration-300 ease-bento hover:border-orange-400 hover:text-orange-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400"
+          >
+            <FileText size={12} aria-hidden="true" />
+            <span className="hidden sm:inline">Classic View</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setPaused((p) => !p)}
+            aria-pressed={paused}
+            className="inline-flex min-h-11 sm:h-9 sm:min-h-0 items-center gap-1.5 rounded-full border border-ds-border bg-[var(--bh-panel)] px-3.5 font-mono text-xs text-[var(--bh-ink)] backdrop-blur-md transition-colors duration-300 ease-bento hover:border-orange-400 hover:text-orange-400 active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400"
+          >
+            {paused ? <Play size={12} /> : <Pause size={12} />}
+            <span>{paused ? "Resume Orbit" : "Pause Orbit"}</span>
+          </button>
+        </div>
       </header>
 
       {/* Fullscreen Atomic Electron Shells & Clickable Nodes */}
@@ -463,10 +587,10 @@ export function App() {
         </text>
 
         {/* Revolving Electron Nodes */}
-        {positions.map(({ spec, x, y }) => {
+        {positions.map(({ spec, x, y, labelOffsetX, labelOffsetY }) => {
           const isAct = spec.id === activeId
           const halfW = LABEL_HALF_W * nodeScale
-          const labelX = Math.min(view.x + view.w - halfW - 4, Math.max(view.x + halfW + 4, x))
+          const labelX = Math.min(view.x + view.w - halfW - 4, Math.max(view.x + halfW + 4, x + labelOffsetX))
           const labelDx = (labelX - x) / nodeScale
           return (
             <g
@@ -489,7 +613,7 @@ export function App() {
               }}
               aria-label={`Open ${spec.label}`}
               aria-pressed={isAct}
-              className="bh-node cursor-pointer outline-none"
+              className="bh-node cursor-pointer focus-visible:outline-2 focus-visible:outline-orange-300"
             >
               <circle r="22" fill="transparent" />
               <circle
@@ -507,7 +631,7 @@ export function App() {
               <circle r="4.2" fill="#ffffff" />
               <circle className="bh-node-ring" r="17" fill="none" stroke="#fed7aa" strokeWidth="1.5" />
 
-              <g transform={`translate(${labelDx}, 0)`}>
+              <g transform={`translate(${labelDx}, ${labelOffsetY})`}>
                 <rect
                   x={-LABEL_HALF_W}
                   y="16"
@@ -531,10 +655,27 @@ export function App() {
       </svg>
 
       {!activeSpec && (
-        <div className={`pointer-events-none fixed bottom-4 left-4 z-20 max-w-[calc(100vw-2rem)] truncate rounded-full border px-3.5 py-1.5 font-mono text-xs backdrop-blur-md ${isLight ? "border-orange-600/35 bg-[var(--bh-panel)] text-orange-700" : "border-orange-400/30 bg-black/70 text-orange-200"}`}>
-          <span className="md:hidden">Tap a node to open it</span>
-          <span className="hidden md:inline">Hover a node to pause the orbit, click it to open</span>
-        </div>
+        <>
+          <div className={`pointer-events-none fixed bottom-4 left-4 z-20 hidden max-w-[calc(100vw-2rem)] truncate rounded-full border px-3.5 py-1.5 font-mono text-xs backdrop-blur-md md:block ${isLight ? "border-orange-600/35 bg-[var(--bh-panel)] text-orange-700" : "border-orange-400/30 bg-black/70 text-orange-200"}`}>
+            Hover a node to pause the orbit, click it to open
+          </div>
+          <nav
+            aria-label="Electron sections"
+            className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-orange-400/30 bg-[var(--bh-panel)] px-3 py-2 backdrop-blur-md [mask-image:linear-gradient(to_right,transparent,black_14px,black_calc(100%-14px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
+          >
+            {electrons.map((e) => (
+              <button
+                key={e.id}
+                type="button"
+                onClick={() => setActiveId(e.id)}
+                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-orange-400/25 bg-[var(--bh-inset)] px-3.5 py-1.5 font-mono text-[11px] font-semibold text-[var(--bh-ink)]"
+              >
+                <span className="h-2 w-2 rounded-full" style={{ background: e.color }} />
+                <span>{e.label}</span>
+              </button>
+            ))}
+          </nav>
+        </>
       )}
 
       {/* Side-Top Pop-up Content Drawer when an Electron Node is Clicked */}
@@ -695,8 +836,18 @@ export function App() {
                       </div>
                     ))}
                   </div>
-                  <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=dark&bg_color=050711&hide_border=true&text_color=e2e8f0&icon_color=fb923c&title_color=38bdf8`} alt="GitHub stats" className="w-full rounded-xl border border-ds-border/60" />
-                  <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full rounded-xl border border-ds-border/60" />
+                  <TelemetryCardImg
+                    kind="github-stats"
+                    alt="GitHub stats"
+                    className="w-full rounded-xl border border-ds-border/60"
+                    fallbackClassName="rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3 text-xs text-[var(--bh-ink)]"
+                  />
+                  <TelemetryCardImg
+                    kind="leetcode"
+                    alt="LeetCode stats"
+                    className="w-full rounded-xl border border-ds-border/60"
+                    fallbackClassName="rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3 text-xs text-[var(--bh-ink)]"
+                  />
                 </div>
               )}
 
@@ -704,16 +855,16 @@ export function App() {
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2 rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3">
                     <span className="flex min-w-0 items-center gap-2 font-mono text-xs"><Mail size={14} className="shrink-0 text-orange-600 dark:text-orange-300" /> <span className="truncate">{profile.links.email}</span></span>
-                    <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded border border-orange-500/40 px-2.5 py-1 font-mono text-[11px] transition-colors duration-300 ease-bento hover:bg-orange-500/10">
+                    <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex min-h-11 sm:min-h-8 shrink-0 items-center gap-1 rounded border border-orange-500/40 px-2.5 py-1 font-mono text-[11px] transition-colors duration-300 ease-bento hover:bg-orange-500/10">
                       {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
-                      {copied === "email" ? "Copied" : "Copy"}
+                      {copied === "email" ? "Copied" : copied === "err:email" ? "Blocked" : "Copy"}
                     </button>
                   </div>
                   <div className="flex items-center justify-between gap-2 rounded-xl border border-ds-border/60 bg-[var(--bh-inset)] p-3">
                     <span className="flex min-w-0 items-center gap-2 font-mono text-xs"><Phone size={14} className="shrink-0 text-sky-600 dark:text-sky-300" /> <span className="truncate">{profile.links.phone}</span></span>
-                    <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded border border-sky-500/40 px-2.5 py-1 font-mono text-[11px] transition-colors duration-300 ease-bento hover:bg-orange-500/10">
+                    <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex min-h-11 sm:min-h-8 shrink-0 items-center gap-1 rounded border border-sky-500/40 px-2.5 py-1 font-mono text-[11px] transition-colors duration-300 ease-bento hover:bg-orange-500/10">
                       {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
-                      {copied === "phone" ? "Copied" : "Copy"}
+                      {copied === "phone" ? "Copied" : copied === "err:phone" ? "Blocked" : "Copy"}
                     </button>
                   </div>
                   <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">

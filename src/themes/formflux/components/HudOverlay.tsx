@@ -118,19 +118,19 @@ export function HudOverlay() {
             onClick={toggleMuted}
             title={muted ? "Enable typing SFX" : "Mute typing SFX"}
             aria-label={muted ? "Enable typing SFX" : "Mute typing SFX"}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-light-outline-variant/60 bg-light-surface-container-lowest/85 text-light-on-surface backdrop-blur-md transition duration-300 ease-bento hover:border-current dark:border-slate-700/70 dark:bg-[#070a14]/82 dark:text-slate-200"
+            className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-lg border border-light-outline-variant/60 bg-light-surface-container-lowest/85 text-light-on-surface backdrop-blur-md transition duration-300 ease-bento hover:border-current dark:border-slate-700/70 dark:bg-[#070a14]/82 dark:text-slate-200"
           >
             {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
           </button>
 
-          <InkThemeToggle className="h-9 w-9 rounded-lg border border-light-outline-variant/60 bg-light-surface-container-lowest/85 text-light-on-surface backdrop-blur-md hover:border-current dark:border-slate-700/70 dark:bg-[#070a14]/82 dark:text-slate-200" />
+          <InkThemeToggle className="h-11 w-11 sm:h-9 sm:w-9 rounded-lg border border-light-outline-variant/60 bg-light-surface-container-lowest/85 text-light-on-surface backdrop-blur-md hover:border-current dark:border-slate-700/70 dark:bg-[#070a14]/82 dark:text-slate-200" />
 
           <button
             type="button"
             onClick={() => setClassicView(true)}
             title="Classic Resume View"
             aria-label="Classic Resume View"
-            className="inline-flex h-9 min-w-9 justify-center items-center gap-1.5 rounded-lg border border-light-outline-variant/60 bg-light-surface-container-lowest/85 px-2.5 font-mono text-[11px] text-light-on-surface backdrop-blur-md transition duration-300 ease-bento hover:border-current dark:border-slate-700/70 dark:bg-[#070a14]/82 dark:text-slate-200"
+            className="inline-flex h-11 min-w-11 sm:h-9 sm:min-w-9 justify-center items-center gap-1.5 rounded-lg border border-light-outline-variant/60 bg-light-surface-container-lowest/85 px-2.5 font-mono text-[11px] text-light-on-surface backdrop-blur-md transition duration-300 ease-bento hover:border-current dark:border-slate-700/70 dark:bg-[#070a14]/82 dark:text-slate-200"
           >
             <BookOpen size={13} />
             <span className="hidden sm:inline">Classic View</span>
@@ -177,7 +177,7 @@ export function HudOverlay() {
                   }}
                   title={playing ? "Pause sculpture timeline" : "Play sculpture timeline"}
                   aria-label={playing ? "Pause sculpture timeline" : "Play sculpture timeline"}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-light-outline-variant/60 text-light-on-surface hover:border-current dark:border-slate-700 dark:text-slate-200"
+                  className="inline-flex h-10 w-10 sm:h-8 sm:w-8 items-center justify-center rounded-md border border-light-outline-variant/60 text-light-on-surface hover:border-current dark:border-slate-700 dark:text-slate-200"
                 >
                   {playing ? <Pause size={11} /> : <Play size={11} />}
                 </button>
@@ -189,7 +189,7 @@ export function HudOverlay() {
                   }}
                   title="Replay code assembly from 0.0s"
                   aria-label="Replay code assembly"
-                  className="inline-flex h-8 min-w-8 justify-center items-center gap-1 rounded-md border border-light-outline-variant/60 px-1.5 font-mono text-[11px] text-light-on-surface hover:border-current dark:border-slate-700 dark:text-slate-200"
+                  className="inline-flex h-10 min-w-10 sm:h-8 sm:min-w-8 justify-center items-center gap-1 rounded-md border border-light-outline-variant/60 px-2 font-mono text-[11px] text-light-on-surface hover:border-current dark:border-slate-700 dark:text-slate-200"
                 >
                   <RotateCcw size={10} />
                   <span className="hidden sm:inline">Replay</span>
@@ -202,7 +202,7 @@ export function HudOverlay() {
                   value={Math.min(uiTime, duration)}
                   onChange={(e) => seekTo(parseFloat(e.target.value))}
                   aria-label="Timeline scrubber"
-                  className="h-1.5 w-24 sm:w-36 cursor-pointer accent-current"
+                  className="h-7 sm:h-2 w-24 sm:w-36 cursor-pointer accent-current"
                   style={{ color: ep.accentHex }}
                 />
               </div>
@@ -277,7 +277,7 @@ export function HudOverlay() {
                 backgroundColor: `${ep.accentHex}24`,
                 color: ep.accentHex,
               }}
-              className="inline-flex h-9 min-w-0 flex-1 lg:flex-initial items-center justify-center gap-2 rounded-xl border px-3.5 font-mono text-xs font-bold backdrop-blur-md transition duration-300 ease-bento hover:brightness-110"
+              className="inline-flex h-11 sm:h-9 min-w-0 flex-1 lg:flex-initial items-center justify-center gap-2 rounded-xl border px-3.5 font-mono text-xs font-bold backdrop-blur-md transition duration-300 ease-bento hover:brightness-110"
             >
               <Eye size={14} className="shrink-0" />
               <span className="truncate">{chapterOpen ? "Hide Data" : `Inspect ${ep.chapter.title.split("—")[0].trim()}`}</span>
@@ -290,7 +290,7 @@ export function HudOverlay() {
                 onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
                 title="Command Palette (Ctrl+K)"
                 aria-label="Search portfolio"
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-light-outline-variant/60 bg-light-surface-container-lowest/90 px-3 font-mono text-[11px] text-light-on-surface backdrop-blur-md transition duration-300 ease-bento hover:border-current dark:border-slate-700/80 dark:bg-[#070a14]/88 dark:text-slate-200"
+                className="inline-flex h-11 min-w-11 sm:h-9 sm:min-w-0 items-center justify-center gap-1.5 rounded-xl border border-light-outline-variant/60 bg-light-surface-container-lowest/90 px-3 font-mono text-[11px] text-light-on-surface backdrop-blur-md transition duration-300 ease-bento hover:border-current dark:border-slate-700/80 dark:bg-[#070a14]/88 dark:text-slate-200"
               >
                 <Search size={12} />
                 <span className="hidden sm:inline">Ctrl+K</span>
@@ -303,7 +303,7 @@ export function HudOverlay() {
                 }
                 title="Switch portfolio version"
                 aria-label="Switch portfolio version"
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-light-outline-variant/60 bg-light-surface-container-lowest/90 px-3 font-mono text-[11px] text-light-on-surface backdrop-blur-md transition duration-300 ease-bento hover:border-current dark:border-slate-700/80 dark:bg-[#070a14]/88 dark:text-slate-200"
+                className="inline-flex h-11 min-w-11 sm:h-9 sm:min-w-0 items-center justify-center gap-1.5 rounded-xl border border-light-outline-variant/60 bg-light-surface-container-lowest/90 px-3 font-mono text-[11px] text-light-on-surface backdrop-blur-md transition duration-300 ease-bento hover:border-current dark:border-slate-700/80 dark:bg-[#070a14]/88 dark:text-slate-200"
               >
                 <Layers size={13} />
                 <span className="hidden sm:inline">Switch Version</span>

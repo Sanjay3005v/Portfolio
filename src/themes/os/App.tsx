@@ -12,6 +12,7 @@ import {
   User,
   Wifi,
 } from "lucide-react"
+import { usePortfolioConfig } from "../../data/portfolioStore"
 import { OS_APPS, getAppMeta, type OsAppId } from "./data/apps"
 import { OsWindow } from "./components/OsWindow"
 import { ThemeBoot } from "../../components/ThemeBoot"
@@ -48,6 +49,8 @@ type WindowState = {
 }
 
 export function App() {
+  const { config } = usePortfolioConfig()
+  const firstName = config.profile.name.split(/\s+/)[0] || config.profile.name
   const isLight = useInkTheme() === "light"
   const [booted, setBooted] = useState(false)
   const constraintsRef = useRef<HTMLDivElement | null>(null)
@@ -129,7 +132,7 @@ export function App() {
       {/* Top Menu Bar */}
       <header className="relative z-30 flex items-center justify-between border-b border-ds-border/70 bg-ds-surface/85 px-4 py-2 font-mono text-xs backdrop-blur-md">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="font-bold text-cyan">SanjayOS</span>
+          <span className="font-bold text-cyan">{firstName}OS</span>
           <span className="hidden truncate text-ds-text-dim sm:inline">
             {activeWin ? getAppMeta(activeWin.id).title : "Desktop"}
           </span>
@@ -157,7 +160,7 @@ export function App() {
                 dragConstraints={constraintsRef}
                 type="button"
                 onClick={() => openOrFocus(app.id)}
-                className="group flex w-full cursor-grab flex-col items-center gap-1.5 rounded-xl p-2 text-center transition-colors duration-300 ease-bento hover:bg-ds-surface/55 active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan sm:w-20"
+                className="group flex w-full cursor-grab flex-col items-center gap-1.5 rounded-xl p-2 text-center transition-colors duration-300 ease-bento hover:bg-ds-surface/55 active:cursor-grabbing focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan sm:w-24"
               >
                 <div
                   className="flex h-11 w-11 items-center justify-center rounded-xl border border-ds-border/80 bg-ds-surface/90 shadow-md transition-transform duration-300 ease-bento group-hover:scale-105 sm:h-10 sm:w-10"
@@ -209,8 +212,8 @@ export function App() {
       </div>
 
       {/* Bottom Dock */}
-      <footer className="relative z-30 flex justify-center px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="flex max-w-full items-center gap-1.5 overflow-x-auto rounded-2xl border border-ds-border bg-ds-surface/88 px-3 py-2 shadow-[var(--ds-shadow-surface)] backdrop-blur-xl">
+      <footer className="relative z-30 flex justify-center px-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="flex max-w-full items-center gap-1 overflow-x-auto rounded-2xl border border-ds-border bg-ds-surface/88 px-2.5 py-2 shadow-[var(--ds-shadow-surface)] backdrop-blur-xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-1.5 sm:px-3">
           {OS_APPS.map((app) => {
             const Icon = APP_ICONS[app.id]
             const isOpen = windows.some((w) => w.id === app.id)
@@ -221,7 +224,7 @@ export function App() {
                 onClick={() => openOrFocus(app.id)}
                 title={app.title}
                 aria-label={`Open ${app.title}`}
-                className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-ds-border/70 bg-ds-inset/90 transition-[transform,border-color] duration-300 ease-bento hover:-translate-y-1 hover:border-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan"
+                className="group relative flex h-11 w-9 shrink-0 items-center justify-center rounded-xl border border-ds-border/70 bg-ds-inset/90 transition-[transform,border-color] duration-300 ease-bento hover:-translate-y-1 hover:border-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan sm:h-10 sm:w-10"
                 style={{ color: app.accent }}
               >
                 <Icon size={18} />

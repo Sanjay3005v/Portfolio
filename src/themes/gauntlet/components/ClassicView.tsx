@@ -1,15 +1,15 @@
 import { Award, Box, ExternalLink, GraduationCap, Layers, Mail, Phone, Search, Trophy } from "lucide-react"
-import { liveJsonPortfolioData as portfolioData } from "../../../data/portfolioStore"
+import { getJsonPortfolioSnapshot, usePortfolioConfig } from "../../../data/portfolioStore"
 import type { PortfolioData } from "../types/portfolio"
 import { useGauntletStore } from "../store/useGauntletStore"
 import { InkThemeToggle } from "../../../ink/InkThemeToggle"
-
-const data = portfolioData as PortfolioData
 
 /**
  * Clean scrolling Resume View containing Sanjay V's full developer profile.
  */
 export function ClassicView() {
+  const { config } = usePortfolioConfig()
+  const data = getJsonPortfolioSnapshot(config) as PortfolioData
   const setClassicView = useGauntletStore((s) => s.setClassicView)
 
   return (

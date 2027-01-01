@@ -84,9 +84,9 @@ export function SkillsNebulaPanel({ onClose }: { onClose: () => void }) {
                   borderColor: isSelected ? color : "rgba(30,58,95,0.9)",
                   boxShadow: isSelected ? `0 0 0 3px ${color}26` : undefined,
                 }}
-                className="absolute z-20 flex h-10 w-10 items-center justify-center rounded-full border bg-hud-panel transition-colors"
+                className="absolute z-20 flex h-11 w-11 sm:h-10 sm:w-10 items-center justify-center rounded-full border bg-hud-panel text-ds-text transition-colors"
               >
-                <Icon size={16} className="text-slate-100" />
+                <Icon size={16} className="text-ds-text" />
               </motion.button>
             )
           })}
@@ -106,7 +106,7 @@ export function SkillsNebulaPanel({ onClose }: { onClose: () => void }) {
             {activeGroup.items.map((item) => (
               <span
                 key={item}
-                className="rounded-md border border-cyan/30 bg-cyan/10 px-2.5 py-1 font-mono text-xs text-slate-100"
+                className="rounded-md border border-cyan/35 bg-cyan/10 px-2.5 py-1 font-mono text-xs text-ds-text"
               >
                 {item}
               </span>
