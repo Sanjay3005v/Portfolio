@@ -6,6 +6,7 @@ import { HudOverlay } from "./components/HudOverlay"
 import { StoneModal } from "./components/StoneModal"
 import { ClassicView } from "./components/ClassicView"
 import { SnapFlashOverlay } from "./components/SnapFlashOverlay"
+import { WebGLErrorBoundary } from "./components/WebGLErrorBoundary"
 import { InkCanvasHost } from "./ink/InkThemeToggle"
 
 export function App() {
@@ -61,9 +62,14 @@ export function App() {
       ) : (
         <main className="relative h-svh w-full overflow-hidden bg-ink-void text-ink-text">
           <div className="h-full w-full select-none">
-            <GauntletScene isMobile={isMobile} />
+            <WebGLErrorBoundary
+              fallback={<ClassicView />}
+              onError={() => useGauntletStore.getState().setClassicView(true)}
+            >
+              <GauntletScene isMobile={isMobile} />
+            </WebGLErrorBoundary>
           </div>
-          <HudOverlay isMobile={isMobile} />
+          <HudOverlay />
           <SnapFlashOverlay />
           <StoneModal />
         </main>
