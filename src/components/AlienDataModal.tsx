@@ -18,18 +18,20 @@ import {
   Trophy,
   X,
 } from "lucide-react"
-import portfolioData from "../data/portfolio.json"
+import { getJsonPortfolioSnapshot, usePortfolioConfig } from "../data/portfolioStore"
 import { OMNITRIX_ALIENS, getAlienDisplayMeta, getAlienSpec } from "../data/omnitrix"
 import { useOmnitrixStore } from "../store/useOmnitrixStore"
 import type { PortfolioData } from "../types/portfolio"
 import { AlienSilhouetteBadge } from "./AlienSilhouetteBadge"
-
-const data = portfolioData as PortfolioData
+import { TelemetryCardImg } from "../components/TelemetryCards"
+import { copyTextSafe } from "../utils/clipboard"
 
 /**
  * Omnitrix DNA Data Slate opened alongside the transformed 3D watch.
  */
 export function AlienDataModal() {
+  const { config } = usePortfolioConfig()
+  const data = getJsonPortfolioSnapshot(config) as PortfolioData
   const reduced = useReducedMotion()
   const watchVersion = useOmnitrixStore((s) => s.watchVersion)
   const phase = useOmnitrixStore((s) => s.phase)
@@ -37,7 +39,8 @@ export function AlienDataModal() {
   const switchTransformedAlien = useOmnitrixStore((s) => s.switchTransformedAlien)
   const detransform = useOmnitrixStore((s) => s.detransform)
 
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState<"idle" | "copied" | "error">("idle")
+  const [msgCopied, setMsgCopied] = useState<"idle" | "copied" | "error">("idle")
   const [formState, setFormState] = useState({ name: "", email: "", message: "" })
   const [sentNotice, setSentNotice] = useState(false)
   const sheetTouchY = useRef<number | null>(null)
@@ -56,10 +59,17 @@ export function AlienDataModal() {
   const specMeta = spec ? getAlienDisplayMeta(spec, watchVersion) : null
   const activeIdx = spec ? OMNITRIX_ALIENS.findIndex((a) => a.id === spec.id) : 0
 
-  function copyEmail() {
-    void navigator.clipboard?.writeText(data.links.email)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1800)
+  async function copyEmail() {
+    const ok = await copyTextSafe(data.links.email)
+    setCopied(ok ? "copied" : "error")
+    setTimeout(() => setCopied("idle"), 2000)
+  }
+
+  async function copyDraftMessage() {
+    const draft = `To: ${data.links.email}\nFrom: ${formState.name || "Visitor"} (${formState.email || "no-email"})\n\n${formState.message}`
+    const ok = await copyTextSafe(draft)
+    setMsgCopied(ok ? "copied" : "error")
+    setTimeout(() => setMsgCopied("idle"), 2200)
   }
 
   function handleContactSubmit(e: FormEvent) {
@@ -76,8 +86,8 @@ export function AlienDataModal() {
   const backendGroups = data.skillGroups.filter((g) =>
     ["languages", "database", "cloud", "api_tools"].includes(g.label),
   )
-  const frontendAiGroups = data.skillGroups.filter((g) =>
-    ["frontend", "ai_skills", "soft_skills"].includes(g.label),
+  const frontendAiGroups = data.skillGroups.filter(
+    (g) => !["languages", "database", "cloud", "api_tools"].includes(g.label),
   )
 
   return (
@@ -120,7 +130,7 @@ export function AlienDataModal() {
                 <div className="flex min-w-0 items-center gap-3">
                   <AlienSilhouetteBadge alien={spec} version={watchVersion} size="lg" active />
                   <div className="min-w-0">
-                    <p className="truncate font-mono text-[10px] font-bold uppercase tracking-widest text-omni-neon">
+                    <p className="truncate font-mono text-[11px] font-bold uppercase tracking-widest text-omni-neon">
                       DNA #{spec.code} · {specMeta?.name ?? spec.alienName} ({specMeta?.species ?? spec.species})
                     </p>
                     <h2
@@ -137,7 +147,7 @@ export function AlienDataModal() {
                   onClick={() => detransform(false)}
                   aria-label="De-transform and return to watch"
                   title="De-transform (Esc)"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-border bg-ink-elevated text-ink-muted transition hover:border-omni-neon hover:text-omni-neon"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-ink-border bg-ink-elevated text-ink-muted transition duration-300 ease-bento hover:border-omni-neon hover:text-omni-neon"
                 >
                   <X size={15} />
                 </button>
@@ -156,7 +166,7 @@ export function AlienDataModal() {
                   </div>
                   <p className="leading-relaxed text-ink-text">{data.synopsis}</p>
                   <div className="space-y-2">
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-omni-neon">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-omni-neon">
                       Core Highlights
                     </p>
                     <ul className="space-y-1.5">
@@ -183,7 +193,7 @@ export function AlienDataModal() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-sm font-bold text-parchment">{grp.title}</h3>
-                        <span className="font-mono text-[10px] text-ink-muted">{grp.comment}</span>
+                        <span className="font-mono text-[11px] text-ink-muted">{grp.comment}</span>
                       </div>
                       <div className="mt-2.5 flex flex-wrap gap-2">
                         {grp.items.map((item) => (
@@ -210,7 +220,7 @@ export function AlienDataModal() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-sm font-bold text-parchment">{grp.title}</h3>
-                        <span className="font-mono text-[10px] text-ink-muted">{grp.comment}</span>
+                        <span className="font-mono text-[11px] text-ink-muted">{grp.comment}</span>
                       </div>
                       <div className="mt-2.5 flex flex-wrap gap-2">
                         {grp.items.map((item) => (
@@ -255,7 +265,7 @@ export function AlienDataModal() {
                   </div>
 
                   <div>
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-omni-neon">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-omni-neon">
                       Technology Stack
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
@@ -461,14 +471,14 @@ export function AlienDataModal() {
               {/* 10. CANNONBOLT — Hackathon Wins & DSA Metrics */}
               {spec.id === "cannonbolt" && (
                 <div className="space-y-4">
-                  <div className="grid grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-3">
                     {data.achievements.map((m) => (
                       <div
                         key={m.label}
                         className="rounded-xl border border-ink-border/70 bg-ink-deep/90 p-3 text-center"
                       >
                         <p className="font-mono text-sm font-bold text-omni-neon">{m.value}</p>
-                        <p className="mt-0.5 font-mono text-[10px] text-ink-muted">{m.label}</p>
+                        <p className="mt-0.5 font-mono text-[11px] text-ink-muted">{m.label}</p>
                       </div>
                     ))}
                   </div>
@@ -523,19 +533,19 @@ export function AlienDataModal() {
                       <Flame size={12} /> Live Coding Profiles
                     </p>
                     <div className="overflow-hidden rounded-xl border border-ink-border bg-ink-deep p-2">
-                      <img
-                        src={`https://leetcard.jacoblin.cool/${data.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&ext=heatmap`}
+                      <TelemetryCardImg
+                        kind="leetcode"
                         alt="LeetCode live stats"
                         className="w-full rounded-lg"
-                        loading="lazy"
+                        fallbackClassName="rounded-lg bg-ink-panel p-3 text-xs text-parchment"
                       />
                     </div>
                     <div className="overflow-hidden rounded-xl border border-ink-border bg-ink-deep p-2">
-                      <img
-                        src={`https://github-readme-stats.vercel.app/api?username=${data.githubUsername}&show_icons=true&theme=tokyonight&hide_border=true`}
+                      <TelemetryCardImg
+                        kind="github-stats"
                         alt="GitHub live stats"
                         className="w-full rounded-lg"
-                        loading="lazy"
+                        fallbackClassName="rounded-lg bg-ink-panel p-3 text-xs text-parchment"
                       />
                     </div>
                   </div>
@@ -552,10 +562,10 @@ export function AlienDataModal() {
                     <button
                       type="button"
                       onClick={copyEmail}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-omni-neon/40 bg-ink-elevated px-2.5 py-1 font-mono text-[10px] font-semibold text-omni-neon hover:border-omni-neon"
+                      className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-omni-neon/40 bg-ink-elevated px-2.5 py-1 font-mono text-[11px] font-semibold text-omni-neon transition-colors duration-300 ease-bento hover:border-omni-neon"
                     >
-                      {copied ? <Check size={11} /> : <Copy size={11} />}
-                      {copied ? "Copied" : "Copy"}
+                      {copied === "copied" ? <Check size={11} /> : <Copy size={11} />}
+                      {copied === "copied" ? "Copied" : copied === "error" ? "Blocked" : "Copy"}
                     </button>
                   </div>
 
@@ -597,40 +607,53 @@ export function AlienDataModal() {
                     onSubmit={handleContactSubmit}
                     className="space-y-2.5 rounded-xl bg-ink-deep/90 p-4"
                   >
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-jade">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-jade">
                       Send Message
                     </p>
                     <input
                       type="text"
                       required
+                      aria-label="Your Name"
                       placeholder="Your Name"
                       value={formState.name}
                       onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment placeholder:text-ink-muted/60"
+                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment transition-colors duration-300 ease-bento placeholder:text-ink-muted/60 focus:border-omni-neon focus-visible:outline-2 focus-visible:outline-omni-neon"
                     />
                     <input
                       type="email"
                       required
+                      aria-label="Your Email"
                       placeholder="Your Email"
                       value={formState.email}
                       onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment placeholder:text-ink-muted/60"
+                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment transition-colors duration-300 ease-bento placeholder:text-ink-muted/60 focus:border-omni-neon focus-visible:outline-2 focus-visible:outline-omni-neon"
                     />
                     <textarea
                       required
+                      aria-label="Message"
                       rows={3}
                       placeholder="Project idea or opportunity..."
                       value={formState.message}
                       onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment placeholder:text-ink-muted/60"
+                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment transition-colors duration-300 ease-bento placeholder:text-ink-muted/60 focus:border-omni-neon focus-visible:outline-2 focus-visible:outline-omni-neon"
                     />
-                    <button
-                      type="submit"
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-jade px-4 py-2 font-mono text-xs font-bold text-ink-void transition hover:bg-omni-neon"
-                    >
-                      <Send size={13} />
-                      {sentNotice ? "Mail Client Opened!" : "Send Email"}
-                    </button>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="submit"
+                        className="inline-flex min-h-11 sm:min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-jade px-4 py-2 font-mono text-xs font-bold text-ink-void transition duration-300 ease-bento hover:bg-omni-neon"
+                      >
+                        <Send size={13} />
+                        {sentNotice ? "Mail App Triggered" : "Open Mail App"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={copyDraftMessage}
+                        className="inline-flex min-h-11 sm:min-h-9 items-center justify-center gap-1 rounded-lg border border-omni-neon/40 bg-ink-elevated px-3 py-2 font-mono text-xs font-semibold text-omni-neon transition hover:border-omni-neon"
+                      >
+                        {msgCopied === "copied" ? <Check size={12} /> : <Copy size={12} />}
+                        {msgCopied === "copied" ? "Draft Copied" : msgCopied === "error" ? "Blocked" : "Copy Draft"}
+                      </button>
+                    </div>
                   </form>
                 </div>
               )}
@@ -641,7 +664,7 @@ export function AlienDataModal() {
               <button
                 type="button"
                 onClick={() => switchTransformedAlien(-1)}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-ink-muted transition hover:bg-ink-elevated hover:text-parchment"
+                className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 py-1 text-ink-muted transition duration-300 ease-bento hover:bg-ink-elevated hover:text-parchment"
               >
                 <ChevronLeft size={14} /> Prev
               </button>
@@ -650,7 +673,7 @@ export function AlienDataModal() {
                 <button
                   type="button"
                   onClick={() => detransform(true)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-omni-neon/40 bg-jade/15 px-2.5 py-1 text-[11px] font-semibold text-omni-neon transition hover:bg-jade/25"
+                  className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-omni-neon/40 bg-jade/15 px-2.5 py-1 text-[11px] font-semibold text-omni-neon transition duration-300 ease-bento hover:bg-jade/25"
                 >
                   <RotateCcw size={12} /> Re-dial
                 </button>
@@ -662,7 +685,7 @@ export function AlienDataModal() {
               <button
                 type="button"
                 onClick={() => switchTransformedAlien(1)}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-ink-muted transition hover:bg-ink-elevated hover:text-parchment"
+                className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 py-1 text-ink-muted transition duration-300 ease-bento hover:bg-ink-elevated hover:text-parchment"
               >
                 Next <ChevronRight size={14} />
               </button>

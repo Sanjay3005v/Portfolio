@@ -484,12 +484,13 @@ export function getAfHologramTexture(holoUrl: string): THREE.CanvasTexture {
   const cached = holoTextureCache.get(holoUrl)
   if (cached) return cached
 
-  const size = 512
+  const size = 1024
   const [canvas, ctx] = makeCanvas(size)
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace
-  tex.anisotropy = 8
-  tex.minFilter = THREE.LinearFilter
+  tex.anisotropy = 16
+  tex.generateMipmaps = true
+  tex.minFilter = THREE.LinearMipmapLinearFilter
   tex.magFilter = THREE.LinearFilter
   holoTextureCache.set(holoUrl, tex)
 
@@ -497,19 +498,22 @@ export function getAfHologramTexture(holoUrl: string): THREE.CanvasTexture {
   img.crossOrigin = "anonymous"
   img.onload = () => {
     ctx.clearRect(0, 0, size, size)
+    ctx.imageSmoothingEnabled = true
+    ctx.imageSmoothingQuality = "high"
 
-    const maxW = size - 48
-    const maxH = size - 24
+    const bottomPad = Math.round(size * 0.07)
+    const maxW = size - 128
+    const maxH = size - bottomPad - 48
     const ratio = Math.min(maxW / img.width, maxH / img.height)
-    const drawW = img.width * ratio
-    const drawH = img.height * ratio
-    const dx = (size - drawW) / 2
-    const dy = size - 10 - drawH
+    const drawW = Math.round(img.width * ratio)
+    const drawH = Math.round(img.height * ratio)
+    const dx = Math.round((size - drawW) / 2)
+    const dy = size - bottomPad - drawH
 
-    // Subtle emerald outer hologram aura behind the crisp shaded sprite
+    // Soft emerald outer hologram aura behind the crisp shaded sprite
     ctx.save()
-    ctx.shadowColor = "rgba(138, 255, 52, 0.72)"
-    ctx.shadowBlur = 18
+    ctx.shadowColor = "rgba(138, 255, 52, 0.55)"
+    ctx.shadowBlur = 14
     ctx.drawImage(img, dx, dy, drawW, drawH)
     ctx.restore()
 
