@@ -71,6 +71,11 @@ const COVER_BG: Record<CoverVariant, { bg: string; accent: string; stripe?: stri
     accent: "#dcfce7",
     stripe: "#4ade80",
   },
+  map: {
+    bg: "linear-gradient(145deg, #082f49 0%, #0e7490 55%, #14b8a6 100%)",
+    accent: "#ccfbf1",
+    stripe: "#2dd4bf",
+  },
   hexaware: {
     bg: "linear-gradient(145deg, #0a192f 0%, #0f766e 55%, #1db954 100%)",
     accent: "#ffffff",
@@ -376,6 +381,16 @@ function VariantArtwork({ variant, size }: { variant: CoverVariant; size: number
           <ellipse cx="32" cy="18" rx="16" ry="6" fill="#FFFFFF" />
           <path d="M16 18v12c0 3.3 7.2 6 16 6s16-2.7 16-6V18" stroke="#FFFFFF" strokeWidth="3" />
           <path d="M16 30v14c0 3.3 7.2 6 16 6s16-2.7 16-6V30" stroke="#6EE7B7" strokeWidth="3" />
+        </svg>
+      )
+
+    case "map":
+      return (
+        <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <circle cx="32" cy="32" r="20" stroke="#99F6E4" strokeWidth="3" />
+          <path d="M16 36c6-10 14-8 18-2s10 4 14-8" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" />
+          <circle cx="20" cy="32" r="3.5" fill="#FDE047" />
+          <circle cx="46" cy="26" r="3.5" fill="#2DD4BF" />
         </svg>
       )
 

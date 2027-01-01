@@ -13,7 +13,7 @@ export function HomeBasePanel({ onClose }: { onClose: () => void }) {
       <div className="mt-3">
         <div className="inline-flex items-center gap-2 rounded-full border border-cyan/30 bg-cyan/10 px-3 py-1 font-mono text-[11px] text-cyan">
           <span className="h-2 w-2 rounded-full bg-emerald animate-pulse" />
-          STATUS: ACTIVE MISSION
+          Active mission
         </div>
         <h1 className="mt-3 text-2xl font-bold tracking-tight text-ds-text sm:text-3xl">
           {profile.name}
@@ -39,7 +39,7 @@ export function HomeBasePanel({ onClose }: { onClose: () => void }) {
             <p className="font-mono text-base font-bold text-cyan sm:text-lg">
               {a.value}
             </p>
-            <p className="mt-0.5 font-mono text-[10px] text-text-dim">{a.label}</p>
+            <p className="mt-0.5 font-mono text-[11px] text-text-dim">{a.label}</p>
           </div>
         ))}
       </div>

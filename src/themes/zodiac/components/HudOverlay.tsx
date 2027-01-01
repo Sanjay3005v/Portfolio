@@ -1,13 +1,11 @@
 import { useRef } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { ChevronLeft, ChevronRight, FileText, Sparkles, Volume2, VolumeX } from "lucide-react"
-import portfolioData from "../data/portfolio.json"
+import { getJsonPortfolioSnapshot, usePortfolioConfig } from "../../../data/portfolioStore"
 import { PORTFOLIO_NODES, getPortfolioNode } from "../data/zodiac"
 import { useVaultStore } from "../store/useVaultStore"
 import { InkThemeToggle } from "../../../ink/InkThemeToggle"
 import type { PortfolioData } from "../types/portfolio"
-
-const data = portfolioData as PortfolioData
 
 /**
  * Clean Minimal Portfolio HUD:
@@ -15,6 +13,8 @@ const data = portfolioData as PortfolioData
  * - Bottom: Accessible keyboard bar / mobile swipeable navigator across all 12 sections
  */
 export function HudOverlay({ isMobile }: { isMobile: boolean }) {
+  const { config } = usePortfolioConfig()
+  const data = getJsonPortfolioSnapshot(config) as PortfolioData
   const activeId = useVaultStore((s) => s.activeId)
   const hoveredId = useVaultStore((s) => s.hoveredId)
   const focusedIndex = useVaultStore((s) => s.focusedIndex)
@@ -44,7 +44,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
             >
               {data.name}
             </h1>
-            <p className="truncate font-mono text-[9px] text-jade-bright sm:text-[10px]">
+            <p className="truncate font-mono text-[11px] text-jade-bright">
               {data.title}
             </p>
           </div>
@@ -56,7 +56,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
               type="button"
               onClick={toggleAlignAll}
               title="Align all 12 Zodiac Talismans"
-              className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-2.5 font-mono text-[11px] font-semibold backdrop-blur-md transition sm:px-3 ${
+              className={`inline-flex h-11 sm:h-9 items-center gap-1.5 rounded-full border px-3 font-mono text-[11px] font-semibold backdrop-blur-md transition duration-300 ease-bento ${
                 alignAll
                   ? "border-gold bg-gold/25 text-gold shadow-[0_0_16px_rgba(226,184,87,0.4)]"
                   : "border-ink-border bg-ink-panel/88 text-ink-text hover:border-gold hover:text-gold"
@@ -72,21 +72,22 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
             onClick={toggleMuted}
             title={muted ? "Unmute sound effects" : "Mute sound effects"}
             aria-label={muted ? "Unmute sound effects" : "Mute sound effects"}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink-border bg-ink-panel/88 font-mono text-xs text-ink-text backdrop-blur-md transition hover:border-gold hover:text-gold"
+            className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-ink-border bg-ink-panel/88 font-mono text-xs text-ink-text backdrop-blur-md transition duration-300 ease-bento hover:border-gold hover:text-gold"
           >
             {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
           </button>
 
-          <InkThemeToggle className="h-9 w-9 rounded-full border border-ink-border bg-ink-panel/88 text-ink-text backdrop-blur-md hover:border-gold hover:text-gold" />
+          <InkThemeToggle className="h-11 w-11 sm:h-9 sm:w-9 rounded-full border border-ink-border bg-ink-panel/88 text-ink-text backdrop-blur-md hover:border-gold hover:text-gold" />
 
           <button
             type="button"
             onClick={() => setClassicView(true)}
             title="Classic Resume View"
-            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-jade/55 bg-jade/15 px-2.5 font-mono text-[11px] font-semibold text-jade-bright backdrop-blur-md transition hover:bg-jade/25 sm:px-3.5 sm:text-xs"
+            aria-label="Classic Resume View"
+            className="inline-flex h-11 min-w-11 sm:h-9 sm:min-w-9 justify-center items-center gap-1.5 rounded-full border border-jade/55 bg-jade/15 px-2.5 font-mono text-[11px] font-semibold text-jade-bright backdrop-blur-md transition duration-300 ease-bento hover:bg-jade/25 sm:px-3.5 sm:text-xs"
           >
             <FileText size={14} />
-            <span className="hidden min-[380px]:inline">Classic View</span>
+            <span className="hidden sm:inline">Classic View</span>
           </button>
         </div>
       </header>
@@ -107,7 +108,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
         >
           {isMobile ? (
             <>
-              <p className="font-mono text-[10px] text-ink-muted/90">
+              <p className="rounded-full bg-ink-panel/85 px-3 py-0.5 font-mono text-[11px] text-ink-muted backdrop-blur-md">
                 Swipe screen to spin · Tap stone or card to open
               </p>
               <div className="pointer-events-auto flex w-full max-w-md items-center justify-between gap-2 rounded-2xl border border-gold/40 bg-ink-panel/92 px-3 py-2 backdrop-blur-md">
@@ -115,7 +116,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
                 type="button"
                 onClick={() => stepFocus(-1)}
                 aria-label="Previous section"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink-deep text-parchment"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink-deep text-parchment transition-colors duration-300 ease-bento hover:text-gold"
               >
                 <ChevronLeft size={16} />
               </button>
@@ -138,7 +139,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
                   <p className="truncate text-xs font-bold text-parchment">
                     {focusedSpec.sectionTitle}
                   </p>
-                  <p className="truncate font-mono text-[10px] text-jade-bright">
+                  <p className="truncate font-mono text-[11px] text-jade-bright">
                     {focusedSpec.subtitle}
                   </p>
                 </div>
@@ -148,7 +149,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
                 type="button"
                 onClick={() => stepFocus(1)}
                 aria-label="Next section"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink-deep text-parchment"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ink-deep text-parchment transition-colors duration-300 ease-bento hover:text-gold"
               >
                 <ChevronRight size={16} />
               </button>
@@ -186,7 +187,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
                       type="button"
                       onClick={() => openSection(node.id)}
                       title={`${node.sectionTitle} — ${node.subtitle}`}
-                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[10px] transition ${
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 font-mono text-[11px] transition duration-300 ease-bento ${
                         isHovered || isSelected
                           ? "bg-gold/20 font-bold text-gold"
                           : "text-ink-muted hover:bg-ink-elevated hover:text-parchment"
@@ -210,7 +211,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
           )}
 
           {!isMobile && (
-            <p className="font-mono text-[10px] text-ink-muted/85">
+            <p className="font-mono text-[11px] text-ink-muted/85">
               Drag anywhere or scroll to rotate · Click any medallion or section below to inspect
             </p>
           )}

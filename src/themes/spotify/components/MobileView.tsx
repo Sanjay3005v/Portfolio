@@ -104,8 +104,38 @@ export function MobileView({ state }: { state: SpotifyPlayerState }) {
 
   return (
     <div className="flex h-svh w-full flex-col overflow-hidden bg-[#121212] text-white select-none md:hidden">
+      {/* Persistent Mobile Quick Utilities on non-Home views */}
+      {view.kind !== "home" && (
+        <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#121212] px-4 py-2">
+          <span className="truncate font-mono text-[11px] font-semibold text-[#b3b3b3]">
+            {SPOTIFY_STATS.profile.name} // Player
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
+              aria-label="Open command palette"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2a2a2a] text-[#b3b3b3] hover:text-white"
+            >
+              <Search size={15} />
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                window.dispatchEvent(new CustomEvent("switch-portfolio-theme", { detail: null }))
+              }
+              aria-label="Switch portfolio theme"
+              className="flex h-10 items-center gap-1.5 rounded-full bg-[#2a2a2a] px-3 text-[11px] font-bold text-[#b3b3b3] hover:text-white"
+            >
+              <Layers size={14} />
+              <span>Themes</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* MAIN SCROLLABLE AREA */}
-      <div className="min-h-0 flex-1 overflow-y-auto pb-36">
+      <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-44">
         {/* HOME VIEW */}
         {view.kind === "home" && (
           <div className="px-4 pt-3">
@@ -116,7 +146,7 @@ export function MobileView({ state }: { state: SpotifyPlayerState }) {
                   type="button"
                   onClick={onOpenContact}
                   aria-label="Open Sanjay profile & contact"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1ed760] text-xs font-black text-black"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1ed760] text-xs font-black text-black"
                 >
                   S
                 </button>
@@ -125,7 +155,7 @@ export function MobileView({ state }: { state: SpotifyPlayerState }) {
                     key={chip}
                     type="button"
                     onClick={() => setHomeChip(chip)}
-                    className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-medium transition ${
+                    className={`min-h-10 shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-medium transition duration-300 ease-bento ${
                       homeChip === chip
                         ? "bg-[#1ed760] font-bold text-black"
                         : "bg-[#2a2a2a] text-white"
@@ -137,12 +167,21 @@ export function MobileView({ state }: { state: SpotifyPlayerState }) {
               </div>
               <button
                 type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
+                aria-label="Open command palette"
+                title="Command Palette"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2a2a2a] text-[#b3b3b3] transition-colors duration-300 ease-bento hover:text-white"
+              >
+                <Search size={15} />
+              </button>
+              <button
+                type="button"
                 onClick={() =>
                   window.dispatchEvent(new CustomEvent("switch-portfolio-theme", { detail: null }))
                 }
                 aria-label="Switch portfolio theme"
                 title="Switch portfolio theme"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#2a2a2a] text-[#b3b3b3] hover:text-white"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2a2a2a] text-[#b3b3b3] transition-colors duration-300 ease-bento hover:text-white"
               >
                 <Layers size={15} />
               </button>
@@ -176,12 +215,12 @@ export function MobileView({ state }: { state: SpotifyPlayerState }) {
               }}
             >
               <div className="min-w-0">
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#b8f347] px-2 py-0.5 text-[9px] font-black tracking-wider text-black uppercase">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#b8f347] px-2 py-0.5 text-[10px] font-black tracking-wider text-black uppercase">
                   <Sparkles size={10} /> 2026 Wrapped
                 </span>
                 <p className="mt-1.5 text-[16px] font-black text-white">Your Year in Code</p>
                 <p className="truncate text-[11px] text-white/80">
-                  350+ LeetCode · 200d streak · 2× 1st Place
+                  {SPOTIFY_STATS.achievements.map((a) => `${a.value} ${a.label}`).join(" · ")}
                 </p>
               </div>
               <span className="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-[11px] font-bold text-black">
@@ -299,8 +338,9 @@ export function MobileView({ state }: { state: SpotifyPlayerState }) {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search tracks, projects, and skills"
                 placeholder="What do you want to listen to?"
-                className="w-full bg-transparent px-2.5 text-[14px] font-medium text-black placeholder-[#535353] focus:outline-none"
+                className="w-full rounded bg-transparent px-2.5 text-[14px] font-medium text-black placeholder-[#535353] focus-visible:outline-2 focus-visible:outline-black"
               />
               {searchQuery && (
                 <button
@@ -587,7 +627,7 @@ export function MobileView({ state }: { state: SpotifyPlayerState }) {
             </div>
           </div>
         )}
-      </div>
+      </main>
 
       {/* STICKY MINI-PLAYER + BOTTOM NAV */}
       <div className="fixed inset-x-0 bottom-0 z-40">
@@ -613,6 +653,7 @@ export function MobileView({ state }: { state: SpotifyPlayerState }) {
                 onToggleLike(currentTrack.id)
               }}
               aria-label="Like"
+              className="flex h-10 w-10 items-center justify-center rounded-full"
             >
               <Heart
                 size={18}
@@ -627,7 +668,7 @@ export function MobileView({ state }: { state: SpotifyPlayerState }) {
                 onTogglePlay()
               }}
               aria-label={isPlaying ? "Pause" : "Play"}
-              className="text-white"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-white"
             >
               {isPlaying ? <Pause size={22} fill="currentColor" /> : <Play size={22} fill="currentColor" />}
             </button>
@@ -641,50 +682,50 @@ export function MobileView({ state }: { state: SpotifyPlayerState }) {
         {/* Bottom Navigation Bar */}
         <nav
           aria-label="Mobile Navigation"
-          className="flex h-16 items-center justify-around bg-gradient-to-t from-black via-black/95 to-black/85 px-2 backdrop-blur-md"
+          className="flex h-16 items-center justify-around bg-gradient-to-t from-black via-black/95 to-black/85 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
         >
           <button
             type="button"
             onClick={() => setView({ kind: "home" })}
-            className={`flex flex-col items-center gap-1 ${
+            className={`flex min-h-11 flex-col items-center justify-center gap-1 px-2 transition-colors duration-300 ease-bento ${
               view.kind === "home" ? "text-white" : "text-[#b3b3b3]"
             }`}
           >
             <HomeIcon active={view.kind === "home"} size={22} />
-            <span className="text-[10px] font-medium">Home</span>
+            <span className="text-[11px] font-medium">Home</span>
           </button>
 
           <button
             type="button"
             onClick={() => setView({ kind: "search" })}
-            className={`flex flex-col items-center gap-1 ${
+            className={`flex min-h-11 flex-col items-center justify-center gap-1 px-2 transition-colors duration-300 ease-bento ${
               view.kind === "search" || view.kind === "category" ? "text-white" : "text-[#b3b3b3]"
             }`}
           >
             <Search size={22} />
-            <span className="text-[10px] font-medium">Search</span>
+            <span className="text-[11px] font-medium">Search</span>
           </button>
 
           <button
             type="button"
             onClick={() => setView({ kind: "library" })}
-            className={`flex flex-col items-center gap-1 ${
+            className={`flex min-h-11 flex-col items-center justify-center gap-1 px-2 transition-colors duration-300 ease-bento ${
               view.kind === "library" || view.kind === "collection"
                 ? "text-white"
                 : "text-[#b3b3b3]"
             }`}
           >
             <LibraryIcon active={view.kind === "library"} size={22} />
-            <span className="text-[10px] font-medium">Your Library</span>
+            <span className="text-[11px] font-medium">Your Library</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenResume}
-            className="flex flex-col items-center gap-1 text-[#b3b3b3] hover:text-white"
+            className="flex min-h-11 flex-col items-center justify-center gap-1 px-2 text-[#b3b3b3] transition-colors duration-300 ease-bento hover:text-white"
           >
             <FileText size={22} />
-            <span className="text-[10px] font-medium">Resume</span>
+            <span className="text-[11px] font-medium">Resume</span>
           </button>
         </nav>
       </div>

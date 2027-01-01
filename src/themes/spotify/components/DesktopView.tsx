@@ -145,7 +145,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
             type="button"
             onClick={() => setView({ kind: "home" })}
             aria-label="Spotify Portfolio Home"
-            className="mx-2 flex h-8 w-8 items-center justify-center text-white transition hover:scale-105"
+            className="mx-2 flex h-8 w-8 items-center justify-center text-white transition duration-300 ease-bento hover:scale-105"
           >
             <SpotifyLogoSvg size={32} />
           </button>
@@ -155,12 +155,12 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
             onClick={() => setView({ kind: "home" })}
             aria-label="Home"
             title="Home"
-            className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1f1f1f] text-white transition hover:scale-105 hover:bg-[#2a2a2a]"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-[#1f1f1f] text-white transition duration-300 ease-bento hover:scale-105 hover:bg-[#2a2a2a]"
           >
             <HomeIcon active={view.kind === "home"} size={22} />
           </button>
 
-          <div className="flex h-12 w-[260px] items-center rounded-full bg-[#1f1f1f] px-3.5 transition focus-within:ring-2 focus-within:ring-white hover:bg-[#2a2a2a] lg:w-[360px] xl:w-[440px]">
+          <div className="flex h-12 w-[220px] items-center rounded-full bg-[#1f1f1f] px-3.5 transition duration-300 ease-bento focus-within:ring-2 focus-within:ring-white hover:bg-[#2a2a2a] lg:w-[280px] xl:w-[330px]">
             <Search size={20} className="shrink-0 text-[#b3b3b3]" />
             <input
               type="text"
@@ -174,7 +174,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
               }}
               placeholder="What do you want to play?"
               aria-label="Search projects, skills, and experience"
-              className="w-full bg-transparent px-3 text-[14px] text-white placeholder-[#b3b3b3] focus:outline-none"
+              className="w-full rounded bg-transparent px-3 text-[14px] text-white placeholder-[#b3b3b3] focus-visible:outline-2 focus-visible:outline-white"
             />
             {searchQuery && (
               <button
@@ -192,7 +192,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
               onClick={() => setView({ kind: "search" })}
               aria-label="Browse all categories"
               title="Browse"
-              className={`ml-2.5 shrink-0 transition hover:scale-105 ${
+              className={`ml-2.5 shrink-0 transition duration-300 ease-bento hover:scale-105 ${
                 view.kind === "search" ? "text-white" : "text-[#b3b3b3] hover:text-white"
               }`}
             >
@@ -201,33 +201,33 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 lg:gap-4">
-          <nav className="hidden items-center gap-4 lg:flex">
+        <div className="flex shrink-0 items-center gap-2 xl:gap-3">
+          <nav className="hidden items-center gap-3 xl:gap-4 lg:flex">
             <button
               type="button"
               onClick={() => setView({ kind: "collection", collectionId: "side-projects" })}
-              className="text-[14px] font-bold text-[#b3b3b3] transition hover:scale-[1.03] hover:text-white"
+              className="text-[14px] font-bold text-[#b3b3b3] transition duration-300 ease-bento hover:scale-[1.03] hover:text-white"
             >
               Projects
             </button>
             <button
               type="button"
               onClick={() => setView({ kind: "collection", collectionId: "tech-stack" })}
-              className="text-[14px] font-bold text-[#b3b3b3] transition hover:scale-[1.03] hover:text-white"
+              className="text-[14px] font-bold text-[#b3b3b3] transition duration-300 ease-bento hover:scale-[1.03] hover:text-white"
             >
               Skills
             </button>
             <button
               type="button"
               onClick={() => setView({ kind: "collection", collectionId: "hexaware-career" })}
-              className="text-[14px] font-bold text-[#b3b3b3] transition hover:scale-[1.03] hover:text-white"
+              className="text-[14px] font-bold text-[#b3b3b3] transition duration-300 ease-bento hover:scale-[1.03] hover:text-white"
             >
               Experience
             </button>
             <button
               type="button"
               onClick={onOpenContact}
-              className="text-[14px] font-bold text-[#b3b3b3] transition hover:scale-[1.03] hover:text-white"
+              className="text-[14px] font-bold text-[#b3b3b3] transition duration-300 ease-bento hover:scale-[1.03] hover:text-white"
             >
               Contact
             </button>
@@ -238,7 +238,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
           <button
             type="button"
             onClick={onOpenResume}
-            className="inline-flex items-center gap-1.5 px-2 py-1.5 text-[13px] font-bold text-[#b3b3b3] transition hover:scale-[1.03] hover:text-white"
+            className="inline-flex items-center gap-1.5 px-2 py-1.5 text-[13px] font-bold text-[#b3b3b3] transition duration-300 ease-bento hover:scale-[1.03] hover:text-white"
           >
             <ArrowDownCircle size={16} />
             <span>Resume</span>
@@ -248,7 +248,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
             href={SPOTIFY_STATS.profile.links.github}
             target="_blank"
             rel="noreferrer"
-            className="hidden px-2 py-1.5 text-[13px] font-bold text-[#b3b3b3] transition hover:scale-[1.03] hover:text-white xl:inline-block"
+            className="hidden px-2 py-1.5 text-[13px] font-bold text-[#b3b3b3] transition duration-300 ease-bento hover:scale-[1.03] hover:text-white xl:inline-block"
           >
             GitHub
           </a>
@@ -258,7 +258,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
             onClick={onOpenWrapped}
             title="2026 Wrapped — What's New"
             aria-label="What's New — 2026 Wrapped"
-            className="relative flex h-8 w-8 items-center justify-center rounded-full text-[#b3b3b3] transition hover:scale-105 hover:text-white"
+            className="relative flex h-8 w-8 items-center justify-center rounded-full text-[#b3b3b3] transition duration-300 ease-bento hover:scale-105 hover:text-white"
           >
             <Bell size={17} />
             <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#b8f347]" />
@@ -269,9 +269,20 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
             onClick={onOpenContact}
             title="Listening Activity & Contact"
             aria-label="Contact & Socials"
-            className="hidden h-8 w-8 items-center justify-center rounded-full text-[#b3b3b3] transition hover:scale-105 hover:text-white sm:flex"
+            className="hidden h-8 w-8 items-center justify-center rounded-full text-[#b3b3b3] transition duration-300 ease-bento hover:scale-105 hover:text-white sm:flex"
           >
             <Users size={17} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
+            title="Command Palette (Ctrl+K)"
+            aria-label="Command Palette (Ctrl+K)"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#727272] px-2.5 py-1.5 text-[12px] font-bold text-[#b3b3b3] transition duration-300 ease-bento hover:border-white hover:text-white"
+          >
+            <Search size={13} />
+            <span className="hidden xl:inline">Ctrl+K</span>
           </button>
 
           <button
@@ -280,7 +291,8 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
               window.dispatchEvent(new CustomEvent("switch-portfolio-theme", { detail: null }))
             }
             title="Switch portfolio version"
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#727272] px-3 py-1.5 text-[12px] font-bold text-[#b3b3b3] transition hover:border-white hover:text-white"
+            aria-label="Switch portfolio version"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#727272] px-3 py-1.5 text-[12px] font-bold text-[#b3b3b3] transition duration-300 ease-bento hover:border-white hover:text-white"
           >
             <Layers size={14} />
             <span className="hidden xl:inline">Themes</span>
@@ -290,7 +302,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
             type="button"
             onClick={onOpenContact}
             title="Sanjay V — Hire / Contact"
-            className="flex h-10 items-center gap-2 rounded-full bg-[#1f1f1f] pr-4 pl-1.5 text-[13px] font-bold text-white transition hover:scale-[1.03] hover:bg-[#2a2a2a]"
+            className="flex h-10 shrink-0 items-center gap-2 rounded-full bg-[#1f1f1f] pr-3.5 pl-1.5 text-[13px] font-bold text-white transition duration-300 ease-bento hover:scale-[1.03] hover:bg-[#2a2a2a]"
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1ed760] text-xs font-black text-black">
               S
@@ -306,7 +318,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
         <aside
           id="Desktop_LeftSidebar_Id"
           aria-label="Your Library"
-          className={`flex shrink-0 flex-col rounded-[8px] bg-[#121212] transition-all duration-200 ${
+          className={`flex shrink-0 flex-col rounded-[8px] bg-[#121212] transition-all ease-bento duration-200 ${
             leftCollapsed ? "w-[72px]" : "w-[280px] xl:w-[320px]"
           }`}
         >
@@ -315,7 +327,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
               type="button"
               onClick={() => setLeftCollapsed((v) => !v)}
               title={leftCollapsed ? "Expand Your Library" : "Collapse Your Library"}
-              className="flex items-center gap-3 text-[#b3b3b3] transition hover:text-white"
+              className="flex items-center gap-3 text-[#b3b3b3] transition duration-300 ease-bento hover:text-white"
             >
               <LibraryIcon active={!leftCollapsed} size={22} />
               {!leftCollapsed && <span className="text-[15px] font-bold">Your Library</span>}
@@ -326,7 +338,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
                 type="button"
                 onClick={onOpenContact}
                 title="Quick Contact / Hire"
-                className="inline-flex h-[34px] items-center gap-1.5 rounded-full bg-[#1f1f1f] px-3 text-[13px] font-bold text-white transition hover:bg-[#2a2a2a]"
+                className="inline-flex h-[34px] items-center gap-1.5 rounded-full bg-[#1f1f1f] px-3 text-[13px] font-bold text-white transition duration-300 ease-bento hover:bg-[#2a2a2a]"
               >
                 <Plus size={16} />
                 <span>Connect</span>
@@ -342,7 +354,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
                     key={chip}
                     type="button"
                     onClick={() => setLibraryChip(chip)}
-                    className={`rounded-full px-3 py-1.5 text-[12px] font-medium transition ${
+                    className={`rounded-full px-3 py-1.5 text-[12px] font-medium transition duration-300 ease-bento ${
                       libraryChip === chip
                         ? "bg-white text-black"
                         : "bg-[#232323] text-white hover:bg-[#2f2f2f]"
@@ -379,7 +391,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
                   type="button"
                   onClick={() => setView({ kind: "collection", collectionId: col.id })}
                   title={col.title}
-                  className={`group flex w-full items-center gap-3 rounded-[6px] p-2 text-left transition ${
+                  className={`group flex w-full items-center gap-3 rounded-[6px] p-2 text-left transition duration-300 ease-bento ${
                     isSelected ? "bg-[#232323]" : "hover:bg-[#1f1f1f]"
                   }`}
                 >
@@ -447,7 +459,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
               <button
                 type="button"
                 onClick={onOpenContact}
-                className="mt-4 inline-flex h-8 items-center gap-1.5 rounded-full border border-[#727272] px-3 text-[12px] font-bold text-white transition hover:scale-105 hover:border-white"
+                className="mt-4 inline-flex h-8 items-center gap-1.5 rounded-full border border-[#727272] px-3 text-[12px] font-bold text-white transition duration-300 ease-bento hover:scale-105 hover:border-white"
               >
                 <Globe size={14} />
                 <span>English · Chennai</span>
@@ -462,7 +474,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
           className="relative min-w-0 flex-1 overflow-y-auto rounded-[8px] bg-[#121212]"
         >
           <div
-            className="pointer-events-none absolute inset-x-0 top-0 h-[320px] transition-colors duration-500"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[320px] transition-colors ease-bento duration-500"
             style={{
               background: `linear-gradient(180deg, ${headerAccent}59 0%, rgba(18,18,18,0) 100%)`,
             }}
@@ -699,7 +711,8 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
           <button
             type="button"
             onClick={() => setView({ kind: "collection", collectionId: currentTrack.albumId })}
-            className="shrink-0 transition hover:scale-105"
+            aria-label={`Open ${currentTrack.title} album`}
+            className="shrink-0 rounded transition duration-300 ease-bento hover:scale-105 focus-visible:outline-2 focus-visible:outline-white"
           >
             <CoverArt variant={currentTrack.coverVariant} size="md" />
           </button>
@@ -736,7 +749,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
               type="button"
               onClick={onToggleShuffle}
               aria-label="Shuffle"
-              className={`transition hover:scale-105 ${
+              className={`transition duration-300 ease-bento hover:scale-105 ${
                 shuffle ? "text-[#1ed760]" : "text-[#b3b3b3] hover:text-white"
               }`}
             >
@@ -746,7 +759,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
               type="button"
               onClick={onPrev}
               aria-label="Previous"
-              className="text-[#b3b3b3] transition hover:scale-105 hover:text-white"
+              className="text-[#b3b3b3] transition duration-300 ease-bento hover:scale-105 hover:text-white"
             >
               <SkipBack size={18} fill="currentColor" />
             </button>
@@ -754,7 +767,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
               type="button"
               onClick={onTogglePlay}
               aria-label={isPlaying ? "Pause" : "Play"}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-black transition hover:scale-105"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-black transition duration-300 ease-bento hover:scale-105"
             >
               {isPlaying ? (
                 <Pause size={16} fill="currentColor" />
@@ -766,7 +779,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
               type="button"
               onClick={onNext}
               aria-label="Next"
-              className="text-[#b3b3b3] transition hover:scale-105 hover:text-white"
+              className="text-[#b3b3b3] transition duration-300 ease-bento hover:scale-105 hover:text-white"
             >
               <SkipForward size={18} fill="currentColor" />
             </button>
@@ -774,7 +787,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
               type="button"
               onClick={onToggleRepeat}
               aria-label="Repeat"
-              className={`transition hover:scale-105 ${
+              className={`transition duration-300 ease-bento hover:scale-105 ${
                 repeat ? "text-[#1ed760]" : "text-[#b3b3b3] hover:text-white"
               }`}
             >
@@ -799,7 +812,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
               className="group relative h-1 flex-1 cursor-pointer rounded-full bg-[#4d4d4d]"
             >
               <div
-                className="h-full rounded-full bg-white transition-colors group-hover:bg-[#1ed760]"
+                className="h-full rounded-full bg-white transition-colors duration-300 ease-bento group-hover:bg-[#1ed760]"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
@@ -814,7 +827,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
             onClick={() => setRightSidebarOpen((v) => !v)}
             aria-label="Toggle Now Playing View"
             title="Now Playing View"
-            className={`transition hover:scale-105 ${
+            className={`transition duration-300 ease-bento hover:scale-105 ${
               rightSidebarOpen ? "text-[#1ed760]" : "text-[#b3b3b3] hover:text-white"
             }`}
           >
@@ -846,7 +859,7 @@ export function DesktopView({ state }: { state: SpotifyPlayerState }) {
             type="button"
             onClick={onOpenResume}
             title="Open Resume"
-            className="hidden rounded-full border border-[#727272] px-3 py-1 text-[11px] font-bold text-white transition hover:border-white xl:inline-flex"
+            className="hidden rounded-full border border-[#727272] px-3 py-1 text-[11px] font-bold text-white transition duration-300 ease-bento hover:border-white xl:inline-flex"
           >
             Resume
           </button>
@@ -900,7 +913,7 @@ function HomeContent({
             key={chip}
             type="button"
             onClick={() => setHomeChip(chip)}
-            className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium transition ${
+            className={`rounded-full px-3.5 py-1.5 text-[13px] font-medium transition duration-300 ease-bento ${
               homeChip === chip
                 ? "bg-white text-black"
                 : "bg-white/10 text-white hover:bg-white/20"
@@ -919,7 +932,7 @@ function HomeContent({
             <div
               key={col.id}
               onClick={() => onOpenCollection(col.id)}
-              className="group relative flex h-14 cursor-pointer items-center gap-3 overflow-hidden rounded-[4px] bg-white/10 pr-3 transition hover:bg-white/20"
+              className="group relative flex h-14 cursor-pointer items-center gap-3 overflow-hidden rounded-[4px] bg-white/10 pr-3 transition duration-300 ease-bento hover:bg-white/20"
             >
               <CoverArt variant={col.coverVariant} size="md" />
               <span className="min-w-0 flex-1 truncate text-[13px] font-bold">{col.title}</span>
@@ -930,7 +943,7 @@ function HomeContent({
                   onPlayCollection(col)
                 }}
                 aria-label={`Play ${col.title}`}
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1ed760] text-black shadow-lg transition hover:scale-105 ${
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1ed760] text-black shadow-lg transition duration-300 ease-bento hover:scale-105 ${
                   isColPlaying ? "opacity-100" : "opacity-0 group-hover:opacity-100"
                 }`}
               >
@@ -963,14 +976,14 @@ function HomeContent({
             <button
               type="button"
               onClick={onOpenResume}
-              className="rounded-full bg-[#1ed760] px-5 py-2.5 text-[13px] font-bold text-black transition hover:scale-105 hover:bg-[#1fdf64]"
+              className="rounded-full bg-[#1ed760] px-5 py-2.5 text-[13px] font-bold text-black transition duration-300 ease-bento hover:scale-105 hover:bg-[#1fdf64]"
             >
               Open Resume
             </button>
             <button
               type="button"
               onClick={onOpenContact}
-              className="rounded-full border border-[#727272] px-5 py-2.5 text-[13px] font-bold text-white transition hover:border-white"
+              className="rounded-full border border-[#727272] px-5 py-2.5 text-[13px] font-bold text-white transition duration-300 ease-bento hover:border-white"
             >
               Contact
             </button>
@@ -980,7 +993,7 @@ function HomeContent({
         <button
           type="button"
           onClick={onOpenWrapped}
-          className="group relative flex items-center justify-between gap-4 overflow-hidden rounded-[8px] p-5 text-left transition hover:scale-[1.01]"
+          className="group relative flex items-center justify-between gap-4 overflow-hidden rounded-[8px] p-5 text-left transition duration-300 ease-bento hover:scale-[1.01]"
           style={{
             background:
               "radial-gradient(circle at 20% 20%, #8b8cf6 0%, #3b1d7a 48%, #164e63 100%)",
@@ -994,10 +1007,10 @@ function HomeContent({
               Your Year in Code
             </h2>
             <p className="mt-1 text-[12px] text-white/85">
-              350+ LeetCode · 200d streak · 2× 1st Place Hackathon
+              {SPOTIFY_STATS.achievements.map((a) => `${a.value} ${a.label}`).join(" · ")}
             </p>
           </div>
-          <span className="relative z-10 shrink-0 rounded-full bg-white px-4 py-2 text-[12px] font-bold text-black transition group-hover:scale-105">
+          <span className="relative z-10 shrink-0 rounded-full bg-white px-4 py-2 text-[12px] font-bold text-black transition duration-300 ease-bento group-hover:scale-105">
             Play Story
           </span>
         </button>
@@ -1035,7 +1048,7 @@ function HomeContent({
                 <div
                   key={track.id}
                   onClick={() => onPlayTrack(track)}
-                  className="group cursor-pointer rounded-[6px] p-3 transition hover:bg-[#1f1f1f]"
+                  className="group cursor-pointer rounded-[6px] p-3 transition duration-300 ease-bento hover:bg-[#1f1f1f]"
                 >
                   <div className="relative">
                     <CoverArt
@@ -1050,7 +1063,7 @@ function HomeContent({
                         onPlayTrack(track)
                       }}
                       aria-label={`Play ${track.title}`}
-                      className={`absolute right-2 bottom-2 flex h-11 w-11 items-center justify-center rounded-full bg-[#1ed760] text-black shadow-xl transition duration-200 hover:scale-105 ${
+                      className={`absolute right-2 bottom-2 flex h-11 w-11 items-center justify-center rounded-full bg-[#1ed760] text-black shadow-xl transition ease-bento duration-200 hover:scale-105 ${
                         active
                           ? "translate-y-0 opacity-100"
                           : "translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100"
@@ -1098,7 +1111,7 @@ function HomeContent({
                 <div
                   key={sg.label}
                   onClick={() => (track ? onPlayTrack(track) : onOpenCollection("tech-stack"))}
-                  className="group cursor-pointer rounded-[6px] p-3 transition hover:bg-[#1f1f1f]"
+                  className="group cursor-pointer rounded-[6px] p-3 transition duration-300 ease-bento hover:bg-[#1f1f1f]"
                 >
                   <div className="relative">
                     <CoverArt
@@ -1110,7 +1123,7 @@ function HomeContent({
                     <button
                       type="button"
                       aria-label={`Play ${sg.label}`}
-                      className={`absolute right-2 bottom-2 flex h-11 w-11 items-center justify-center rounded-full bg-[#1ed760] text-black shadow-xl transition duration-200 hover:scale-105 ${
+                      className={`absolute right-2 bottom-2 flex h-11 w-11 items-center justify-center rounded-full bg-[#1ed760] text-black shadow-xl transition ease-bento duration-200 hover:scale-105 ${
                         active
                           ? "translate-y-0 opacity-100"
                           : "translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100"
@@ -1186,7 +1199,7 @@ function HomeContent({
               <div
                 key={track.id}
                 onClick={() => onPlayTrack(track)}
-                className="group flex h-14 cursor-pointer items-center gap-4 rounded-[4px] px-3 transition hover:bg-white/10"
+                className="group flex h-14 cursor-pointer items-center gap-4 rounded-[4px] px-3 transition duration-300 ease-bento hover:bg-white/10"
               >
                 <div className="flex w-5 shrink-0 items-center justify-center text-[13px] text-[#b3b3b3]">
                   {active && isPlaying ? (
@@ -1211,11 +1224,16 @@ function HomeContent({
                 <span className="hidden text-[12px] text-[#b3b3b3] sm:inline">{track.plays}</span>
                 <button
                   type="button"
+                  aria-label={
+                    likedIds.has(track.id)
+                      ? `Remove ${track.title} from liked highlights`
+                      : `Like ${track.title}`
+                  }
                   onClick={(e) => {
                     e.stopPropagation()
                     onToggleLike(track.id)
                   }}
-                  className="text-[#1ed760]"
+                  className="text-[#1ed760] focus-visible:outline-2 focus-visible:outline-white"
                 >
                   {likedIds.has(track.id) ? (
                     <Check size={15} />
@@ -1249,7 +1267,7 @@ function CollectionCard({
   return (
     <div
       onClick={onOpen}
-      className="group cursor-pointer rounded-[6px] p-3 transition hover:bg-[#1f1f1f]"
+      className="group cursor-pointer rounded-[6px] p-3 transition duration-300 ease-bento hover:bg-[#1f1f1f]"
     >
       <div className="relative">
         <CoverArt
@@ -1265,7 +1283,7 @@ function CollectionCard({
             onPlay()
           }}
           aria-label={`Play ${collection.title}`}
-          className={`absolute right-2 bottom-2 flex h-11 w-11 items-center justify-center rounded-full bg-[#1ed760] text-black shadow-xl transition duration-200 hover:scale-105 ${
+          className={`absolute right-2 bottom-2 flex h-11 w-11 items-center justify-center rounded-full bg-[#1ed760] text-black shadow-xl transition ease-bento duration-200 hover:scale-105 ${
             isPlaying
               ? "translate-y-0 opacity-100"
               : "translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100"
@@ -1348,7 +1366,7 @@ function CollectionDetail({
           type="button"
           onClick={onPlayCollection}
           aria-label={isCollectionPlaying ? "Pause" : "Play"}
-          className="flex h-14 w-14 items-center justify-center rounded-full bg-[#1ed760] text-black shadow-xl transition hover:scale-105 hover:bg-[#1fdf64]"
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-[#1ed760] text-black shadow-xl transition duration-300 ease-bento hover:scale-105 hover:bg-[#1fdf64]"
         >
           {isCollectionPlaying ? (
             <Pause size={24} fill="currentColor" />
@@ -1361,7 +1379,7 @@ function CollectionDetail({
           type="button"
           onClick={onToggleShuffle}
           aria-label="Shuffle"
-          className={`transition hover:scale-105 ${
+          className={`transition duration-300 ease-bento hover:scale-105 ${
             shuffle ? "text-[#1ed760]" : "text-[#b3b3b3] hover:text-white"
           }`}
         >
@@ -1372,7 +1390,7 @@ function CollectionDetail({
           type="button"
           onClick={onToggleSave}
           aria-label="Save to Your Library"
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-[#727272] text-[#b3b3b3] transition hover:scale-105 hover:border-white hover:text-white"
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-[#727272] text-[#b3b3b3] transition duration-300 ease-bento hover:scale-105 hover:border-white hover:text-white"
         >
           {isSaved ? <Check size={16} className="text-[#1ed760]" /> : <Plus size={16} />}
         </button>
@@ -1407,7 +1425,7 @@ function CollectionDetail({
               <div
                 key={track.id}
                 onClick={() => onPlayTrack(track)}
-                className="group grid h-14 cursor-pointer grid-cols-[28px_1fr_auto_64px] items-center gap-4 rounded-[4px] px-3 transition hover:bg-white/10"
+                className="group grid h-14 cursor-pointer grid-cols-[28px_1fr_auto_64px] items-center gap-4 rounded-[4px] px-3 transition duration-300 ease-bento hover:bg-white/10"
               >
                 <div className="flex items-center justify-center text-[13px] text-[#b3b3b3]">
                   {active && isPlaying ? (
@@ -1458,7 +1476,7 @@ function CollectionDetail({
                       e.stopPropagation()
                       onToggleLike(track.id)
                     }}
-                    className="opacity-0 transition group-hover:opacity-100"
+                    className="opacity-0 transition duration-300 ease-bento group-hover:opacity-100"
                   >
                     <Heart
                       size={14}
@@ -1507,7 +1525,7 @@ function SearchBrowseView({
               type="button"
               onClick={() => onSelectCategory(cat.id)}
               style={{ backgroundColor: cat.color }}
-              className="relative flex h-[142px] items-start justify-start overflow-hidden rounded-[8px] p-4 text-left transition hover:scale-[1.02]"
+              className="relative flex h-[142px] items-start justify-start overflow-hidden rounded-[8px] p-4 text-left transition duration-300 ease-bento hover:scale-[1.02]"
             >
               <span className="relative z-10 max-w-[72%] text-[17px] font-bold leading-snug text-white">
                 {cat.title}
@@ -1542,7 +1560,7 @@ function SearchBrowseView({
                 <h2 className="mb-3 text-[20px] font-bold">Top result</h2>
                 <div
                   onClick={() => onPlayTrack(topTrack)}
-                  className="group relative cursor-pointer rounded-[8px] bg-[#181818] p-5 transition hover:bg-[#282828]"
+                  className="group relative cursor-pointer rounded-[8px] bg-[#181818] p-5 transition duration-300 ease-bento hover:bg-[#282828]"
                 >
                   <div className="w-24">
                     <CoverArt variant={topTrack.coverVariant} label={topTrack.coverLabel} size="lg" />
@@ -1551,7 +1569,7 @@ function SearchBrowseView({
                   <p className="mt-1 truncate text-[13px] text-[#b3b3b3]">{topTrack.artist}</p>
                   <button
                     type="button"
-                    className="absolute right-5 bottom-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#1ed760] text-black opacity-0 shadow-xl transition group-hover:opacity-100"
+                    className="absolute right-5 bottom-5 flex h-12 w-12 items-center justify-center rounded-full bg-[#1ed760] text-black opacity-0 shadow-xl transition duration-300 ease-bento group-hover:opacity-100"
                   >
                     {isPlaying && currentTrack.id === topTrack.id ? (
                       <Pause size={20} fill="currentColor" />

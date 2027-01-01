@@ -38,6 +38,7 @@ export function App() {
   const konamiWarp = useKonami()
   const travelingRef = useRef(false)
   const queueRef = useRef<SectorId[]>([])
+  const navRef = useRef<HTMLElement | null>(null)
 
   const activeNode = getNode(activeId)
   const ActivePanel = PANELS[activeId]
@@ -87,6 +88,16 @@ export function App() {
     setPanelOpen(true)
   }
 
+  useEffect(() => {
+    const nav = navRef.current
+    const btn = nav?.querySelector<HTMLElement>('[aria-current="true"]')
+    if (!nav || !btn || nav.scrollWidth <= nav.clientWidth) return
+    nav.scrollTo({
+      left: btn.offsetLeft - nav.clientWidth / 2 + btn.offsetWidth / 2,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+    })
+  }, [activeId, panelOpen])
+
   function triggerWarp() {
     setManualWarp(true)
     setTimeout(() => setManualWarp(false), 3000)
@@ -101,32 +112,32 @@ export function App() {
         {!booted && <MissionBoot onDone={() => setBooted(true)} />}
       </AnimatePresence>
 
-      {/* Top Mission Control HUD Bar */}
-      <header className="relative z-20 border-b border-hud-border/80 bg-hud-panel/75 px-4 py-2.5 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan/40 bg-cyan/10 text-cyan">
-              <Telescope size={16} />
+      <header className="relative z-20 border-b border-hud-border bg-hud-panel/80 px-3 py-2.5 backdrop-blur-md sm:px-5">
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-hud-border bg-hud-inset text-cyan">
+              <Telescope size={16} aria-hidden="true" />
             </div>
-            <div>
-              <p className="font-mono text-[10px] tracking-widest text-cyan">
-                USS SANJAY-V // NAV-CONSOLE
+            <div className="min-w-0">
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-text-dim">
+                Nav console <span className="text-cyan">USS Sanjay V</span>
               </p>
-              <p className="text-xs font-semibold text-ds-text">
-                {activeNode.sector}: {activeNode.name}
+              <p className="truncate text-sm font-semibold text-ds-text">
+                <span className="font-mono text-xs font-normal text-text-dim">{activeNode.sector}</span>{" "}
+                {activeNode.name}
                 {queuedSectors.length > 0 && (
-                  <span className="ml-2 font-mono text-[10px] text-amber">
-                    → NEXT: {getNode(queuedSectors[0]).name}
+                  <span className="ml-2 font-mono text-[11px] font-normal text-amber">
+                    next {getNode(queuedSectors[0]).name}
                   </span>
                 )}
               </p>
             </div>
           </div>
 
-          {/* Quick-Jump Sector Navigation */}
           <nav
+            ref={navRef}
             aria-label="Star chart sectors"
-            className="flex flex-1 items-center gap-1.5 overflow-x-auto py-1 lg:justify-center"
+            className="relative order-last -mx-3 flex w-[calc(100%+1.5rem)] items-center gap-1 overflow-x-auto px-3 py-0.5 [mask-image:linear-gradient(to_right,transparent,black_12px,black_calc(100%-12px),transparent)] [scrollbar-width:none] sm:-mx-5 sm:w-[calc(100%+2.5rem)] sm:px-5 lg:order-none lg:mx-0 lg:w-auto lg:min-w-0 lg:flex-1 lg:flex-wrap lg:justify-center lg:overflow-visible lg:[mask-image:none] lg:px-2 [&::-webkit-scrollbar]:hidden"
           >
             {STAR_NODES.map((node) => {
               const isActive = node.id === activeId && panelOpen
@@ -135,45 +146,56 @@ export function App() {
                   key={node.id}
                   type="button"
                   onClick={() => handleSelect(node.id)}
-                  className={`shrink-0 rounded-md border px-2.5 py-1 font-mono text-[11px] transition ${
+                  aria-current={isActive ? "true" : undefined}
+                  className={`relative inline-flex h-11 shrink-0 items-center gap-1.5 rounded-md px-2.5 font-mono text-[11px] transition-colors duration-300 ease-bento focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-cyan active:translate-y-px lg:h-8 ${
                     isActive
-                      ? "border-cyan bg-cyan/15 text-ds-text shadow-[0_0_12px_rgba(56,189,248,0.25)]"
-                      : "border-hud-border/80 bg-hud-inset/70 text-text-dim hover:border-cyan/45 hover:text-ds-text"
+                      ? "bg-hud-inset text-ds-text"
+                      : "text-text-dim hover:bg-hud-inset/60 hover:text-ds-text"
                   }`}
                 >
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-1.5 rounded-full transition-opacity duration-300 ease-bento"
+                    style={{ backgroundColor: node.color, opacity: isActive ? 1 : 0.45 }}
+                  />
                   {node.name}
+                  {isActive && (
+                    <span aria-hidden="true" className="absolute inset-x-3 bottom-1 h-px" style={{ backgroundColor: node.color }} />
+                  )}
                 </button>
               )
             })}
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setAutopilot((a) => !a)}
-              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-[11px] transition ${
+              aria-pressed={autopilot}
+              className={`inline-flex h-11 items-center gap-2 rounded-md border px-3 font-mono text-xs transition-colors duration-300 ease-bento focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan active:translate-y-px lg:h-9 ${
                 autopilot
-                  ? "border-amber bg-amber/15 text-amber"
-                  : "border-hud-border bg-hud-inset/70 text-text-dim hover:border-cyan hover:text-cyan"
+                  ? "border-amber/60 bg-amber/10 text-amber"
+                  : "border-hud-border bg-hud-inset text-text-dim hover:border-cyan hover:text-cyan"
               }`}
             >
-              {autopilot ? <Pause size={12} /> : <Play size={12} />}
-              <span>{autopilot ? "AUTOPILOT ON" : "TOUR"}</span>
+              {autopilot ? <Pause size={13} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}
+              <span>{autopilot ? "Autopilot on" : "Tour"}</span>
             </button>
 
-            <div className="hidden items-center gap-1.5 font-mono text-[11px] text-emerald xl:flex">
-              <Rocket size={13} />
-              <span>NOMINAL</span>
+            <div className="hidden items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-text-dim xl:flex">
+              <Rocket size={13} aria-hidden="true" className="text-emerald" />
+              Systems nominal
             </div>
           </div>
         </div>
       </header>
 
-      {/* Main Navigation Console & Docking HUD */}
-      <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-4 p-3 sm:p-5 lg:flex-row lg:items-stretch">
+      <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-3 p-3 pb-20 sm:gap-4 sm:p-5 sm:pb-20 lg:flex-row lg:items-stretch lg:pb-5">
         <div
-          className={`transition-all duration-300 ${
-            panelOpen ? "h-[46svh] lg:h-[calc(100svh-5.5rem)] lg:w-[54%]" : "h-[78svh] w-full"
+          className={`transition-[height] duration-500 ease-bento ${
+            panelOpen
+              ? "h-[min(150vw,64svh)] sm:h-[48svh] lg:h-[calc(100svh-5.5rem)] lg:w-[54%]"
+              : "h-[min(166vw,78svh)] w-full sm:h-[78svh]"
           }`}
         >
           <StarChartMap activeId={activeId} onSelect={handleSelect} onTravelEnd={handleTravelEnd} />
@@ -181,7 +203,7 @@ export function App() {
 
         <AnimatePresence mode="wait">
           {panelOpen && (
-            <div className="ds-fade-group h-[58svh] lg:h-[calc(100svh-5.5rem)] lg:w-[46%]">
+            <div className="ds-fade-group h-[72svh] lg:h-[calc(100svh-5.5rem)] lg:w-[46%]">
               <ActivePanel onClose={() => setPanelOpen(false)} />
             </div>
           )}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react"
+import { usePortfolioConfig } from "../../data/portfolioStore"
 import { ResumeModal } from "../../components/ResumeModal"
 import { setSynthVolume, startAmbientPulse, stopAmbientPulse } from "./audio/spotifySynth"
 import { ContactModal } from "./components/ContactModal"
@@ -7,6 +8,7 @@ import { MobileView } from "./components/MobileView"
 import { WrappedModal } from "./components/WrappedModal"
 import {
   ALL_TRACKS,
+  refreshSpotifyData,
   SPOTIFY_COLLECTIONS,
   type SpotifyCollection,
   type SpotifyTrack,
@@ -14,11 +16,20 @@ import {
 import type { HomeChip, LibraryChip, MainViewMode, SpotifyPlayerState } from "./types"
 
 export default function SpotifyThemeApp() {
+  const { revision } = usePortfolioConfig()
+
   const [view, setView] = useState<MainViewMode>({ kind: "home" })
   const [homeChip, setHomeChip] = useState<HomeChip>("All")
   const [libraryChip, setLibraryChip] = useState<LibraryChip>("All")
   const [searchQuery, setSearchQuery] = useState("")
-  const [currentTrack, setCurrentTrack] = useState<SpotifyTrack>(ALL_TRACKS[0])
+  const [currentTrack, setCurrentTrack] = useState<SpotifyTrack>(() => {
+    refreshSpotifyData()
+    return ALL_TRACKS[0]
+  })
+
+  useEffect(() => {
+    refreshSpotifyData()
+  }, [revision])
   const [isPlaying, setIsPlaying] = useState(false)
   const [progressSec, setProgressSec] = useState(0)
   const [volume, setVolume] = useState(0.5)
@@ -89,11 +100,16 @@ export default function SpotifyThemeApp() {
     return () => stopAmbientPulse()
   }, [isPlaying, muted, volume])
 
-  // Spacebar play/pause when not typing
+  // Spacebar play/pause when not typing or focusing interactive controls/dialogs
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
-      const tag = (e.target as HTMLElement | null)?.tagName
-      if (tag === "INPUT" || tag === "TEXTAREA") return
+      if (
+        e.target instanceof Element &&
+        e.target.closest("button, a, select, input, textarea, [role='dialog'], [role='menu'], [role='listbox']")
+      ) {
+        return
+      }
+      if (document.querySelector('[role="dialog"]')) return
       if (e.code === "Space") {
         e.preventDefault()
         setIsPlaying((v) => !v)

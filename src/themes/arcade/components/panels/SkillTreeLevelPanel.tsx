@@ -11,7 +11,7 @@ export function SkillTreeLevelPanel({ onClose }: { onClose: () => void }) {
   return (
     <PixelPanel level={level} icon={<Swords size={16} />} onClose={onClose}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-2 border-pixel-cyan bg-arcade-inset p-3">
-        <span className="font-pixel text-[9px] text-pixel-cyan">
+        <span className="font-pixel text-[10px] text-pixel-cyan">
           EQUIPPED GEAR:
         </span>
         <span className="font-pixel text-[10px] text-pixel-gold">{equipped}</span>
@@ -27,7 +27,7 @@ export function SkillTreeLevelPanel({ onClose }: { onClose: () => void }) {
             key={group.label}
             className="border-2 border-arcade-border bg-arcade-inset/80 p-3.5"
           >
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-pixel text-[10px] uppercase text-pixel-gold">
                 {group.label.replace("_", " ")}
               </h3>
@@ -44,13 +44,13 @@ export function SkillTreeLevelPanel({ onClose }: { onClose: () => void }) {
                     key={item}
                     type="button"
                     onClick={() => setEquipped(item)}
-                    className={`pixel-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 font-mono text-xs transition hover:-translate-y-0.5 ${
+                    className={`pixel-btn inline-flex min-h-9 items-center gap-1.5 px-3 py-1.5 font-mono text-xs transition-[color,background-color,border-color,transform] duration-300 ease-bento hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pixel-gold ${
                       isEquipped
                         ? "border-pixel-gold bg-pixel-gold/20 text-pixel-gold"
                         : "bg-arcade-panel text-pixel-cream hover:border-pixel-cyan hover:text-pixel-cyan"
                     }`}
                   >
-                    {isEquipped && <Check size={12} />}
+                    {isEquipped && <Check size={12} aria-hidden="true" />}
                     <span>{item}</span>
                   </button>
                 )

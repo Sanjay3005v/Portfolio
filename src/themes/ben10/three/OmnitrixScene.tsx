@@ -6,6 +6,7 @@ import { useOmnitrixStore } from "../store/useOmnitrixStore"
 import { useInkTheme } from "../../../ink/theme"
 import { OmnitrixStage } from "./OmnitrixStage"
 import { OmnitrixWatch } from "./OmnitrixWatch"
+import { attachWebGLContextLossHandler } from "../../../utils/webgl"
 
 function CameraRig({ tiltRef }: { tiltRef: MutableRefObject<{ x: number; y: number }> }) {
   const { size } = useThree()
@@ -172,6 +173,9 @@ export function OmnitrixScene({ isMobile }: { isMobile: boolean }) {
         dpr={isMobile ? [1, 1.5] : [1, 2]}
         camera={{ position: [0, 1.15, isMobile ? 7.8 : 6.1], fov: 42 }}
         gl={{ antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance" }}
+        onCreated={({ gl }) => {
+          attachWebGLContextLossHandler(gl, () => useOmnitrixStore.getState().setClassicView(true))
+        }}
         className="h-full w-full"
       >
         <fog attach="fog" args={[isLight ? "#e1efe6" : "#06120b", 12, 32]} />

@@ -23,7 +23,7 @@ export interface FlagshipProject {
 
 export interface SideProjectItem {
   name: string
-  icon: "mindset" | "rag" | "bank" | "chat" | "gift" | "audio"
+  icon: "mindset" | "rag" | "bank" | "chat" | "gift" | "audio" | "map"
   description: string
   tech: string[]
   github: string

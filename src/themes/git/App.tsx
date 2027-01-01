@@ -1,4 +1,5 @@
 import { useState } from "react"
+import "./git.css"
 import { TerminalBoot } from "./components/TerminalBoot"
 import { GitGraphMap } from "./components/GitGraphMap"
 import { MobileNav } from "./components/MobileNav"
@@ -41,7 +42,7 @@ function App() {
       {!booted && <TerminalBoot onDone={() => setBooted(true)} />}
 
       <div className="relative z-10">
-        <header className="bg-bg-elevated/90 px-4 py-3 text-center text-xs text-text-dim backdrop-blur sm:text-sm">
+        <header className="truncate border-b border-border bg-bg-elevated px-4 py-2.5 text-center text-xs text-text-dim sm:text-sm">
           <span className="text-accent-teal">sanjay@portfolio</span>
           <span className="mx-1">:</span>
           <span className="text-accent-blue">~/career</span>
@@ -50,7 +51,7 @@ function App() {
 
         <MobileNav activeId={activeId} onSelect={setActiveId} />
 
-        <main className="mx-auto grid max-w-6xl grid-cols-1 gap-4 p-4 md:grid-cols-[320px_1fr] md:gap-6 md:p-8">
+        <main className="mx-auto grid max-w-6xl grid-cols-1 gap-4 p-4 pb-32 md:grid-cols-[320px_1fr] md:gap-6 md:p-8">
           <aside className="hidden md:sticky md:top-6 md:block md:h-[calc(100svh-3rem)] md:overflow-y-auto">
             <GitGraphMap activeId={activeId} onSelect={setActiveId} />
           </aside>

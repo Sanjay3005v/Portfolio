@@ -11,14 +11,12 @@ import {
   X,
   Zap,
 } from "lucide-react"
-import portfolioData from "../data/portfolio.json"
+import { getJsonPortfolioSnapshot, usePortfolioConfig } from "../../../data/portfolioStore"
 import { OMNITRIX_ALIENS, getAlienDisplayMeta, type OmnitrixVersion } from "../data/omnitrix"
 import { useOmnitrixStore } from "../store/useOmnitrixStore"
 import type { PortfolioData } from "../types/portfolio"
 import { AlienSilhouetteBadge, OmnitrixHourglassIcon } from "./AlienSilhouetteBadge"
 import { InkThemeToggle } from "../../../ink/InkThemeToggle"
-
-const data = portfolioData as PortfolioData
 
 const WATCH_VERSIONS: { id: OmnitrixVersion; label: string; tag: string }[] = [
   { id: "classic", label: "Classic OS", tag: "ORIGINAL" },
@@ -33,6 +31,8 @@ const WATCH_VERSIONS: { id: OmnitrixVersion; label: string; tag: string }[] = [
  * - Bottom (Selecting): Live Alien DNA Callout + Slam Dial / Transform CTA + 12-Alien Dial Strip
  */
 export function HudOverlay({ isMobile }: { isMobile: boolean }) {
+  const { config } = usePortfolioConfig()
+  const data = getJsonPortfolioSnapshot(config) as PortfolioData
   const watchVersion = useOmnitrixStore((s) => s.watchVersion)
   const phase = useOmnitrixStore((s) => s.phase)
   const selectedIndex = useOmnitrixStore((s) => s.selectedIndex)
@@ -67,7 +67,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
               >
                 {data.name}
               </h1>
-              <p className="truncate font-mono text-[9px] text-jade-bright sm:text-[10px]">
+              <p className="truncate font-mono text-[11px] text-jade-bright">
                 {data.title} · {versionLabel}
               </p>
             </div>
@@ -86,7 +86,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
                   key={v.id}
                   type="button"
                   onClick={() => setWatchVersion(v.id)}
-                  className={`rounded-full px-3 py-1 font-mono text-[11px] font-semibold transition ${
+                  className={`rounded-full px-3 py-1 font-mono text-[11px] font-semibold transition duration-300 ease-bento ${
                     activeVer
                       ? "bg-jade text-ink-void shadow-[0_0_12px_rgba(78,201,20,0.45)]"
                       : "text-ink-muted hover:text-parchment"
@@ -104,19 +104,19 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
               onClick={toggleMuted}
               title={muted ? "Unmute Omnitrix SFX" : "Mute Omnitrix SFX"}
               aria-label={muted ? "Unmute Omnitrix SFX" : "Mute Omnitrix SFX"}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-ink-border bg-ink-panel/90 font-mono text-xs text-ink-text backdrop-blur-md transition hover:border-omni-neon hover:text-omni-neon sm:h-9 sm:w-9"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink-border bg-ink-panel/90 font-mono text-xs text-ink-text backdrop-blur-md transition duration-300 ease-bento hover:border-omni-neon hover:text-omni-neon sm:h-9 sm:w-9"
             >
               {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
             </button>
 
-            <InkThemeToggle className="h-8 w-8 rounded-full border border-ink-border bg-ink-panel/90 text-ink-text backdrop-blur-md hover:border-omni-neon hover:text-omni-neon sm:h-9 sm:w-9" />
+            <InkThemeToggle className="h-11 w-11 rounded-full border border-ink-border bg-ink-panel/90 text-ink-text backdrop-blur-md hover:border-omni-neon hover:text-omni-neon sm:h-9 sm:w-9" />
 
             <button
               type="button"
               onClick={() => setClassicView(true)}
               title="Classic Resume View"
               aria-label="Classic Resume View"
-              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-jade/55 bg-ink-panel/90 px-2.5 font-mono text-[11px] font-semibold text-jade-bright backdrop-blur-md transition hover:border-omni-neon hover:bg-jade/15 sm:h-9 sm:px-3 sm:text-xs"
+              className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-jade/55 bg-ink-panel/90 px-2.5 font-mono text-[11px] font-semibold text-jade-bright backdrop-blur-md transition duration-300 ease-bento hover:border-omni-neon hover:bg-jade/15 sm:h-9 sm:min-w-0 sm:px-3 sm:text-xs"
             >
               <FileText size={14} />
               <span className="hidden md:inline">Classic View</span>
@@ -127,7 +127,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
               onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
               title="Command Palette (Ctrl+K)"
               aria-label="Command Palette"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-ink-border bg-ink-panel/90 font-mono text-[11px] text-ink-text backdrop-blur-md transition hover:border-omni-neon hover:text-omni-neon sm:h-9 sm:w-9"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-ink-border bg-ink-panel/90 font-mono text-[11px] text-ink-text backdrop-blur-md transition duration-300 ease-bento hover:border-omni-neon hover:text-omni-neon sm:h-9 sm:w-9"
             >
               <Search size={14} />
             </button>
@@ -139,7 +139,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
               }
               title="Switch portfolio version"
               aria-label="Switch portfolio version"
-              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-ink-border bg-ink-panel/90 px-2.5 font-mono text-[11px] text-ink-text backdrop-blur-md transition hover:border-omni-neon hover:text-omni-neon sm:h-9 sm:px-3"
+              className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-ink-border bg-ink-panel/90 px-2.5 font-mono text-[11px] text-ink-text backdrop-blur-md transition duration-300 ease-bento hover:border-omni-neon hover:text-omni-neon sm:h-9 sm:min-w-0 sm:px-3"
             >
               <Layers size={14} />
               <span className="hidden sm:inline">Switch Version</span>
@@ -161,7 +161,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
                   key={v.id}
                   type="button"
                   onClick={() => setWatchVersion(v.id)}
-                  className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-semibold transition ${
+                  className={`rounded-full px-3 py-1.5 font-mono text-[11px] font-semibold transition duration-300 ease-bento ${
                     activeVer
                       ? "bg-jade text-ink-void shadow-[0_0_10px_rgba(78,201,20,0.4)]"
                       : "text-ink-muted hover:text-parchment"
@@ -194,13 +194,15 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
               <button
                 type="button"
                 onClick={activateDial}
-                className="omni-glow-ring inline-flex items-center gap-2.5 rounded-full border border-omni-neon/80 bg-ink-panel/92 px-5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-omni-neon backdrop-blur-md transition hover:scale-[1.03] hover:bg-jade/20 active:scale-95 sm:px-6 sm:py-2.5 sm:text-sm"
+                className="omni-glow-ring inline-flex items-center gap-2.5 rounded-full border border-omni-neon/80 bg-ink-panel/92 px-5 py-2 font-mono text-xs font-bold uppercase tracking-wider text-omni-neon backdrop-blur-md transition duration-300 ease-bento hover:scale-[1.03] hover:bg-jade/20 active:scale-95 sm:px-6 sm:py-2.5 sm:text-sm"
               >
                 <Power size={16} />
                 <span>Activate Omnitrix Dial</span>
               </button>
-              <p className="text-center font-mono text-[10px] text-ink-muted/90">
-                Click the watch face, side button, or press Space to pop up the DNA dial
+              <p className="max-w-[92vw] rounded-full bg-ink-panel/85 px-3 py-1 text-center font-mono text-[11px] text-ink-muted backdrop-blur-md">
+                {isMobile
+                  ? "Tap the watch face to open the DNA dial"
+                  : "Click the watch face or press Space to open the DNA dial"}
               </p>
             </div>
           ) : (
@@ -210,7 +212,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
                 <div className="flex min-w-0 items-center gap-2">
                   <AlienSilhouetteBadge alien={currentAlien} version={watchVersion} size="md" active />
                   <div className="min-w-0">
-                    <p className="truncate font-mono text-[10px] font-bold uppercase tracking-widest text-omni-neon">
+                    <p className="truncate font-mono text-[11px] font-bold uppercase tracking-wider text-omni-neon">
                       DNA #{currentAlien.code} · {currentMeta.name} ({currentMeta.species})
                     </p>
                     <p className="truncate text-xs font-bold text-parchment sm:text-sm">
@@ -227,7 +229,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
                     type="button"
                     onClick={() => stepDial(-1)}
                     aria-label="Previous alien"
-                    className="flex h-8 w-8 items-center justify-center rounded-xl border border-ink-border bg-ink-deep text-parchment transition hover:border-omni-neon hover:text-omni-neon sm:h-9 sm:w-9"
+                    className="flex h-8 w-8 items-center justify-center rounded-xl border border-ink-border bg-ink-deep text-parchment transition duration-300 ease-bento hover:border-omni-neon hover:text-omni-neon sm:h-9 sm:w-9"
                   >
                     <ChevronLeft size={16} />
                   </button>
@@ -235,7 +237,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
                   <button
                     type="button"
                     onClick={() => triggerTransform()}
-                    className="omni-glow-ring inline-flex h-8 items-center gap-1.5 rounded-xl border border-omni-neon bg-jade/25 px-3 font-mono text-[11px] font-bold uppercase tracking-wider text-parchment transition hover:bg-omni-neon hover:text-ink-void active:scale-95 sm:h-9 sm:px-3.5 sm:text-xs"
+                    className="omni-glow-ring inline-flex h-8 items-center gap-1.5 rounded-xl border border-omni-neon bg-jade/25 px-3 font-mono text-[11px] font-bold uppercase tracking-wider text-parchment transition duration-300 ease-bento hover:bg-omni-neon hover:text-ink-void active:scale-95 sm:h-9 sm:px-3.5 sm:text-xs"
                   >
                     <Zap size={14} />
                     <span>Transform</span>
@@ -245,7 +247,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
                     type="button"
                     onClick={() => stepDial(1)}
                     aria-label="Next alien"
-                    className="flex h-8 w-8 items-center justify-center rounded-xl border border-ink-border bg-ink-deep text-parchment transition hover:border-omni-neon hover:text-omni-neon sm:h-9 sm:w-9"
+                    className="flex h-8 w-8 items-center justify-center rounded-xl border border-ink-border bg-ink-deep text-parchment transition duration-300 ease-bento hover:border-omni-neon hover:text-omni-neon sm:h-9 sm:w-9"
                   >
                     <ChevronRight size={16} />
                   </button>
@@ -255,7 +257,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
                     onClick={() => detransform(false)}
                     aria-label="Close dial"
                     title="Retract dial (Esc)"
-                    className="flex h-8 w-8 items-center justify-center rounded-xl border border-ink-border bg-ink-deep text-ink-muted transition hover:border-cinnabar hover:text-cinnabar sm:h-9 sm:w-9"
+                    className="flex h-8 w-8 items-center justify-center rounded-xl border border-ink-border bg-ink-deep text-ink-muted transition duration-300 ease-bento hover:border-cinnabar hover:text-cinnabar sm:h-9 sm:w-9"
                   >
                     <X size={15} />
                   </button>
@@ -273,7 +275,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
                       type="button"
                       onClick={() => selectAlienInDial(alien.id)}
                       title={`${meta.name} — ${alien.sectionTitle}`}
-                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-1 font-mono text-[10px] transition ${
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-1 font-mono text-[11px] transition duration-300 ease-bento ${
                         isSelected
                           ? "border border-omni-neon/70 bg-jade/25 font-bold text-parchment shadow-[0_0_10px_rgba(57,255,20,0.25)]"
                           : "text-ink-muted hover:bg-ink-elevated hover:text-parchment"
@@ -286,7 +288,7 @@ export function HudOverlay({ isMobile }: { isMobile: boolean }) {
                 })}
               </div>
 
-              <p className="hidden font-mono text-[10px] text-ink-muted/85 sm:block">
+              <p className="hidden rounded-full bg-ink-panel/85 px-3 py-1 font-mono text-[11px] text-ink-muted backdrop-blur-md sm:block">
                 Drag dial or scroll to twist bezel · Click watch core (or Transform / Enter) to slam down
               </p>
             </>

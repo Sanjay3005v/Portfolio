@@ -1,0 +1,49 @@
+.metro {
+  --metro-map-paper: #0f1730;
+  --metro-map-grid: rgba(147, 164, 204, 0.12);
+  --metro-map-ink: #e8edfb;
+  --metro-map-label-halo: #0f1730;
+  --metro-station-fill: #ffffff;
+  --metro-station-ring: #0b1120;
+  --metro-hairline: rgba(147, 164, 204, 0.22);
+  --metro-board: #05070d;
+  --metro-board-ink: #ffb020;
+  --metro-ok: #34d399;
+  --metro-ok-bg: rgba(52, 211, 153, 0.12);
+  --metro-award-bg: rgba(255, 176, 32, 0.1);
+  --metro-award-line: rgba(255, 176, 32, 0.45);
+  --metro-focus: #7cc4ff;
+}
+
+html[data-theme="light"] .metro {
+  --metro-map-paper: #ffffff;
+  --metro-map-grid: rgba(15, 23, 42, 0.06);
+  --metro-map-ink: #0f172a;
+  --metro-map-label-halo: #ffffff;
+  --metro-station-fill: #ffffff;
+  --metro-station-ring: #0f172a;
+  --metro-hairline: rgba(15, 23, 42, 0.14);
+  --metro-board: #0b0d12;
+  --metro-board-ink: #ffb020;
+  --metro-ok: #047857;
+  --metro-ok-bg: rgba(4, 120, 87, 0.1);
+  --metro-award-bg: rgba(217, 119, 6, 0.08);
+  --metro-award-line: rgba(180, 83, 9, 0.4);
+  --metro-focus: #0066cc;
+}
+
+/* Halo keeps station names readable where they cross a line, as on printed transit maps */
+.metro-map-label {
+  paint-order: stroke;
+  stroke: var(--metro-map-label-halo);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.metro-strip {
+  scrollbar-width: none;
+}
+
+.metro-strip::-webkit-scrollbar {
+  display: none;
+}

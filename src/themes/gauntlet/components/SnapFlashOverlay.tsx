@@ -1,17 +1,14 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
-import { FileText, Sparkles, X } from "lucide-react"
+import { Sparkles } from "lucide-react"
 import { useGauntletStore } from "../store/useGauntletStore"
 
 /**
- * Golden Cosmic Flash triggered strictly at `snapPhase === "impact"` (after the fingers visibly snap!)
- * + non-truncating completion banner anchored cleanly above the bottom dock.
+ * Golden Cosmic Flash + top toast triggered at `snapPhase === "impact"` (after the fingers visibly snap).
+ * The completion alignment tablet itself is rendered by `HudOverlay`.
  */
 export function SnapFlashOverlay() {
   const reduced = useReducedMotion()
   const snapPhase = useGauntletStore((s) => s.snapPhase)
-  const snapNoticeOpen = useGauntletStore((s) => s.snapNoticeOpen)
-  const dismissSnapNotice = useGauntletStore((s) => s.dismissSnapNotice)
-  const setClassicView = useGauntletStore((s) => s.setClassicView)
 
   return (
     <>
@@ -33,48 +30,23 @@ export function SnapFlashOverlay() {
       </AnimatePresence>
 
       <AnimatePresence>
-        {snapNoticeOpen && (
+        {(snapPhase === "impact" || snapPhase === "aftermath") && (
           <motion.div
-            initial={{ opacity: 0, y: 12, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.96 }}
-            className="fixed inset-x-0 bottom-24 z-30 mx-auto flex w-[min(94vw,520px)] items-center justify-between gap-3 rounded-2xl border border-gold/55 bg-ink-panel/95 px-4 py-3 backdrop-blur-md gauntlet-panel-shadow"
+            key="gauntlet-snap-toast"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18 }}
+            className="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] sm:w-auto max-w-md rounded border border-light-primary dark:border-dark-primary bg-light-surface-container-lowest/95 dark:bg-dark-surface-container-lowest/95 px-gutter-lg py-gutter-sm flex items-center justify-center gap-gutter-sm text-center backdrop-blur-md"
           >
-            <div className="flex min-w-0 items-center gap-2.5">
-              <Sparkles size={18} className="shrink-0 text-gold" />
-              <div className="min-w-0">
-                <p
-                  className="text-xs font-bold uppercase tracking-wider text-gold"
-                  style={{ fontFamily: "var(--font-display)" }}
-                >
-                  All 6 Infinity Stones Aligned
-                </p>
-                <p className="font-mono text-[11px] text-ink-muted">
-                  Click any stone on the Gauntlet or open the full resume.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  dismissSnapNotice()
-                  setClassicView(true)
-                }}
-                className="inline-flex items-center gap-1 rounded-lg bg-gold px-2.5 py-1.5 font-mono text-[11px] font-bold text-ink-void transition hover:brightness-110"
-              >
-                <FileText size={12} /> Resume
-              </button>
-              <button
-                type="button"
-                onClick={dismissSnapNotice}
-                aria-label="Dismiss snap notice"
-                className="rounded-lg p-1 text-ink-muted hover:text-parchment"
-              >
-                <X size={14} />
-              </button>
-            </div>
+            <Sparkles
+              size={18}
+              className="text-light-primary dark:text-dark-primary shrink-0"
+              aria-hidden="true"
+            />
+            <span className="font-relic text-label-lg tracking-wide text-light-primary dark:text-dark-primary">
+              SNAP TRIGGERED — ALL 6 DOMAINS CONVERGED
+            </span>
           </motion.div>
         )}
       </AnimatePresence>

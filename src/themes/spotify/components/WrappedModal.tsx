@@ -67,7 +67,7 @@ export function WrappedModal({ onClose, onOpenCollection, onOpenResume }: Wrappe
       >
         {/* Iridescent 2026 Wrapped Thermal / Sonar Aura Background */}
         <div
-          className="pointer-events-none absolute inset-0 transition-all duration-700"
+          className="pointer-events-none absolute inset-0 transition-all ease-bento duration-700"
           style={{
             background:
               slide === 0
@@ -149,7 +149,7 @@ export function WrappedModal({ onClose, onOpenCollection, onOpenResume }: Wrappe
                 className="h-1 flex-1 overflow-hidden rounded-full bg-white/25"
               >
                 <div
-                  className={`h-full rounded-full transition-all duration-300 ${
+                  className={`h-full rounded-full transition-all ease-bento duration-300 ${
                     i <= slide ? "w-full bg-[#b8f347]" : "w-0 bg-white"
                   }`}
                 />
@@ -159,7 +159,7 @@ export function WrappedModal({ onClose, onOpenCollection, onOpenResume }: Wrappe
 
           <div className="mt-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="rounded-full bg-[#b8f347] px-2.5 py-0.5 text-[10px] font-black tracking-wider text-black uppercase">
+              <span className="rounded-full bg-[#b8f347] px-2.5 py-0.5 text-[11px] font-black tracking-wider text-black uppercase">
                 2026 Wrapped
               </span>
               <span className="text-xs font-bold text-white/80">{profile.name}</span>
@@ -169,7 +169,7 @@ export function WrappedModal({ onClose, onOpenCollection, onOpenResume }: Wrappe
                 type="button"
                 onClick={() => setAutoPlay((v) => !v)}
                 aria-label={autoPlay ? "Pause story" : "Play story"}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white hover:bg-black/60"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-black/40 text-white transition-colors duration-300 ease-bento hover:bg-black/60"
               >
                 {autoPlay ? <Pause size={14} /> : <Play size={14} />}
               </button>
@@ -177,7 +177,7 @@ export function WrappedModal({ onClose, onOpenCollection, onOpenResume }: Wrappe
                 type="button"
                 onClick={onClose}
                 aria-label="Close 2026 Wrapped"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-black/40 text-white hover:bg-black/60"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-black/40 text-white transition-colors duration-300 ease-bento hover:bg-black/60"
               >
                 <X size={16} />
               </button>
@@ -202,14 +202,14 @@ export function WrappedModal({ onClose, onOpenCollection, onOpenResume }: Wrappe
                 microservices to multi-LLM <span className="font-bold text-[#99f6e4]">RAG</span>{" "}
                 systems — here is {profile.name}&rsquo;s engineering year in review.
               </p>
-              <div className="mt-6 grid grid-cols-3 gap-2.5">
+              <div className="mt-6 grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-3">
                 {achievements.map((a) => (
                   <div
                     key={a.label}
                     className="rounded-xl border border-white/15 bg-black/45 p-3 backdrop-blur-sm"
                   >
                     <p className="text-lg font-black text-[#b8f347]">{a.value}</p>
-                    <p className="mt-0.5 text-[10px] font-medium text-white/75">{a.label}</p>
+                    <p className="mt-0.5 text-[11px] font-medium text-white/75">{a.label}</p>
                   </div>
                 ))}
               </div>
@@ -318,7 +318,7 @@ export function WrappedModal({ onClose, onOpenCollection, onOpenResume }: Wrappe
                       className="flex items-center justify-between rounded-lg bg-white/10 px-3 py-1.5"
                     >
                       <span className="truncate font-medium text-white">{c.name}</span>
-                      <span className="ml-2 shrink-0 font-mono text-[10px] text-[#b8f347]">
+                      <span className="ml-2 shrink-0 font-mono text-[11px] text-[#b8f347]">
                         {c.year}
                       </span>
                     </div>
@@ -332,7 +332,7 @@ export function WrappedModal({ onClose, onOpenCollection, onOpenResume }: Wrappe
                       onClose()
                       onOpenCollection("wrapped-2026")
                     }}
-                    className="flex w-full items-center justify-center gap-2 rounded-full bg-[#b8f347] py-2.5 text-xs font-black text-black transition hover:scale-[1.02]"
+                    className="flex w-full items-center justify-center gap-2 rounded-full bg-[#b8f347] py-2.5 text-xs font-black text-black transition duration-300 ease-bento hover:scale-[1.02]"
                   >
                     Explore Your Top Builds 2026 <ExternalLink size={13} />
                   </button>
@@ -342,7 +342,7 @@ export function WrappedModal({ onClose, onOpenCollection, onOpenResume }: Wrappe
                       onClose()
                       onOpenResume()
                     }}
-                    className="flex w-full items-center justify-center gap-2 rounded-full border border-white/30 py-2.5 text-xs font-bold text-white transition hover:border-white"
+                    className="flex w-full items-center justify-center gap-2 rounded-full border border-white/30 py-2.5 text-xs font-bold text-white transition duration-300 ease-bento hover:border-white"
                   >
                     <FileText size={13} /> Open Full Resume
                   </button>

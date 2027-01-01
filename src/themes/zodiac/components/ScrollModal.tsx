@@ -17,24 +17,27 @@ import {
   Trophy,
   X,
 } from "lucide-react"
-import portfolioData from "../data/portfolio.json"
+import { getJsonPortfolioSnapshot, usePortfolioConfig } from "../../../data/portfolioStore"
 import { PORTFOLIO_NODES, getPortfolioNode } from "../data/zodiac"
 import { useVaultStore } from "../store/useVaultStore"
 import type { PortfolioData } from "../types/portfolio"
-
-const data = portfolioData as PortfolioData
+import { TelemetryCardImg } from "../../../components/TelemetryCards"
+import { copyTextSafe } from "../../../utils/clipboard"
 
 /**
  * Clean Dark-Glass Portfolio Card opened alongside the foregrounded stone medallion.
  */
 export function ScrollModal() {
+  const { config } = usePortfolioConfig()
+  const data = getJsonPortfolioSnapshot(config) as PortfolioData
   const reduced = useReducedMotion()
   const activeId = useVaultStore((s) => s.activeId)
   const openSection = useVaultStore((s) => s.openSection)
   const triggerActivePower = useVaultStore((s) => s.triggerActivePower)
   const closeSection = useVaultStore((s) => s.closeSection)
 
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState<"idle" | "copied" | "error">("idle")
+  const [msgCopied, setMsgCopied] = useState<"idle" | "copied" | "error">("idle")
   const [formState, setFormState] = useState({ name: "", email: "", message: "" })
   const [sentNotice, setSentNotice] = useState(false)
   const sheetTouchY = useRef<number | null>(null)
@@ -57,10 +60,17 @@ export function ScrollModal() {
     openSection(PORTFOLIO_NODES[nextIdx].id)
   }
 
-  function copyEmail() {
-    void navigator.clipboard?.writeText(data.links.email)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1800)
+  async function copyEmail() {
+    const ok = await copyTextSafe(data.links.email)
+    setCopied(ok ? "copied" : "error")
+    setTimeout(() => setCopied("idle"), 2000)
+  }
+
+  async function copyDraftMessage() {
+    const draft = `To: ${data.links.email}\nFrom: ${formState.name || "Visitor"} (${formState.email || "no-email"})\n\n${formState.message}`
+    const ok = await copyTextSafe(draft)
+    setMsgCopied(ok ? "copied" : "error")
+    setTimeout(() => setMsgCopied("idle"), 2200)
   }
 
   function handleContactSubmit(e: FormEvent) {
@@ -77,8 +87,8 @@ export function ScrollModal() {
   const backendGroups = data.skillGroups.filter((g) =>
     ["languages", "database", "cloud", "api_tools"].includes(g.label),
   )
-  const frontendAiGroups = data.skillGroups.filter((g) =>
-    ["frontend", "ai_skills", "soft_skills"].includes(g.label),
+  const frontendAiGroups = data.skillGroups.filter(
+    (g) => !["languages", "database", "cloud", "api_tools"].includes(g.label),
   )
 
   return (
@@ -136,7 +146,7 @@ export function ScrollModal() {
                   }}
                 />
                 <div className="min-w-0">
-                  <p className="truncate font-mono text-[10px] font-bold uppercase tracking-widest text-jade-bright">
+                  <p className="truncate font-mono text-[11px] font-bold uppercase tracking-widest text-jade-bright">
                     {spec.animal} · Power of {spec.powerName}
                   </p>
                   <h2
@@ -153,7 +163,7 @@ export function ScrollModal() {
                   type="button"
                   onClick={triggerActivePower}
                   title={`Activate ${spec.animal} Power (${spec.powerName})`}
-                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-gold/40 bg-ink-elevated px-2.5 font-mono text-[10px] font-semibold text-gold transition hover:border-gold hover:bg-gold/15"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-gold/40 bg-ink-elevated px-2.5 font-mono text-[11px] font-semibold text-gold transition duration-300 ease-bento hover:border-gold hover:bg-gold/15"
                 >
                   <Sparkles size={12} />
                   <span className="hidden sm:inline">{spec.powerName}</span>
@@ -162,7 +172,7 @@ export function ScrollModal() {
                   type="button"
                   onClick={closeSection}
                   aria-label="Close section"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ink-border bg-ink-elevated text-ink-muted transition hover:border-gold hover:text-gold"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-ink-border bg-ink-elevated text-ink-muted transition duration-300 ease-bento hover:border-gold hover:text-gold"
                 >
                   <X size={15} />
                 </button>
@@ -191,7 +201,7 @@ export function ScrollModal() {
                   </div>
                   <p className="leading-relaxed text-ink-text">{data.synopsis}</p>
                   <div className="space-y-2">
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-gold">
                       Core Highlights
                     </p>
                     <ul className="space-y-1.5">
@@ -215,7 +225,7 @@ export function ScrollModal() {
                     <div key={grp.label} className="rounded-xl bg-ink-deep/90 p-4">
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-sm font-bold text-parchment">{grp.title}</h3>
-                        <span className="font-mono text-[10px] text-ink-muted">{grp.comment}</span>
+                        <span className="font-mono text-[11px] text-ink-muted">{grp.comment}</span>
                       </div>
                       <div className="mt-2.5 flex flex-wrap gap-2">
                         {grp.items.map((item) => (
@@ -239,7 +249,7 @@ export function ScrollModal() {
                     <div key={grp.label} className="rounded-xl bg-ink-deep/90 p-4">
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-sm font-bold text-parchment">{grp.title}</h3>
-                        <span className="font-mono text-[10px] text-ink-muted">{grp.comment}</span>
+                        <span className="font-mono text-[11px] text-ink-muted">{grp.comment}</span>
                       </div>
                       <div className="mt-2.5 flex flex-wrap gap-2">
                         {grp.items.map((item) => (
@@ -284,7 +294,7 @@ export function ScrollModal() {
                   </div>
 
                   <div>
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-gold">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-gold">
                       Technology Stack
                     </p>
                     <div className="mt-2 flex flex-wrap gap-1.5">
@@ -478,11 +488,11 @@ export function ScrollModal() {
               {/* 10. ROOSTER — Hackathon Wins & DSA Metrics */}
               {spec.id === "rooster" && (
                 <div className="space-y-4">
-                  <div className="grid grid-cols-3 gap-2.5">
+                  <div className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-3">
                     {data.achievements.map((m) => (
                       <div key={m.label} className="rounded-xl bg-ink-deep/90 p-3 text-center">
                         <p className="font-mono text-sm font-bold text-jade-bright">{m.value}</p>
-                        <p className="mt-0.5 font-mono text-[10px] text-ink-muted">{m.label}</p>
+                        <p className="mt-0.5 font-mono text-[11px] text-ink-muted">{m.label}</p>
                       </div>
                     ))}
                   </div>
@@ -537,19 +547,19 @@ export function ScrollModal() {
                       <Flame size={12} /> Live Coding Profiles
                     </p>
                     <div className="overflow-hidden rounded-xl border border-ink-border bg-ink-deep p-2">
-                      <img
-                        src={`https://leetcard.jacoblin.cool/${data.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&ext=heatmap`}
+                      <TelemetryCardImg
+                        kind="leetcode"
                         alt="LeetCode live stats"
                         className="w-full rounded-lg"
-                        loading="lazy"
+                        fallbackClassName="rounded-lg bg-ink-panel p-3 text-xs text-parchment"
                       />
                     </div>
                     <div className="overflow-hidden rounded-xl border border-ink-border bg-ink-deep p-2">
-                      <img
-                        src={`https://github-readme-stats.vercel.app/api?username=${data.githubUsername}&show_icons=true&theme=tokyonight&hide_border=true`}
+                      <TelemetryCardImg
+                        kind="github-stats"
                         alt="GitHub live stats"
                         className="w-full rounded-lg"
-                        loading="lazy"
+                        fallbackClassName="rounded-lg bg-ink-panel p-3 text-xs text-parchment"
                       />
                     </div>
                   </div>
@@ -566,10 +576,10 @@ export function ScrollModal() {
                     <button
                       type="button"
                       onClick={copyEmail}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-gold/40 bg-ink-elevated px-2.5 py-1 font-mono text-[10px] font-semibold text-gold hover:border-gold"
+                      className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-gold/40 bg-ink-elevated px-2.5 py-1 font-mono text-[11px] font-semibold text-gold transition-colors duration-300 ease-bento hover:border-gold"
                     >
-                      {copied ? <Check size={11} /> : <Copy size={11} />}
-                      {copied ? "Copied" : "Copy"}
+                      {copied === "copied" ? <Check size={11} /> : <Copy size={11} />}
+                      {copied === "copied" ? "Copied" : copied === "error" ? "Blocked" : "Copy"}
                     </button>
                   </div>
 
@@ -611,40 +621,53 @@ export function ScrollModal() {
                     onSubmit={handleContactSubmit}
                     className="space-y-2.5 rounded-xl bg-ink-deep/90 p-4"
                   >
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-jade">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-jade">
                       Send Message
                     </p>
                     <input
                       type="text"
                       required
+                      aria-label="Your Name"
                       placeholder="Your Name"
                       value={formState.name}
                       onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment placeholder:text-ink-muted/60"
+                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment transition-colors duration-300 ease-bento placeholder:text-ink-muted/60 focus:border-gold focus-visible:outline-2 focus-visible:outline-gold"
                     />
                     <input
                       type="email"
                       required
+                      aria-label="Your Email"
                       placeholder="Your Email"
                       value={formState.email}
                       onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment placeholder:text-ink-muted/60"
+                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment transition-colors duration-300 ease-bento placeholder:text-ink-muted/60 focus:border-gold focus-visible:outline-2 focus-visible:outline-gold"
                     />
                     <textarea
                       required
+                      aria-label="Message"
                       rows={3}
                       placeholder="Project idea or opportunity..."
                       value={formState.message}
                       onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment placeholder:text-ink-muted/60"
+                      className="w-full rounded-lg border border-ink-border bg-ink-panel px-3 py-2 text-xs text-parchment transition-colors duration-300 ease-bento placeholder:text-ink-muted/60 focus:border-gold focus-visible:outline-2 focus-visible:outline-gold"
                     />
-                    <button
-                      type="submit"
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-jade px-4 py-2 font-mono text-xs font-bold text-ink-void transition hover:brightness-110"
-                    >
-                      <Send size={13} />
-                      {sentNotice ? "Mail Client Opened!" : "Send Email"}
-                    </button>
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="submit"
+                        className="inline-flex min-h-11 sm:min-h-9 flex-1 items-center justify-center gap-1.5 rounded-lg bg-jade px-4 py-2 font-mono text-xs font-bold text-ink-void transition duration-300 ease-bento hover:brightness-110"
+                      >
+                        <Send size={13} />
+                        {sentNotice ? "Mail App Triggered" : "Open Mail App"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={copyDraftMessage}
+                        className="inline-flex min-h-11 sm:min-h-9 items-center justify-center gap-1 rounded-lg border border-gold/40 bg-ink-elevated px-3 py-2 font-mono text-xs font-semibold text-gold transition hover:border-gold"
+                      >
+                        {msgCopied === "copied" ? <Check size={12} /> : <Copy size={12} />}
+                        {msgCopied === "copied" ? "Draft Copied" : msgCopied === "error" ? "Blocked" : "Copy Draft"}
+                      </button>
+                    </div>
                   </form>
                 </div>
               )}
@@ -657,7 +680,7 @@ export function ScrollModal() {
               <button
                 type="button"
                 onClick={() => stepModal(-1)}
-                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-ink-muted transition hover:bg-ink-elevated hover:text-parchment"
+                className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2.5 py-1 text-ink-muted transition duration-300 ease-bento hover:bg-ink-elevated hover:text-parchment"
               >
                 <ChevronLeft size={14} /> Prev
               </button>
@@ -667,7 +690,7 @@ export function ScrollModal() {
               <button
                 type="button"
                 onClick={() => stepModal(1)}
-                className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-ink-muted transition hover:bg-ink-elevated hover:text-parchment"
+                className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2.5 py-1 text-ink-muted transition duration-300 ease-bento hover:bg-ink-elevated hover:text-parchment"
               >
                 Next <ChevronRight size={14} />
               </button>

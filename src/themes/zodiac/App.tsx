@@ -5,6 +5,7 @@ import { ZodiacScene } from "./three/ZodiacScene"
 import { HudOverlay } from "./components/HudOverlay"
 import { ScrollModal } from "./components/ScrollModal"
 import { ClassicView } from "./components/ClassicView"
+import { WebGLErrorBoundary } from "../../components/WebGLErrorBoundary"
 
 export function App() {
   const classicView = useVaultStore((s) => s.classicView)
@@ -23,8 +24,13 @@ export function App() {
   // Keyboard ring navigation: Left/Right arrows + Enter
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
-      const tag = (e.target as HTMLElement | null)?.tagName
-      if (tag === "INPUT" || tag === "TEXTAREA") return
+      if (
+        e.target instanceof Element &&
+        e.target.closest("button, a, select, input, textarea, [role='dialog'], [role='menu'], [role='listbox']")
+      ) {
+        return
+      }
+      if (document.querySelector('[role="dialog"]')) return
 
       const state = useVaultStore.getState()
       if (state.classicView || state.activeId) return
@@ -50,13 +56,15 @@ export function App() {
       {classicView ? (
         <ClassicView />
       ) : (
-        <main className="relative h-svh w-full overflow-hidden bg-ink-void text-ink-text">
-          <div className="h-full w-full select-none">
-            <ZodiacScene isMobile={isMobile} />
-          </div>
-          <HudOverlay isMobile={isMobile} />
-          <ScrollModal />
-        </main>
+        <WebGLErrorBoundary fallback={<ClassicView />}>
+          <main className="relative h-svh w-full overflow-hidden bg-ink-void text-ink-text">
+            <div className="h-full w-full select-none">
+              <ZodiacScene isMobile={isMobile} />
+            </div>
+            <HudOverlay isMobile={isMobile} />
+            <ScrollModal />
+          </main>
+        </WebGLErrorBoundary>
       )}
     </div>
   )

@@ -4,6 +4,7 @@ import { useReducedMotion } from "framer-motion"
 import * as THREE from "three"
 import { PORTFOLIO_NODES } from "../data/zodiac"
 import { useVaultStore } from "../store/useVaultStore"
+import { attachWebGLContextLossHandler } from "../../../utils/webgl"
 import { useInkTheme } from "../../../ink/theme"
 import { TempleEnvironment } from "./TempleEnvironment"
 import { TalismanStone } from "./TalismanStone"
@@ -43,7 +44,7 @@ function CameraRig({
     camera.position.x = THREE.MathUtils.lerp(camera.position.x, pointerX, lerpRate) + shakeX
     camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetY, lerpRate) + shakeY
     camera.position.z = THREE.MathUtils.lerp(camera.position.z, baseZ, lerpRate)
-    camera.lookAt(0, isNarrow ? 0.12 : 0.05, 0)
+    camera.lookAt(0, isNarrow ? 0.12 : -0.22, 0)
   })
 
   return null
@@ -240,6 +241,9 @@ export function ZodiacScene({ isMobile }: { isMobile: boolean }) {
         dpr={isMobile ? [1, 1.5] : [1, 2]}
         camera={{ position: [0, 1.45, isMobile ? 14.0 : 10.7], fov: 44 }}
         gl={{ antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance" }}
+        onCreated={({ gl }) => {
+          attachWebGLContextLossHandler(gl, () => useVaultStore.getState().setClassicView(true))
+        }}
         className="h-full w-full"
       >
         <fog attach="fog" args={[isLight ? "#ece5d5" : "#0b101d", 16, 36]} />

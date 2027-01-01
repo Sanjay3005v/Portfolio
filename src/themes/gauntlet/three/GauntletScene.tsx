@@ -7,6 +7,7 @@ import { useGauntletStore } from "../store/useGauntletStore"
 import { useInkTheme } from "../../../ink/theme"
 import { GauntletStage } from "./GauntletStage"
 import { InfinityGauntlet } from "./InfinityGauntlet"
+import { attachWebGLContextLossHandler } from "../../../utils/webgl"
 
 function StudioEnvironmentRig() {
   return (
@@ -177,6 +178,9 @@ export function GauntletScene({ isMobile }: { isMobile: boolean }) {
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.08,
           powerPreference: "high-performance",
+        }}
+        onCreated={({ gl }) => {
+          attachWebGLContextLossHandler(gl, () => useGauntletStore.getState().setClassicView(true))
         }}
         className="h-full w-full"
       >
