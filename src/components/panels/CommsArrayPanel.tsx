@@ -2,9 +2,12 @@ import { Code2, Radio } from "lucide-react"
 import { HudPanel, TelemetryLabel } from "../HudPanel"
 import { GitHubIcon } from "../icons"
 import { getNode } from "../../data/starChart"
-import { profile, achievements } from "../../data/profile"
+import { usePortfolioConfig } from "../../data/portfolioStore"
+import { TelemetryCardImg } from "../../components/TelemetryCards"
 
 export function CommsArrayPanel({ onClose }: { onClose: () => void }) {
+  const { config } = usePortfolioConfig()
+  const { profile, achievements } = config
   const node = getNode("comms")
 
   return (
@@ -30,26 +33,26 @@ export function CommsArrayPanel({ onClose }: { onClose: () => void }) {
         href={profile.links.github}
         target="_blank"
         rel="noreferrer"
-        className="mt-2.5 block overflow-hidden rounded-xl border border-hud-border bg-hud-inset transition hover:border-teal"
+        className="mt-2.5 block overflow-hidden rounded-xl border border-hud-border bg-hud-inset transition duration-300 ease-bento hover:border-teal"
       >
-        <img
-          loading="lazy"
-          src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=dark&bg_color=060b1a&hide_border=true&text_color=e2e8f0&icon_color=2dd4bf&title_color=38bdf8`}
-          alt="GitHub stats for sanjay3005v"
+        <TelemetryCardImg
+          kind="github-stats"
+          alt={`GitHub stats for ${profile.githubUsername}`}
           className="w-full"
+          fallbackClassName="bg-hud-inset p-3 text-xs text-ds-text"
         />
       </a>
       <a
         href={profile.links.github}
         target="_blank"
         rel="noreferrer"
-        className="mt-2.5 block overflow-hidden rounded-xl border border-hud-border bg-hud-inset transition hover:border-teal"
+        className="mt-2.5 block overflow-hidden rounded-xl border border-hud-border bg-hud-inset transition duration-300 ease-bento hover:border-teal"
       >
-        <img
-          loading="lazy"
-          src={`https://github-readme-streak-stats.herokuapp.com/?user=${profile.githubUsername}&theme=dark&background=060b1a&border=1e3a5f&stroke=1e3a5f&ring=2dd4bf&fire=fbbf24&currStreakLabel=38bdf8`}
-          alt="GitHub streak for sanjay3005v"
+        <TelemetryCardImg
+          kind="github-streak"
+          alt={`GitHub streak for ${profile.githubUsername}`}
           className="w-full"
+          fallbackClassName="bg-hud-inset p-3 text-xs text-ds-text"
         />
       </a>
 
@@ -60,13 +63,13 @@ export function CommsArrayPanel({ onClose }: { onClose: () => void }) {
         href={profile.links.leetcode}
         target="_blank"
         rel="noreferrer"
-        className="mt-2.5 block overflow-hidden rounded-xl border border-hud-border bg-hud-inset transition hover:border-cyan"
+        className="mt-2.5 block overflow-hidden rounded-xl border border-hud-border bg-hud-inset transition duration-300 ease-bento hover:border-cyan"
       >
-        <img
-          loading="lazy"
-          src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&extension=activity`}
-          alt="LeetCode stats for Sanjay-V"
+        <TelemetryCardImg
+          kind="leetcode"
+          alt={`LeetCode stats for ${profile.leetcodeUsername}`}
           className="w-full"
+          fallbackClassName="bg-hud-inset p-3 text-xs text-ds-text"
         />
       </a>
 

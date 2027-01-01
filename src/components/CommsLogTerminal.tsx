@@ -113,21 +113,21 @@ export function CommsLogTerminal({ navigate, onWarp }: Props) {
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: 16, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 16, scale: 0.96 }}
-            transition={{ duration: 0.2 }}
-            className="mb-2.5 w-[min(92vw,370px)] overflow-hidden rounded-xl border border-cyan/40 bg-hud-panel/95 shadow-[0_0_35px_rgba(56,189,248,0.2)] backdrop-blur-xl"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 12 }}
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-2.5 w-[min(calc(100vw-2rem),380px)] overflow-hidden rounded-lg border border-hud-border bg-hud-panel/95 shadow-[var(--ds-shadow-surface)] backdrop-blur-xl"
           >
             <div className="flex items-center justify-between border-b border-hud-border bg-hud-inset px-3 py-2">
               <span className="flex items-center gap-2 font-mono text-[11px] font-semibold text-cyan">
-                <Terminal size={13} /> SUBSPACE COMMS-LOG
+                <Terminal size={13} aria-hidden="true" /> Subspace comms log
               </span>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close comms terminal"
-                className="text-text-dim transition hover:text-cyan"
+                className="flex h-8 w-8 items-center justify-center rounded-md text-text-dim transition-colors duration-300 ease-bento hover:bg-hud-panel hover:text-cyan focus-visible:outline-2 focus-visible:outline-cyan"
               >
                 <X size={14} />
               </button>
@@ -156,7 +156,8 @@ export function CommsLogTerminal({ navigate, onWarp }: Props) {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Type 'help', 'dock mission', 'warp'..."
-                className="w-full bg-transparent font-mono text-xs text-ds-text placeholder:text-text-dim/60 focus:outline-none"
+                aria-label="Comms command"
+                className="h-8 min-w-0 flex-1 rounded bg-transparent px-1 font-mono text-xs text-ds-text placeholder:text-text-dim/75 focus-visible:outline-1 focus-visible:outline-cyan"
               />
             </form>
           </motion.div>
@@ -166,10 +167,11 @@ export function CommsLogTerminal({ navigate, onWarp }: Props) {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-2 rounded-full border border-cyan/35 bg-hud-panel/90 px-3.5 py-2 font-mono text-xs text-cyan shadow-[0_0_20px_rgba(56,189,248,0.18)] backdrop-blur transition hover:border-cyan hover:bg-hud-inset"
+        aria-expanded={open}
+        className="flex h-10 items-center gap-2 rounded-full border border-hud-border bg-hud-panel/92 px-4 font-mono text-xs text-ds-text shadow-[var(--ds-shadow-surface)] backdrop-blur transition-colors duration-300 ease-bento hover:border-cyan hover:text-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan active:translate-y-px"
       >
-        <Terminal size={14} />
-        <span>COMMS-LOG</span>
+        <Terminal size={14} aria-hidden="true" className="text-cyan" />
+        <span>Comms log</span>
       </button>
     </div>
   )

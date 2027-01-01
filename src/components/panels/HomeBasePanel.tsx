@@ -13,15 +13,17 @@ export function HomeBasePanel({ onClose }: { onClose: () => void }) {
       <div className="mt-3">
         <div className="inline-flex items-center gap-2 rounded-full border border-cyan/30 bg-cyan/10 px-3 py-1 font-mono text-[11px] text-cyan">
           <span className="h-2 w-2 rounded-full bg-emerald animate-pulse" />
-          STATUS: ACTIVE MISSION
+          Active mission
         </div>
         <h1 className="mt-3 text-2xl font-bold tracking-tight text-ds-text sm:text-3xl">
           {profile.name}
         </h1>
         <p className="mt-1 font-mono text-sm text-teal">{profile.title}</p>
-        <p className="mt-3 rounded-lg border border-hud-border bg-hud-inset/80 p-3 font-mono text-xs leading-relaxed text-amber/95">
-          "{profile.tagline}"
-        </p>
+        <blockquote className="ds-quote mt-3 rounded-lg bg-hud-inset/80 p-3 font-mono text-xs leading-relaxed text-amber/95">
+          <mark className="ds-highlight bg-amber/15 text-amber">
+            {profile.tagline}
+          </mark>
+        </blockquote>
       </div>
 
       <p className="mt-4 text-sm leading-relaxed text-ds-text-dim">
@@ -37,7 +39,7 @@ export function HomeBasePanel({ onClose }: { onClose: () => void }) {
             <p className="font-mono text-base font-bold text-cyan sm:text-lg">
               {a.value}
             </p>
-            <p className="mt-0.5 font-mono text-[10px] text-text-dim">{a.label}</p>
+            <p className="mt-0.5 font-mono text-[11px] text-text-dim">{a.label}</p>
           </div>
         ))}
       </div>

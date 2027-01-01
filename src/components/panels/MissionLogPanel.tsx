@@ -2,6 +2,7 @@ import { useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { ChevronDown, ChevronRight, Rocket, Wrench } from "lucide-react"
 import { HudPanel, TelemetryLabel } from "../HudPanel"
+import { ArchitectureDiagram } from "../../components/ArchitectureDiagram"
 import { getNode } from "../../data/starChart"
 import { project } from "../../data/project"
 
@@ -52,6 +53,10 @@ export function MissionLogPanel({ onClose }: { onClose: () => void }) {
       </div>
 
       {/* Expandable Ship's Log Telemetry Entries */}
+      <div className="mt-5">
+        <ArchitectureDiagram variant="space" />
+      </div>
+
       <div className="mt-6">
         <p className="font-mono text-xs font-semibold uppercase tracking-wider text-cyan">
           Ship's Log Telemetry Entries ({project.diffs.length})
@@ -67,7 +72,7 @@ export function MissionLogPanel({ onClose }: { onClose: () => void }) {
                 <button
                   type="button"
                   onClick={() => setOpenIdx(isOpen ? null : idx)}
-                  className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition hover:bg-hud-panel/70"
+                  className="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition duration-300 ease-bento hover:bg-hud-panel/70"
                 >
                   <div className="flex items-center gap-2.5">
                     <span className="font-mono text-[11px] text-teal">
