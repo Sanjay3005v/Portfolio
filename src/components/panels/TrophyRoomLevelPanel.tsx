@@ -54,9 +54,9 @@ export function TrophyRoomLevelPanel({ onClose }: { onClose: () => void }) {
           >
             <div>
               <p className="text-sm font-bold text-pixel-cream">{h.name}</p>
-              <p className="font-pixel text-[9px] text-pixel-gold">{h.result}</p>
+              <p className="mt-0.5 font-pixel text-[10px] text-pixel-gold">{h.result}</p>
             </div>
-            <span className="border-2 border-pixel-gold bg-pixel-gold/20 px-2.5 py-1 font-pixel text-[9px] text-pixel-gold">
+            <span className="shrink-0 border-2 border-pixel-gold bg-pixel-gold/20 px-2.5 py-1 font-pixel text-[10px] text-pixel-gold">
               {h.year}
             </span>
           </motion.div>
@@ -65,7 +65,7 @@ export function TrophyRoomLevelPanel({ onClose }: { onClose: () => void }) {
 
       {/* Certifications */}
       <h3 className="mt-6 flex items-center gap-2 font-pixel text-[10px] text-pixel-pink">
-        <ShieldCheck size={13} /> UNLOCKED MEDALS // CERTS
+        <ShieldCheck size={13} aria-hidden="true" /> UNLOCKED MEDALS // CERTS
       </h3>
       <div className="mt-2.5 space-y-2.5">
         {certifications.map((cert, i) => (
@@ -77,12 +77,12 @@ export function TrophyRoomLevelPanel({ onClose }: { onClose: () => void }) {
             className="flex items-center justify-between gap-3 border-2 border-pixel-pink/60 bg-arcade-inset p-3"
           >
             <div className="flex items-center gap-2.5">
-              <Award size={16} className="shrink-0 text-pixel-pink" />
+              <Award size={16} className="shrink-0 text-pixel-pink" aria-hidden="true" />
               <p className="text-xs font-medium text-pixel-cream sm:text-sm">
                 {cert.name}
               </p>
             </div>
-            <span className="shrink-0 border border-pixel-pink px-2 py-0.5 font-pixel text-[8px] text-pixel-pink">
+            <span className="shrink-0 border border-pixel-pink px-2 py-0.5 font-pixel text-[10px] text-pixel-pink">
               {cert.year}
             </span>
           </motion.div>

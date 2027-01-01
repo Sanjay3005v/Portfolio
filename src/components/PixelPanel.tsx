@@ -41,12 +41,12 @@ export function PixelPanel({ level, icon, onClose, children }: Props) {
           </div>
           <div className="min-w-0">
             <p
-              className="font-pixel text-[9px] tracking-wider"
+              className="truncate font-pixel text-[10px] tracking-wider"
               style={{ color: level.color }}
             >
               WORLD {level.worldCode} // {level.subtitle.toUpperCase()}
             </p>
-            <h2 className="mt-1 truncate font-pixel text-xs text-pixel-cream sm:text-sm">
+            <h2 className="mt-1 truncate font-pixel text-xs leading-snug text-pixel-cream sm:text-sm">
               {level.name}
             </h2>
           </div>
@@ -57,9 +57,9 @@ export function PixelPanel({ level, icon, onClose, children }: Props) {
           onClick={onClose}
           aria-label="Exit level"
           title="Exit level"
-          className="pixel-btn flex h-8 w-8 items-center justify-center bg-arcade-panel text-pixel-dim transition hover:border-pixel-red hover:text-pixel-red"
+          className="pixel-btn flex h-9 w-9 shrink-0 items-center justify-center bg-arcade-panel text-pixel-dim transition-[color,border-color,transform] duration-300 ease-bento hover:border-pixel-red hover:text-pixel-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pixel-gold"
         >
-          <X size={15} />
+          <X size={16} aria-hidden="true" />
         </button>
       </div>
 

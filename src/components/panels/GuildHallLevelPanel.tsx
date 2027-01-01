@@ -47,7 +47,7 @@ export function GuildHallLevelPanel({ onClose }: { onClose: () => void }) {
           {education.university}
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <span className="border border-pixel-green bg-pixel-green/15 px-2.5 py-1 font-pixel text-[9px] text-pixel-green">
+          <span className="border border-pixel-green bg-pixel-green/15 px-2.5 py-1 font-pixel text-[10px] text-pixel-green">
             {education.cgpa}
           </span>
           <span className="border border-arcade-border bg-arcade-panel px-2.5 py-1 font-mono text-xs text-pixel-cream">
