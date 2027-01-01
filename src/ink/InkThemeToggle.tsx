@@ -85,9 +85,10 @@ export function InkThemeToggle({ className = "", showLabel = false }: InkThemeTo
   const theme = useInkTheme()
 
   useEffect(() => {
-    sharedController?.bindToggle(btnRef.current)
+    const el = btnRef.current
+    sharedController?.bindToggle(el)
     return () => {
-      sharedController?.bindToggle(null)
+      sharedController?.unbindToggle(el)
     }
   }, [])
 
@@ -103,7 +104,7 @@ export function InkThemeToggle({ className = "", showLabel = false }: InkThemeTo
       type="button"
       onClick={(e) => {
         const pt = e.detail === 0 ? undefined : { x: e.clientX, y: e.clientY }
-        void sharedController?.toggle(pt)
+        void sharedController?.toggle(pt, e.currentTarget)
       }}
       title={nextLabel}
       aria-label={nextLabel}

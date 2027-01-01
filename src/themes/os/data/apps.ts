@@ -24,7 +24,7 @@ export const OS_APPS: OsAppMeta[] = [
     title: "About.md",
     label: "About",
     accent: "#38bdf8",
-    defaultPos: { x: 96, y: 24 },
+    defaultPos: { x: 230, y: 24 },
     defaultSize: { w: 500, h: 430 },
   },
   {
@@ -32,7 +32,7 @@ export const OS_APPS: OsAppMeta[] = [
     title: "Skills.sys",
     label: "Skills",
     accent: "#a78bfa",
-    defaultPos: { x: 160, y: 60 },
+    defaultPos: { x: 265, y: 60 },
     defaultSize: { w: 520, h: 440 },
   },
   {
@@ -40,7 +40,7 @@ export const OS_APPS: OsAppMeta[] = [
     title: "PetInsure.app",
     label: "Flagship",
     accent: "#2dd4bf",
-    defaultPos: { x: 620, y: 36 },
+    defaultPos: { x: 460, y: 68 },
     defaultSize: { w: 540, h: 460 },
   },
   {
@@ -88,7 +88,7 @@ export const OS_APPS: OsAppMeta[] = [
     title: "Terminal.zsh",
     label: "Terminal",
     accent: "#4ade80",
-    defaultPos: { x: 180, y: 120 },
+    defaultPos: { x: 240, y: 120 },
     defaultSize: { w: 500, h: 340 },
   },
 ]

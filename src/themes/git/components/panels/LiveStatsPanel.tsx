@@ -1,9 +1,13 @@
 import { Activity, Code2 } from "lucide-react"
 import { Panel, TypedComment } from "../Panel"
 import { GitHubIcon } from "../icons"
-import { profile, achievements } from "../../../../data/profile"
+import { usePortfolioConfig } from "../../../../data/portfolioStore"
+import { TelemetryCardImg } from "../../../../components/TelemetryCards"
 
 export function LiveStatsPanel() {
+  const { config } = usePortfolioConfig()
+  const { profile, achievements } = config
+
   return (
     <Panel filename="live-stats.tsx" icon={<Activity size={14} />} accent="var(--color-accent-green)" nodeKey="livestats">
       <TypedComment text="// feat: live-stats" />
@@ -24,26 +28,26 @@ export function LiveStatsPanel() {
         href={profile.links.github}
         target="_blank"
         rel="noreferrer"
-        className="mt-2 block overflow-hidden rounded border border-border transition hover:border-accent-teal"
+        className="mt-2 block overflow-hidden rounded border border-border transition-colors duration-300 ease-bento hover:border-accent-teal"
       >
-        <img
-          loading="lazy"
-          src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=dark&bg_color=252526&hide_border=true&text_color=d4d4d4&icon_color=4ec9b0&title_color=dcdcaa`}
-          alt="GitHub stats for sanjay3005v"
+        <TelemetryCardImg
+          kind="github-stats"
+          alt={`GitHub stats for ${profile.githubUsername}`}
           className="w-full"
+          fallbackClassName="bg-bg-inset p-3 text-xs text-text"
         />
       </a>
       <a
         href={profile.links.github}
         target="_blank"
         rel="noreferrer"
-        className="mt-2 block overflow-hidden rounded border border-border transition hover:border-accent-teal"
+        className="mt-2 block overflow-hidden rounded border border-border transition-colors duration-300 ease-bento hover:border-accent-teal"
       >
-        <img
-          loading="lazy"
-          src={`https://github-readme-streak-stats.herokuapp.com/?user=${profile.githubUsername}&theme=dark&background=252526&border=3c3c3c&stroke=3c3c3c&ring=4ec9b0&fire=ce9178&currStreakLabel=4ec9b0`}
-          alt="GitHub streak for sanjay3005v"
+        <TelemetryCardImg
+          kind="github-streak"
+          alt={`GitHub streak for ${profile.githubUsername}`}
           className="w-full"
+          fallbackClassName="bg-bg-inset p-3 text-xs text-text"
         />
       </a>
 
@@ -54,18 +58,18 @@ export function LiveStatsPanel() {
         href={profile.links.leetcode}
         target="_blank"
         rel="noreferrer"
-        className="mt-2 block overflow-hidden rounded border border-border transition hover:border-accent-teal"
+        className="mt-2 block overflow-hidden rounded border border-border transition-colors duration-300 ease-bento hover:border-accent-teal"
       >
-        <img
-          loading="lazy"
-          src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&extension=activity`}
-          alt="LeetCode stats for Sanjay-V"
+        <TelemetryCardImg
+          kind="leetcode"
+          alt={`LeetCode stats for ${profile.leetcodeUsername}`}
           className="w-full"
+          fallbackClassName="bg-bg-inset p-3 text-xs text-text"
         />
       </a>
 
       <p className="mt-4 text-xs text-text-dim">
-        // stats update live from GitHub & LeetCode â€” click a card to visit the real profile.
+        // stats update live from GitHub & LeetCode — click a card to visit the real profile.
       </p>
     </Panel>
   )

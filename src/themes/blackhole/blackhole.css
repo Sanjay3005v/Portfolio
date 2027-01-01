@@ -1,0 +1,9 @@
+.bh-node .bh-node-ring {
+  opacity: 0;
+  transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bh-node:hover .bh-node-ring,
+.bh-node:focus-visible .bh-node-ring {
+  opacity: 1;
+}

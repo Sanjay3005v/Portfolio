@@ -1,3 +1,5 @@
+import { sideProjects } from "../../../data/sideProjects"
+
 export type LevelId =
   | "start"
   | "skilltree"
@@ -25,7 +27,7 @@ export const WORLD_LEVELS: WorldLevel[] = [
     worldCode: "1-1",
     name: "START",
     subtitle: "Character Select",
-    x: 110,
+    x: 165,
     y: 440,
     color: "#4be36f",
   },
@@ -34,8 +36,8 @@ export const WORLD_LEVELS: WorldLevel[] = [
     worldCode: "1-2",
     name: "SKILL TREE",
     subtitle: "Inventory & Gear",
-    x: 230,
-    y: 260,
+    x: 265,
+    y: 255,
     color: "#2ee6d6",
   },
   {
@@ -43,8 +45,8 @@ export const WORLD_LEVELS: WorldLevel[] = [
     worldCode: "2-BOSS",
     name: "PET INSURANCE",
     subtitle: "Flagship Boss",
-    x: 380,
-    y: 390,
+    x: 395,
+    y: 395,
     color: "#ff4757",
     isBoss: true,
   },
@@ -52,8 +54,8 @@ export const WORLD_LEVELS: WorldLevel[] = [
     id: "quests",
     worldCode: "3-1",
     name: "SIDE QUESTS",
-    subtitle: "6 Bonus Stages",
-    x: 500,
+    subtitle: `${sideProjects.length} Bonus Stages`,
+    x: 510,
     y: 195,
     color: "#ffd541",
   },
@@ -71,7 +73,7 @@ export const WORLD_LEVELS: WorldLevel[] = [
     worldCode: "5-1",
     name: "TROPHY ROOM",
     subtitle: "Badges & Wins",
-    x: 745,
+    x: 735,
     y: 185,
     color: "#ff6ec7",
   },
@@ -80,7 +82,7 @@ export const WORLD_LEVELS: WorldLevel[] = [
     worldCode: "6-1",
     name: "HIGH SCORES",
     subtitle: "GitHub & LC",
-    x: 865,
+    x: 825,
     y: 335,
     color: "#2ee6d6",
   },
@@ -89,8 +91,8 @@ export const WORLD_LEVELS: WorldLevel[] = [
     worldCode: "7-END",
     name: "CONTINUE?",
     subtitle: "Insert Coin",
-    x: 910,
-    y: 485,
+    x: 925,
+    y: 445,
     color: "#ffd541",
   },
 ]
