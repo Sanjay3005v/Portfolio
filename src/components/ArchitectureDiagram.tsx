@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { createPortal } from "react-dom"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
 import { Maximize2, Play, Square, X } from "lucide-react"
+import { usePortfolioConfig } from "../data/portfolioStore"
 
 export type DiagramVariant =
   | "git"
@@ -14,6 +15,7 @@ export type DiagramVariant =
   | "news"
   | "yggdrasil"
   | "blackhole"
+  | "formflux"
 
 type ArchNode = {
   id: string
@@ -254,34 +256,49 @@ const STYLES: Record<
     sharp: true,
   },
   yggdrasil: {
-    box: "rounded-2xl border border-amber-400/35 bg-[#040914]/90 p-4",
-    modalBg: "border-amber-400/45 bg-[#070d1e]/95 text-slate-100",
-    title: "font-mono text-xs font-semibold uppercase tracking-wider text-amber-300",
-    btn: "rounded-lg border border-amber-400/40 bg-[#0b1426] text-amber-300 hover:border-emerald-400 hover:text-emerald-300",
-    nodeFill: "#081020",
-    nodeStroke: "#1f3a3d",
-    activeStroke: "#fbbf24",
-    text: "#f8fafc",
-    subText: "#34d399",
-    chipFill: "#03060f",
-    edge: "#34d399",
-    subgraphStroke: "#1e3a3a",
-    detailBox: "rounded-xl border border-amber-400/35 bg-[#081020]/90 p-3.5 text-slate-200",
+    box: "rounded-2xl border border-emerald-500/35 bg-[var(--ygg-inset)] p-4",
+    modalBg: "border-emerald-500/45 bg-[var(--ygg-panel)] text-[var(--ygg-ink)]",
+    title: "font-mono text-xs font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300",
+    btn: "rounded-lg border border-amber-500/40 bg-[var(--ygg-panel)] text-amber-700 dark:text-amber-300 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-300",
+    nodeFill: "var(--ygg-panel)",
+    nodeStroke: "rgba(52, 211, 153, 0.35)",
+    activeStroke: "#f59e0b",
+    text: "var(--ygg-ink)",
+    subText: "#10b981",
+    chipFill: "var(--ygg-inset)",
+    edge: "#10b981",
+    subgraphStroke: "rgba(52, 211, 153, 0.25)",
+    detailBox: "rounded-xl border border-amber-500/35 bg-[var(--ygg-panel)] p-3.5 text-[var(--ygg-ink)]",
   },
   blackhole: {
-    box: "rounded-2xl border border-orange-400/35 bg-[#05060d]/90 p-4",
-    modalBg: "border-orange-400/45 bg-[#070812]/95 text-slate-100",
-    title: "font-mono text-xs font-semibold uppercase tracking-wider text-orange-400",
-    btn: "rounded-lg border border-orange-400/40 bg-[#0b0d1b] text-orange-300 hover:border-sky-400 hover:text-sky-300",
-    nodeFill: "#090b16",
-    nodeStroke: "#3b2314",
-    activeStroke: "#fb923c",
-    text: "#f8fafc",
-    subText: "#38bdf8",
-    chipFill: "#020308",
-    edge: "#fb923c",
-    subgraphStroke: "#3b2314",
-    detailBox: "rounded-xl border border-orange-400/35 bg-[#090b16]/90 p-3.5 text-slate-200",
+    box: "rounded-2xl border border-orange-500/35 bg-[var(--bh-inset)] p-4",
+    modalBg: "border-orange-500/45 bg-[var(--bh-panel)] text-[var(--bh-ink)]",
+    title: "font-mono text-xs font-semibold uppercase tracking-wider text-orange-700 dark:text-orange-400",
+    btn: "rounded-lg border border-orange-500/40 bg-[var(--bh-panel)] text-orange-700 dark:text-orange-300 hover:border-sky-500 hover:text-sky-600 dark:hover:text-sky-300",
+    nodeFill: "var(--bh-panel)",
+    nodeStroke: "rgba(251, 146, 60, 0.35)",
+    activeStroke: "#f97316",
+    text: "var(--bh-ink)",
+    subText: "#0284c7",
+    chipFill: "var(--bh-inset)",
+    edge: "#f97316",
+    subgraphStroke: "rgba(251, 146, 60, 0.25)",
+    detailBox: "rounded-xl border border-orange-500/35 bg-[var(--bh-panel)] p-3.5 text-[var(--bh-ink)]",
+  },
+  formflux: {
+    box: "rounded-xl border border-violet-500/30 bg-violet-500/[0.06] p-4",
+    modalBg: "border-violet-500/40 bg-ds-surface text-ds-text",
+    title: "font-mono text-xs font-semibold uppercase tracking-wider text-violet-700 dark:text-violet-300",
+    btn: "rounded-lg border border-violet-500/35 bg-violet-500/10 text-violet-700 dark:text-violet-300 hover:border-violet-400",
+    nodeFill: "var(--color-ds-surface)",
+    nodeStroke: "rgba(139, 92, 246, 0.38)",
+    activeStroke: "#8b5cf6",
+    text: "var(--color-ds-text)",
+    subText: "#7c3aed",
+    chipFill: "var(--color-ds-inset)",
+    edge: "#8b5cf6",
+    subgraphStroke: "rgba(139, 92, 246, 0.25)",
+    detailBox: "rounded-xl border border-violet-500/30 bg-ds-surface/90 p-3.5 text-ds-text",
   },
 }
 
@@ -302,10 +319,19 @@ function DiagramContent({
   activeId,
   simulating,
   reduced,
+  projectName,
+  projectTag,
+  projectDescription,
+  projectTech,
   onSelectNode,
   onToggleSimulate,
   onToggleExpand,
-}: DiagramContentProps) {
+}: DiagramContentProps & {
+  projectName: string
+  projectTag: string
+  projectDescription: string
+  projectTech: string[]
+}) {
   const s = STYLES[variant]
   const active = ARCH_NODES.find((n) => n.id === activeId) ?? ARCH_NODES[0]
   const getNode = (id: string) => ARCH_NODES.find((n) => n.id === id) ?? ARCH_NODES[0]
@@ -314,9 +340,11 @@ function DiagramContent({
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className={s.title}>Mermaid Clean Architecture // Pet Insurance Microservice</p>
-          <p className="mt-0.5 font-mono text-[10px] opacity-70">
-            Click any node to inspect layer · Simulate live request flow
+          <p className={s.title}>
+            System Architecture // {projectName} ({projectTag})
+          </p>
+          <p className="mt-0.5 font-mono text-[10px] opacity-75">
+            {projectTech.slice(0, 4).join(" · ")} — Click any node to inspect layer
           </p>
         </div>
 
@@ -536,12 +564,18 @@ function DiagramContent({
         <p className="mt-1.5 text-xs leading-relaxed opacity-90 sm:text-sm">
           {active.detail}
         </p>
+        {!projectName.toLowerCase().includes("pet insurance") && (
+          <p className="mt-2 border-t border-current/15 pt-2 font-mono text-[11px] opacity-80">
+            Active Project Context: {projectName} — {projectDescription}
+          </p>
+        )}
       </div>
     </>
   )
 }
 
 export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVariant }) {
+  const { config } = usePortfolioConfig()
   const reduced = useReducedMotion()
   const [activeId, setActiveId] = useState("services")
   const [simulating, setSimulating] = useState(false)
@@ -583,6 +617,10 @@ export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVaria
           activeId={activeId}
           simulating={simulating}
           reduced={reduced}
+          projectName={config.project.name}
+          projectTag={config.project.tag}
+          projectDescription={config.project.description}
+          projectTech={config.project.tech}
           onSelectNode={handleSelectNode}
           onToggleSimulate={() => setSimulating((v) => !v)}
           onToggleExpand={setExpanded}
@@ -613,6 +651,10 @@ export function ArchitectureDiagram({ variant = "os" }: { variant?: DiagramVaria
                     activeId={activeId}
                     simulating={simulating}
                     reduced={reduced}
+                    projectName={config.project.name}
+                    projectTag={config.project.tag}
+                    projectDescription={config.project.description}
+                    projectTech={config.project.tech}
                     onSelectNode={handleSelectNode}
                     onToggleSimulate={() => setSimulating((v) => !v)}
                     onToggleExpand={setExpanded}

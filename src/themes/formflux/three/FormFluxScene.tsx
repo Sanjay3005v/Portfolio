@@ -18,6 +18,7 @@ import { Typeset } from "../engine/sampling"
 import type { Episode, EpisodeId, PixelLayerSpec } from "../engine/types"
 import { instantiateEpisode } from "../episodes"
 import { useFormFluxStore } from "../store/useFormFluxStore"
+import { attachWebGLContextLossHandler } from "../../../utils/webgl"
 import { GLYPH_FRAG, GLYPH_VERT, SHEET_FRAG, SHEET_VERT } from "./shaders"
 
 interface PreparedEpisode {
@@ -615,6 +616,9 @@ export function FormFluxScene({ isMobile }: { isMobile: boolean }) {
       dpr={[1, 2]}
       camera={{ fov: 26, near: 0.2, far: 60, position: [0, 0.2, 9] }}
       gl={{ antialias: true, powerPreference: "high-performance", alpha: true }}
+      onCreated={({ gl }) => {
+        attachWebGLContextLossHandler(gl, () => useFormFluxStore.getState().setClassicView(true))
+      }}
       style={{ background: isLight ? "#f4f1ea" : "#030408" }}
     >
       <SculptureStage episodeId={episodeId} isMobile={isMobile} isLight={isLight} />

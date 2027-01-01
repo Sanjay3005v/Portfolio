@@ -1,9 +1,11 @@
 import { Suspense, lazy, useEffect, useState } from "react"
-import { Layers, Search } from "lucide-react"
+import "./data/portfolioStore"
+import { DEFAULT_LANDING_THEME } from "./data/landingTheme"
 import { VersionSelector, type ThemeId } from "./components/VersionSelector"
 import { CommandPalette } from "./components/CommandPalette"
 import { ResumeModal } from "./components/ResumeModal"
-import { InkCanvasHost, InkThemeToggle } from "./ink/InkThemeToggle"
+import { ThemeDock } from "./components/ThemeDock"
+import { InkCanvasHost } from "./ink/InkThemeToggle"
 
 const GitThemeApp = lazy(() => import("./themes/git/App"))
 const SpaceThemeApp = lazy(() => import("./themes/space/App"))
@@ -19,6 +21,7 @@ const ZodiacThemeApp = lazy(() => import("./themes/zodiac/App"))
 const Ben10ThemeApp = lazy(() => import("./themes/ben10/App"))
 const GauntletThemeApp = lazy(() => import("./themes/gauntlet/App"))
 const FormFluxThemeApp = lazy(() => import("./themes/formflux/App"))
+const SpotifyThemeApp = lazy(() => import("./themes/spotify/App"))
 
 const VALID_THEMES = new Set<ThemeId>([
   "git",
@@ -35,12 +38,13 @@ const VALID_THEMES = new Set<ThemeId>([
   "ben10",
   "gauntlet",
   "formflux",
+  "spotify",
 ])
 
 function readThemeFromUrl(): ThemeId | null {
-  if (typeof window === "undefined") return null
+  if (typeof window === "undefined") return DEFAULT_LANDING_THEME
   const param = new URLSearchParams(window.location.search).get("theme") as ThemeId | null
-  return param && VALID_THEMES.has(param) ? param : null
+  return param && VALID_THEMES.has(param) ? param : DEFAULT_LANDING_THEME
 }
 
 function writeThemeToUrl(id: ThemeId | null) {
@@ -136,32 +140,15 @@ function App() {
             {theme === "ben10" && <Ben10ThemeApp />}
             {theme === "gauntlet" && <GauntletThemeApp />}
             {theme === "formflux" && <FormFluxThemeApp />}
+            {theme === "spotify" && <SpotifyThemeApp />}
           </Suspense>
 
-          {theme !== "ben10" && theme !== "gauntlet" && theme !== "formflux" && (
-            <div className="fixed bottom-16 right-4 z-50 flex items-center gap-2">
-              {theme !== "zodiac" && (
-                <InkThemeToggle className="h-8 w-8 rounded-full border border-ds-border bg-ds-surface/92 text-ds-text shadow-[var(--ds-shadow-surface)] backdrop-blur hover:border-cyan hover:text-cyan" />
-              )}
-              <button
-                type="button"
-                onClick={() => setPaletteOpen(true)}
-                title="Command Palette (Ctrl+K)"
-                className="flex items-center gap-1.5 rounded-full border border-ds-border bg-ds-surface/92 px-3 py-1.5 font-mono text-[11px] text-ds-text shadow-[var(--ds-shadow-surface)] backdrop-blur transition hover:border-violet-400 hover:text-violet-300"
-              >
-                <Search size={12} />
-                <span className="hidden sm:inline">Ctrl+K</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setTheme(null)}
-                title="Switch portfolio version"
-                className="flex items-center gap-1.5 rounded-full border border-ds-border bg-ds-surface/92 px-3 py-1.5 font-mono text-[11px] text-ds-text shadow-[var(--ds-shadow-surface)] backdrop-blur transition hover:border-cyan hover:text-cyan"
-              >
-                <Layers size={13} />
-                <span>Switch Version</span>
-              </button>
-            </div>
+          {theme !== "ben10" && theme !== "gauntlet" && theme !== "formflux" && theme !== "spotify" && (
+            <ThemeDock
+              theme={theme}
+              onSwitchVersion={() => setTheme(null)}
+              onOpenPalette={() => setPaletteOpen(true)}
+            />
           )}
         </>
       )}

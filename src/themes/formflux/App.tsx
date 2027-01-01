@@ -5,6 +5,7 @@ import { FormFluxScene } from "./three/FormFluxScene"
 import { HudOverlay } from "./components/HudOverlay"
 import { ChapterModal } from "./components/ChapterModal"
 import { ClassicView } from "./components/ClassicView"
+import { WebGLErrorBoundary } from "../../components/WebGLErrorBoundary"
 
 export function App() {
   const classicView = useFormFluxStore((s) => s.classicView)
@@ -23,8 +24,13 @@ export function App() {
   // Keyboard shortcuts: Left/Right switches sculpture, Space toggles play, R replays, Enter opens chapter
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
-      const tag = (e.target as HTMLElement | null)?.tagName
-      if (tag === "INPUT" || tag === "TEXTAREA") return
+      if (
+        e.target instanceof Element &&
+        e.target.closest("button, a, select, input, textarea, [role='dialog'], [role='menu'], [role='listbox']")
+      ) {
+        return
+      }
+      if (document.querySelector('[role="dialog"]')) return
 
       const state = useFormFluxStore.getState()
       if (state.classicView) return
@@ -60,13 +66,15 @@ export function App() {
       {classicView ? (
         <ClassicView />
       ) : (
-        <main className="relative min-h-svh w-full overflow-x-hidden">
-          <div className="fixed inset-0 z-0 select-none">
-            <FormFluxScene isMobile={isMobile} />
-          </div>
-          <HudOverlay />
-          <ChapterModal />
-        </main>
+        <WebGLErrorBoundary fallback={<ClassicView />}>
+          <main className="relative min-h-svh w-full overflow-x-hidden">
+            <div className="fixed inset-0 z-0 select-none">
+              <FormFluxScene isMobile={isMobile} />
+            </div>
+            <HudOverlay />
+            <ChapterModal />
+          </main>
+        </WebGLErrorBoundary>
       )}
     </div>
   )

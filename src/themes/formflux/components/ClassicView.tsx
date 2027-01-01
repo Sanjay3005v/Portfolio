@@ -1,13 +1,12 @@
 import { Award, Box, ExternalLink, GraduationCap, Layers, Mail, Phone, Search, Trophy } from "lucide-react"
-import { profile, achievements, highlights } from "../../../data/profile"
-import { certifications, education, experience, hackathons } from "../../../data/experience"
-import { project } from "../../../data/project"
-import { sideProjects } from "../../../data/sideProjects"
-import { skillGroups } from "../../../data/skills"
+import { usePortfolioConfig } from "../../../data/portfolioStore"
 import { InkThemeToggle } from "../../../ink/InkThemeToggle"
 import { useFormFluxStore } from "../store/useFormFluxStore"
 
 export function ClassicView() {
+  const { config } = usePortfolioConfig()
+  const { profile, achievements, highlights, certifications, education, experience, hackathons, project, sideProjects, skillGroups } =
+    config
   const setClassicView = useFormFluxStore((s) => s.setClassicView)
 
   return (
@@ -25,11 +24,11 @@ export function ClassicView() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <InkThemeToggle className="h-9 w-9 rounded-lg border border-slate-300 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" />
+            <InkThemeToggle className="h-9 w-9 rounded-lg border border-slate-300 bg-white text-slate-800 transition-colors duration-300 ease-bento hover:border-rose-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" />
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-900"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs transition-colors duration-300 ease-bento hover:border-rose-500 dark:border-slate-700 dark:bg-slate-900"
             >
               <Search size={13} /> <span className="hidden sm:inline">Ctrl+K</span>
             </button>
@@ -38,14 +37,14 @@ export function ClassicView() {
               onClick={() =>
                 window.dispatchEvent(new CustomEvent("switch-portfolio-theme", { detail: null }))
               }
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-900"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 font-mono text-xs transition-colors duration-300 ease-bento hover:border-rose-500 dark:border-slate-700 dark:bg-slate-900"
             >
               <Layers size={13} /> Switch Version
             </button>
             <button
               type="button"
               onClick={() => setClassicView(false)}
-              className="inline-flex h-9 items-center gap-2 rounded-lg border border-rose-500/60 bg-rose-500/15 px-4 font-mono text-xs font-bold text-rose-500 hover:bg-rose-500/25"
+              className="inline-flex h-9 items-center gap-2 rounded-lg border border-rose-500/60 bg-rose-500/15 px-4 font-mono text-xs font-bold text-rose-600 transition-colors duration-300 ease-bento hover:bg-rose-500/25 dark:text-rose-400"
             >
               <Box size={14} /> Return to FORM//FLUX 3D
             </button>
@@ -102,7 +101,7 @@ export function ClassicView() {
         </section>
 
         <section className="rounded-2xl border border-slate-300/80 bg-white/85 p-6 dark:border-slate-800 dark:bg-[#090d1a]">
-          <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-amber-500">
+          <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400">
             Flagship Project
           </h2>
           <h3 className="mt-1 text-base font-bold">{project.name}</h3>
@@ -113,7 +112,7 @@ export function ClassicView() {
             {project.tech.map((t) => (
               <span
                 key={t}
-                className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-mono text-[11px] text-amber-500"
+                className="rounded border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 font-mono text-[11px] text-amber-800 dark:text-amber-300"
               >
                 {t}
               </span>
@@ -122,7 +121,7 @@ export function ClassicView() {
         </section>
 
         <section className="rounded-2xl border border-slate-300/80 bg-white/85 p-6 dark:border-slate-800 dark:bg-[#090d1a]">
-          <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-violet-400">
+          <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-violet-700 dark:text-violet-400">
             Shipped Builds ({sideProjects.length})
           </h2>
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -135,7 +134,7 @@ export function ClassicView() {
                   <h3 className="text-sm font-bold">{p.name}</h3>
                   <div className="flex items-center gap-2 font-mono text-[11px]">
                     {p.live && (
-                      <a href={p.live} target="_blank" rel="noreferrer" className="text-violet-400">
+                      <a href={p.live} target="_blank" rel="noreferrer" className="text-violet-700 dark:text-violet-400">
                         Live
                       </a>
                     )}
@@ -143,7 +142,7 @@ export function ClassicView() {
                       href={p.github}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-slate-500 hover:text-violet-400 dark:text-slate-400"
+                      className="text-slate-600 hover:text-violet-700 dark:text-slate-400 dark:hover:text-violet-400"
                     >
                       GitHub
                     </a>

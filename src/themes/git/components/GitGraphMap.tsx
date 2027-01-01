@@ -84,7 +84,7 @@ export function GitGraphMap({
         <button
           type="button"
           onClick={resetNodes}
-          className="absolute right-2 top-2 z-10 rounded border border-border bg-bg-elevated px-2 py-0.5 font-mono text-[10px] text-accent-teal hover:border-accent-teal"
+          className="absolute right-2 top-2 z-10 rounded border border-border bg-bg-elevated px-2 py-0.5 font-mono text-xs text-accent-teal transition-colors duration-300 ease-bento hover:border-accent-teal"
         >
           reset graph
         </button>
@@ -95,7 +95,8 @@ export function GitGraphMap({
         onPointerUp={() => onSvgPointerUp((id) => onSelect(id as NodeId))}
         viewBox={`0 0 ${graphWidth} ${graphHeight}`}
         className="h-auto w-full touch-none overflow-visible"
-        aria-hidden
+        role="img"
+        aria-label="Interactive Git commit history graph"
       >
         <defs>
           <filter id="glow" x="-200%" y="-200%" width="500%" height="500%">
@@ -127,9 +128,29 @@ export function GitGraphMap({
           return (
             <g
               key={n.id}
+              role="button"
+              tabIndex={0}
+              aria-label={`Inspect commit ${n.hash}: ${n.message}`}
+              aria-pressed={isActive}
               onPointerDown={(e) => onNodePointerDown(n.id, e)}
-              className="cursor-grab active:cursor-grabbing"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault()
+                  onSelect(n.id)
+                }
+              }}
+              className="cursor-grab outline-none active:cursor-grabbing [&:focus-visible_.git-focus-ring]:opacity-100"
             >
+              <circle
+                className="git-focus-ring pointer-events-none opacity-0"
+                cx={n.x}
+                cy={n.y}
+                r={r + 8}
+                fill="none"
+                stroke="var(--color-accent-blue)"
+                strokeWidth={2}
+                strokeDasharray="3 2"
+              />
               {isActive && (
                 <motion.circle
                   cx={n.x}
@@ -157,14 +178,13 @@ export function GitGraphMap({
                 fill={isActive ? color : "var(--color-bg-elevated)"}
                 stroke={color}
                 strokeWidth={2}
-                className="pointer-events-none transition-all duration-300"
-                filter={isActive ? "url(#glow)" : undefined}
+                className="pointer-events-none transition-[fill] duration-300 ease-bento"
               />
               <text
                 x={n.x}
                 y={n.y + r + 16}
                 textAnchor="middle"
-                fontSize={10.5}
+                fontSize={11}
                 className="pointer-events-none font-mono"
                 fill={isActive ? "var(--color-text)" : "var(--color-text-dim)"}
               >
@@ -174,7 +194,7 @@ export function GitGraphMap({
                 x={n.x}
                 y={n.y + r + 29}
                 textAnchor="middle"
-                fontSize={10}
+                fontSize={10.5}
                 className="pointer-events-none font-mono"
                 fill={isActive ? color : "var(--color-text-dim)"}
               >

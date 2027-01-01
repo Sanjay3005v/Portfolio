@@ -6,6 +6,7 @@ import { HudOverlay } from "./components/HudOverlay"
 import { StoneModal } from "./components/StoneModal"
 import { ClassicView } from "./components/ClassicView"
 import { SnapFlashOverlay } from "./components/SnapFlashOverlay"
+import { WebGLErrorBoundary } from "../../components/WebGLErrorBoundary"
 
 export function App() {
   const classicView = useGauntletStore((s) => s.classicView)
@@ -24,8 +25,13 @@ export function App() {
   // Keyboard navigation across the 6 Infinity Stones + Enter to inspect + Esc to close
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
-      const tag = (e.target as HTMLElement | null)?.tagName
-      if (tag === "INPUT" || tag === "TEXTAREA") return
+      if (
+        e.target instanceof Element &&
+        e.target.closest("button, a, select, input, textarea, [role='dialog'], [role='menu'], [role='listbox']")
+      ) {
+        return
+      }
+      if (document.querySelector('[role="dialog"]')) return
 
       const state = useGauntletStore.getState()
       if (state.classicView) return
@@ -60,22 +66,24 @@ export function App() {
       {classicView ? (
         <ClassicView />
       ) : (
-        <main className="relative min-h-svh w-full overflow-x-hidden">
-          {/* Interactive 3D Infinity Gauntlet Canvas */}
-          <div className="fixed inset-0 z-0 select-none">
-            <GauntletScene isMobile={isMobile} />
-          </div>
+        <WebGLErrorBoundary fallback={<ClassicView />}>
+          <main className="relative min-h-svh w-full overflow-x-hidden">
+            {/* Interactive 3D Infinity Gauntlet Canvas */}
+            <div className="fixed inset-0 z-0 select-none">
+              <GauntletScene isMobile={isMobile} />
+            </div>
 
-          {/* Subtle gradient scrim for top/bottom HUD readability */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none fixed inset-0 z-[1] bg-gradient-to-t from-light-background/80 via-transparent to-light-background/35 dark:from-dark-background/85 dark:via-transparent dark:to-dark-background/50"
-          />
+            {/* Subtle gradient scrim for top/bottom HUD readability */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none fixed inset-0 z-[1] bg-gradient-to-t from-light-background/80 via-transparent to-light-background/35 dark:from-dark-background/85 dark:via-transparent dark:to-dark-background/50"
+            />
 
-          <HudOverlay />
-          <SnapFlashOverlay />
-          <StoneModal />
-        </main>
+            <HudOverlay />
+            <SnapFlashOverlay />
+            <StoneModal />
+          </main>
+        </WebGLErrorBoundary>
       )}
     </div>
   )
