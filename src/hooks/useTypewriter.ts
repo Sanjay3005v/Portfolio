@@ -1,31 +1,32 @@
 import { useEffect, useState } from "react"
 
 export function useTypewriter(text: string, speed = 18, startDelay = 0) {
-  const [output, setOutput] = useState("")
-  const [done, setDone] = useState(false)
+  const [progress, setProgress] = useState({ target: text, count: 0 })
 
   useEffect(() => {
-    setOutput("")
-    setDone(false)
+    if (text.length === 0) return
     let i = 0
-    let interval: ReturnType<typeof setInterval>
+    let interval: ReturnType<typeof setInterval> | undefined
 
     const start = setTimeout(() => {
       interval = setInterval(() => {
         i += 1
-        setOutput(text.slice(0, i))
+        setProgress({ target: text, count: i })
         if (i >= text.length) {
           clearInterval(interval)
-          setDone(true)
         }
       }, speed)
     }, startDelay)
 
     return () => {
       clearTimeout(start)
-      clearInterval(interval)
+      if (interval !== undefined) clearInterval(interval)
     }
   }, [text, speed, startDelay])
 
-  return { output, done }
+  const count = progress.target === text ? progress.count : 0
+  return {
+    output: text.slice(0, count),
+    done: count >= text.length,
+  }
 }

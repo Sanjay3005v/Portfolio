@@ -18,7 +18,7 @@ export function SkillsPanel() {
               {g.items.map((item) => (
                 <span
                   key={item}
-                  className="rounded border border-border bg-bg-inset px-2 py-1 text-xs text-accent-orange transition-all hover:-translate-y-0.5 hover:border-accent-teal hover:text-accent-teal hover:shadow-[0_0_10px_var(--color-accent-teal)]"
+                  className="rounded border border-border bg-bg-inset px-2 py-1 text-xs text-accent-orange transition-[transform,border-color,color,box-shadow] duration-300 ease-bento hover:-translate-y-0.5 hover:border-accent-teal hover:text-accent-teal hover:shadow-[0_0_10px_var(--color-accent-teal)]"
                 >
                   "{item}"
                 </span>
