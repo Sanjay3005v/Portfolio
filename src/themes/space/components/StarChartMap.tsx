@@ -132,12 +132,15 @@ export function StarChartMap({ activeId, onSelect, onTravelEnd }: Props) {
     if (prevId === activeId) return
     prevIdRef.current = activeId
 
-    if (reduced) return
+    if (reduced) {
+      onTravelEndRef.current?.()
+      return
+    }
 
     const latest = nodesRef.current
     const getLatest = (id: SectorId) => latest.find((n) => n.id === id) ?? latest[0]
     const chain = findStarChain(prevId, activeId)
-    const waypoints = chain.map((id) => getLatest(id))
+    const waypoints = chain.map((id) => getLatest(id)).filter((n): n is StarNode => Boolean(n))
     const segments = waypoints.slice(0, -1).map((from, i) => {
       const to = waypoints[i + 1]
       const mx = (from.x + to.x) / 2
@@ -149,16 +152,28 @@ export function StarChartMap({ activeId, onSelect, onTravelEnd }: Props) {
         cy: my + (to.x - from.x) * 0.16,
       }
     })
+    if (segments.length === 0) {
+      onTravelEndRef.current?.()
+      return
+    }
+
     const duration = Math.min(1500, Math.max(550, segments.length * 420))
-    const start = performance.now()
+    let start: number | null = null
     let rafId = 0
+    let trailTimer = 0
 
     function tick(now: number) {
-      const raw = Math.min(1, (now - start) / duration)
+      if (start === null) start = now
+      const raw = clamp((now - start) / duration, 0, 1)
       const scaled = raw * segments.length
-      const segIdx = Math.min(segments.length - 1, Math.floor(scaled))
+      const segIdx = clamp(Math.floor(scaled), 0, segments.length - 1)
       const seg = segments[segIdx]
-      const t = easeInOutCubic(Math.min(1, scaled - segIdx))
+      if (!seg) {
+        setShip(null)
+        onTravelEndRef.current?.()
+        return
+      }
+      const t = easeInOutCubic(clamp(scaled - segIdx, 0, 1))
 
       const x = quadBezier(t, seg.from.x, seg.cx, seg.to.x)
       const y = quadBezier(t, seg.from.y, seg.cy, seg.to.y)
@@ -173,13 +188,16 @@ export function StarChartMap({ activeId, onSelect, onTravelEnd }: Props) {
         rafId = requestAnimationFrame(tick)
       } else {
         setShip(null)
-        setTimeout(() => setTrail([]), 260)
+        trailTimer = window.setTimeout(() => setTrail([]), 260)
         onTravelEndRef.current?.()
       }
     }
 
     rafId = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(rafId)
+    return () => {
+      cancelAnimationFrame(rafId)
+      window.clearTimeout(trailTimer)
+    }
   }, [activeId, reduced])
 
   const activeNode = getCurrentNode(activeId)
