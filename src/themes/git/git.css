@@ -1,0 +1,5 @@
+/* Edge fade hints that the section tabs scroll sideways on narrow screens. */
+.git-nav-fade > div {
+  mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 24px), transparent 100%);
+}

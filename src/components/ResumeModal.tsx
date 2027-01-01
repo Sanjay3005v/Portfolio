@@ -1,34 +1,60 @@
+import { useEffect } from "react"
+import { createPortal } from "react-dom"
 import { Printer, X } from "lucide-react"
-import { profile, achievements } from "../data/profile"
-import { skillGroups } from "../data/skills"
-import { project } from "../data/project"
-import { sideProjects } from "../data/sideProjects"
-import { experience, education, certifications, hackathons } from "../data/experience"
+import { usePortfolioConfig } from "../data/portfolioStore"
 
 export function ResumeModal({ onClose }: { onClose: () => void }) {
-  return (
-    <div className="ds-fade-group fixed inset-0 z-50 flex items-center justify-center bg-ds-void/80 p-4 backdrop-blur-sm">
-      <div className="relative flex max-h-[90svh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-slate-300 bg-white text-slate-900 shadow-[0_24px_60px_-14px_rgba(15,23,42,0.55)]">
+  const { config } = usePortfolioConfig()
+  const { profile, achievements, skillGroups, project, sideProjects, experience, education, certifications, hackathons } =
+    config
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        e.preventDefault()
+        onClose()
+      }
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [onClose])
+
+  const modal = (
+    <div
+      data-resume-print="true"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="resume-modal-title"
+      onClick={onClose}
+      className="ds-fade-group fixed inset-0 z-50 flex items-center justify-center bg-ds-void/80 p-4 backdrop-blur-sm"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative flex max-h-[90svh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-slate-300 bg-white text-slate-900 shadow-[0_24px_60px_-14px_rgba(15,23,42,0.55)]"
+      >
         {/* Toolbar (hidden when printing) */}
-        <div className="flex items-center justify-between gap-2 bg-slate-100/90 px-5 py-3 print:hidden">
-          <span className="font-mono text-xs font-semibold text-slate-700">
+        <div className="flex items-center justify-between gap-2 bg-slate-100/90 px-4 py-2.5 sm:px-5 sm:py-3 print:hidden">
+          <span
+            id="resume-modal-title"
+            className="truncate font-mono text-xs font-semibold text-slate-700"
+          >
             ATS-Friendly Quick Resume // {profile.name}
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-md bg-slate-900 px-3 py-1.5 font-mono text-xs font-semibold text-white transition hover:bg-slate-700"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-slate-900 px-3 py-1.5 font-mono text-xs font-semibold text-white transition-colors duration-300 ease-bento hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 sm:min-h-9"
             >
-              <Printer size={13} /> Print / Save PDF
+              <Printer size={13} aria-hidden="true" /> Print / Save PDF
             </button>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close resume preview"
-              className="rounded-md border border-slate-300 bg-white p-1.5 text-slate-600 hover:bg-slate-200"
+              className="flex h-11 w-11 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-600 transition-colors duration-300 ease-bento hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600 sm:h-9 sm:w-9"
             >
-              <X size={15} />
+              <X size={15} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -142,4 +168,7 @@ export function ResumeModal({ onClose }: { onClose: () => void }) {
       </div>
     </div>
   )
+
+  if (typeof document === "undefined") return modal
+  return createPortal(modal, document.body)
 }
