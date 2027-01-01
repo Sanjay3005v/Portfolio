@@ -8,6 +8,7 @@ import {
   Code2,
   Copy,
   ExternalLink,
+  FileText,
   Mail,
   Pause,
   Phone,
@@ -15,14 +16,12 @@ import {
   Sparkles,
   X,
 } from "lucide-react"
-import { profile, highlights, achievements, trainings, activities } from "../../data/profile"
-import { skillGroups } from "../../data/skills"
-import { project } from "../../data/project"
-import { sideProjects } from "../../data/sideProjects"
-import { experience, education, certifications, hackathons } from "../../data/experience"
+import { usePortfolioConfig } from "../../data/portfolioStore"
 import { ArchitectureDiagram } from "../../components/ArchitectureDiagram"
+import { TelemetryCardImg } from "../../components/TelemetryCards"
 import { ThemeBoot } from "../../components/ThemeBoot"
 import { useInkTheme } from "../../ink/theme"
+import { copyTextSafe } from "../../utils/clipboard"
 import { GitHubIcon, LinkedInIcon } from "../git/components/icons"
 import { YggdrasilMeshCanvas } from "./components/YggdrasilMeshCanvas"
 import {
@@ -80,10 +79,20 @@ function readViewport() {
 }
 
 export function App() {
+  const { config } = usePortfolioConfig()
+  const { profile, highlights, achievements, trainings, activities, skillGroups, project, sideProjects, experience, education, certifications, hackathons } =
+    config
   const reduced = useReducedMotion()
   const isLight = useInkTheme() === "light"
   const [booted, setBooted] = useState(false)
-  const realms = REALMS
+  const [classicView, setClassicView] = useState(false)
+  const realms = useMemo(
+    () =>
+      REALMS.map((r) =>
+        r.id === "nidavellir" ? { ...r, subtitle: `${sideProjects.length} Forged Builds` } : r,
+      ),
+    [sideProjects.length],
+  )
 
   const [activeId, setActiveId] = useState<RealmId | null>(null)
   const [tour, setTour] = useState(false)
@@ -93,8 +102,10 @@ export function App() {
   const proj = useMemo(() => getTreeProjection(viewport.cw, viewport.ch), [viewport.cw, viewport.ch])
   const badgeScale = useMemo(() => {
     const minDim = Math.min(viewport.cw, viewport.ch)
-    return Math.min(1.22, Math.max(0.76, minDim / 500))
+    return Math.min(1.22, Math.max(0.88, minDim / 520))
   }, [viewport.cw, viewport.ch])
+  const labelW = 114
+  const halfLabelW = (labelW / 2) * badgeScale
 
   const active = realms.find((r) => r.id === activeId) ?? null
   const activeIdx = active ? realms.findIndex((r) => r.id === active.id) : 0
@@ -212,10 +223,97 @@ export function App() {
 
   const displayOrb = !reduced && orb ? orb : { x: orbTarget.x, y: orbTarget.y }
 
-  function copy(key: string, val: string) {
-    navigator.clipboard?.writeText(val)
-    setCopied(key)
-    setTimeout(() => setCopied(null), 1600)
+  async function copy(key: string, val: string) {
+    const ok = await copyTextSafe(val)
+    setCopied(ok ? key : `err:${key}`)
+    setTimeout(() => setCopied(null), 1800)
+  }
+
+  if (classicView) {
+    return (
+      <div className="min-h-svh bg-[var(--ygg-bg)] px-4 pb-24 pt-6 text-[var(--ygg-ink)] sm:px-8">
+        <div className="mx-auto max-w-4xl space-y-6">
+          <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-emerald-400/35 bg-[var(--ygg-panel)] p-6">
+            <div>
+              <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+                YGGDRASIL // CLASSIC ARCHIVE
+              </p>
+              <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{profile.name}</h1>
+              <p className="font-mono text-sm text-amber-700 dark:text-amber-300">{profile.title}</p>
+              <p className="mt-1.5 text-xs text-[var(--ygg-muted)]">{profile.tagline}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setClassicView(false)}
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-emerald-500/45 bg-emerald-500/15 px-4 font-mono text-xs font-semibold text-emerald-700 transition hover:bg-emerald-500/25 dark:text-emerald-300 sm:min-h-9"
+            >
+              <Sparkles size={14} /> Return to World Tree
+            </button>
+          </header>
+          <section className="rounded-2xl border border-emerald-400/25 bg-[var(--ygg-panel)] p-6 space-y-3">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+              About &amp; Metrics
+            </h2>
+            <p className="text-sm leading-relaxed text-[var(--ygg-muted)]">{profile.synopsis}</p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {achievements.map((a) => (
+                <div key={a.label} className="rounded-xl border border-ds-border/60 bg-[var(--ygg-inset)] p-3 text-center">
+                  <p className="font-mono text-base font-bold text-amber-700 dark:text-amber-300">{a.value}</p>
+                  <p className="font-mono text-[11px] text-[var(--ygg-muted)]">{a.label}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+          <section className="rounded-2xl border border-emerald-400/25 bg-[var(--ygg-panel)] p-6 space-y-4">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-amber-700 dark:text-amber-300">
+              Flagship Architecture — {project.name}
+            </h2>
+            <p className="text-xs leading-relaxed text-[var(--ygg-muted)]">{project.description}</p>
+            <ArchitectureDiagram variant="yggdrasil" />
+          </section>
+          <section className="rounded-2xl border border-emerald-400/25 bg-[var(--ygg-panel)] p-6 space-y-3">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+              Shipped Builds ({sideProjects.length})
+            </h2>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {sideProjects.map((p) => (
+                <div key={p.name} className="rounded-xl border border-ds-border/60 bg-[var(--ygg-inset)] p-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold">{p.name}</h3>
+                    <a href={p.github} target="_blank" rel="noreferrer" className="font-mono text-[11px] text-amber-700 dark:text-amber-300">
+                      GitHub
+                    </a>
+                  </div>
+                  <p className="mt-1 text-xs text-[var(--ygg-muted)]">{p.description}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+          <section className="rounded-2xl border border-emerald-400/25 bg-[var(--ygg-panel)] p-6 space-y-3">
+            <h2 className="font-mono text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
+              Skills, Experience &amp; Contact
+            </h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {skillGroups.map((g) => (
+                <div key={g.label} className="rounded-xl border border-ds-border/60 bg-[var(--ygg-inset)] p-3">
+                  <p className="font-mono text-xs font-bold uppercase">{g.label.replace("_", " ")}</p>
+                  <p className="mt-1 text-xs text-[var(--ygg-muted)]">{g.items.join(" · ")}</p>
+                </div>
+              ))}
+            </div>
+            {experience.map((e) => (
+              <div key={e.company} className="rounded-xl border border-ds-border/60 bg-[var(--ygg-inset)] p-3.5">
+                <p className="text-sm font-bold">{e.company} — {e.role}</p>
+                <p className="mt-1 text-xs text-[var(--ygg-muted)]">{e.summary}</p>
+              </div>
+            ))}
+            <p className="font-mono text-xs text-[var(--ygg-muted)]">
+              {education.degree} · {education.college} ({education.year}) · {profile.links.email}
+            </p>
+          </section>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -246,13 +344,13 @@ export function App() {
       />
 
       {/* Minimal Top HUD Bar (Fullscreen Overlay) */}
-      <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-2 px-3 py-2.5 pr-14 sm:px-4 sm:py-3 md:pr-4">
+      <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-2 px-3 py-2.5 sm:px-4 sm:py-3">
         <div className="flex min-w-0 items-center gap-2 rounded-full border border-emerald-400/35 bg-[var(--ygg-panel)] px-3 py-1.5 backdrop-blur-md sm:gap-2.5 sm:px-3.5">
           <Sparkles size={15} className="shrink-0 text-emerald-500" />
           <span className="truncate font-mono text-xs font-semibold text-[var(--ygg-ink)]">
             {profile.name}
           </span>
-          <span className="hidden font-mono text-[10px] text-emerald-500 lg:inline">
+          <span className="hidden font-mono text-[11px] text-emerald-600 dark:text-emerald-400 lg:inline">
             // YGGDRASIL WORLD TREE
           </span>
         </div>
@@ -260,14 +358,26 @@ export function App() {
         <div className="flex items-center gap-2">
           <button
             type="button"
+            onClick={() => setClassicView(true)}
+            aria-label="Classic View"
+            title="Classic View"
+            className="inline-flex min-h-11 sm:h-9 sm:min-h-0 items-center gap-1.5 rounded-full border border-emerald-400/35 bg-[var(--ygg-panel)] px-3 font-mono text-[11px] font-semibold text-[var(--ygg-ink)] backdrop-blur-md transition hover:border-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400"
+          >
+            <FileText size={12} aria-hidden="true" />
+            <span className="hidden sm:inline">Classic View</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setTour((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[10px] font-semibold backdrop-blur-md transition ${
+            aria-pressed={tour}
+            className={`inline-flex min-h-11 sm:h-9 sm:min-h-0 items-center gap-1.5 rounded-full border px-3 font-mono text-[11px] font-semibold backdrop-blur-md transition-[color,background-color,border-color,transform] duration-300 ease-bento focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 ${
               tour
-                ? "border-amber-400 bg-amber-400/20 text-amber-200 shadow-[0_0_12px_rgba(251,191,36,0.35)]"
+                ? "border-amber-500 bg-amber-500/20 text-amber-800 dark:border-amber-400 dark:text-amber-200 shadow-[0_0_12px_rgba(251,191,36,0.35)]"
                 : "border-emerald-400/35 bg-[var(--ygg-panel)] text-[var(--ygg-ink)] hover:border-emerald-400"
             }`}
           >
-            {tour ? <Pause size={12} /> : <Play size={12} />}
+            {tour ? <Pause size={12} aria-hidden="true" /> : <Play size={12} aria-hidden="true" />}
             <span>{tour ? "Touring" : "Bifrost Tour"}</span>
           </button>
 
@@ -280,10 +390,10 @@ export function App() {
                   setTour(false)
                   setActiveId(r.id)
                 }}
-                className={`shrink-0 rounded-full px-2.5 py-1 font-mono text-[10px] transition ${
+                className={`shrink-0 rounded-full px-2.5 py-1 font-mono text-[11px] transition-[color,background-color] duration-300 ease-bento ${
                   activeId === r.id
-                    ? "bg-emerald-500/20 font-semibold text-emerald-600 dark:text-emerald-200 shadow-[0_0_10px_rgba(52,211,153,0.3)]"
-                    : "text-[var(--ygg-muted)] hover:text-emerald-500"
+                    ? "bg-emerald-500/20 font-semibold text-emerald-700 dark:text-emerald-200 shadow-[0_0_10px_rgba(52,211,153,0.3)]"
+                    : "text-[var(--ygg-muted)] hover:text-emerald-600 dark:hover:text-emerald-400"
                 }`}
               >
                 {r.name}
@@ -313,6 +423,10 @@ export function App() {
         {realms.map((realm) => {
           const isAct = realm.id === activeId
           const pt = projectTreePoint(realm.x, realm.y, proj)
+          const clampedX = Math.min(proj.cw - halfLabelW - 6, Math.max(halfLabelW + 6, pt.x))
+          const labelDx = (clampedX - pt.x) / badgeScale
+          const nameFont = Math.max(11, 11 / badgeScale)
+          const subFont = Math.max(9.5, 9.5 / badgeScale)
           return (
             <g
               key={realm.id}
@@ -346,35 +460,37 @@ export function App() {
               />
               <circle r={isAct ? 4.2 : 3} fill={realm.color} />
 
-              <rect
-                x="-54"
-                y="15"
-                width="108"
-                height="27"
-                rx="7"
-                fill="rgba(2, 10, 9, 0.85)"
-                stroke={isAct ? realm.color : "rgba(255,255,255,0.2)"}
-                strokeWidth="1"
-              />
-              <text
-                y="26.5"
-                textAnchor="middle"
-                fill={isAct ? "#ffffff" : "#e2e8f0"}
-                fontSize="10"
-                fontWeight="700"
-                className="font-sans"
-              >
-                {realm.name}
-              </text>
-              <text
-                y="37"
-                textAnchor="middle"
-                fill={realm.color}
-                fontSize="7.8"
-                className="font-mono"
-              >
-                {realm.subtitle}
-              </text>
+              <g transform={`translate(${labelDx}, 0)`}>
+                <rect
+                  x={-labelW / 2}
+                  y="15"
+                  width={labelW}
+                  height="31"
+                  rx="7"
+                  fill="rgba(2, 10, 9, 0.88)"
+                  stroke={isAct ? realm.color : "rgba(255,255,255,0.22)"}
+                  strokeWidth="1"
+                />
+                <text
+                  y="28"
+                  textAnchor="middle"
+                  fill={isAct ? "#ffffff" : "#e2e8f0"}
+                  fontSize={nameFont}
+                  fontWeight="700"
+                  className="font-sans"
+                >
+                  {realm.name}
+                </text>
+                <text
+                  y="40.5"
+                  textAnchor="middle"
+                  fill={realm.color}
+                  fontSize={subFont}
+                  className="font-mono"
+                >
+                  {realm.subtitle}
+                </text>
+              </g>
             </g>
           )
         })}
@@ -424,14 +540,14 @@ export function App() {
           {/* Mobile / Tablet Quick Realm Dock */}
           <nav
             aria-label="Realms"
-            className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-emerald-400/30 bg-[var(--ygg-panel)] px-2.5 py-2 backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
+            className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-emerald-400/30 bg-[var(--ygg-panel)] px-3 py-2 backdrop-blur-md [mask-image:linear-gradient(to_right,transparent,black_14px,black_calc(100%-14px),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:hidden"
           >
             {realms.map((r) => (
               <button
                 key={r.id}
                 type="button"
                 onClick={() => setActiveId(r.id)}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/25 bg-[var(--ygg-inset)] px-3 py-1.5 font-mono text-[11px] font-semibold text-[var(--ygg-ink)] transition active:scale-95"
+                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-emerald-400/25 bg-[var(--ygg-inset)] px-3.5 py-1.5 font-mono text-[11px] font-semibold text-[var(--ygg-ink)] transition-transform duration-300 ease-bento active:scale-95"
               >
                 <span
                   className="h-2 w-2 rounded-full"
@@ -482,8 +598,8 @@ export function App() {
                 <div className="flex items-center justify-between px-4 py-3">
                   <div className="min-w-0 pr-2">
                     <p
-                      className="truncate font-mono text-[10px] uppercase tracking-widest"
-                      style={{ color: active.color }}
+                      className="truncate font-mono text-[11px] uppercase tracking-widest"
+                      style={{ color: isLight ? undefined : active.color }}
                     >
                       REALM // {active.tier}
                     </p>
@@ -495,9 +611,9 @@ export function App() {
                     type="button"
                     onClick={() => setActiveId(null)}
                     aria-label="Close panel"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-ds-border bg-[var(--ygg-inset)] text-[var(--ygg-muted)] transition hover:border-emerald-400 hover:text-emerald-400"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-ds-border bg-[var(--ygg-inset)] text-[var(--ygg-muted)] transition-colors duration-300 ease-bento hover:border-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-400"
                   >
-                    <X size={14} />
+                    <X size={15} />
                   </button>
                 </div>
               </div>
@@ -505,10 +621,10 @@ export function App() {
             <div className="flex-1 overflow-y-auto p-4 sm:p-5">
               {active.id === "midgard" && (
                 <div className="space-y-3">
-                  <h3 className="text-lg font-bold text-emerald-300">{profile.name}</h3>
-                  <p className="font-mono text-xs text-amber-300">{profile.title}</p>
-                  <blockquote className="ds-quote rounded-xl bg-[var(--ygg-inset)] p-3 font-mono text-xs text-emerald-200">
-                    <mark className="ds-highlight bg-emerald-400/18 text-emerald-200">
+                  <h3 className="text-lg font-bold text-emerald-700 dark:text-emerald-300">{profile.name}</h3>
+                  <p className="font-mono text-xs text-amber-700 dark:text-amber-300">{profile.title}</p>
+                  <blockquote className="ds-quote rounded-xl bg-[var(--ygg-inset)] p-3 font-mono text-xs text-emerald-800 dark:text-emerald-200">
+                    <mark className="ds-highlight bg-emerald-500/18 text-emerald-900 dark:text-emerald-200">
                       {profile.tagline}
                     </mark>
                   </blockquote>
@@ -527,12 +643,12 @@ export function App() {
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {skillGroups.map((g) => (
                     <div key={g.label} className="rounded-xl border border-emerald-500/25 bg-[var(--ygg-inset)] p-3">
-                      <p className="font-mono text-xs font-semibold uppercase text-emerald-300">
+                      <p className="font-mono text-xs font-semibold uppercase text-emerald-700 dark:text-emerald-300">
                         {g.label.replace("_", " ")}
                       </p>
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {g.items.map((i) => (
-                          <span key={i} className="rounded bg-emerald-950/60 px-2 py-0.5 font-mono text-[11px] text-[var(--ygg-ink)]">
+                          <span key={i} className="rounded border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] text-[var(--ygg-ink)]">
                             {i}
                           </span>
                         ))}
@@ -544,13 +660,13 @@ export function App() {
 
               {active.id === "asgard" && (
                 <div className="space-y-4">
-                  <h3 className="text-base font-bold text-amber-300">{project.name}</h3>
+                  <h3 className="text-base font-bold text-amber-700 dark:text-amber-300">{project.name}</h3>
                   <p className="text-xs leading-relaxed text-[var(--ygg-muted)]">{project.description}</p>
                   <ArchitectureDiagram variant="yggdrasil" />
                   <div className="space-y-2">
                     {project.diffs.map((d) => (
-                      <div key={d.label} className="rounded-xl border border-amber-400/25 bg-[var(--ygg-inset)] p-3">
-                        <p className="font-mono text-xs font-semibold text-amber-300">{d.label}</p>
+                      <div key={d.label} className="rounded-xl border border-amber-500/25 bg-[var(--ygg-inset)] p-3">
+                        <p className="font-mono text-xs font-semibold text-amber-700 dark:text-amber-300">{d.label}</p>
                         <p className="mt-1 text-xs text-[var(--ygg-muted)]">{d.detail}</p>
                       </div>
                     ))}
@@ -561,15 +677,15 @@ export function App() {
               {active.id === "nidavellir" && (
                 <div className="space-y-3">
                   {sideProjects.map((p) => (
-                    <div key={p.name} className="rounded-xl border border-amber-400/25 bg-[var(--ygg-inset)] p-3.5">
+                    <div key={p.name} className="rounded-xl border border-amber-500/25 bg-[var(--ygg-inset)] p-3.5">
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-sm font-bold text-[var(--ygg-ink)]">{p.name}</h3>
                         <div className="flex gap-2">
-                          <a href={p.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-amber-300">
+                          <a href={p.github} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-amber-700 dark:text-amber-300">
                             <GitHubIcon size={12} /> Code
                           </a>
                           {p.live && (
-                            <a href={p.live} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-emerald-300">
+                            <a href={p.live} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-mono text-[11px] text-emerald-700 dark:text-emerald-300">
                               <ExternalLink size={12} /> Live
                             </a>
                           )}
@@ -584,16 +700,16 @@ export function App() {
               {active.id === "vanaheim" && (
                 <div className="space-y-3">
                   {experience.map((e) => (
-                    <div key={e.company} className="rounded-xl border border-sky-400/25 bg-[var(--ygg-inset)] p-3.5">
+                    <div key={e.company} className="rounded-xl border border-sky-500/25 bg-[var(--ygg-inset)] p-3.5">
                       <p className="text-sm font-bold text-[var(--ygg-ink)]">{e.company}</p>
-                      <p className="font-mono text-xs text-sky-300">{e.role} · {e.period}</p>
+                      <p className="font-mono text-xs text-sky-700 dark:text-sky-300">{e.role} · {e.period}</p>
                       <p className="mt-1.5 text-xs text-[var(--ygg-muted)]">{e.summary}</p>
                     </div>
                   ))}
-                  <div className="rounded-xl border border-emerald-400/25 bg-[var(--ygg-inset)] p-3.5">
+                  <div className="rounded-xl border border-emerald-500/25 bg-[var(--ygg-inset)] p-3.5">
                     <p className="text-sm font-bold text-[var(--ygg-ink)]">{education.college}</p>
                     <p className="text-xs text-[var(--ygg-muted)]">{education.degree}</p>
-                    <p className="mt-1 font-mono text-xs text-emerald-300">{education.cgpa} · {education.grades}</p>
+                    <p className="mt-1 font-mono text-xs text-emerald-700 dark:text-emerald-300">{education.cgpa} · {education.grades}</p>
                   </div>
                   {trainings.concat(activities).map((t) => (
                     <p key={t} className="rounded-lg border border-ds-border/60 bg-[var(--ygg-inset)] px-3 py-1.5 text-xs text-[var(--ygg-muted)]">
@@ -606,17 +722,17 @@ export function App() {
               {active.id === "jotunheim" && (
                 <div className="space-y-3">
                   {hackathons.map((h) => (
-                    <div key={`${h.name}-${h.year}`} className="flex justify-between rounded-xl border border-amber-400/35 bg-amber-400/10 p-3">
-                      <span className="text-xs font-bold text-amber-200">{h.name} — {h.result}</span>
-                      <span className="font-mono text-xs text-amber-300">{h.year}</span>
+                    <div key={`${h.name}-${h.year}`} className="flex justify-between gap-2 rounded-xl border border-amber-500/35 bg-amber-500/12 p-3">
+                      <span className="text-xs font-bold text-amber-900 dark:text-amber-200">{h.name} — {h.result}</span>
+                      <span className="shrink-0 font-mono text-xs text-amber-700 dark:text-amber-300">{h.year}</span>
                     </div>
                   ))}
                   {certifications.map((c) => (
-                    <div key={c.name} className="flex justify-between rounded-xl border border-ds-border/60 bg-[var(--ygg-inset)] p-3">
+                    <div key={c.name} className="flex justify-between gap-2 rounded-xl border border-ds-border/60 bg-[var(--ygg-inset)] p-3">
                       <span className="flex items-center gap-2 text-xs text-[var(--ygg-ink)]">
-                        <Award size={14} className="text-violet-300" /> {c.name}
+                        <Award size={14} className="shrink-0 text-violet-600 dark:text-violet-300" /> {c.name}
                       </span>
-                      <span className="font-mono text-xs text-amber-300">{c.year}</span>
+                      <span className="shrink-0 font-mono text-xs text-amber-700 dark:text-amber-300">{c.year}</span>
                     </div>
                   ))}
                 </div>
@@ -624,39 +740,49 @@ export function App() {
 
               {active.id === "muspelheim" && (
                 <div className="space-y-3">
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
                     {achievements.map((a) => (
                       <div key={a.label} className="rounded-xl border border-ds-border/60 bg-[var(--ygg-inset)] p-2.5 text-center">
-                        <p className="font-mono text-sm font-bold text-amber-300">{a.value}</p>
-                        <p className="font-mono text-[10px] text-[var(--ygg-muted)]">{a.label}</p>
+                        <p className="font-mono text-sm font-bold text-amber-700 dark:text-amber-300">{a.value}</p>
+                        <p className="font-mono text-[11px] text-[var(--ygg-muted)]">{a.label}</p>
                       </div>
                     ))}
                   </div>
-                  <img loading="lazy" src={`https://github-readme-stats.vercel.app/api?username=${profile.githubUsername}&show_icons=true&theme=dark&bg_color=051210&hide_border=true&text_color=e2e8f0&icon_color=34d399&title_color=fbbf24`} alt="GitHub stats" className="w-full rounded-xl border border-ds-border/60" />
-                  <img loading="lazy" src={`https://leetcard.jacoblin.cool/${profile.leetcodeUsername}?theme=dark&font=JetBrains%20Mono&extension=activity`} alt="LeetCode stats" className="w-full rounded-xl border border-ds-border/60" />
+                  <TelemetryCardImg
+                    kind="github-stats"
+                    alt="GitHub stats"
+                    className="w-full rounded-xl border border-ds-border/60"
+                    fallbackClassName="rounded-xl border border-ds-border/60 bg-[var(--ygg-inset)] p-3 text-xs text-[var(--ygg-ink)]"
+                  />
+                  <TelemetryCardImg
+                    kind="leetcode"
+                    alt="LeetCode stats"
+                    className="w-full rounded-xl border border-ds-border/60"
+                    fallbackClassName="rounded-xl border border-ds-border/60 bg-[var(--ygg-inset)] p-3 text-xs text-[var(--ygg-ink)]"
+                  />
                 </div>
               )}
 
               {active.id === "bifrost" && (
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between rounded-xl border border-teal-400/30 bg-[var(--ygg-inset)] p-3">
-                    <span className="flex items-center gap-2 font-mono text-xs"><Mail size={14} className="text-amber-300" /> {profile.links.email}</span>
-                    <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex items-center gap-1 rounded border border-amber-400/40 px-2.5 py-1 font-mono text-[10px]">
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-teal-500/30 bg-[var(--ygg-inset)] p-3">
+                    <span className="flex min-w-0 items-center gap-2 font-mono text-xs"><Mail size={14} className="shrink-0 text-amber-600 dark:text-amber-300" /> <span className="truncate">{profile.links.email}</span></span>
+                    <button type="button" onClick={() => copy("email", profile.links.email)} className="inline-flex min-h-11 sm:min-h-8 shrink-0 items-center gap-1 rounded border border-amber-500/40 px-2.5 py-1 font-mono text-[11px] transition-colors duration-300 ease-bento hover:bg-amber-500/10">
                       {copied === "email" ? <Check size={11} /> : <Copy size={11} />}
-                      {copied === "email" ? "Copied" : "Copy"}
+                      {copied === "email" ? "Copied" : copied === "err:email" ? "Blocked" : "Copy"}
                     </button>
                   </div>
-                  <div className="flex items-center justify-between rounded-xl border border-teal-400/30 bg-[var(--ygg-inset)] p-3">
-                    <span className="flex items-center gap-2 font-mono text-xs"><Phone size={14} className="text-emerald-300" /> {profile.links.phone}</span>
-                    <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex items-center gap-1 rounded border border-emerald-400/40 px-2.5 py-1 font-mono text-[10px]">
+                  <div className="flex items-center justify-between gap-2 rounded-xl border border-teal-500/30 bg-[var(--ygg-inset)] p-3">
+                    <span className="flex min-w-0 items-center gap-2 font-mono text-xs"><Phone size={14} className="shrink-0 text-emerald-600 dark:text-emerald-300" /> <span className="truncate">{profile.links.phone}</span></span>
+                    <button type="button" onClick={() => copy("phone", profile.links.phone)} className="inline-flex min-h-11 sm:min-h-8 shrink-0 items-center gap-1 rounded border border-emerald-500/40 px-2.5 py-1 font-mono text-[11px] transition-colors duration-300 ease-bento hover:bg-emerald-500/10">
                       {copied === "phone" ? <Check size={11} /> : <Copy size={11} />}
-                      {copied === "phone" ? "Copied" : "Copy"}
+                      {copied === "phone" ? "Copied" : copied === "err:phone" ? "Blocked" : "Copy"}
                     </button>
                   </div>
-                  <div className="grid grid-cols-3 gap-2">
-                    <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-ds-border/60 bg-[var(--ygg-inset)] p-2.5 font-mono text-xs hover:border-amber-400"><GitHubIcon size={14} /> GitHub</a>
-                    <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-ds-border/60 bg-[var(--ygg-inset)] p-2.5 font-mono text-xs hover:border-amber-400"><LinkedInIcon size={14} /> LinkedIn</a>
-                    <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex items-center justify-center gap-1.5 rounded-xl border border-ds-border/60 bg-[var(--ygg-inset)] p-2.5 font-mono text-xs hover:border-emerald-400"><Code2 size={14} /> LeetCode</a>
+                  <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-3">
+                    <a href={profile.links.github} target="_blank" rel="noreferrer" className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-ds-border/60 bg-[var(--ygg-inset)] p-2.5 font-mono text-xs transition-colors duration-300 ease-bento hover:border-amber-400"><GitHubIcon size={14} /> GitHub</a>
+                    <a href={profile.links.linkedin} target="_blank" rel="noreferrer" className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-ds-border/60 bg-[var(--ygg-inset)] p-2.5 font-mono text-xs transition-colors duration-300 ease-bento hover:border-amber-400"><LinkedInIcon size={14} /> LinkedIn</a>
+                    <a href={profile.links.leetcode} target="_blank" rel="noreferrer" className="flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-ds-border/60 bg-[var(--ygg-inset)] p-2.5 font-mono text-xs transition-colors duration-300 ease-bento hover:border-emerald-400"><Code2 size={14} /> LeetCode</a>
                   </div>
                 </div>
               )}
@@ -665,17 +791,17 @@ export function App() {
               <button
                 type="button"
                 onClick={() => stepRealm(-1)}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-mono text-xs text-[var(--ygg-muted)] transition hover:text-emerald-400"
+                className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2.5 py-1 font-mono text-xs text-[var(--ygg-muted)] transition-colors duration-300 ease-bento hover:text-emerald-600 dark:hover:text-emerald-400"
               >
                 <ChevronLeft size={14} /> Prev
               </button>
-              <span className="font-mono text-[10px] text-[var(--ygg-muted)]">
+              <span className="font-mono text-[11px] text-[var(--ygg-muted)]">
                 {activeIdx + 1} / {realms.length}
               </span>
               <button
                 type="button"
                 onClick={() => stepRealm(1)}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 font-mono text-xs text-[var(--ygg-muted)] transition hover:text-emerald-400"
+                className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2.5 py-1 font-mono text-xs text-[var(--ygg-muted)] transition-colors duration-300 ease-bento hover:text-emerald-600 dark:hover:text-emerald-400"
               >
                 Next <ChevronRight size={14} />
               </button>
